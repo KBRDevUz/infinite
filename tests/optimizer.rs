@@ -8,7 +8,8 @@ fn equivalent(source: &str) {
 
 #[test]
 fn folds_arithmetic_and_removes_dead_branches() {
-    let source = "fn main(){print((2+3)*4);if false{print(1/0);}else{print(9);}while false{print(7);}}";
+    let source =
+        "fn main(){print((2+3)*4);if false{print(1/0);}else{print(9);}while false{print(7);}}";
     let module = ir::compile(source).unwrap();
     let (optimized, stats) = optimizer::optimize(&module).unwrap();
     optimized.verify().unwrap();
@@ -22,7 +23,13 @@ fn folds_arithmetic_and_removes_dead_branches() {
 
 #[test]
 fn preserves_runtime_errors_and_original_source_span() {
-    for expr in ["1/0", "9223372036854775807+1", "1.0/0.0", "-(-9223372036854775807-1)", "math.sqrt(-1.0)"] {
+    for expr in [
+        "1/0",
+        "9223372036854775807+1",
+        "1.0/0.0",
+        "-(-9223372036854775807-1)",
+        "math.sqrt(-1.0)",
+    ] {
         let source = format!("fn main(){{print(123);print({expr});}}");
         let a = run_ir(&source).unwrap_err();
         let b = run_optimized(&source).unwrap_err();
@@ -68,7 +75,10 @@ fn rejects_invalid_input_and_handles_unreachable_malformed_code() {
 
 #[test]
 fn bounded_infinite_loop_remains_infinite() {
-    assert!(run_optimized("fn main(){while true{}}").unwrap_err().message.contains("step limit"));
+    assert!(run_optimized("fn main(){while true{}}")
+        .unwrap_err()
+        .message
+        .contains("step limit"));
 }
 
 #[test]
@@ -81,7 +91,10 @@ fn generated_programs_agree() {
 
 #[test]
 fn optimizer_is_idempotent_on_examples() {
-    for source in [include_str!("../examples/science.inf"),include_str!("../examples/precision.inf")] {
+    for source in [
+        include_str!("../examples/science.inf"),
+        include_str!("../examples/precision.inf"),
+    ] {
         let (first, _) = optimizer::optimize(&ir::compile(source).unwrap()).unwrap();
         let (second, _) = optimizer::optimize(&first).unwrap();
         assert_eq!(first.dump(), second.dump());
@@ -92,11 +105,18 @@ fn optimizer_is_idempotent_on_examples() {
 #[test]
 fn optimizer_cli_commands() {
     let run = std::process::Command::new(env!("CARGO_BIN_EXE_inf"))
-        .args(["run-opt", "examples/precision.inf"]).output().unwrap();
+        .args(["run-opt", "examples/precision.inf"])
+        .output()
+        .unwrap();
     assert!(run.status.success());
-    assert_eq!(String::from_utf8(run.stdout).unwrap(), run_ir(include_str!("../examples/precision.inf")).unwrap());
+    assert_eq!(
+        String::from_utf8(run.stdout).unwrap(),
+        run_ir(include_str!("../examples/precision.inf")).unwrap()
+    );
     let ir = std::process::Command::new(env!("CARGO_BIN_EXE_inf"))
-        .args(["ir-opt", "examples/precision.inf"]).output().unwrap();
+        .args(["ir-opt", "examples/precision.inf"])
+        .output()
+        .unwrap();
     assert!(ir.status.success());
     assert!(String::from_utf8(ir.stdout).unwrap().contains("fn main"));
 }

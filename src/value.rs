@@ -1,6 +1,8 @@
 use crate::{
     ast::Type,
-    numeric::{bigint::BigInt, decimal::Decimal, matrix::Matrix, rational::Rational, complex::Complex},
+    numeric::{
+        bigint::BigInt, complex::Complex, decimal::Decimal, matrix::Matrix, rational::Rational,
+    },
 };
 use std::{fmt, rc::Rc};
 

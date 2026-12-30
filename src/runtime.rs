@@ -271,7 +271,7 @@ pub(crate) fn binary(span: Span, op: Op, left: Value, right: Value) -> Result<Va
         (Value::Rational(a), Value::Rational(b)) => {
             if matches!(op, Op::Lt | Op::Le | Op::Gt | Op::Ge) {
                 let order = a.compare(&b).map_err(|e| Diagnostic::new(span, e))?;
-                return Ok(compare(op,order).expect("ordering operator"));
+                return Ok(compare(op, order).expect("ordering operator"));
             }
             let result = match op {
                 Op::Add => a.add(&b),
@@ -280,7 +280,9 @@ pub(crate) fn binary(span: Span, op: Op, left: Value, right: Value) -> Result<Va
                 Op::Div => a.div(&b),
                 _ => return Err(fail("invalid rational operator")),
             };
-            result.map(|v|Value::Rational(v.into())).map_err(|e|Diagnostic::new(span,e))
+            result
+                .map(|v| Value::Rational(v.into()))
+                .map_err(|e| Diagnostic::new(span, e))
         }
         (Value::Complex(a), Value::Complex(b)) => {
             let result = match op {
@@ -290,7 +292,9 @@ pub(crate) fn binary(span: Span, op: Op, left: Value, right: Value) -> Result<Va
                 Op::Div => a.over(b),
                 _ => return Err(fail("invalid complex operator")),
             };
-            result.map(Value::Complex).map_err(|e|Diagnostic::new(span,e))
+            result
+                .map(Value::Complex)
+                .map_err(|e| Diagnostic::new(span, e))
         }
         (Value::Matrix(a), Value::Matrix(b)) => {
             let result = match op {

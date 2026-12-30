@@ -334,7 +334,10 @@ fn replace(value: &str, from: &str, to: &str) -> Outcome {
 }
 
 // Extended numeric constructors and accessors.
-use crate::numeric::{bigint::BigInt, decimal::Decimal, matrix::Matrix, rational::Rational, complex::Complex, polynomial, sampled};
+use crate::numeric::{
+    bigint::BigInt, complex::Complex, decimal::Decimal, matrix::Matrix, polynomial,
+    rational::Rational, sampled,
+};
 use std::cmp::Ordering;
 
 fn big(a: &[Value], n: usize) -> std::result::Result<&BigInt, String> {
@@ -399,12 +402,20 @@ fn big_binomial(n: i64, k: i64) -> std::result::Result<BigInt, String> {
     Ok(result)
 }
 
-fn rat(a: &[Value], n: usize) -> std::result::Result<&Rational,String> {
-    match a.get(n) { Some(Value::Rational(v)) => Ok(v), _=>Err("expected rational".into()) }
+fn rat(a: &[Value], n: usize) -> std::result::Result<&Rational, String> {
+    match a.get(n) {
+        Some(Value::Rational(v)) => Ok(v),
+        _ => Err("expected rational".into()),
+    }
 }
-fn rat_value(value: Rational)->Outcome { Ok(Value::Rational(value.into())) }
-fn cx(a: &[Value],n:usize)->std::result::Result<Complex,String>{
-    match a.get(n) { Some(Value::Complex(v))=>Ok(*v), _=>Err("expected complex".into()) }
+fn rat_value(value: Rational) -> Outcome {
+    Ok(Value::Rational(value.into()))
+}
+fn cx(a: &[Value], n: usize) -> std::result::Result<Complex, String> {
+    match a.get(n) {
+        Some(Value::Complex(v)) => Ok(*v),
+        _ => Err("expected complex".into()),
+    }
 }
 
 pub static BUILTINS: &[Builtin] = &[
@@ -2835,572 +2846,619 @@ pub static BUILTINS: &[Builtin] = &[
             )
         },
     },
-
     Builtin {
         name: "rational.new",
         params: &[Type::BigInt, Type::BigInt],
         result: Type::Rational,
         description: "Reduce exact bigint numerator and denominator.",
-        run: |a| { rat_value(Rational::new(big(a,0)?.clone(),big(a,1)?.clone())?) },
+        run: |a| rat_value(Rational::new(big(a, 0)?.clone(), big(a, 1)?.clone())?),
     },
     Builtin {
         name: "rational.from_int",
         params: &[Type::Int, Type::Int],
         result: Type::Rational,
         description: "Construct and reduce a fraction of checked integers.",
-        run: |a| { rat_value(Rational::new(BigInt::from_i64(integer(a,0)?),BigInt::from_i64(integer(a,1)?))?) },
+        run: |a| {
+            rat_value(Rational::new(
+                BigInt::from_i64(integer(a, 0)?),
+                BigInt::from_i64(integer(a, 1)?),
+            )?)
+        },
     },
     Builtin {
         name: "rational.from_bigint",
         params: &[Type::BigInt],
         result: Type::Rational,
         description: "Convert bigint to an exact fraction with denominator one.",
-        run: |a| { rat_value(Rational::from_bigint(big(a,0)?.clone())) },
+        run: |a| rat_value(Rational::from_bigint(big(a, 0)?.clone())),
     },
     Builtin {
         name: "rational.from_decimal",
         params: &[Type::Decimal],
         result: Type::Rational,
         description: "Convert a bounded decimal exactly.",
-        run: |a| { rat_value(Rational::from_decimal(decimal(a,0)?)?) },
+        run: |a| rat_value(Rational::from_decimal(decimal(a, 0)?)?),
     },
     Builtin {
         name: "rational.parse",
         params: &[Type::String],
         result: Type::Rational,
         description: "Parse an integer or numerator/denominator.",
-        run: |a| { rat_value(Rational::parse(text(a,0)?)?) },
+        run: |a| rat_value(Rational::parse(text(a, 0)?)?),
     },
     Builtin {
         name: "rational.numerator",
         params: &[Type::Rational],
         result: Type::BigInt,
         description: "Return canonical numerator.",
-        run: |a| { big_value(rat(a,0)?.numerator().clone()) },
+        run: |a| big_value(rat(a, 0)?.numerator().clone()),
     },
     Builtin {
         name: "rational.denominator",
         params: &[Type::Rational],
         result: Type::BigInt,
         description: "Return canonical denominator.",
-        run: |a| { big_value(rat(a,0)?.denominator().clone()) },
+        run: |a| big_value(rat(a, 0)?.denominator().clone()),
     },
     Builtin {
         name: "rational.to_string",
         params: &[Type::Rational],
         result: Type::String,
         description: "Canonical numerator/denominator text.",
-        run: |a| { string(rat(a,0)?.to_string()) },
+        run: |a| string(rat(a, 0)?.to_string()),
     },
     Builtin {
         name: "rational.abs",
         params: &[Type::Rational],
         result: Type::Rational,
         description: "Exact abs.",
-        run: |a| { rat_value(rat(a,0)?.abs()) },
+        run: |a| rat_value(rat(a, 0)?.abs()),
     },
     Builtin {
         name: "rational.neg",
         params: &[Type::Rational],
         result: Type::Rational,
         description: "Exact neg.",
-        run: |a| { rat_value(rat(a,0)?.neg()) },
+        run: |a| rat_value(rat(a, 0)?.neg()),
     },
     Builtin {
         name: "rational.add",
         params: &[Type::Rational, Type::Rational],
         result: Type::Rational,
         description: "Exact reduced rational add.",
-        run: |a| { rat_value(rat(a,0)?.add(rat(a,1)?)?) },
+        run: |a| rat_value(rat(a, 0)?.add(rat(a, 1)?)?),
     },
     Builtin {
         name: "rational.sub",
         params: &[Type::Rational, Type::Rational],
         result: Type::Rational,
         description: "Exact reduced rational sub.",
-        run: |a| { rat_value(rat(a,0)?.sub(rat(a,1)?)?) },
+        run: |a| rat_value(rat(a, 0)?.sub(rat(a, 1)?)?),
     },
     Builtin {
         name: "rational.mul",
         params: &[Type::Rational, Type::Rational],
         result: Type::Rational,
         description: "Exact reduced rational mul.",
-        run: |a| { rat_value(rat(a,0)?.mul(rat(a,1)?)?) },
+        run: |a| rat_value(rat(a, 0)?.mul(rat(a, 1)?)?),
     },
     Builtin {
         name: "rational.div",
         params: &[Type::Rational, Type::Rational],
         result: Type::Rational,
         description: "Exact reduced rational div.",
-        run: |a| { rat_value(rat(a,0)?.div(rat(a,1)?)?) },
+        run: |a| rat_value(rat(a, 0)?.div(rat(a, 1)?)?),
     },
     Builtin {
         name: "rational.reciprocal",
         params: &[Type::Rational],
         result: Type::Rational,
         description: "Multiplicative inverse; zero is invalid.",
-        run: |a| { rat_value(rat(a,0)?.reciprocal()?) },
+        run: |a| rat_value(rat(a, 0)?.reciprocal()?),
     },
     Builtin {
         name: "rational.pow",
         params: &[Type::Rational, Type::Int],
         result: Type::Rational,
         description: "Integer power from -4096 to 4096.",
-        run: |a| { rat_value(rat(a,0)?.pow(integer(a,1)?)?) },
+        run: |a| rat_value(rat(a, 0)?.pow(integer(a, 1)?)?),
     },
     Builtin {
         name: "rational.trunc",
         params: &[Type::Rational],
         result: Type::BigInt,
         description: "Exact integer trunc.",
-        run: |a| { big_value(rat(a,0)?.trunc()?) },
+        run: |a| big_value(rat(a, 0)?.trunc()?),
     },
     Builtin {
         name: "rational.floor",
         params: &[Type::Rational],
         result: Type::BigInt,
         description: "Exact integer floor.",
-        run: |a| { big_value(rat(a,0)?.floor()?) },
+        run: |a| big_value(rat(a, 0)?.floor()?),
     },
     Builtin {
         name: "rational.ceil",
         params: &[Type::Rational],
         result: Type::BigInt,
         description: "Exact integer ceil.",
-        run: |a| { big_value(rat(a,0)?.ceil()?) },
+        run: |a| big_value(rat(a, 0)?.ceil()?),
     },
     Builtin {
         name: "rational.to_decimal",
         params: &[Type::Rational, Type::Int],
         result: Type::Decimal,
         description: "Convert with explicit scale and half-even rounding.",
-        run: |a| { decimal_value(rat(a,0)?.to_decimal(index(integer(a,1)?)?)?) },
+        run: |a| decimal_value(rat(a, 0)?.to_decimal(index(integer(a, 1)?)?)?),
     },
     Builtin {
         name: "rational.is_zero",
         params: &[Type::Rational],
         result: Type::Bool,
         description: "Test exact zero.",
-        run: |a| { Ok(Value::Bool(rat(a,0)?.is_zero())) },
+        run: |a| Ok(Value::Bool(rat(a, 0)?.is_zero())),
     },
     Builtin {
         name: "rational.is_integer",
         params: &[Type::Rational],
         result: Type::Bool,
         description: "Test denominator one.",
-        run: |a| { Ok(Value::Bool(rat(a,0)?.is_integer())) },
+        run: |a| Ok(Value::Bool(rat(a, 0)?.is_integer())),
     },
     Builtin {
         name: "rational.cmp",
         params: &[Type::Rational, Type::Rational],
         result: Type::Int,
         description: "Exact ordered comparison without cross-product overflow.",
-        run: |a| { Ok(Value::Int(ordering_int(rat(a,0)?.compare(rat(a,1)?)?))) },
+        run: |a| Ok(Value::Int(ordering_int(rat(a, 0)?.compare(rat(a, 1)?)?))),
     },
     Builtin {
         name: "rational.min",
         params: &[Type::Rational, Type::Rational],
         result: Type::Rational,
         description: "Smaller exact fraction.",
-        run: |a| { let x=rat(a,0)?;let y=rat(a,1)?;rat_value(if x.compare(y)?==Ordering::Greater{y.clone()}else{x.clone()}) },
+        run: |a| {
+            let x = rat(a, 0)?;
+            let y = rat(a, 1)?;
+            rat_value(if x.compare(y)? == Ordering::Greater {
+                y.clone()
+            } else {
+                x.clone()
+            })
+        },
     },
     Builtin {
         name: "rational.max",
         params: &[Type::Rational, Type::Rational],
         result: Type::Rational,
         description: "Larger exact fraction.",
-        run: |a| { let x=rat(a,0)?;let y=rat(a,1)?;rat_value(if x.compare(y)?==Ordering::Less{y.clone()}else{x.clone()}) },
+        run: |a| {
+            let x = rat(a, 0)?;
+            let y = rat(a, 1)?;
+            rat_value(if x.compare(y)? == Ordering::Less {
+                y.clone()
+            } else {
+                x.clone()
+            })
+        },
     },
     Builtin {
         name: "complex.new",
         params: &[Type::Float, Type::Float],
         result: Type::Complex,
         description: "Finite real and imaginary components.",
-        run: |a| { Ok(Value::Complex(Complex::new(float(a,0)?,float(a,1)?)?)) },
+        run: |a| Ok(Value::Complex(Complex::new(float(a, 0)?, float(a, 1)?)?)),
     },
     Builtin {
         name: "complex.from_real",
         params: &[Type::Float],
         result: Type::Complex,
         description: "Promote a finite real value explicitly.",
-        run: |a| { Ok(Value::Complex(Complex::new(float(a,0)?,0.0)?)) },
+        run: |a| Ok(Value::Complex(Complex::new(float(a, 0)?, 0.0)?)),
     },
     Builtin {
         name: "complex.zero",
         params: &[],
         result: Type::Complex,
         description: "Return complex zero.",
-        run: |_| { Ok(Value::Complex(Complex::zero())) },
+        run: |_| Ok(Value::Complex(Complex::zero())),
     },
     Builtin {
         name: "complex.one",
         params: &[],
         result: Type::Complex,
         description: "Return complex one.",
-        run: |_| { Ok(Value::Complex(Complex::one())) },
+        run: |_| Ok(Value::Complex(Complex::one())),
     },
     Builtin {
         name: "complex.i",
         params: &[],
         result: Type::Complex,
         description: "Return complex i.",
-        run: |_| { Ok(Value::Complex(Complex::new(0.0,1.0)?)) },
+        run: |_| Ok(Value::Complex(Complex::new(0.0, 1.0)?)),
     },
     Builtin {
         name: "complex.real",
         params: &[Type::Complex],
         result: Type::Float,
         description: "Return complex real.",
-        run: |a| { finite(cx(a,0)?.real()) },
+        run: |a| finite(cx(a, 0)?.real()),
     },
     Builtin {
         name: "complex.imag",
         params: &[Type::Complex],
         result: Type::Float,
         description: "Return complex imag.",
-        run: |a| { finite(cx(a,0)?.imag()) },
+        run: |a| finite(cx(a, 0)?.imag()),
     },
     Builtin {
         name: "complex.abs",
         params: &[Type::Complex],
         result: Type::Float,
         description: "Return complex abs.",
-        run: |a| { finite(cx(a,0)?.abs()) },
+        run: |a| finite(cx(a, 0)?.abs()),
     },
     Builtin {
         name: "complex.arg",
         params: &[Type::Complex],
         result: Type::Float,
         description: "Principal argument in radians; zero is invalid.",
-        run: |a| { finite(cx(a,0)?.arg()?) },
+        run: |a| finite(cx(a, 0)?.arg()?),
     },
     Builtin {
         name: "complex.is_zero",
         params: &[Type::Complex],
         result: Type::Bool,
         description: "Test both components for zero.",
-        run: |a| { Ok(Value::Bool(cx(a,0)?.is_zero())) },
+        run: |a| Ok(Value::Bool(cx(a, 0)?.is_zero())),
     },
     Builtin {
         name: "complex.conj",
         params: &[Type::Complex],
         result: Type::Complex,
         description: "Complex conj.",
-        run: |a| { Ok(Value::Complex(cx(a,0)?.conjugate())) },
+        run: |a| Ok(Value::Complex(cx(a, 0)?.conjugate())),
     },
     Builtin {
         name: "complex.neg",
         params: &[Type::Complex],
         result: Type::Complex,
         description: "Complex neg.",
-        run: |a| { Ok(Value::Complex(cx(a,0)?.negated())) },
+        run: |a| Ok(Value::Complex(cx(a, 0)?.negated())),
     },
     Builtin {
         name: "complex.add",
         params: &[Type::Complex, Type::Complex],
         result: Type::Complex,
         description: "Finite complex add.",
-        run: |a| { Ok(Value::Complex(cx(a,0)?.plus(cx(a,1)?)?)) },
+        run: |a| Ok(Value::Complex(cx(a, 0)?.plus(cx(a, 1)?)?)),
     },
     Builtin {
         name: "complex.sub",
         params: &[Type::Complex, Type::Complex],
         result: Type::Complex,
         description: "Finite complex sub.",
-        run: |a| { Ok(Value::Complex(cx(a,0)?.minus(cx(a,1)?)?)) },
+        run: |a| Ok(Value::Complex(cx(a, 0)?.minus(cx(a, 1)?)?)),
     },
     Builtin {
         name: "complex.mul",
         params: &[Type::Complex, Type::Complex],
         result: Type::Complex,
         description: "Finite complex mul.",
-        run: |a| { Ok(Value::Complex(cx(a,0)?.times(cx(a,1)?)?)) },
+        run: |a| Ok(Value::Complex(cx(a, 0)?.times(cx(a, 1)?)?)),
     },
     Builtin {
         name: "complex.div",
         params: &[Type::Complex, Type::Complex],
         result: Type::Complex,
         description: "Scaled complex division.",
-        run: |a| { Ok(Value::Complex(cx(a,0)?.over(cx(a,1)?)?)) },
+        run: |a| Ok(Value::Complex(cx(a, 0)?.over(cx(a, 1)?)?)),
     },
     Builtin {
         name: "complex.scale",
         params: &[Type::Complex, Type::Float],
         result: Type::Complex,
         description: "Multiply by a finite scalar.",
-        run: |a| { Ok(Value::Complex(cx(a,0)?.scale(float(a,1)?)?)) },
+        run: |a| Ok(Value::Complex(cx(a, 0)?.scale(float(a, 1)?)?)),
     },
     Builtin {
         name: "complex.reciprocal",
         params: &[Type::Complex],
         result: Type::Complex,
         description: "Multiplicative inverse.",
-        run: |a| { Ok(Value::Complex(cx(a,0)?.reciprocal()?)) },
+        run: |a| Ok(Value::Complex(cx(a, 0)?.reciprocal()?)),
     },
     Builtin {
         name: "complex.polar",
         params: &[Type::Float, Type::Float],
         result: Type::Complex,
         description: "Convert nonnegative radius and radians.",
-        run: |a| { Ok(Value::Complex(Complex::polar(float(a,0)?,float(a,1)?)?)) },
+        run: |a| Ok(Value::Complex(Complex::polar(float(a, 0)?, float(a, 1)?)?)),
     },
     Builtin {
         name: "complex.exp",
         params: &[Type::Complex],
         result: Type::Complex,
         description: "Principal or analytic complex exp.",
-        run: |a| { Ok(Value::Complex(cx(a,0)?.exp()?)) },
+        run: |a| Ok(Value::Complex(cx(a, 0)?.exp()?)),
     },
     Builtin {
         name: "complex.log",
         params: &[Type::Complex],
         result: Type::Complex,
         description: "Principal or analytic complex log.",
-        run: |a| { Ok(Value::Complex(cx(a,0)?.log()?)) },
+        run: |a| Ok(Value::Complex(cx(a, 0)?.log()?)),
     },
     Builtin {
         name: "complex.sqrt",
         params: &[Type::Complex],
         result: Type::Complex,
         description: "Principal or analytic complex sqrt.",
-        run: |a| { Ok(Value::Complex(cx(a,0)?.sqrt()?)) },
+        run: |a| Ok(Value::Complex(cx(a, 0)?.sqrt()?)),
     },
     Builtin {
         name: "complex.sin",
         params: &[Type::Complex],
         result: Type::Complex,
         description: "Principal or analytic complex sin.",
-        run: |a| { Ok(Value::Complex(cx(a,0)?.sin()?)) },
+        run: |a| Ok(Value::Complex(cx(a, 0)?.sin()?)),
     },
     Builtin {
         name: "complex.cos",
         params: &[Type::Complex],
         result: Type::Complex,
         description: "Principal or analytic complex cos.",
-        run: |a| { Ok(Value::Complex(cx(a,0)?.cos()?)) },
+        run: |a| Ok(Value::Complex(cx(a, 0)?.cos()?)),
     },
     Builtin {
         name: "complex.tan",
         params: &[Type::Complex],
         result: Type::Complex,
         description: "Principal or analytic complex tan.",
-        run: |a| { Ok(Value::Complex(cx(a,0)?.tan()?)) },
+        run: |a| Ok(Value::Complex(cx(a, 0)?.tan()?)),
     },
     Builtin {
         name: "complex.pow_int",
         params: &[Type::Complex, Type::Int],
         result: Type::Complex,
         description: "Integer power from -4096 to 4096.",
-        run: |a| { Ok(Value::Complex(cx(a,0)?.pow_int(integer(a,1)?)?)) },
+        run: |a| Ok(Value::Complex(cx(a, 0)?.pow_int(integer(a, 1)?)?)),
     },
     Builtin {
         name: "complex.to_vector",
         params: &[Type::Complex],
         result: Type::Floats,
         description: "Return [real, imaginary].",
-        run: |a| { let z=cx(a,0)?;vector(vec![z.real(),z.imag()]) },
+        run: |a| {
+            let z = cx(a, 0)?;
+            vector(vec![z.real(), z.imag()])
+        },
     },
     Builtin {
         name: "poly.normalize",
         params: &[Type::Floats],
         result: Type::Floats,
         description: "Canonical normalize polynomial coefficients.",
-        run: |a| { vector(polynomial::normalize(floats(a,0)?)?) },
+        run: |a| vector(polynomial::normalize(floats(a, 0)?)?),
     },
     Builtin {
         name: "poly.monic",
         params: &[Type::Floats],
         result: Type::Floats,
         description: "Canonical monic polynomial coefficients.",
-        run: |a| { vector(polynomial::monic(floats(a,0)?)?) },
+        run: |a| vector(polynomial::monic(floats(a, 0)?)?),
     },
     Builtin {
         name: "poly.degree",
         params: &[Type::Floats],
         result: Type::Int,
         description: "Degree; zero polynomial has degree -1.",
-        run: |a| { Ok(Value::Int(polynomial::degree(floats(a,0)?)?)) },
+        run: |a| Ok(Value::Int(polynomial::degree(floats(a, 0)?)?)),
     },
     Builtin {
         name: "poly.eval",
         params: &[Type::Floats, Type::Float],
         result: Type::Float,
         description: "Horner evaluation with ascending coefficients.",
-        run: |a| { finite(polynomial::eval(floats(a,0)?,float(a,1)?)?) },
+        run: |a| finite(polynomial::eval(floats(a, 0)?, float(a, 1)?)?),
     },
     Builtin {
         name: "poly.eval_many",
         params: &[Type::Floats, Type::Floats],
         result: Type::Floats,
         description: "Evaluate at bounded sample points.",
-        run: |a| { vector(polynomial::eval_many(floats(a,0)?,floats(a,1)?)?) },
+        run: |a| vector(polynomial::eval_many(floats(a, 0)?, floats(a, 1)?)?),
     },
     Builtin {
         name: "poly.add",
         params: &[Type::Floats, Type::Floats],
         result: Type::Floats,
         description: "Polynomial add with finite coefficients.",
-        run: |a| { vector(polynomial::add(floats(a,0)?,floats(a,1)?)?) },
+        run: |a| vector(polynomial::add(floats(a, 0)?, floats(a, 1)?)?),
     },
     Builtin {
         name: "poly.sub",
         params: &[Type::Floats, Type::Floats],
         result: Type::Floats,
         description: "Polynomial sub with finite coefficients.",
-        run: |a| { vector(polynomial::sub(floats(a,0)?,floats(a,1)?)?) },
+        run: |a| vector(polynomial::sub(floats(a, 0)?, floats(a, 1)?)?),
     },
     Builtin {
         name: "poly.mul",
         params: &[Type::Floats, Type::Floats],
         result: Type::Floats,
         description: "Polynomial mul with finite coefficients.",
-        run: |a| { vector(polynomial::mul(floats(a,0)?,floats(a,1)?)?) },
+        run: |a| vector(polynomial::mul(floats(a, 0)?, floats(a, 1)?)?),
     },
     Builtin {
         name: "poly.scale",
         params: &[Type::Floats, Type::Float],
         result: Type::Floats,
         description: "Scale all coefficients.",
-        run: |a| { vector(polynomial::scale(floats(a,0)?,float(a,1)?)?) },
+        run: |a| vector(polynomial::scale(floats(a, 0)?, float(a, 1)?)?),
     },
     Builtin {
         name: "poly.derivative",
         params: &[Type::Floats],
         result: Type::Floats,
         description: "Analytic first derivative coefficients.",
-        run: |a| { vector(polynomial::derivative(floats(a,0)?)?) },
+        run: |a| vector(polynomial::derivative(floats(a, 0)?)?),
     },
     Builtin {
         name: "poly.integral",
         params: &[Type::Floats, Type::Float],
         result: Type::Floats,
         description: "Analytic antiderivative with supplied constant.",
-        run: |a| { vector(polynomial::integral(floats(a,0)?,float(a,1)?)?) },
+        run: |a| vector(polynomial::integral(floats(a, 0)?, float(a, 1)?)?),
     },
     Builtin {
         name: "poly.definite_integral",
         params: &[Type::Floats, Type::Float, Type::Float],
         result: Type::Float,
         description: "Evaluate antiderivative across limits.",
-        run: |a| { finite(polynomial::definite_integral(floats(a,0)?,float(a,1)?,float(a,2)?)?) },
+        run: |a| {
+            finite(polynomial::definite_integral(
+                floats(a, 0)?,
+                float(a, 1)?,
+                float(a, 2)?,
+            )?)
+        },
     },
     Builtin {
         name: "poly.quotient",
         params: &[Type::Floats, Type::Floats],
         result: Type::Floats,
         description: "Polynomial long division quotient.",
-        run: |a| { vector(polynomial::div_rem(floats(a,0)?,floats(a,1)?)?.0) },
+        run: |a| vector(polynomial::div_rem(floats(a, 0)?, floats(a, 1)?)?.0),
     },
     Builtin {
         name: "poly.remainder",
         params: &[Type::Floats, Type::Floats],
         result: Type::Floats,
         description: "Polynomial long division remainder.",
-        run: |a| { vector(polynomial::div_rem(floats(a,0)?,floats(a,1)?)?.1) },
+        run: |a| vector(polynomial::div_rem(floats(a, 0)?, floats(a, 1)?)?.1),
     },
     Builtin {
         name: "poly.compose",
         params: &[Type::Floats, Type::Floats],
         result: Type::Floats,
         description: "Compose p(q(x)).",
-        run: |a| { vector(polynomial::compose(floats(a,0)?,floats(a,1)?)?) },
+        run: |a| vector(polynomial::compose(floats(a, 0)?, floats(a, 1)?)?),
     },
     Builtin {
         name: "poly.shift",
         params: &[Type::Floats, Type::Float],
         result: Type::Floats,
         description: "Substitute x + shift.",
-        run: |a| { vector(polynomial::compose(floats(a,0)?,&[float(a,1)?,1.0])?) },
+        run: |a| vector(polynomial::compose(floats(a, 0)?, &[float(a, 1)?, 1.0])?),
     },
     Builtin {
         name: "poly.pow",
         params: &[Type::Floats, Type::Int],
         result: Type::Floats,
         description: "Nonnegative polynomial power up to 255.",
-        run: |a| { vector(polynomial::power(floats(a,0)?,u32::try_from(integer(a,1)?).map_err(|_|"invalid exponent")?)?) },
+        run: |a| {
+            vector(polynomial::power(
+                floats(a, 0)?,
+                u32::try_from(integer(a, 1)?).map_err(|_| "invalid exponent")?,
+            )?)
+        },
     },
     Builtin {
         name: "poly.from_roots",
         params: &[Type::Floats],
         result: Type::Floats,
         description: "Construct a monic polynomial from real roots.",
-        run: |a| { vector(polynomial::from_roots(floats(a,0)?)?) },
+        run: |a| vector(polynomial::from_roots(floats(a, 0)?)?),
     },
     Builtin {
         name: "poly.real_roots",
         params: &[Type::Floats],
         result: Type::Floats,
         description: "Distinct real roots of degree at most two.",
-        run: |a| { vector(polynomial::real_roots(floats(a,0)?)?) },
+        run: |a| vector(polynomial::real_roots(floats(a, 0)?)?),
     },
     Builtin {
         name: "poly.interpolate",
         params: &[Type::Floats, Type::Floats],
         result: Type::Floats,
         description: "Newton interpolation through up to 64 distinct nodes.",
-        run: |a| { vector(polynomial::interpolate(floats(a,0)?,floats(a,1)?)?) },
+        run: |a| vector(polynomial::interpolate(floats(a, 0)?, floats(a, 1)?)?),
     },
     Builtin {
         name: "poly.bisect",
         params: &[Type::Floats, Type::Float, Type::Float, Type::Float],
         result: Type::Float,
         description: "Find a bracketed polynomial root at explicit x tolerance.",
-        run: |a| { finite(polynomial::bisect(floats(a,0)?,float(a,1)?,float(a,2)?,float(a,3)?)?) },
+        run: |a| {
+            finite(polynomial::bisect(
+                floats(a, 0)?,
+                float(a, 1)?,
+                float(a, 2)?,
+                float(a, 3)?,
+            )?)
+        },
     },
     Builtin {
         name: "numeric.trapezoid",
         params: &[Type::Floats, Type::Floats],
         result: Type::Float,
         description: "Composite trapezoid on an increasing explicit grid.",
-        run: |a| { finite(sampled::trapezoid(floats(a,0)?,floats(a,1)?)?) },
+        run: |a| finite(sampled::trapezoid(floats(a, 0)?, floats(a, 1)?)?),
     },
     Builtin {
         name: "numeric.cumulative_trapezoid",
         params: &[Type::Floats, Type::Floats],
         result: Type::Floats,
         description: "Prefix trapezoid integrals including initial zero.",
-        run: |a| { vector(sampled::cumulative_trapezoid(floats(a,0)?,floats(a,1)?)?) },
+        run: |a| vector(sampled::cumulative_trapezoid(floats(a, 0)?, floats(a, 1)?)?),
     },
     Builtin {
         name: "numeric.simpson",
         params: &[Type::Floats, Type::Float],
         result: Type::Float,
         description: "Composite Simpson on an odd uniform sample grid.",
-        run: |a| { finite(sampled::simpson(floats(a,0)?,float(a,1)?)?) },
+        run: |a| finite(sampled::simpson(floats(a, 0)?, float(a, 1)?)?),
     },
     Builtin {
         name: "numeric.gradient",
         params: &[Type::Floats, Type::Floats],
         result: Type::Floats,
         description: "Uneven-grid gradient with one-sided endpoints.",
-        run: |a| { vector(sampled::gradient(floats(a,0)?,floats(a,1)?)?) },
+        run: |a| vector(sampled::gradient(floats(a, 0)?, floats(a, 1)?)?),
     },
     Builtin {
         name: "numeric.linear",
         params: &[Type::Floats, Type::Floats, Type::Float],
         result: Type::Float,
         description: "Piecewise linear interpolation without extrapolation.",
-        run: |a| { finite(sampled::linear(floats(a,0)?,floats(a,1)?,float(a,2)?)?) },
+        run: |a| finite(sampled::linear(floats(a, 0)?, floats(a, 1)?, float(a, 2)?)?),
     },
     Builtin {
         name: "numeric.resample",
         params: &[Type::Floats, Type::Floats, Type::Floats],
         result: Type::Floats,
         description: "Piecewise linear interpolation at bounded query points.",
-        run: |a| { vector(sampled::resample(floats(a,0)?,floats(a,1)?,floats(a,2)?)?) },
+        run: |a| {
+            vector(sampled::resample(
+                floats(a, 0)?,
+                floats(a, 1)?,
+                floats(a, 2)?,
+            )?)
+        },
     },
     Builtin {
         name: "numeric.central_difference",
         params: &[Type::Floats, Type::Float],
         result: Type::Floats,
         description: "Interior central first derivative at uniform step.",
-        run: |a| { vector(sampled::central_difference(floats(a,0)?,float(a,1)?)?) },
+        run: |a| vector(sampled::central_difference(floats(a, 0)?, float(a, 1)?)?),
     },
     Builtin {
         name: "numeric.second_difference",
         params: &[Type::Floats, Type::Float],
         result: Type::Floats,
         description: "Interior central second derivative at uniform step.",
-        run: |a| { vector(sampled::second_difference(floats(a,0)?,float(a,1)?)?) },
+        run: |a| vector(sampled::second_difference(floats(a, 0)?, float(a, 1)?)?),
     },
 ];

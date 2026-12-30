@@ -37,7 +37,13 @@ impl Type {
     pub fn supports_negation(self) -> bool {
         matches!(
             self,
-            Self::Int | Self::Float | Self::BigInt | Self::Decimal | Self::Matrix | Self::Rational | Self::Complex
+            Self::Int
+                | Self::Float
+                | Self::BigInt
+                | Self::Decimal
+                | Self::Matrix
+                | Self::Rational
+                | Self::Complex
         )
     }
 }
@@ -111,7 +117,13 @@ impl Op {
             Self::Add | Self::Sub | Self::Mul
                 if matches!(
                     input,
-                    Type::Int | Type::Float | Type::BigInt | Type::Decimal | Type::Matrix | Type::Rational | Type::Complex
+                    Type::Int
+                        | Type::Float
+                        | Type::BigInt
+                        | Type::Decimal
+                        | Type::Matrix
+                        | Type::Rational
+                        | Type::Complex
                 ) =>
             {
                 Some(input)

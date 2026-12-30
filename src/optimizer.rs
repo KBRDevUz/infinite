@@ -19,7 +19,10 @@ pub struct OptimizationStats {
 }
 
 fn primitive(value: &Value) -> bool {
-    matches!(value, Value::Int(_) | Value::Float(_) | Value::Bool(_) | Value::Unit)
+    matches!(
+        value,
+        Value::Int(_) | Value::Float(_) | Value::Bool(_) | Value::Unit
+    )
 }
 
 fn push_value(inst: &Instruction) -> Option<Value> {
@@ -33,13 +36,18 @@ fn reachable(code: &[Instruction]) -> Vec<bool> {
     let mut seen = vec![false; code.len()];
     let mut work = vec![0];
     while let Some(pc) = work.pop() {
-        if seen[pc] { continue; }
+        if seen[pc] {
+            continue;
+        }
         seen[pc] = true;
         match code[pc].kind {
             Kind::Jump(target) => work.push(target),
-            Kind::BranchFalse(target) => { work.push(target); work.push(pc+1); }
+            Kind::BranchFalse(target) => {
+                work.push(target);
+                work.push(pc + 1);
+            }
             Kind::Return(_) | Kind::Unreachable => {}
-            _ => work.push(pc+1),
+            _ => work.push(pc + 1),
         }
     }
     seen
@@ -58,7 +66,7 @@ fn trim_unreachable(code: &mut Vec<Instruction>, stats: &mut OptimizationStats) 
     let seen = reachable(code);
     let mut map = vec![0; code.len()];
     let mut next = Vec::new();
-    for (pc,inst) in code.drain(..).enumerate() {
+    for (pc, inst) in code.drain(..).enumerate() {
         if seen[pc] {
             map[pc] = next.len();
             next.push(inst);
@@ -77,10 +85,12 @@ fn fold_blocks(code: &mut Vec<Instruction>, stats: &mut OptimizationStats) {
         match inst.kind {
             Kind::Jump(target) | Kind::BranchFalse(target) => {
                 leader[target] = true;
-                if pc+1 < code.len() { leader[pc+1] = true; }
+                if pc + 1 < code.len() {
+                    leader[pc + 1] = true;
+                }
             }
-            Kind::Return(_) | Kind::Unreachable => {
-                if pc+1 < code.len() { leader[pc+1] = true; }
+            Kind::Return(_) | Kind::Unreachable if pc + 1 < code.len() => {
+                leader[pc + 1] = true;
             }
             _ => {}
         }
@@ -93,84 +103,95 @@ fn fold_blocks(code: &mut Vec<Instruction>, stats: &mut OptimizationStats) {
             map[pc] = next.len();
             floor = next.len();
         }
-        let available = next.len()-floor;
-        let last = if available>0 { next.last().and_then(push_value) } else { None };
-        let folded = match (&inst.kind,last.as_ref()) {
-            (Kind::Neg(_),Some(v)) => negate(inst.span,v.clone()).ok(),
-            (Kind::Not,Some(Value::Bool(v))) => Some(Value::Bool(!v)),
-            (Kind::Binary(op,_,_),Some(right)) if available>=2 => {
-                push_value(&next[next.len()-2]).and_then(|left| binary(inst.span,*op,left,right.clone()).ok())
+        let available = next.len() - floor;
+        let last = if available > 0 {
+            next.last().and_then(push_value)
+        } else {
+            None
+        };
+        let folded = match (&inst.kind, last.as_ref()) {
+            (Kind::Neg(_), Some(v)) => negate(inst.span, v.clone()).ok(),
+            (Kind::Not, Some(Value::Bool(v))) => Some(Value::Bool(!v)),
+            (Kind::Binary(op, _, _), Some(right)) if available >= 2 => {
+                push_value(&next[next.len() - 2])
+                    .and_then(|left| binary(inst.span, *op, left, right.clone()).ok())
             }
             _ => None,
         };
         if let Some(value) = folded {
-            let consumed = if matches!(inst.kind,Kind::Binary(..)) {2} else {1};
-            next.truncate(next.len()-consumed);
-            inst.kind=Kind::Push(value);
-            stats.constants_folded+=1;
+            let consumed = if matches!(inst.kind, Kind::Binary(..)) {
+                2
+            } else {
+                1
+            };
+            next.truncate(next.len() - consumed);
+            inst.kind = Kind::Push(value);
+            stats.constants_folded += 1;
         } else {
-            match (&inst.kind,last) {
-                (Kind::BranchFalse(target),Some(Value::Bool(condition))) => {
+            match (&inst.kind, last) {
+                (Kind::BranchFalse(target), Some(Value::Bool(condition))) => {
                     next.pop();
-                    inst.kind=Kind::Jump(if condition {pc+1} else {*target});
-                    stats.branches_simplified+=1;
+                    inst.kind = Kind::Jump(if condition { pc + 1 } else { *target });
+                    stats.branches_simplified += 1;
                 }
-                (Kind::Drop(_),Some(_)) => {
+                (Kind::Drop(_), Some(_)) => {
                     next.pop();
-                    stats.unused_literals_removed+=1;
+                    stats.unused_literals_removed += 1;
                     continue;
                 }
-                _=>{}
+                _ => {}
             }
         }
         next.push(inst);
     }
-    rewrite_targets(&mut next,&map);
-    *code=next;
+    rewrite_targets(&mut next, &map);
+    *code = next;
 }
 
 fn remove_fallthrough_jumps(code: &mut Vec<Instruction>, stats: &mut OptimizationStats) {
-    let mut map=vec![0;code.len()];
-    let mut next=Vec::new();
-    for (pc,inst) in code.drain(..).enumerate() {
+    let mut map = vec![0; code.len()];
+    let mut next = Vec::new();
+    for (pc, inst) in code.drain(..).enumerate() {
         // A removed jump redirects any incoming edge to its immediate successor.
-        map[pc]=next.len();
+        map[pc] = next.len();
         if matches!(inst.kind,Kind::Jump(target) if target==pc+1) {
-            stats.fallthrough_jumps_removed+=1;
-        }else{
+            stats.fallthrough_jumps_removed += 1;
+        } else {
             next.push(inst);
         }
     }
-    rewrite_targets(&mut next,&map);
-    *code=next;
+    rewrite_targets(&mut next, &map);
+    *code = next;
 }
 
 /// Validate before and after each pass. Successful primitive literal operations
 /// can be folded, but trapping operations retain their original instructions
 /// and spans. Step-budget timing may differ between optimized and raw IR.
-pub fn optimize(module:&Module)->Result<(Module,OptimizationStats)> {
+pub fn optimize(module: &Module) -> Result<(Module, OptimizationStats)> {
     module.verify()?;
-    let mut result=module.clone();
-    let mut stats=OptimizationStats {
-        instructions_before:result.functions.iter().map(|f|f.code.len()).sum(),
+    let mut result = module.clone();
+    let mut stats = OptimizationStats {
+        instructions_before: result.functions.iter().map(|f| f.code.len()).sum(),
         ..OptimizationStats::default()
     };
     for function in &mut result.functions {
-        trim_unreachable(&mut function.code,&mut stats);
+        trim_unreachable(&mut function.code, &mut stats);
     }
     result.verify()?;
     // Every transforming pass strictly reduces instruction count.
     for _ in 0..16 {
-        let before:usize=result.functions.iter().map(|f|f.code.len()).sum();
+        let before: usize = result.functions.iter().map(|f| f.code.len()).sum();
         for function in &mut result.functions {
-            fold_blocks(&mut function.code,&mut stats);
-            trim_unreachable(&mut function.code,&mut stats);
-            remove_fallthrough_jumps(&mut function.code,&mut stats);
+            fold_blocks(&mut function.code, &mut stats);
+            trim_unreachable(&mut function.code, &mut stats);
+            remove_fallthrough_jumps(&mut function.code, &mut stats);
         }
         result.verify()?;
-        let after:usize=result.functions.iter().map(|f|f.code.len()).sum();
-        if after==before {break;}
+        let after: usize = result.functions.iter().map(|f| f.code.len()).sum();
+        if after == before {
+            break;
+        }
     }
-    stats.instructions_after=result.functions.iter().map(|f|f.code.len()).sum();
-    Ok((result,stats))
+    stats.instructions_after = result.functions.iter().map(|f| f.code.len()).sum();
+    Ok((result, stats))
 }
