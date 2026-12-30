@@ -129,7 +129,11 @@ impl Diagnostic {
 
 impl Diagnostic {
     pub fn domain(span: Span, message: impl Into<String>) -> Self {
-        Self { span, message: message.into(), recoverable: true }
+        Self {
+            span,
+            message: message.into(),
+            recoverable: true,
+        }
     }
 }
 
@@ -266,7 +270,10 @@ pub struct RecordDef {
 
 impl RecordDef {
     pub fn field(&self, name: &str) -> Option<(usize, Type)> {
-        self.fields.iter().enumerate().find_map(|(i, (field, ty))| (field == name).then_some((i, *ty)))
+        self.fields
+            .iter()
+            .enumerate()
+            .find_map(|(i, (field, ty))| (field == name).then_some((i, *ty)))
     }
     pub fn types(&self) -> Vec<Type> {
         self.fields.iter().map(|(_, ty)| *ty).collect()

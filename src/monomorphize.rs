@@ -99,7 +99,10 @@ pub fn expand(program: &Program) -> Result<Program> {
             return Err(Diagnostic::new(span, "expanded function limit exceeded"));
         }
     }
-    Ok(Program {functions: result, records: program.records.clone()})
+    Ok(Program {
+        functions: result,
+        records: program.records.clone(),
+    })
 }
 impl Expansion<'_> {
     fn spend(&mut self, types: &[Type], span: Span) -> Result<()> {
@@ -176,7 +179,8 @@ impl Expansion<'_> {
                     self.expr(x, types)?;
                 }
                 StmtKind::Assign(_, x)
-                | StmtKind::Print(x) | StmtKind::Throw(x)
+                | StmtKind::Print(x)
+                | StmtKind::Throw(x)
                 | StmtKind::Expr(x)
                 | StmtKind::Return(Some(x)) => self.expr(x, types)?,
                 StmtKind::Return(None) => {}
@@ -237,7 +241,9 @@ impl Expansion<'_> {
                     self.expr(x, types)?;
                 }
             }
-            ExprKind::Array(_, _, values) | ExprKind::List(values) | ExprKind::RecordNew(_, values) => {
+            ExprKind::Array(_, _, values)
+            | ExprKind::List(values)
+            | ExprKind::RecordNew(_, values) => {
                 for x in values {
                     self.expr(x, types)?;
                 }
@@ -248,7 +254,10 @@ impl Expansion<'_> {
                 self.expr(b, types)?;
                 self.expr(c, types)?;
             }
-            ExprKind::Binary(a, _, b) | ExprKind::Index(a, b) | ExprKind::Recover(a, _, b) | ExprKind::MemberSet(a, _, b) => {
+            ExprKind::Binary(a, _, b)
+            | ExprKind::Index(a, b)
+            | ExprKind::Recover(a, _, b)
+            | ExprKind::MemberSet(a, _, b) => {
                 self.expr(a, types)?;
                 self.expr(b, types)?;
             }

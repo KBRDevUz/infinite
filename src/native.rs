@@ -114,7 +114,11 @@ fn leaders(code: &[crate::ir::Instruction]) -> Vec<bool> {
                     leader[pc + 1] = true;
                 }
             }
-            Kind::Return(_) | Kind::Unreachable | Kind::Throw | Kind::EndCatch if pc + 1 < code.len() => leader[pc + 1] = true,
+            Kind::Return(_) | Kind::Unreachable | Kind::Throw | Kind::EndCatch
+                if pc + 1 < code.len() =>
+            {
+                leader[pc + 1] = true
+            }
             _ => {}
         }
     }

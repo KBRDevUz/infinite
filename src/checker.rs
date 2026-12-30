@@ -246,22 +246,48 @@ impl Checker<'_> {
             ExprKind::String(_) => Type::String,
             ExprKind::Name(name) => self.available(name, span)?.ty,
             ExprKind::Move(name) => {
-                if self.protected { return Err(Diagnostic::new(span, "move is not allowed inside a protected expression")); }
+                if self.protected {
+                    return Err(Diagnostic::new(
+                        span,
+                        "move is not allowed inside a protected expression",
+                    ));
+                }
                 let binding = self.available(name, span)?;
                 self.slot_mut(name).available = false;
                 binding.ty
             }
             ExprKind::RecordNew(id, args) => {
-                let record = self.records.get(*id as usize).ok_or_else(|| Diagnostic::new(span,"unknown record"))?;
+                let record = self
+                    .records
+                    .get(*id as usize)
+                    .ok_or_else(|| Diagnostic::new(span, "unknown record"))?;
                 let params = record.types();
-                if args.len() != params.len() { return Err(Diagnostic::new(span,"record constructor argument count mismatch")); }
-                for (arg, ty) in args.iter().zip(params) { require(arg.span, self.expr(arg)?, ty)?; }
+                if args.len() != params.len() {
+                    return Err(Diagnostic::new(
+                        span,
+                        "record constructor argument count mismatch",
+                    ));
+                }
+                for (arg, ty) in args.iter().zip(params) {
+                    require(arg.span, self.expr(arg)?, ty)?;
+                }
                 Type::Record(*id)
             }
             ExprKind::Member(base, field) | ExprKind::MemberSet(base, field, _) => {
-                let Type::Record(id) = self.expr(base)? else { return Err(Diagnostic::new(span,"member access requires a record")); };
-                let (_, ty) = self.records.get(id as usize).and_then(|r| r.field(field)).ok_or_else(|| Diagnostic::new(span,format!("unknown field '{field}'")))?;
-                if let ExprKind::MemberSet(_, _, value) = &expr.kind { require(value.span, self.expr(value)?, ty)?; Type::Record(id) } else { ty }
+                let Type::Record(id) = self.expr(base)? else {
+                    return Err(Diagnostic::new(span, "member access requires a record"));
+                };
+                let (_, ty) = self
+                    .records
+                    .get(id as usize)
+                    .and_then(|r| r.field(field))
+                    .ok_or_else(|| Diagnostic::new(span, format!("unknown field '{field}'")))?;
+                if let ExprKind::MemberSet(_, _, value) = &expr.kind {
+                    require(value.span, self.expr(value)?, ty)?;
+                    Type::Record(id)
+                } else {
+                    ty
+                }
             }
             ExprKind::Recover(body, binding, fallback) => {
                 let outer = self.protected;
@@ -270,10 +296,19 @@ impl Checker<'_> {
                 self.protected = outer;
                 let success = self.scopes.clone();
                 if let Some(name) = binding {
-                    self.scopes.push(HashMap::from([(name.clone(), Binding { ty: Type::String, mutable: false, available: true })]));
+                    self.scopes.push(HashMap::from([(
+                        name.clone(),
+                        Binding {
+                            ty: Type::String,
+                            mutable: false,
+                            available: true,
+                        },
+                    )]));
                 }
                 let alternative = self.expr(fallback)?;
-                if binding.is_some() { self.scopes.pop(); }
+                if binding.is_some() {
+                    self.scopes.pop();
+                }
                 require(fallback.span, alternative, result)?;
                 self.merge(&success);
                 result

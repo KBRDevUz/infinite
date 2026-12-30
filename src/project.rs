@@ -259,13 +259,18 @@ fn shift_expr(
                 *name = format!("{prefix}{name}");
             }
         }
-        ExprKind::Neg(x) | ExprKind::Not(x) | ExprKind::Member(x, _) => shift_expr(x, offset, prefix, aliases)?,
+        ExprKind::Neg(x) | ExprKind::Not(x) | ExprKind::Member(x, _) => {
+            shift_expr(x, offset, prefix, aliases)?
+        }
         ExprKind::IndexSet(a, b, c) => {
             shift_expr(a, offset, prefix, aliases)?;
             shift_expr(b, offset, prefix, aliases)?;
             shift_expr(c, offset, prefix, aliases)?;
         }
-        ExprKind::Binary(a, _, b) | ExprKind::Index(a, b) | ExprKind::Recover(a, _, b) | ExprKind::MemberSet(a, _, b) => {
+        ExprKind::Binary(a, _, b)
+        | ExprKind::Index(a, b)
+        | ExprKind::Recover(a, _, b)
+        | ExprKind::MemberSet(a, _, b) => {
             shift_expr(a, offset, prefix, aliases)?;
             shift_expr(b, offset, prefix, aliases)?;
         }
@@ -289,7 +294,8 @@ fn shift_block(
         match &mut stmt.kind {
             StmtKind::Let(_, _, _, x)
             | StmtKind::Assign(_, x)
-            | StmtKind::Print(x) | StmtKind::Throw(x)
+            | StmtKind::Print(x)
+            | StmtKind::Throw(x)
             | StmtKind::Expr(x) => shift_expr(x, offset, prefix, aliases)?,
             StmtKind::Return(Some(x)) => shift_expr(x, offset, prefix, aliases)?,
             StmtKind::Return(None) => {}
@@ -327,8 +333,8 @@ impl Graph {
         if self.bytes > MAX_TOTAL {
             return Err("project source limit exceeded".into());
         }
-        let mut parsed =
-            parser::parse_with_record_base(&source, self.program.records.len() as u32).map_err(|e| format!("{}:{e}", entry.display()))?;
+        let mut parsed = parser::parse_with_record_base(&source, self.program.records.len() as u32)
+            .map_err(|e| format!("{}:{e}", entry.display()))?;
         if parsed.functions.is_empty() {
             return Err(format!("empty package source: {}", entry.display()));
         }
@@ -354,7 +360,9 @@ impl Graph {
             shift_block(body, offset, prefix, &manifest.dependencies)
                 .map_err(|e| format!("{}: {e}", entry.display()))?;
         }
-        for record in &mut parsed.records { record.name = format!("{prefix}{}", record.name); }
+        for record in &mut parsed.records {
+            record.name = format!("{prefix}{}", record.name);
+        }
         self.program.records.extend(parsed.records);
         self.program.functions.extend(parsed.functions);
         if self.program.functions.len() > 512 || self.program.records.len() > 128 {

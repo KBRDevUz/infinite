@@ -42,39 +42,93 @@ impl Files {
     }
 
     fn new_child(&self, relative: &Path) -> Result<PathBuf, String> {
-        if !relative.components().all(|c| matches!(c, Component::Normal(_) | Component::CurDir)) {
+        if !relative
+            .components()
+            .all(|c| matches!(c, Component::Normal(_) | Component::CurDir))
+        {
             return Err("only relative paths without parent traversal are allowed".into());
         }
-        let name=relative.file_name().and_then(|n|n.to_str()).ok_or("missing new child name")?;
-        let stem=name.split('.').next().unwrap_or("").to_ascii_uppercase();
-        if name.is_empty() || name.len()>128 || name.ends_with('.') || !name.bytes().all(|b|b.is_ascii_alphanumeric() || matches!(b,b'.'|b'_'|b'-')) || matches!(stem.as_str(),"CON"|"PRN"|"AUX"|"NUL"|"COM1"|"COM2"|"COM3"|"COM4"|"COM5"|"COM6"|"COM7"|"COM8"|"COM9"|"LPT1"|"LPT2"|"LPT3"|"LPT4"|"LPT5"|"LPT6"|"LPT7"|"LPT8"|"LPT9") {
+        let name = relative
+            .file_name()
+            .and_then(|n| n.to_str())
+            .ok_or("missing new child name")?;
+        let stem = name.split('.').next().unwrap_or("").to_ascii_uppercase();
+        if name.is_empty()
+            || name.len() > 128
+            || name.ends_with('.')
+            || !name
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'-'))
+            || matches!(
+                stem.as_str(),
+                "CON"
+                    | "PRN"
+                    | "AUX"
+                    | "NUL"
+                    | "COM1"
+                    | "COM2"
+                    | "COM3"
+                    | "COM4"
+                    | "COM5"
+                    | "COM6"
+                    | "COM7"
+                    | "COM8"
+                    | "COM9"
+                    | "LPT1"
+                    | "LPT2"
+                    | "LPT3"
+                    | "LPT4"
+                    | "LPT5"
+                    | "LPT6"
+                    | "LPT7"
+                    | "LPT8"
+                    | "LPT9"
+            )
+        {
             return Err("new file or directory requires a portable name".into());
         }
-        let relative_parent=relative.parent().filter(|p|!p.as_os_str().is_empty()).unwrap_or(Path::new("."));
-        let parent=self.resolve(relative_parent)?;
-        if !parent.is_dir() { return Err("parent must be an existing directory".into()); }
+        let relative_parent = relative
+            .parent()
+            .filter(|p| !p.as_os_str().is_empty())
+            .unwrap_or(Path::new("."));
+        let parent = self.resolve(relative_parent)?;
+        if !parent.is_dir() {
+            return Err("parent must be an existing directory".into());
+        }
         Ok(parent.join(name))
     }
 
     /// Create a new bounded UTF-8 file. Existing files and symbolic links are
     /// never opened for modification. An I/O failure may leave a partial new file.
     pub fn create_text(&self, relative: &Path, text: &str) -> Result<(), String> {
-        if text.len()>MAX_TEXT { return Err("file output limit exceeded".into()); }
-        let path=self.new_child(relative)?;
-        let mut file=OpenOptions::new().write(true).create_new(true).open(path).map_err(|e|e.to_string())?;
-        file.write_all(text.as_bytes()).and_then(|()|file.sync_all()).map_err(|e|e.to_string())
+        if text.len() > MAX_TEXT {
+            return Err("file output limit exceeded".into());
+        }
+        let path = self.new_child(relative)?;
+        let mut file = OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(path)
+            .map_err(|e| e.to_string())?;
+        file.write_all(text.as_bytes())
+            .and_then(|()| file.sync_all())
+            .map_err(|e| e.to_string())
     }
 
     pub fn create_directory(&self, relative: &Path) -> Result<(), String> {
-        fs::create_dir(self.new_child(relative)?).map_err(|e|e.to_string())
+        fs::create_dir(self.new_child(relative)?).map_err(|e| e.to_string())
     }
 
     pub fn read(&self, relative: &Path, mode: &str) -> Result<String, String> {
         let path = self.resolve(relative)?;
         if mode == "stat" {
             let metadata = fs::metadata(path).map_err(|e| e.to_string())?;
-            if metadata.is_file() { return Ok(format!(r#"{{"type":"file","bytes":{}}}"#,metadata.len())); }
-            if metadata.is_dir() { return Ok(r#"{"type":"directory"}"#.into()); }
+            if metadata.is_file() {
+                return Ok(format!(r#"{{"type":"file","bytes":{}}}"#, metadata.len()));
+            }
+            if metadata.is_dir() {
+                return Ok(r#"{"type":"directory"}"#.into());
+            }
             return Err("only regular files or directories are supported".into());
         }
         if mode == "list" {

@@ -192,6 +192,10 @@ fn native_nominal_classes_and_general_recovery() {
     let dir = TestDir::new();
     native::build(source, &dir.exe()).unwrap();
     let result = exec(&dir.exe());
-    assert!(result.status.success(), "{}", String::from_utf8_lossy(&result.stderr));
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
     assert_eq!(String::from_utf8(result.stdout).unwrap(), expected);
 }

@@ -85,21 +85,34 @@ pub fn invoke(
     budget: &mut BuiltinBudget,
     span: Span,
 ) -> crate::ast::Result<Value> {
-    budget.charge(entry.name).map_err(|e| Diagnostic::new(span, e))?;
+    budget
+        .charge(entry.name)
+        .map_err(|e| Diagnostic::new(span, e))?;
     let fallback = if recovering {
-        let fallback = args.pop().ok_or_else(|| Diagnostic::new(span, "missing recovery fallback"))?;
-        if fallback.ty() != entry.result { return Err(Diagnostic::new(span, "invalid recovery fallback type")); }
+        let fallback = args
+            .pop()
+            .ok_or_else(|| Diagnostic::new(span, "missing recovery fallback"))?;
+        if fallback.ty() != entry.result {
+            return Err(Diagnostic::new(span, "invalid recovery fallback type"));
+        }
         Some(fallback)
     } else {
         None
     };
-    if args.len() != entry.params.len() || args.iter().zip(entry.params).any(|(value, ty)| value.ty() != *ty) {
+    if args.len() != entry.params.len()
+        || args
+            .iter()
+            .zip(entry.params)
+            .any(|(value, ty)| value.ty() != *ty)
+    {
         return Err(Diagnostic::new(span, "invalid built-in argument types"));
     }
     match (entry.run)(&args) {
         Ok(value) if value.ty() == entry.result => Ok(value),
         Ok(_) => Err(Diagnostic::new(span, "built-in result type mismatch")),
-        Err(error) => fallback.ok_or_else(|| Diagnostic::domain(span, format!("{}: {error}", entry.name))),
+        Err(error) => {
+            fallback.ok_or_else(|| Diagnostic::domain(span, format!("{}: {error}", entry.name)))
+        }
     }
 }
 

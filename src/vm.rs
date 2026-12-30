@@ -165,12 +165,17 @@ fn invoke_observed(
                     Ok(value) => value,
                     Err(error) => {
                         if error.recoverable {
-                            if let Some(index) = frames.iter().rposition(|frame| !frame.handlers.is_empty()) {
+                            if let Some(index) =
+                                frames.iter().rposition(|frame| !frame.handlers.is_empty())
+                            {
                                 frames.truncate(index + 1);
                                 let frame = &mut frames[index];
-                                let (target, base, binding) = frame.handlers.pop().expect("active catch");
+                                let (target, base, binding) =
+                                    frame.handlers.pop().expect("active catch");
                                 frame.stack.truncate(base);
-                                if binding { frame.stack.push(Value::String(error.message.into())); }
+                                if binding {
+                                    frame.stack.push(Value::String(error.message.into()));
+                                }
                                 frame.pc = target;
                                 continue;
                             }
@@ -260,23 +265,34 @@ fn invoke_observed(
                 let record = &module.records[*id as usize];
                 let types = record.types();
                 let args = frame.take_args(span, &types)?;
-                frame.stack.push(crate::value::RecordValue::create(*id, &record.name, &types, args, span)?);
+                frame.stack.push(crate::value::RecordValue::create(
+                    *id,
+                    &record.name,
+                    &types,
+                    args,
+                    span,
+                )?);
             }
             Kind::RecordGet(id, index) => {
                 let ty = module.records[*id as usize].fields[*index].1;
                 let base = frame.pop(span, Type::Record(*id))?;
-                frame.stack.push(crate::value::RecordValue::get(base, *id, *index, ty, span)?);
+                frame
+                    .stack
+                    .push(crate::value::RecordValue::get(base, *id, *index, ty, span)?);
             }
             Kind::RecordSet(id, index) => {
                 let ty = module.records[*id as usize].fields[*index].1;
                 let value = frame.pop(span, ty)?;
                 let base = frame.pop(span, Type::Record(*id))?;
-                frame.stack.push(crate::value::RecordValue::set(base, *id, *index, value, span)?);
+                frame.stack.push(crate::value::RecordValue::set(
+                    base, *id, *index, value, span,
+                )?);
             }
             Kind::Call(name, params, result) => {
                 let args = frame.take_args(span, params)?;
                 if let Some((builtin, recovering)) = stdlib::resolve(name) {
-                    let value = recover!(stdlib::invoke(builtin, recovering, args, &mut work, span));
+                    let value =
+                        recover!(stdlib::invoke(builtin, recovering, args, &mut work, span));
                     if value.ty() != *result {
                         return Err(Diagnostic::new(span, "IR built-in result mismatch"));
                     }
@@ -291,8 +307,12 @@ fn invoke_observed(
                     frames.push(Frame::new(module, target, args, span)?);
                 }
             }
-            Kind::BeginCatch(target, binding) => frame.handlers.push((*target, frame.stack.len(), *binding)),
-            Kind::EndCatch => { frame.handlers.pop().expect("verified catch"); }
+            Kind::BeginCatch(target, binding) => {
+                frame.handlers.push((*target, frame.stack.len(), *binding))
+            }
+            Kind::EndCatch => {
+                frame.handlers.pop().expect("verified catch");
+            }
             Kind::Jump(target) => frame.pc = *target,
             Kind::BranchFalse(target) => {
                 if frame.pop(span, Type::Bool)? == Value::Bool(false) {
@@ -300,8 +320,13 @@ fn invoke_observed(
                 }
             }
             Kind::Throw => {
-                let Value::String(message) = frame.pop(span, Type::String)? else { unreachable!("checked throw") };
-                recover!(Err::<(), Diagnostic>(Diagnostic::domain(span, message.to_string())));
+                let Value::String(message) = frame.pop(span, Type::String)? else {
+                    unreachable!("checked throw")
+                };
+                recover!(Err::<(), Diagnostic>(Diagnostic::domain(
+                    span,
+                    message.to_string()
+                )));
                 unreachable!("throw always fails");
             }
             Kind::Print(ty) => {

@@ -83,16 +83,21 @@ impl Parser {
     }
 
     fn named_type(&self, name: &str) -> Option<Type> {
-        concrete_type(name).or_else(|| self.record_id(name).map(Type::Record)).or_else(|| {
-            self.type_params
-                .iter()
-                .position(|p| p == name)
-                .map(|i| Type::Parameter(i as u8))
-        })
+        concrete_type(name)
+            .or_else(|| self.record_id(name).map(Type::Record))
+            .or_else(|| {
+                self.type_params
+                    .iter()
+                    .position(|p| p == name)
+                    .map(|i| Type::Parameter(i as u8))
+            })
     }
 
     fn record_id(&self, name: &str) -> Option<u32> {
-        self.records.iter().position(|r| r.name == name).map(|i| self.record_base + i as u32)
+        self.records
+            .iter()
+            .position(|r| r.name == name)
+            .map(|i| self.record_base + i as u32)
     }
 
     fn ty(&mut self) -> Result<Type> {
@@ -127,7 +132,10 @@ impl Parser {
             loop {
                 let span = self.here().span;
                 let name = self.name()?;
-                if concrete_type(&name).is_some() || self.record_id(&name).is_some() || name == "array" {
+                if concrete_type(&name).is_some()
+                    || self.record_id(&name).is_some()
+                    || name == "array"
+                {
                     return Err(Diagnostic::new(
                         span,
                         "type parameter cannot shadow a built-in type",
@@ -176,22 +184,39 @@ impl Parser {
                 let param = self.name()?;
                 self.expect(Token::Colon, "expected ':'")?;
                 params.push((param, self.ty()?));
-                if self.eat(Token::RParen) { break; }
+                if self.eat(Token::RParen) {
+                    break;
+                }
                 self.expect(Token::Comma, "expected ','")?;
             }
         }
-        let result = if self.eat(Token::Arrow) { self.ty()? } else { Type::Unit };
+        let result = if self.eat(Token::Arrow) {
+            self.ty()?
+        } else {
+            Type::Unit
+        };
         let body = self.block()?;
-        Ok(Function { span, name, type_params: std::mem::take(&mut self.type_params), params, result, body })
+        Ok(Function {
+            span,
+            name,
+            type_params: std::mem::take(&mut self.type_params),
+            params,
+            result,
+            body,
+        })
     }
 
     fn program(&mut self) -> Result<Program> {
         let mut functions = Vec::new();
         while self.here().token != Token::Eof {
-            if matches!(&self.here().token, Token::Ident(name) if name == "record" || name == "class") {
+            if matches!(&self.here().token, Token::Ident(name) if name == "record" || name == "class")
+            {
                 let class = self.name()? == "class";
                 let name = self.name()?;
-                if !name.starts_with(|c: char| c.is_ascii_uppercase()) || self.record_id(&name).is_some() || self.records.len() >= 128 {
+                if !name.starts_with(|c: char| c.is_ascii_uppercase())
+                    || self.record_id(&name).is_some()
+                    || self.records.len() >= 128
+                {
                     return Err(self.fail("record names must be unique uppercase-initial identifiers (max 128 records)"));
                 }
                 self.expect(Token::LBrace, "expected '{' after record name")?;
@@ -200,21 +225,41 @@ impl Parser {
                     let field = self.name()?;
                     self.expect(Token::Colon, "expected ':' after field name")?;
                     let ty = self.ty()?;
-                    if !(ty.scalar().is_some() || matches!(ty, Type::Array(_))) || fields.iter().any(|(n, _)| n == &field) || fields.len() >= 8 {
-                        return Err(self.fail("record fields must be unique scalar/array types (max 8)"));
+                    if !(ty.scalar().is_some() || matches!(ty, Type::Array(_)))
+                        || fields.iter().any(|(n, _)| n == &field)
+                        || fields.len() >= 8
+                    {
+                        return Err(
+                            self.fail("record fields must be unique scalar/array types (max 8)")
+                        );
                     }
                     self.expect(Token::Semi, "expected ';' after field")?;
                     fields.push((field, ty));
                 }
-                if fields.is_empty() { return Err(self.fail("record must declare at least one field")); }
+                if fields.is_empty() {
+                    return Err(self.fail("record must declare at least one field"));
+                }
                 let id = self.record_base + self.records.len() as u32;
-                self.records.push(RecordDef { name: name.clone(), fields });
+                self.records.push(RecordDef {
+                    name: name.clone(),
+                    fields,
+                });
                 while class && self.here().token == Token::Fn {
                     let mut method = self.function()?;
-                    if method.params.first().map(|(n,t)| (n.as_str(), *t)) != Some(("self", Type::Record(id))) {
-                        return Err(Diagnostic::new(method.span, "class method must have first parameter self: ClassName"));
+                    if method.params.first().map(|(n, t)| (n.as_str(), *t))
+                        != Some(("self", Type::Record(id)))
+                    {
+                        return Err(Diagnostic::new(
+                            method.span,
+                            "class method must have first parameter self: ClassName",
+                        ));
                     }
-                    if !method.type_params.is_empty() { return Err(Diagnostic::new(method.span, "generic class methods are not supported")); }
+                    if !method.type_params.is_empty() {
+                        return Err(Diagnostic::new(
+                            method.span,
+                            "generic class methods are not supported",
+                        ));
+                    }
                     method.name = format!("{name}${}", method.name);
                     functions.push(method);
                 }
@@ -224,9 +269,17 @@ impl Parser {
             }
         }
         for f in &functions {
-            if self.record_id(&f.name).is_some() { return Err(Diagnostic::new(f.span, "function conflicts with record constructor")); }
+            if self.record_id(&f.name).is_some() {
+                return Err(Diagnostic::new(
+                    f.span,
+                    "function conflicts with record constructor",
+                ));
+            }
         }
-        Ok(Program { functions, records: std::mem::take(&mut self.records) })
+        Ok(Program {
+            functions,
+            records: std::mem::take(&mut self.records),
+        })
     }
 
     fn block(&mut self) -> Result<Vec<Stmt>> {
@@ -260,7 +313,12 @@ impl Parser {
             let value = self.expr(0)?;
             self.expect(Token::Semi, "expected ';'")?;
             StmtKind::Let(name, mutable, ty, value)
-        } else if matches!(&self.here().token, Token::Ident(name) if name == "throw") && self.tokens.get(self.index+1).is_some_and(|t| t.token == Token::LBrace) {
+        } else if matches!(&self.here().token, Token::Ident(name) if name == "throw")
+            && self
+                .tokens
+                .get(self.index + 1)
+                .is_some_and(|t| t.token == Token::LBrace)
+        {
             self.bump();
             self.expect(Token::LBrace, "expected '{' after throw")?;
             let message = self.expr(0)?;
@@ -309,21 +367,39 @@ impl Parser {
             if self.eat(Token::Eq) {
                 let (name, updated) = match value.kind {
                     ExprKind::Index(base, index) if matches!(&base.kind, ExprKind::Name(_)) => {
-                        let ExprKind::Name(name) = &base.kind else { unreachable!() };
+                        let ExprKind::Name(name) = &base.kind else {
+                            unreachable!()
+                        };
                         let name = name.clone();
                         let rhs = self.expr(0)?;
                         (name, ExprKind::IndexSet(base, index, Box::new(rhs)))
                     }
                     ExprKind::Member(base, field) if matches!(&base.kind, ExprKind::Name(_)) => {
-                        let ExprKind::Name(name) = &base.kind else { unreachable!() };
+                        let ExprKind::Name(name) = &base.kind else {
+                            unreachable!()
+                        };
                         let name = name.clone();
                         let rhs = self.expr(0)?;
                         (name, ExprKind::MemberSet(base, field, Box::new(rhs)))
                     }
-                    _ => return Err(Diagnostic::new(span, "assignment requires a mutable named array or record")),
+                    _ => {
+                        return Err(Diagnostic::new(
+                            span,
+                            "assignment requires a mutable named array or record",
+                        ))
+                    }
                 };
                 self.expect(Token::Semi, "expected ';'")?;
-                return Ok(Stmt { span, kind: StmtKind::Assign(name, Expr { span, kind: updated }) });
+                return Ok(Stmt {
+                    span,
+                    kind: StmtKind::Assign(
+                        name,
+                        Expr {
+                            span,
+                            kind: updated,
+                        },
+                    ),
+                });
             }
             self.expect(Token::Semi, "expected ';'")?;
             StmtKind::Expr(value)
@@ -372,7 +448,9 @@ impl Parser {
                     let name = self.name()?;
                     self.expect(Token::RParen, "expected ')' after catch binding")?;
                     Some(name)
-                } else { None };
+                } else {
+                    None
+                };
                 self.expect(Token::LBrace, "expected '{' after catch")?;
                 let fallback = self.expr(0)?;
                 self.expect(Token::RBrace, "expected '}' after catch expression")?;
@@ -395,9 +473,19 @@ impl Parser {
                     ExprKind::GenericCall(name, types, self.args(Token::RParen)?)
                 } else if self.eat(Token::LParen) {
                     let args = self.args(Token::RParen)?;
-                    if let Some(id) = constructor { ExprKind::RecordNew(id, args) } else { ExprKind::Call(name, args) }
+                    if let Some(id) = constructor {
+                        ExprKind::RecordNew(id, args)
+                    } else {
+                        ExprKind::Call(name, args)
+                    }
                 } else if let Some((base, field)) = name.split_once('.') {
-                    ExprKind::Member(Box::new(Expr {span, kind:ExprKind::Name(base.into())}), field.into())
+                    ExprKind::Member(
+                        Box::new(Expr {
+                            span,
+                            kind: ExprKind::Name(base.into()),
+                        }),
+                        field.into(),
+                    )
                 } else {
                     ExprKind::Name(name)
                 }

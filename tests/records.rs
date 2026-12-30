@@ -49,20 +49,28 @@ fn rejects_wrong_constructor_field_and_nominal_type() {
         "class A { x:int; fn bad(self:int){} } fn main(){}",
         "record A { x:int; } fn A(){} fn main(){}",
     ];
-    for source in snippets { assert!(check(source).is_err(), "{source}"); }
+    for source in snippets {
+        assert!(check(source).is_err(), "{source}");
+    }
 }
 
 #[test]
 fn record_array_field_and_recovery() {
     let source = "record Data { xs:array<int>; title:string; } fn main(){let a=Data(array.new::<int>(5),\"x\");print(try{a.xs[4]}catch{a.xs[0]});}";
-    for actual in [run(source), run_ir(source), run_optimized(source)] { assert_eq!(actual.unwrap(),"5\n"); }
+    for actual in [run(source), run_ir(source), run_optimized(source)] {
+        assert_eq!(actual.unwrap(), "5\n");
+    }
 }
 
 #[test]
 fn malformed_record_ir_is_rejected() {
-    use infinite::ir::{compile,Kind};
+    use infinite::ir::{compile, Kind};
     let mut module = compile("record A{x:int;} fn main(){let x=A(1);print(x.x);}").unwrap();
-    let get = module.functions[0].code.iter_mut().find(|i|matches!(i.kind,Kind::RecordGet(..))).unwrap();
-    get.kind = Kind::RecordGet(0,9);
+    let get = module.functions[0]
+        .code
+        .iter_mut()
+        .find(|i| matches!(i.kind, Kind::RecordGet(..)))
+        .unwrap();
+    get.kind = Kind::RecordGet(0, 9);
     assert!(module.verify().is_err());
 }

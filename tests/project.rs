@@ -321,11 +321,25 @@ fn generic_package_specialization_and_native() {
 #[test]
 fn nominal_records_across_linked_packages_have_distinct_ids() {
     let t = Temp::new();
-    pkg(&t.0,"app","bin","main.inf","lib = \"vendor/lib\"\n","record Item { x:int; } fn main(){let a=Item(7);let b=lib.item();print(a.x);print(b.x);}");
-    pkg(&t.join("vendor/lib"),"lib","lib","lib.inf","","record Item{x:string;} fn item()->Item{return Item(\"linked\");}");
+    pkg(
+        &t.0,
+        "app",
+        "bin",
+        "main.inf",
+        "lib = \"vendor/lib\"\n",
+        "record Item { x:int; } fn main(){let a=Item(7);let b=lib.item();print(a.x);print(b.x);}",
+    );
+    pkg(
+        &t.join("vendor/lib"),
+        "lib",
+        "lib",
+        "lib.inf",
+        "",
+        "record Item{x:string;} fn item()->Item{return Item(\"linked\");}",
+    );
     project::lock(&t.0).unwrap();
-    let p=Project::load(&t.0).unwrap();
-    assert_eq!(p.run().unwrap(),"7\nlinked\n");
-    assert_eq!(p.run_vm(false).unwrap(),p.run().unwrap());
-    assert_eq!(p.run_vm(true).unwrap(),p.run().unwrap());
+    let p = Project::load(&t.0).unwrap();
+    assert_eq!(p.run().unwrap(), "7\nlinked\n");
+    assert_eq!(p.run_vm(false).unwrap(), p.run().unwrap());
+    assert_eq!(p.run_vm(true).unwrap(), p.run().unwrap());
 }
