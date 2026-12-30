@@ -335,8 +335,8 @@ fn replace(value: &str, from: &str, to: &str) -> Outcome {
 
 // Extended numeric constructors and accessors.
 use crate::numeric::{
-    bigint::BigInt, complex::Complex, decimal::Decimal, matrix::Matrix, polynomial,
-    rational::Rational, sampled, special, dist, signal, robust, ode,
+    bigint::BigInt, complex::Complex, decimal::Decimal, dist, matrix::Matrix, ode, polynomial,
+    rational::Rational, robust, sampled, signal, special,
 };
 use std::cmp::Ordering;
 
@@ -3585,7 +3585,13 @@ pub static BUILTINS: &[Builtin] = &[
         params: &[Type::Float, Type::Float, Type::Float],
         result: Type::Float,
         description: "normal quantile at a probability.",
-        run: |a| finite(dist::normal_quantile(float(a, 0)?, float(a, 1)?, float(a, 2)?)?),
+        run: |a| {
+            finite(dist::normal_quantile(
+                float(a, 0)?,
+                float(a, 1)?,
+                float(a, 2)?,
+            )?)
+        },
     },
     Builtin {
         name: "dist.uniform_pdf",
@@ -3606,7 +3612,13 @@ pub static BUILTINS: &[Builtin] = &[
         params: &[Type::Float, Type::Float, Type::Float],
         result: Type::Float,
         description: "uniform quantile at a probability.",
-        run: |a| finite(dist::uniform_quantile(float(a, 0)?, float(a, 1)?, float(a, 2)?)?),
+        run: |a| {
+            finite(dist::uniform_quantile(
+                float(a, 0)?,
+                float(a, 1)?,
+                float(a, 2)?,
+            )?)
+        },
     },
     Builtin {
         name: "dist.exponential_pdf",
@@ -3634,21 +3646,39 @@ pub static BUILTINS: &[Builtin] = &[
         params: &[Type::Float, Type::Float, Type::Float],
         result: Type::Float,
         description: "logistic probability density.",
-        run: |a| finite(dist::logistic_pdf(float(a, 0)?, float(a, 1)?, float(a, 2)?)?),
+        run: |a| {
+            finite(dist::logistic_pdf(
+                float(a, 0)?,
+                float(a, 1)?,
+                float(a, 2)?,
+            )?)
+        },
     },
     Builtin {
         name: "dist.logistic_cdf",
         params: &[Type::Float, Type::Float, Type::Float],
         result: Type::Float,
         description: "logistic lower-tail cumulative probability.",
-        run: |a| finite(dist::logistic_cdf(float(a, 0)?, float(a, 1)?, float(a, 2)?)?),
+        run: |a| {
+            finite(dist::logistic_cdf(
+                float(a, 0)?,
+                float(a, 1)?,
+                float(a, 2)?,
+            )?)
+        },
     },
     Builtin {
         name: "dist.logistic_quantile",
         params: &[Type::Float, Type::Float, Type::Float],
         result: Type::Float,
         description: "logistic quantile at a probability.",
-        run: |a| finite(dist::logistic_quantile(float(a, 0)?, float(a, 1)?, float(a, 2)?)?),
+        run: |a| {
+            finite(dist::logistic_quantile(
+                float(a, 0)?,
+                float(a, 1)?,
+                float(a, 2)?,
+            )?)
+        },
     },
     Builtin {
         name: "dist.laplace_pdf",
@@ -3669,7 +3699,13 @@ pub static BUILTINS: &[Builtin] = &[
         params: &[Type::Float, Type::Float, Type::Float],
         result: Type::Float,
         description: "laplace quantile at a probability.",
-        run: |a| finite(dist::laplace_quantile(float(a, 0)?, float(a, 1)?, float(a, 2)?)?),
+        run: |a| {
+            finite(dist::laplace_quantile(
+                float(a, 0)?,
+                float(a, 1)?,
+                float(a, 2)?,
+            )?)
+        },
     },
     Builtin {
         name: "dist.weibull_pdf",
@@ -3690,28 +3726,52 @@ pub static BUILTINS: &[Builtin] = &[
         params: &[Type::Float, Type::Float, Type::Float],
         result: Type::Float,
         description: "weibull quantile at a probability.",
-        run: |a| finite(dist::weibull_quantile(float(a, 0)?, float(a, 1)?, float(a, 2)?)?),
+        run: |a| {
+            finite(dist::weibull_quantile(
+                float(a, 0)?,
+                float(a, 1)?,
+                float(a, 2)?,
+            )?)
+        },
     },
     Builtin {
         name: "dist.lognormal_pdf",
         params: &[Type::Float, Type::Float, Type::Float],
         result: Type::Float,
         description: "lognormal probability density.",
-        run: |a| finite(dist::lognormal_pdf(float(a, 0)?, float(a, 1)?, float(a, 2)?)?),
+        run: |a| {
+            finite(dist::lognormal_pdf(
+                float(a, 0)?,
+                float(a, 1)?,
+                float(a, 2)?,
+            )?)
+        },
     },
     Builtin {
         name: "dist.lognormal_cdf",
         params: &[Type::Float, Type::Float, Type::Float],
         result: Type::Float,
         description: "lognormal lower-tail cumulative probability.",
-        run: |a| finite(dist::lognormal_cdf(float(a, 0)?, float(a, 1)?, float(a, 2)?)?),
+        run: |a| {
+            finite(dist::lognormal_cdf(
+                float(a, 0)?,
+                float(a, 1)?,
+                float(a, 2)?,
+            )?)
+        },
     },
     Builtin {
         name: "dist.lognormal_quantile",
         params: &[Type::Float, Type::Float, Type::Float],
         result: Type::Float,
         description: "lognormal quantile at a probability.",
-        run: |a| finite(dist::lognormal_quantile(float(a, 0)?, float(a, 1)?, float(a, 2)?)?),
+        run: |a| {
+            finite(dist::lognormal_quantile(
+                float(a, 0)?,
+                float(a, 1)?,
+                float(a, 2)?,
+            )?)
+        },
     },
     Builtin {
         name: "dist.gamma_pdf",
@@ -3809,14 +3869,26 @@ pub static BUILTINS: &[Builtin] = &[
         params: &[Type::Int, Type::Int, Type::Float],
         result: Type::Float,
         description: "Binomial P(X=k); n <= 4096.",
-        run: |a| finite(dist::binomial_pmf(integer(a, 0)?, integer(a, 1)?, float(a, 2)?)?),
+        run: |a| {
+            finite(dist::binomial_pmf(
+                integer(a, 0)?,
+                integer(a, 1)?,
+                float(a, 2)?,
+            )?)
+        },
     },
     Builtin {
         name: "dist.binomial_cdf",
         params: &[Type::Int, Type::Int, Type::Float],
         result: Type::Float,
         description: "Binomial P(X<=k); n <= 4096.",
-        run: |a| finite(dist::binomial_cdf(integer(a, 0)?, integer(a, 1)?, float(a, 2)?)?),
+        run: |a| {
+            finite(dist::binomial_cdf(
+                integer(a, 0)?,
+                integer(a, 1)?,
+                float(a, 2)?,
+            )?)
+        },
     },
     Builtin {
         name: "dist.poisson_pmf",
@@ -3907,7 +3979,12 @@ pub static BUILTINS: &[Builtin] = &[
         params: &[Type::Floats, Type::Int],
         result: Type::Floats,
         description: "Valid sliding arithmetic average.",
-        run: |a| vector(signal::moving_average(floats(a, 0)?, index(integer(a, 1)?)?)?),
+        run: |a| {
+            vector(signal::moving_average(
+                floats(a, 0)?,
+                index(integer(a, 1)?)?,
+            )?)
+        },
     },
     Builtin {
         name: "signal.ema",
@@ -4012,7 +4089,14 @@ pub static BUILTINS: &[Builtin] = &[
         params: &[Type::Floats, Type::Int, Type::Float, Type::Float],
         result: Type::Floats,
         description: "Equal-width counts; last bin includes right endpoint, outside ignored.",
-        run: |a| vector(robust::histogram(floats(a, 0)?, index(integer(a, 1)?)?, float(a, 2)?, float(a, 3)?)?),
+        run: |a| {
+            vector(robust::histogram(
+                floats(a, 0)?,
+                index(integer(a, 1)?)?,
+                float(a, 2)?,
+                float(a, 3)?,
+            )?)
+        },
     },
     Builtin {
         name: "robust.linear_fit",
@@ -4054,20 +4138,48 @@ pub static BUILTINS: &[Builtin] = &[
         params: &[Type::Floats, Type::Float, Type::Float, Type::Int],
         result: Type::Floats,
         description: "Euler trajectory for y prime = polynomial(y), including initial value.",
-        run: |a| vector(ode::euler_poly(floats(a, 0)?, float(a, 1)?, float(a, 2)?, index(integer(a, 3)?)?)?),
+        run: |a| {
+            vector(ode::euler_poly(
+                floats(a, 0)?,
+                float(a, 1)?,
+                float(a, 2)?,
+                index(integer(a, 3)?)?,
+            )?)
+        },
     },
     Builtin {
         name: "ode.rk4_poly",
         params: &[Type::Floats, Type::Float, Type::Float, Type::Int],
         result: Type::Floats,
         description: "Fixed-step RK4 trajectory for autonomous polynomial ODE.",
-        run: |a| vector(ode::rk4_poly(floats(a, 0)?, float(a, 1)?, float(a, 2)?, index(integer(a, 3)?)?)?),
+        run: |a| {
+            vector(ode::rk4_poly(
+                floats(a, 0)?,
+                float(a, 1)?,
+                float(a, 2)?,
+                index(integer(a, 3)?)?,
+            )?)
+        },
     },
     Builtin {
         name: "ode.rk4_harmonic",
-        params: &[Type::Float, Type::Float, Type::Float, Type::Float, Type::Int],
+        params: &[
+            Type::Float,
+            Type::Float,
+            Type::Float,
+            Type::Float,
+            Type::Int,
+        ],
         result: Type::Floats,
         description: "RK4 harmonic oscillator y double-prime=-omega squared*y; interleaved y,v.",
-        run: |a| vector(ode::rk4_harmonic(float(a, 0)?, float(a, 1)?, float(a, 2)?, float(a, 3)?, index(integer(a, 4)?)?)?),
+        run: |a| {
+            vector(ode::rk4_harmonic(
+                float(a, 0)?,
+                float(a, 1)?,
+                float(a, 2)?,
+                float(a, 3)?,
+                index(integer(a, 4)?)?,
+            )?)
+        },
     },
 ];

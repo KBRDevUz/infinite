@@ -1023,6 +1023,9 @@ fn registry_is_unique_and_covered() {
     assert_eq!(names.len(), infinite::stdlib::BUILTINS.len());
     let fixture = include_str!("fixtures/native_conformance.inf");
     for name in names {
-        assert!(fixture.contains(&format!("{name}(")), "missing native fixture: {name}");
+        assert!(
+            fixture.contains(&format!("{name}(")),
+            "missing native fixture: {name}"
+        );
     }
 }
