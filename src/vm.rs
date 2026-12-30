@@ -75,11 +75,7 @@ pub fn execute(module: &Module) -> Result<String> {
     invoke(module, "main", Vec::new()).map(|(_, output)| output)
 }
 
-pub(crate) fn invoke(
-    module: &Module,
-    entry: &str,
-    args: Vec<Value>,
-) -> Result<(Value, String)> {
+pub(crate) fn invoke(module: &Module, entry: &str, args: Vec<Value>) -> Result<(Value, String)> {
     module.verify()?;
     let source = Span { line: 1, column: 1 };
     let indices: HashMap<_, _> = module

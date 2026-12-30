@@ -2,15 +2,27 @@ use infinite::{run, run_ir, run_optimized, web};
 
 #[test]
 fn context_specific_escaping() {
-    assert_eq!(web::escape_html("<script>&\"'").unwrap(), "&lt;script&gt;&amp;&quot;&#39;");
-    assert_eq!(web::json_quote("a\n\u{0000}\"\\").unwrap(), "\"a\\n\\u0000\\\"\\\\\"");
-    assert_eq!(web::url_encode("a b/世界").unwrap(), "a%20b%2F%E4%B8%96%E7%95%8C");
+    assert_eq!(
+        web::escape_html("<script>&\"'").unwrap(),
+        "&lt;script&gt;&amp;&quot;&#39;"
+    );
+    assert_eq!(
+        web::json_quote("a\n\u{0000}\"\\").unwrap(),
+        "\"a\\n\\u0000\\\"\\\\\""
+    );
+    assert_eq!(
+        web::url_encode("a b/世界").unwrap(),
+        "a%20b%2F%E4%B8%96%E7%95%8C"
+    );
 }
 
 #[test]
 fn safe_elements_and_assets() {
     let result = web::element("p", "<script>alert(1)</script>", "notice").unwrap();
-    assert_eq!(result, "<p class=\"notice\">&lt;script&gt;alert(1)&lt;/script&gt;</p>");
+    assert_eq!(
+        result,
+        "<p class=\"notice\">&lt;script&gt;alert(1)&lt;/script&gt;</p>"
+    );
     for tag in ["script", "iframe", "svg", "img", "p onclick=x"] {
         assert!(web::element(tag, "x", "").is_err());
     }
@@ -20,7 +32,9 @@ fn safe_elements_and_assets() {
     assert!(document.contains("<title>Hello &lt;world&gt;</title>"));
     assert!(document.contains("href=\"app.css\""));
     assert!(!document.contains("src=\"app.js\""));
-    assert!(web::document("App", "", true).unwrap().contains("src=\"app.js\""));
+    assert!(web::document("App", "", true)
+        .unwrap()
+        .contains("src=\"app.js\""));
 }
 
 #[test]

@@ -125,10 +125,7 @@ impl System {
 }
 
 fn grid(initial: &[f64], start: f64, end: f64, samples: usize) -> NumericResult<()> {
-    if !(1..=MAX_DIM).contains(&initial.len())
-        || samples == 0
-        || samples >= 4096 / initial.len()
-    {
+    if !(1..=MAX_DIM).contains(&initial.len()) || samples == 0 || samples >= 4096 / initial.len() {
         return Err("ODE state or output grid size exceeds limit".into());
     }
     for &v in initial {
@@ -149,10 +146,7 @@ fn target(start: f64, end: f64, index: usize, samples: usize) -> f64 {
 }
 
 fn shifted(y: &[f64], k: &[f64], h: f64) -> NumericResult<Vec<f64>> {
-    y.iter()
-        .zip(k)
-        .map(|(&v, &d)| finite(v + h * d))
-        .collect()
+    y.iter().zip(k).map(|(&v, &d)| finite(v + h * d)).collect()
 }
 
 fn explicit(
@@ -243,8 +237,7 @@ fn implicit(system: &mut System, t: f64, y: &[f64], h: f64) -> NumericResult<Vec
                 jacobian[i * n + j] = finite(identity - h * (shifted[i] - f[i]) / delta)?;
             }
         }
-        let correction = Matrix::new(n, n, jacobian)?
-            .solve(&Matrix::new(n, 1, residual)?)?;
+        let correction = Matrix::new(n, n, jacobian)?.solve(&Matrix::new(n, 1, residual)?)?;
         for (v, &c) in z.iter_mut().zip(correction.data()) {
             *v = finite(*v - c)?;
         }
@@ -252,13 +245,7 @@ fn implicit(system: &mut System, t: f64, y: &[f64], h: f64) -> NumericResult<Vec
     Err("implicit ODE Newton convergence failed".into())
 }
 
-fn step(
-    system: &mut System,
-    t: f64,
-    y: &[f64],
-    h: f64,
-    stiff: bool,
-) -> NumericResult<Vec<f64>> {
+fn step(system: &mut System, t: f64, y: &[f64], h: f64, stiff: bool) -> NumericResult<Vec<f64>> {
     if stiff {
         implicit(system, t, y, h)
     } else {
@@ -312,7 +299,9 @@ pub fn adaptive(
             return Err("ODE time grid cannot advance".into());
         }
         while t != next {
-            trials = trials.checked_sub(1).ok_or("ODE adaptive trial limit exceeded")?;
+            trials = trials
+                .checked_sub(1)
+                .ok_or("ODE adaptive trial limit exceeded")?;
             let remaining = next - t;
             if h.abs() > remaining.abs() {
                 h = remaining;
@@ -441,9 +430,7 @@ pub fn heat(
     for _ in 0..steps {
         for i in 1..current.len() - 1 {
             next[i] = finite(
-                ratio * current[i - 1]
-                    + (1.0 - 2.0 * ratio) * current[i]
-                    + ratio * current[i + 1],
+                ratio * current[i - 1] + (1.0 - 2.0 * ratio) * current[i] + ratio * current[i + 1],
             )?;
         }
         std::mem::swap(&mut current, &mut next);

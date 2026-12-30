@@ -43,7 +43,9 @@ impl Runtime<'_> {
     fn call(&mut self, span: Span, name: &str, args: Vec<Value>) -> Result<Value> {
         self.step(span)?;
         if let Some(builtin) = stdlib::lookup(name) {
-            self.work.charge(name).map_err(|e| Diagnostic::new(span, e))?;
+            self.work
+                .charge(name)
+                .map_err(|e| Diagnostic::new(span, e))?;
             return (builtin.run)(&args).map_err(|e| Diagnostic::new(span, format!("{name}: {e}")));
         }
         if self.depth >= 64 {

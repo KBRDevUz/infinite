@@ -121,7 +121,12 @@ pub fn build(
         Some("html") => source,
         _ => return Err("web entry must use .inf or .html".into()),
     };
-    if html.len() > MAX_ASSET || !html.trim_start().to_ascii_lowercase().starts_with("<!doctype html>") {
+    if html.len() > MAX_ASSET
+        || !html
+            .trim_start()
+            .to_ascii_lowercase()
+            .starts_with("<!doctype html>")
+    {
         return Err("web entry must produce a bounded complete HTML document".into());
     }
     let css = stylesheet(style, sass)?;

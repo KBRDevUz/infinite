@@ -45,8 +45,21 @@ fn all_fixed_schemes_and_zero_duration() {
 
 #[test]
 fn malformed_and_nonfinite_formulas_rejected() {
-    for formula in ["", "y0 +", "y1", "1 2", "NaN", "1 0 /", "-1 sqrt", "system('x')", "t; t"] {
-        assert!(ivp::fixed(formula, &[1.0], 0.0, 1.0, 1, "rk4").is_err(), "{formula}");
+    for formula in [
+        "",
+        "y0 +",
+        "y1",
+        "1 2",
+        "NaN",
+        "1 0 /",
+        "-1 sqrt",
+        "system('x')",
+        "t; t",
+    ] {
+        assert!(
+            ivp::fixed(formula, &[1.0], 0.0, 1.0, 1, "rk4").is_err(),
+            "{formula}"
+        );
     }
     assert!(ivp::fixed("y0", &[1.0], 0.0, 1.0, 4096, "rk4").is_err());
     assert!(ivp::fixed("0", &[1.0], 0.0, 1.0, 1, "unknown").is_err());

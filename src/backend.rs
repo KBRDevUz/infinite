@@ -55,11 +55,17 @@ impl Backend {
                 .ok_or_else(|| Diagnostic::new(HOST, "unknown backend export"))?;
             if name == "main"
                 || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
-                || !function.params.iter().all(|&ty| boundary_type(ty) && ty != Type::Unit)
+                || !function
+                    .params
+                    .iter()
+                    .all(|&ty| boundary_type(ty) && ty != Type::Unit)
                 || !boundary_type(function.result)
                 || !allowed.insert(name.to_owned())
             {
-                return Err(Diagnostic::new(HOST, "invalid backend export signature or name"));
+                return Err(Diagnostic::new(
+                    HOST,
+                    "invalid backend export signature or name",
+                ));
             }
         }
         Ok(Self {
@@ -72,15 +78,22 @@ impl Backend {
     /// Arguments are typed and bounded before any program code runs.
     pub fn invoke(&self, name: &str, args: Vec<Value>) -> Result<Invocation> {
         if !self.exports.contains(name) || args.len() > 128 {
-            return Err(Diagnostic::new(HOST, "backend export not allowed or too many arguments"));
+            return Err(Diagnostic::new(
+                HOST,
+                "backend export not allowed or too many arguments",
+            ));
         }
         let mut bytes = 0usize;
         for value in &args {
             bytes = bytes.saturating_add(
-                host_size(value).ok_or_else(|| Diagnostic::new(HOST, "invalid backend argument"))?,
+                host_size(value)
+                    .ok_or_else(|| Diagnostic::new(HOST, "invalid backend argument"))?,
             );
             if bytes > 1_048_576 {
-                return Err(Diagnostic::new(HOST, "backend argument payload limit exceeded"));
+                return Err(Diagnostic::new(
+                    HOST,
+                    "backend argument payload limit exceeded",
+                ));
             }
         }
         let (value, output) = vm::invoke(&self.module, name, args)?;

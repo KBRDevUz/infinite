@@ -23,7 +23,9 @@ pub struct BuiltinBudget {
 
 impl BuiltinBudget {
     pub fn new() -> Self {
-        Self { remaining: 64_000_000 }
+        Self {
+            remaining: 64_000_000,
+        }
     }
 
     pub fn charge(&mut self, name: &str) -> std::result::Result<(), String> {
@@ -35,7 +37,9 @@ impl BuiltinBudget {
             "web" | "ui" | "text" => 65_536,
             _ => 1024,
         };
-        self.remaining = self.remaining.checked_sub(cost)
+        self.remaining = self
+            .remaining
+            .checked_sub(cost)
             .ok_or_else(|| "built-in work budget exceeded".to_owned())?;
         Ok(())
     }
@@ -407,8 +411,7 @@ fn replace(value: &str, from: &str, to: &str) -> Outcome {
 
 // Extended numeric constructors and accessors.
 use crate::numeric::{
-    bigint::BigInt, complex::Complex, decimal::Decimal, dist, ivp, matrix::Matrix, ode,
-    polynomial,
+    bigint::BigInt, complex::Complex, decimal::Decimal, dist, ivp, matrix::Matrix, ode, polynomial,
     rational::Rational, robust, sampled, signal, special,
 };
 use std::cmp::Ordering;
@@ -4257,38 +4260,105 @@ pub static BUILTINS: &[Builtin] = &[
     },
     Builtin {
         name: "ode.solve",
-        params: &[Type::String, Type::Floats, Type::Float, Type::Float, Type::Int, Type::String],
+        params: &[
+            Type::String,
+            Type::Floats,
+            Type::Float,
+            Type::Float,
+            Type::Int,
+            Type::String,
+        ],
         result: Type::Floats,
-        description: "General coupled ODE system, fixed Euler/midpoint/Heun/RK4, time-major state output.",
-        run: |a| vector(ivp::fixed(text(a, 0)?, floats(a, 1)?, float(a, 2)?, float(a, 3)?, index(integer(a, 4)?)?, text(a, 5)?)?),
+        description:
+            "General coupled ODE system, fixed Euler/midpoint/Heun/RK4, time-major state output.",
+        run: |a| {
+            vector(ivp::fixed(
+                text(a, 0)?,
+                floats(a, 1)?,
+                float(a, 2)?,
+                float(a, 3)?,
+                index(integer(a, 4)?)?,
+                text(a, 5)?,
+            )?)
+        },
     },
     Builtin {
         name: "ode.adaptive",
-        params: &[Type::String, Type::Floats, Type::Float, Type::Float, Type::Int, Type::Floats],
+        params: &[
+            Type::String,
+            Type::Floats,
+            Type::Float,
+            Type::Float,
+            Type::Int,
+            Type::Floats,
+        ],
         result: Type::Floats,
         description: "General adaptive RK4 step-doubling with absolute/relative tolerance.",
-        run: |a| vector(ivp::adaptive(text(a, 0)?, floats(a, 1)?, float(a, 2)?, float(a, 3)?, index(integer(a, 4)?)?, floats(a, 5)?, false)?),
+        run: |a| {
+            vector(ivp::adaptive(
+                text(a, 0)?,
+                floats(a, 1)?,
+                float(a, 2)?,
+                float(a, 3)?,
+                index(integer(a, 4)?)?,
+                floats(a, 5)?,
+                false,
+            )?)
+        },
     },
     Builtin {
         name: "ode.stiff",
-        params: &[Type::String, Type::Floats, Type::Float, Type::Float, Type::Int, Type::Floats],
+        params: &[
+            Type::String,
+            Type::Floats,
+            Type::Float,
+            Type::Float,
+            Type::Int,
+            Type::Floats,
+        ],
         result: Type::Floats,
         description: "Adaptive implicit Euler/Newton integration for stiff systems.",
-        run: |a| vector(ivp::adaptive(text(a, 0)?, floats(a, 1)?, float(a, 2)?, float(a, 3)?, index(integer(a, 4)?)?, floats(a, 5)?, true)?),
+        run: |a| {
+            vector(ivp::adaptive(
+                text(a, 0)?,
+                floats(a, 1)?,
+                float(a, 2)?,
+                float(a, 3)?,
+                index(integer(a, 4)?)?,
+                floats(a, 5)?,
+                true,
+            )?)
+        },
     },
     Builtin {
         name: "ode.linear_bvp",
         params: &[Type::Floats, Type::Floats, Type::Floats, Type::Int],
         result: Type::Floats,
-        description: "Constant-coefficient second-order linear Dirichlet BVP via central differences.",
-        run: |a| vector(ivp::linear_bvp(floats(a, 0)?, floats(a, 1)?, floats(a, 2)?, index(integer(a, 3)?)?)?),
+        description:
+            "Constant-coefficient second-order linear Dirichlet BVP via central differences.",
+        run: |a| {
+            vector(ivp::linear_bvp(
+                floats(a, 0)?,
+                floats(a, 1)?,
+                floats(a, 2)?,
+                index(integer(a, 3)?)?,
+            )?)
+        },
     },
     Builtin {
         name: "ode.heat",
         params: &[Type::Floats, Type::Float, Type::Float, Type::Int],
         result: Type::Floats,
-        description: "One-dimensional heat equation with fixed boundaries and stable explicit stencil.",
-        run: |a| vector(ivp::heat(floats(a, 0)?, float(a, 1)?, float(a, 2)?, index(integer(a, 3)?)?)?),
+        description:
+            "One-dimensional heat equation with fixed boundaries and stable explicit stencil.",
+        run: |a| {
+            vector(ivp::heat(
+                floats(a, 0)?,
+                float(a, 1)?,
+                float(a, 2)?,
+                index(integer(a, 3)?)?,
+            )?)
+        },
     },
     Builtin {
         name: "web.html_escape",
@@ -4330,6 +4400,12 @@ pub static BUILTINS: &[Builtin] = &[
         params: &[Type::String, Type::String, Type::Bool],
         result: Type::String,
         description: "HTML document with local CSS and optional trusted local script; CSP meta.",
-        run: |a| string(crate::web::document(text(a, 0)?, text(a, 1)?, boolean(a, 2)?)?),
+        run: |a| {
+            string(crate::web::document(
+                text(a, 0)?,
+                text(a, 1)?,
+                boolean(a, 2)?,
+            )?)
+        },
     },
 ];

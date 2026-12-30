@@ -117,8 +117,23 @@ fn wrap(tag: &str, body: &str, class: &str) -> WebResult<String> {
 pub fn element(tag: &str, content: &str, class: &str) -> WebResult<String> {
     if !matches!(
         tag,
-        "p" | "span" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "strong"
-            | "em" | "small" | "code" | "pre" | "li" | "label" | "button" | "dt" | "dd"
+        "p" | "span"
+            | "h1"
+            | "h2"
+            | "h3"
+            | "h4"
+            | "h5"
+            | "h6"
+            | "strong"
+            | "em"
+            | "small"
+            | "code"
+            | "pre"
+            | "li"
+            | "label"
+            | "button"
+            | "dt"
+            | "dd"
     ) {
         return Err("unsupported UI text element".into());
     }
@@ -129,8 +144,19 @@ pub fn element(tag: &str, content: &str, class: &str) -> WebResult<String> {
 pub fn group(tag: &str, fragment: &str, class: &str) -> WebResult<String> {
     if !matches!(
         tag,
-        "div" | "main" | "header" | "footer" | "section" | "article" | "aside"
-            | "nav" | "ul" | "ol" | "dl" | "figure" | "figcaption"
+        "div"
+            | "main"
+            | "header"
+            | "footer"
+            | "section"
+            | "article"
+            | "aside"
+            | "nav"
+            | "ul"
+            | "ol"
+            | "dl"
+            | "figure"
+            | "figcaption"
     ) {
         return Err("unsupported UI container".into());
     }
@@ -146,7 +172,10 @@ pub fn document(title: &str, fragment: &str, script: bool) -> WebResult<String> 
         "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; base-uri 'none'; object-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; script-src {policy}; connect-src 'self'; form-action 'self'\"><title>"
     );
     push(&mut out, &escape_html(title)?)?;
-    push(&mut out, "</title><link rel=\"stylesheet\" href=\"app.css\">")?;
+    push(
+        &mut out,
+        "</title><link rel=\"stylesheet\" href=\"app.css\">",
+    )?;
     if script {
         push(&mut out, "<script defer src=\"app.js\"></script>")?;
     }

@@ -11,6 +11,9 @@ fn repeated_costly_builtins_have_an_execution_budget() {
     }"#;
     for executor in [run, run_ir, run_optimized] {
         let error = executor(source).unwrap_err();
-        assert!(error.message.contains("built-in work budget exceeded"), "{error}");
+        assert!(
+            error.message.contains("built-in work budget exceeded"),
+            "{error}"
+        );
     }
 }

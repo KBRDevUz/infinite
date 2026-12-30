@@ -83,15 +83,15 @@ fn cli(args: &[String]) -> Result<String, String> {
             }
             let mut script = None;
             let mut sass = None;
-            let mut extra = args[6..].chunks_exact(2);
-            for pair in &mut extra {
+            let (extra, remainder) = args[6..].as_chunks::<2>();
+            for pair in extra {
                 match pair[0].as_str() {
                     "--script" if script.is_none() => script = Some(Path::new(&pair[1])),
                     "--sass" if sass.is_none() => sass = Some(Path::new(&pair[1])),
                     _ => return Err("unexpected or duplicate web-build option".into()),
                 }
             }
-            if !extra.remainder().is_empty() {
+            if !remainder.is_empty() {
                 return Err("missing web-build option value".into());
             }
             infinite::web_build::build(
