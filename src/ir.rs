@@ -27,6 +27,7 @@ pub struct Instruction {
 pub enum Kind {
     Push(Value),
     Load(usize),
+    Take(usize),
     Store(usize),
     Neg(Type),
     Not,
@@ -43,7 +44,11 @@ pub enum Kind {
 
 pub fn compile(source: &str) -> Result<Module> {
     let program = crate::parser::parse(source)?;
-    crate::checker::check(&program)?;
+    compile_program(&program)
+}
+
+pub fn compile_program(program:&Program)->Result<Module>{
+    crate::checker::check(program)?;
     let signatures: HashMap<_, _> = program
         .iter()
         .map(|f| {
@@ -57,7 +62,7 @@ pub fn compile(source: &str) -> Result<Module> {
         })
         .collect();
     let mut functions = Vec::new();
-    for function in &program {
+    for function in program {
         let mut lower = Lower {
             signatures: &signatures,
             scopes: vec![HashMap::new()],
@@ -195,6 +200,10 @@ impl Lower<'_> {
             ExprKind::Name(name) => {
                 let slot = self.slot(name);
                 (Kind::Load(slot), self.locals[slot])
+            }
+            ExprKind::Move(name) => {
+                let slot=self.slot(name);
+                (Kind::Take(slot),self.locals[slot])
             }
             ExprKind::List(items) => {
                 for item in items {
@@ -361,7 +370,7 @@ impl FunctionIr {
                     }
                     state.stack.push(value.ty());
                 }
-                Kind::Load(slot) => {
+                Kind::Load(slot) | Kind::Take(slot) => {
                     let ty = *self
                         .locals
                         .get(*slot)
@@ -370,6 +379,7 @@ impl FunctionIr {
                         return Err(fail("IR load before initialization"));
                     }
                     state.stack.push(ty);
+                    if matches!(inst.kind,Kind::Take(_)){state.initialized[*slot]=false;}
                 }
                 Kind::Store(slot) => {
                     let ty = *self

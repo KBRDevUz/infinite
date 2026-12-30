@@ -25,3 +25,6 @@ The runtime operates on AST after static validation; the verified typed stack IR
 
 - `primitives.rs`: checked arithmetic used by AST, IR VM, optimizer and generated native runtime.
 - `native.rs`: AOT source generation from verified optimized IR; basic block dispatch and direct Rust user-function calls without IR opcode interpretation. All built-ins use embedded shared implementations, literal text safely escaped. `rustc` compiles a standalone executable for its host. Temporary build directory is removed, result is published via non-overwriting hard link. Direct object emission, cross-target SDKs, full native specialization and ownership are future work.
+
+- `project.rs`: strict offline manifest subset, bounded canonical path-contained package graph, scoped mangling of function names, cross-package type check and linked source map, deterministic SHA-256 lockfile. `digest.rs`: internal SHA-256 verified against known vectors.
+- Explicit `move name`: binding availability in checker (branch joins, short-circuit joins, loop backedge check); AST Option slots, IR Take invalidation and native local.take(). Plain reads remain unchanged; no alias/borrow lifetime proof.

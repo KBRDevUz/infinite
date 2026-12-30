@@ -25,7 +25,7 @@ No implicit int/float conversions. Equality accepts same non-unit type; ordering
 
 `inf check` performs static checking only: even `1/0` type-checks, but running it fails. Error messages include source line/column. Runtime is bounded by source/token/nesting limits, 200,000 expression/statement/call steps, call depth 64, vector length 4096 and string/output size limits. These are reliability guards, not a security sandbox or complete resource accounting. Built-ins have their own domain and size limits.
 
-Direct LLVM/Cranelift backend, generic arrays, user modules, ownership, references, async, and PHP/Python parity remain unsupported.
+Direct LLVM/Cranelift backend, generic arrays, general imports, full ownership, references, async, and PHP/Python parity remain unsupported.
 
 
 `inf ir file.inf` parses/checks and lowers the program into verified typed stack instructions including source positions. `inf run-ir file.inf` executes verified IR using explicit call frames and operand stacks. `inf run file.inf` remains the reference AST interpreter. Both engines have bounded call depth 64 and 200,000 execution steps (steps are counted differently, so limits may be reached at different points). They share primitive arithmetic and standard-library semantics. These interpreter modes are not native code or a security sandbox.
@@ -47,3 +47,9 @@ Polynomial and sampled numerical functions use ascending coefficient float vecto
 ## Experimental host-native build
 
 `inf emit-rust file.inf` emits standalone Rust source from verified optimized IR. `inf build file.inf -o output` compiles it with host `rustc` (Windows use .exe); requires an installed Rust toolchain and a filesystem supporting hard links. It does not run the compiled program and does not overwrite existing output paths. Native code uses direct Rust function calls, statically emitted basic blocks and shared checked values and built-ins. It retains optimized IR instruction budget, call depth, output limit and diagnostic spans; no claim of sandboxing, cross-target toolchains, direct LLVM API, ownership or guaranteed native performance.
+
+## Explicit move (experimental)
+
+`move name` is an expression transferring the current value out of the nearest binding. Its result has the same type as the binding. The source cannot be read or moved again, including through aliases of its *name*, until a mutable binding is assigned a new value. Ordinary reads retain backward-compatible copy/reference-counted behavior (not implicit move); no unique allocation or aliasing proof is claimed. The flow checker conservatively joins availability across both branches and short-circuit paths and requires previously available bindings to be restored before a loop backedge. Returning branches do not poison a continuing path. This conservative analysis may reject safe programs; full borrow references, lifetimes and automatic ownership remain future work. IR Take invalidates the slot during verification and execution; native generated code takes the local value instead of cloning.
+
+See [PROJECTS](PROJECTS.md) for local package manifests and lockfile behavior.

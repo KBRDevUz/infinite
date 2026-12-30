@@ -37,3 +37,9 @@
 - Emit standalone Rust from verified optimized IR with direct generated calls and basic-block bodies; add `inf emit-rust` and `inf build` (host rustc required).
 - Separate checked primitive implementation for reuse across all engines. Preserve bounds, output buffering and source diagnostics. Refuse overwrite and clean temporary build directories.
 - Add seven tests (375 total), including an actual host executable exercising all 303 built-ins against AST and both IR modes. Final code commit 29cb096 passed PR CI 52705061615 on Linux, Windows and macOS: strict rustfmt, Clippy, 375 tests per OS including all 303 built-ins in native execution, smoke examples and optimized builds.
+
+## Unreleased — offline projects and explicit move
+
+- Strict `inf.toml` manifests, vendored local libraries, alias-scoped calls, SHA-256 `inf.lock`, source maps and `inf new` / `inf lock` / `inf doctor`. Project execution and native build integrate checked linked AST.
+- Explicit `move name` expression invalidates a slot with flow-sensitive branch/loop/short-circuit checking and verifier, VM, native and AST transfer. Ordinary reads remain backwards-compatible.
+- 400 tests authored, including lock drift, path constraints, project native conformance and use-after-move detection. CI pending.

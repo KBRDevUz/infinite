@@ -43,3 +43,19 @@ See [language specification](docs/LANGUAGE.md), [architecture](ARCHITECTURE.md),
 ## License
 
 INFINITE is licensed under the [MIT License](LICENSE), matching the existing Cargo package metadata.
+
+## Local projects and explicit move
+
+```sh
+inf new hello
+inf check hello
+inf run-opt hello
+inf doctor
+inf lock examples/project
+inf run examples/project
+inf build examples/project -o project-native
+```
+
+Project manifests are a deliberately strict dependency-free subset of TOML. Local libraries live under the parent package, declare `kind = "lib"`, and expose functions as `alias.function(...)`. Local dependency graphs are bounded and require an explicitly generated `inf.lock` with SHA-256 dependency manifest/source fingerprints. See [PROJECTS](docs/PROJECTS.md). No network registry, build scripts, full SemVer resolver or arbitrary TOML support.
+
+`move name` transfers a binding's current value and makes the source slot unavailable until reassigned (mutable bindings only). Ordinary variable reads retain existing copy/reference-counted semantics. This is explicit move-flow checking, not a full lifetime or borrow checker. All execution modes use a checked transfer operation.

@@ -217,6 +217,7 @@ impl Parser {
             Token::False => ExprKind::Bool(false),
             Token::Minus => ExprKind::Neg(Box::new(self.expr(13)?)),
             Token::Bang => ExprKind::Not(Box::new(self.expr(13)?)),
+            Token::Move => ExprKind::Move(self.name()?),
             Token::Ident(mut name) => {
                 while self.eat(Token::Dot) {
                     name.push('.');

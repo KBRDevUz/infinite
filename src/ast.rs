@@ -150,6 +150,7 @@ pub enum ExprKind {
     Bool(bool),
     String(String),
     Name(String),
+    Move(String),
     List(Vec<Expr>),
     Neg(Box<Expr>),
     Not(Box<Expr>),

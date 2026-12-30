@@ -8,7 +8,7 @@ use std::collections::HashMap;
 
 const LIMIT: usize = 200_000;
 const MAX_OUTPUT: usize = 1_048_576;
-type Scope = HashMap<String, Value>;
+type Scope = HashMap<String, Option<Value>>;
 
 pub fn execute(program: &Program) -> Result<String> {
     let functions = program.iter().map(|f| (f.name.as_str(), f)).collect();
@@ -54,7 +54,7 @@ impl Runtime<'_> {
             .params
             .iter()
             .map(|(name, _)| name.clone())
-            .zip(args)
+            .zip(args.into_iter().map(Some))
             .collect();
         self.depth += 1;
         let returned = self.block(&function.body, &mut vec![root], false);
@@ -78,7 +78,7 @@ impl Runtime<'_> {
             match &stmt.kind {
                 StmtKind::Let(name, _, _, expr) => {
                     let value = self.expr(expr, scopes)?;
-                    scopes.last_mut().unwrap().insert(name.clone(), value);
+                    scopes.last_mut().unwrap().insert(name.clone(), Some(value));
                 }
                 StmtKind::Assign(name, expr) => {
                     let value = self.expr(expr, scopes)?;
@@ -87,7 +87,7 @@ impl Runtime<'_> {
                         .rev()
                         .find_map(|scope| scope.get_mut(name))
                         .ok_or_else(|| Diagnostic::new(span, "undefined variable"))?;
-                    *slot = value;
+                    *slot = Some(value);
                 }
                 StmtKind::Print(expr) => {
                     let text = self.expr(expr, scopes)?.to_string();
@@ -138,7 +138,7 @@ impl Runtime<'_> {
         Ok(returned)
     }
 
-    fn expr(&mut self, expr: &Expr, scopes: &[Scope]) -> Result<Value> {
+    fn expr(&mut self, expr: &Expr, scopes: &mut [Scope]) -> Result<Value> {
         let span = expr.span;
         self.step(span)?;
         match &expr.kind {
@@ -149,8 +149,12 @@ impl Runtime<'_> {
             ExprKind::Name(name) => scopes
                 .iter()
                 .rev()
-                .find_map(|s| s.get(name).cloned())
-                .ok_or_else(|| Diagnostic::new(span, "undefined variable")),
+                .find_map(|s| s.get(name))
+                .ok_or_else(|| Diagnostic::new(span, "undefined variable"))?
+                .clone().ok_or_else(||Diagnostic::new(span,"use after move")),
+            ExprKind::Move(name) => scopes.iter_mut().rev().find_map(|s|s.get_mut(name))
+                .ok_or_else(||Diagnostic::new(span,"undefined variable"))?
+                .take().ok_or_else(||Diagnostic::new(span,"use after move")),
             ExprKind::List(values) => {
                 if values.len() > 4096 {
                     return Err(Diagnostic::new(span, "list limit exceeded"));

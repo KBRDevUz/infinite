@@ -1,11 +1,13 @@
 pub mod ast;
 mod checker;
+mod digest;
 pub mod ir;
 pub mod lexer;
 pub mod native;
 pub mod numeric;
 pub mod optimizer;
 pub mod parser;
+pub mod project;
 mod primitives;
 mod runtime;
 pub mod stdlib;

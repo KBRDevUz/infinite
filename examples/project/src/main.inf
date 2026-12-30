@@ -1,0 +1,8 @@
+fn main() {
+    let mut message = "INFINITE";
+    let transferred = move message;
+    print(calc.decorate(transferred));
+    message = "Ownership slot reinitialized";
+    print(message);
+    print(calc.area(2.0));
+}

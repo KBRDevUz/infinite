@@ -149,6 +149,10 @@ pub fn emit(module_ir: &Module) -> Result<String> {
                     writeln!(out,"stack.push(locals[{slot}].as_ref().ok_or_else(||Diagnostic::new(s,\"IR load before initialization\"))?.clone());").unwrap();
                     false
                 }
+                Kind::Take(slot) => {
+                    writeln!(out,"stack.push(locals[{slot}].take().ok_or_else(||Diagnostic::new(s,\"IR take before initialization\"))?);").unwrap();
+                    false
+                }
                 Kind::Store(slot) => {
                     writeln!(
                         out,
@@ -265,6 +269,15 @@ fn workspace(parent: &Path) -> std::result::Result<TempBuild, String> {
 /// host platform. Never executes the result; never overwrites an output file.
 pub fn build(source: &str, output: &Path) -> std::result::Result<(), String> {
     let rust = compile_source(source).map_err(|e| e.to_string())?;
+    build_rust(&rust,output)
+}
+
+pub fn build_module(module:&Module,output:&Path)->std::result::Result<(),String>{
+    let rust=emit(module).map_err(|e|e.to_string())?;
+    build_rust(&rust,output)
+}
+
+fn build_rust(rust:&str,output:&Path)->std::result::Result<(),String>{
     if output.file_name().is_none() {
         return Err("native output must be a file path".into());
     }

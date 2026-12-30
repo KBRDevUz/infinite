@@ -39,3 +39,9 @@ Rational fractions use bounded canonical bigint numerator and positive denominat
 
 ## ADR-013 — Host-native AOT via Rust source
 Start with a dependency-free verified IR-to-Rust translation and installed host rustc, not direct LLVM/Cranelift APIs. Direct generated function calls and bounded basic blocks contain emitted instructions without an IR opcode interpreter. Embed shared primitive and builtin sources with the MIT notice; retain diagnostics and resource budgets. Compiler argument arrays avoid shell evaluation; result publication refuses overwrite. This is an experimental host-native backend, not cross-compilation or static ownership proof.
+
+## ADR-014 — Offline local package graph and strict manifest
+Use a dependency-free restricted manifest grammar and bounded offline child libraries, canonical-path containment, direct dependency namespaces, linked source positions and deterministic SHA-256 fingerprints of root manifest/dependency source and manifest. Explicit lock refresh; no network registry, full TOML or version resolution. Stale dependency lock blocks execution. Root application source can change without relocking.
+
+## ADR-015 — Explicit move flow before references
+Add `move name` for explicit slot transfer with static definite availability and IR Take validation. Preserve existing implicit copy/RC reads. Branch and short-circuit joins intersect availability; loop backedges must restore previously available bindings. AST, VM and generated native code invalidate actual slots. No lifetime or unique allocation proof; conservative rejection is allowed.
