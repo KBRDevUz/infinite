@@ -17,6 +17,7 @@ const DUMP_BYTES: u64 = 128 * 1024 * 1024;
 const DUMP_COUNT: usize = 32;
 const MAX_SCAN: usize = 4096;
 const MAX_AGE: Duration = Duration::from_secs(30 * 24 * 60 * 60);
+const PENDING_AGE: Duration = Duration::from_secs(24 * 60 * 60);
 static NEXT: AtomicU64 = AtomicU64::new(0);
 
 pub type StateResult<T> = Result<T, String>;
@@ -207,13 +208,19 @@ fn crash_name(value: &str) -> bool {
                 .strip_prefix("dump-")
                 .and_then(|name| name.strip_suffix(".dmp"))
         });
-    key.is_some_and(|key| {
-        let parts: Vec<_> = key.split('-').collect();
-        parts.len() == 3
-            && parts.iter().all(|part| {
-                !part.is_empty() && part.len() <= 40 && part.bytes().all(|b| b.is_ascii_digit())
-            })
-    })
+    key.is_some_and(numeric_token)
+}
+
+fn numeric_token(key: &str) -> bool {
+    let parts: Vec<_> = key.split('-').collect();
+    parts.len() == 3
+        && parts.iter().all(|part| {
+            !part.is_empty() && part.len() <= 40 && part.bytes().all(|b| b.is_ascii_digit())
+        })
+}
+
+fn pending_name(value: &str) -> bool {
+    value.strip_prefix("pending-").is_some_and(numeric_token)
 }
 
 #[derive(Debug)]
@@ -224,6 +231,14 @@ pub struct Entry {
 }
 
 fn entries(directory: &Path, recognized: fn(&str) -> bool) -> StateResult<Vec<Entry>> {
+    scan_entries(directory, recognized, false)
+}
+
+fn scan_entries(
+    directory: &Path,
+    recognized: fn(&str) -> bool,
+    strict: bool,
+) -> StateResult<Vec<Entry>> {
     ensure_directory(directory)?;
     let mut result = Vec::new();
     for (index, entry) in fs::read_dir(directory)
@@ -239,8 +254,11 @@ fn entries(directory: &Path, recognized: fn(&str) -> bool) -> StateResult<Vec<En
             continue;
         };
         // A suspicious entry is never treated as owned data.
-        let Ok(Some(metadata)) = real_file(&entry.path()) else {
-            continue;
+        let metadata = match real_file(&entry.path()) {
+            Ok(Some(metadata)) => metadata,
+            Ok(None) => continue,
+            Err(error) if strict => return Err(format!("Invalid state entry {name}: {error}")),
+            Err(_) => continue,
         };
         result.push(Entry {
             name: name.to_owned(),
@@ -284,6 +302,17 @@ fn remove_old(
             remove_entry(directory, &file.name, recognized)?;
             bytes = bytes.saturating_sub(file.bytes);
             count -= 1;
+            removed += 1;
+        }
+    }
+    Ok(removed)
+}
+
+fn prune_pending(directory: &Path) -> StateResult<usize> {
+    let mut removed = 0;
+    for entry in entries(directory, pending_name)? {
+        if entry.modified.elapsed().is_ok_and(|age| age > PENDING_AGE) {
+            remove_entry(directory, &entry.name, pending_name)?;
             removed += 1;
         }
     }
@@ -365,6 +394,7 @@ impl Cache {
         if real_file(&path)?.is_some() {
             fs::remove_file(&path).map_err(|e| e.to_string())?;
         }
+        prune_pending(&self.directory)?;
         remove_old(
             &self.directory,
             cache_name,
@@ -409,7 +439,7 @@ impl Cache {
     }
 
     pub fn verify(&self) -> StateResult<String> {
-        let files = entries(&self.directory, cache_name)?;
+        let files = scan_entries(&self.directory, cache_name, true)?;
         let mut invalid = 0;
         for entry in &files {
             let digest = entry
@@ -436,7 +466,9 @@ impl Cache {
     }
 
     pub fn prune(&self, all: bool) -> StateResult<usize> {
-        remove_old(&self.directory, cache_name, CACHE_BYTES, CACHE_COUNT, all)
+        let pending = prune_pending(&self.directory)?;
+        let removed = remove_old(&self.directory, cache_name, CACHE_BYTES, CACHE_COUNT, all)?;
+        Ok(pending + removed)
     }
 
     pub fn import(&self, path: &Path, digest: &str) -> StateResult<()> {

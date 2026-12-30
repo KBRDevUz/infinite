@@ -43,7 +43,13 @@ fn download(url: &str, max: usize, expected: &str) -> Result<String, String> {
     if !valid_hash(expected) {
         return Err("expected a 64-character SHA-256 digest".into());
     }
-    let mode = env::var("INFINITE_CACHE_MODE").unwrap_or_else(|_| "online".into());
+    let mode = match env::var("INFINITE_CACHE_MODE") {
+        Ok(mode) => mode,
+        Err(env::VarError::NotPresent) => "online".into(),
+        Err(env::VarError::NotUnicode(_)) => {
+            return Err("INFINITE_CACHE_MODE must be valid Unicode".into());
+        }
+    };
     if !matches!(mode.as_str(), "online" | "offline" | "refresh" | "off") {
         return Err("INFINITE_CACHE_MODE must be online, offline, refresh or off".into());
     }

@@ -26,3 +26,5 @@ only. Same-user concurrent modification is not a sandbox boundary. Keep
 private state in a user-owned location. Crash text omits raw panic payload,
 source, args and environment values. Native memory snapshots are Windows-only,
 explicitly opt-in, sensitive, and never uploaded automatically. See STATE.md.
+
+Cache maintenance rejects recognized non-regular entries during verification; abandoned, recognized pending publication files older than 24 hours are pruned, while recent writers and unrelated files are preserved. Invalid Unicode cache-mode values fail closed.

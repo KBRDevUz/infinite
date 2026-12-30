@@ -97,6 +97,7 @@ fn managed_state_rejects_symlink_root_or_entry() {
     }
     assert!(cache.get(&hash, 100).is_err());
     assert!(cache.put(&hash, b"target").is_err());
+    assert!(cache.verify().is_err());
     assert_eq!(cache.prune(true).unwrap(), 0);
     assert_eq!(fs::read(outside).unwrap(), b"target");
     assert!(fs::symlink_metadata(link).is_ok());
@@ -214,4 +215,46 @@ fn explicit_windows_snapshot_is_real_minidump() {
         .unwrap();
     let bytes = fs::read(dump.path()).unwrap();
     assert!(bytes.starts_with(b"MDMP"));
+}
+
+#[test]
+fn cache_prunes_abandoned_publication_without_touching_recent_or_unknown_files() {
+    let temp = Temp::new();
+    let paths = temp.state().initialize().unwrap();
+    let cache = Cache::open(&paths).unwrap();
+    let abandoned = paths.cache.join("pending-1-2-3");
+    let recent = paths.cache.join("pending-4-5-6");
+    let unknown = paths.cache.join("pending-user-notes");
+    fs::write(&recent, b"in progress").unwrap();
+    fs::write(&unknown, b"preserve").unwrap();
+    let file = fs::File::create(&abandoned).unwrap();
+    file.set_times(fs::FileTimes::new().set_modified(
+        std::time::SystemTime::now() - std::time::Duration::from_secs(172_800),
+    ))
+    .unwrap();
+    drop(file);
+    assert_eq!(cache.prune(false).unwrap(), 1);
+    assert!(!abandoned.exists());
+    assert!(recent.exists());
+    assert!(unknown.exists());
+}
+
+#[cfg(unix)]
+#[test]
+fn malformed_cache_mode_fails_before_transport() {
+    use std::os::unix::ffi::OsStringExt;
+    let temp = Temp::new();
+    let invalid_mode = std::ffi::OsString::from_vec(vec![255]);
+    let output = cli(&temp)
+        .env("INFINITE_CACHE_MODE", invalid_mode)
+        .args([
+            "pkg",
+            "registry",
+            "https://invalid.example/index.tsv",
+            &"1".repeat(64),
+        ])
+        .output()
+        .unwrap();
+    assert!(!output.status.success());
+    assert!(String::from_utf8_lossy(&output.stderr).contains("must be valid Unicode"));
 }

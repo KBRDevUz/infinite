@@ -107,3 +107,5 @@ cd, quoted paths and explicit exit. Errors do not close the parent console.
 Piped commands do not pass their stdin to child processes. Commands are
 limited to 64 KiB and malformed input is rejected without losing subsequent
 commands.
+
+Cache maintenance rejects recognized non-regular entries during verification; abandoned, recognized pending publication files older than 24 hours are pruned, while recent writers and unrelated files are preserved. Invalid Unicode cache-mode values fail closed.
