@@ -1,0 +1,138 @@
+# INFINITE — continuation handoff (2026-12-30)
+
+Repository: https://github.com/KBRDevUz/infinite
+Maintainer requested a real alpha release, a canonical docs/lang/ hierarchy,
+and the small-app builder described here. Current Cargo version is
+0.1.0-alpha.1; the v0.1.0-alpha.1 tag was absent when checked. Do not label
+this stable, or claim release completion until the actual release exists.
+
+## Where work reached
+
+- PR #3 merged into main at 2839e321ff8fa2955457ffbeab6f246bb07453f4.
+  Code head 92f7758c6bda9aa018620f4c4cb5d03e2da2930b passed strict push
+  52755795009 on Linux, Windows and macOS: 579 tests per host, independent
+  archive checks and native execution.
+- PR #4 merged into main at c894ed018ce3666a4720af080f7eb47e7c530e19.
+  Head 4999c025773f06f174bcbd65271268e146e5a4e0 passed PR 52758855341
+  on Linux, Windows and macOS. Push 52758806801 passed Linux and Windows
+  (583 tests per host), packaging, and a real Linux TLS registry test.
+  Its macOS packaging runner was cancelled; do not count it as passing.
+- The new build and documentation work started at that main merge.
+  Feature branch: feat/infinite-app-build-docs-release-alpha2 (branch label
+  only; actual prerelease version remains alpha.1).
+  Initial code commit: 879a98a2d686c25d529070cd963e47fe927e7760.
+  Initial push CI: https://github.com/KBRDevUz/infinite/actions/runs/52764902428
+  (pending at recording). Query the current branch/PR head and latest CI,
+  not just this checkpoint, before further work. Local Rust toolchain absent.
+- Canonical docs now live at docs/lang/README.md and individual *.md files.
+  Old docs/*.md paths link to the canonical documents. Root README, engineering
+  docs, generated reference tool, test includes and release verifier updated.
+- First prerelease must pass the exact main-commit release workflow; the
+  publishing script already refuses stale commits, existing tags and incomplete
+  assets. Do not bypass it merely to publish.
+
+## Implemented language/toolchain
+
+- Lexer, parser, checker, typed AST, checked and verified IR, optimized VM
+  and host-native Rust AOT backend; explicit move-flow and generic specialization.
+- 405 fixed builtins + 21 generic array operations = 426 named operations;
+  seven optional source packages (mathx, statsx, textx, geomx, unitsx,
+  decimalx, vectorx) with 28 exports. Numeric bounds: bigint 16384 decimal
+  digits; decimal scale 4096; matrices 128x128; floats vector 4096.
+- Flat nominal record/class fields, static explicit-receiver methods,
+  mutable value rebinding and array index assignment, try/catch/throw.
+- Debugger with raw IR frames, stdio LSP, source VS Code extension, bounded
+  parallel matrix operations and independent host-export invocations.
+- Strict manifests, lockfiles, pinned HTTPS catalog/leaf packages, installed
+  listing, update/remove preserving previous files and graph validation.
+- Explicit trusted file and unary scalar C ABI bridge; restricted loopback
+  HTTP adapter and opt-in fail-closed Linux namespace wrapper.
+- Setup/uninstall for Windows and Unix. Distribution contains only the
+  unified runtime installer payload and sources, not built smoke examples.
+
+## Newly authored small-app build
+
+Files: src/app_build.rs, src/main.rs, src/project.rs, tests/app_build.rs,
+tools/package_engines.py, tools/verify_release.py, docs/lang/BUILD.md.
+The default selected .infapp engine is a real optimized VM bundle, not
+native compilation; it copies the installed host runtime (implemented in
+Rust today). No rustc needed for VM per-app build or launch. Explicit Rust
+mode creates a host-native binary in the bundle; legacy standalone AOT
+continues working.
+
+    inf build main.inf -o hello.infapp
+    inf build my_project -o app.infapp --engine auto
+    inf build my_project -o app.infapp --engine infinite
+    inf build my_project -o app-rust.infapp --engine rust
+    inf app-run app.infapp --no-open
+
+A project snapshots declared exact source/manifest/lock bytes, not .env or
+arbitrary data. Aggregate input limit 5,000,000 bytes plus existing per-file,
+parser, graph and runtime limits. Auto UI preserves trusted ui/index.html
+and supported assets, otherwise produces monochrome browser output.
+--ui monochrome forces it; --ui none provides terminal output. The launcher
+runs logic and updates escaped ui/infinite-result.html; custom UI may link
+to it. No live JS-to-VM bridge or native widgets. --kind game or large
+is refused and recommends a dedicated Rust workflow. No reliable automatic
+classification of arbitrary game code; no silent fallback of invalid source.
+Input bounds do not constitute a security sandbox.
+
+## Current validation and exact release procedure
+
+1. Read AGENTS.md, GOAL.md, STATUS.md, ROADMAP.md, TASKS.md, DECISIONS.md,
+   docs/lang/LANGUAGE.md, docs/lang/BUILD.md, and this handoff.
+2. Inspect branch and strict CI. Fix rustfmt/Clippy/compiler/test errors
+   before publication. Run cargo fmt --all -- --check, cargo clippy --locked
+   --all-targets -- -D warnings, cargo test --locked --all-targets,
+   cargo run -- run examples/hello.inf. If Rust missing, use actual GitHub
+   Actions logs. Python generator/reference check and syntax locally passed.
+3. Verify new app test coverage: no rustc, locked project source snapshot,
+   custom and monochrome UI, rejected high-size/game policies, explicit
+   native mode; packaged CLI app smoke on each OS. Confirm all three hosts
+   and independent archive verification. Check docs generated reference via
+   python tools/generate_reference.py --check.
+4. The maintainer explicitly requested merge and release. Merge checked
+   build PR into main with exact first commit-message line:
+   Release INFINITE v0.1.0-alpha.1
+   Do not put a different version in tag or Cargo.toml/Cargo.lock. The main
+   workflow reruns strict checks, packages and verifies exact-commit artifacts
+   before its contents-write job publishes the prerelease and six assets.
+5. Verify published tag SHA, asset names/checksums and prerelease status.
+   If cancelled runner, rerun failed jobs where authorized; if draft exists,
+   inspect it before publishing. Never claim success from a pending CI.
+   See docs/lang/RELEASE.md.
+
+## Remaining work (priority)
+
+1. Independent native compiler/backend (Rust AOT remains temporary):
+   design portable codegen/ABI, independent VM payload format and verifier;
+   implement conformance tests before removing Rust. First keep current
+   Rust implementation working; do not promise self-hosting prematurely.
+2. Full references, borrow checker and lifetime validation; defining
+   ownership/aliasing/escape rules with positive/negative tests.
+3. Async/await, bounded executor/task cancellation, channels and structured
+   concurrency. Current parallel work is limited to independent operations.
+4. Instance method syntax, interfaces/traits, inheritance policy, nested
+   records/collections, first-class Result<T,E> and pattern matching.
+5. Production capability-based sandbox on Linux/Windows/macOS; resource and
+   process isolation, actual host kernel/namespace tests, separate public
+   service security review. No public unrestricted execution.
+6. Scope-aware project LSP, IntelliSense, debugger step-out/evaluate,
+   formatter, profiling, native symbols; VS Code GUI integration testing.
+7. Hosted package registry, transitive pinned dependencies, SemVer policy,
+   signed package/installer metadata and safe update/removal recovery.
+8. General native UI toolkit, responsive application layout, events,
+   input and accessibility; avoid pretending static browser output is a
+   full application framework. Consider controlled WebView bridge.
+9. Additional file/OS APIs and safe FFI types/pointers only after ABI design;
+   retain explicit capabilities and do not invoke untrusted libraries.
+10. Broader scientific algorithms, accuracy verification, benchmarking,
+    direct target SDKs/mobile/WASM, compatibility/version migration tests.
+    Large apps and games remain outside the small-app builder.
+
+## Non-negotiable acceptance criteria
+
+Actual code, exact commit and test evidence; no fictitious progress or
+benchmarks. Preserve previous workflows and user's source files. No stable
+1.0 before stabilization. Record changes in STATUS/TASKS/CHANGELOG/DECISIONS,
+maintain canonical docs/lang, and always leave an accurate handoff.

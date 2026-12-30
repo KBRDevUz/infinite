@@ -117,3 +117,11 @@
   name/version resolution and package hash verification; static index generator.
 - Add geomx, unitsx, decimalx, vectorx (16 functions) and distribute all seven
   source libraries with the existing installer payload and smoke tests.
+
+## Unreleased — small-app build and canonical docs
+- Build host-specific .infapp bundles using the shipped optimized VM or
+  explicit Rust AOT; preserve declared sources, lock, existing local UI or
+  generate monochrome browser output viewer. Enforce 5 MB aggregate input.
+- Retain legacy standalone Rust AOT invocation, reject declared games/large
+  apps and unsupported assets in small-app mode. No new native GUI runtime.
+- Canonical documentation is under docs/lang/; prior URLs link to new paths.

@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "docs" / "REFERENCE.md"
+OUT = ROOT / "docs" / "lang" / "REFERENCE.md"
 NOTES = {
     "math": "Haqiqiy sonlar: trigonometrik argumentlar radianlarda; logarifm asosi va ildiz sohasi tekshiriladi.",
     "int": "64 bitli butun sonlar: sig'imdan oshish va nolga bo'lish xato. Ulkan sonlar uchun bigint.",
@@ -68,7 +68,7 @@ def generate():
         )
     # The parametric signatures are maintained in GENERICS.md; the Rust
     # documentation test compares these with the real runtime catalog.
-    generics = (ROOT / "docs" / "GENERICS.md").read_text(encoding="utf-8")
+    generics = (ROOT / "docs" / "lang" / "GENERICS.md").read_text(encoding="utf-8")
     array_rows = []
     for line in generics.splitlines():
         match = re.fullmatch(r"\| (\w+) \| (\(.+?\) -> [^|]+) \| ([^|]+) \|", line)

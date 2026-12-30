@@ -122,3 +122,14 @@ tab-separated snapshot; clients require an independent SHA-256 pin for the
 index and both package files and verify the indexed identity. No automatic
 selection, publisher authentication or dependency resolution. Support
 static hosting and offline browsing; no official service is deployed.
+
+## ADR-029 — VM application bundles before a standalone compiler
+Use existing checked optimized VM runtime as the default host-specific
+application package without invoking rustc per project. Snapshot only exact
+declared manifest/source/lock bytes and accepted local UI files; never collect
+undeclared project files. Explicit Rust mode compiles a host native program.
+The UI is a local result viewer, not a native widget toolkit. Preserve trusted
+custom assets as-is; reserve the escaped result page. The legacy standalone
+native CLI remains unchanged. 5 MB is an aggregate payload policy alongside
+parser/file/graph limits; explicit game/large project kind is rejected, not
+heuristically classified. No silent fallback for invalid source.

@@ -5,7 +5,7 @@ description: Continue the INFINITE programming language repository engineering w
 
 # INFINITE engineering continuation
 
-1. Read `AGENTS.md`, `GOAL.md`, `STATUS.md`, `ROADMAP.md`, `TASKS.md`, `DECISIONS.md`, and `docs/LANGUAGE.md`.
+1. Read `AGENTS.md`, `GOAL.md`, `STATUS.md`, `ROADMAP.md`, `TASKS.md`, `DECISIONS.md`, and `docs/lang/LANGUAGE.md`.
 2. Inspect latest Git branch and code; preserve prior implementations and test coverage.
 3. Identify the highest-priority actionable task. Work on actual implementation rather than cosmetic progress.
 4. Write or improve tests for each new behavior; maintain language specification and accurate support matrix.

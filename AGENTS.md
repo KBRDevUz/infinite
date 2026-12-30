@@ -1,6 +1,6 @@
 # INFINITE engineering instructions
 
-1. Read GOAL.md, STATUS.md, ROADMAP.md, TASKS.md, DECISIONS.md, and docs/LANGUAGE.md before modifying code.
+1. Read HANDOFF.md, GOAL.md, STATUS.md, ROADMAP.md, TASKS.md, DECISIONS.md, and docs/lang/LANGUAGE.md before modifying code.
 2. Inspect the current branch, code and CI status; preserve existing behavior.
 3. Select the highest-priority incomplete task and define acceptance tests first.
 4. Implement real working behavior: no placeholders as final functionality, no invented completion percentages.

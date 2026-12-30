@@ -7,3 +7,5 @@ Build INFINITE as a real high-performance, memory-safe programming language with
 **Session protocol:** Read AGENTS.md, GOAL.md, STATUS.md, ROADMAP.md, TASKS.md, DECISIONS.md and language spec; inspect code and CI; implement the highest priority unfinished real feature; run relevant tests; document verified outcomes and any blockers; commit changes; update trackers and leave an exact continuation checkpoint. Never invent progress, benchmark numbers, build results, or feature completeness. Never mark a module complete merely because a directory exists. Protect memory safety and server isolation.
 
 **Priority phases:** 0 foundation; 1 lexer/parser/AST/checker and executable demo; 2 ownership and types; 3 native IR and codegen; 4 PHP/Python runtime parity; 5 standard library/packages/CLI; 6 hosting deployment; 7 platform SDKs; 8 LSP/formatter/debugger; 9 documentation/security/performance/release. A stable 1.0.0 must wait for verified compatibility and stability criteria.
+
+The canonical language documentation is docs/lang/. Maintain the build selector and input limits; do not misrepresent the current Rust-based runtime as a self-hosted compiler.

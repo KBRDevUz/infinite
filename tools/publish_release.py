@@ -43,7 +43,7 @@ def main():
     # the draft unpublished; never silently replace an existing release.
     gh(repo, "release", "create", tag, *(str(path) for path in assets),
        "--target", commit, "--title", f"INFINITE {tag}",
-       "--notes-file", str(ROOT / "docs" / "RELEASE_NOTES.md"),
+       "--notes-file", str(ROOT / "docs" / "lang" / "RELEASE_NOTES.md"),
        "--draft", "--prerelease")
     draft = json.loads(gh(repo, "release", "view", tag, "--json",
                           "tagName,targetCommitish,isDraft,isPrerelease,assets,url"))

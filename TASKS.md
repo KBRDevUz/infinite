@@ -66,3 +66,9 @@
   hash-pinned registry and four new bundled libraries on all three hosts.
 - [ ] Service-hosted registry, publisher signatures and remote transitive
   dependency resolution; controlled HTTPS integration test.
+
+- [x] PR #4 merged; strict PR CI all three hosts, Linux/Windows package
+  verification and real Linux HTTPS registry integration passed.
+- [ ] Verify small-app VM build without rustc, full locked project snapshots,
+  monochrome/custom UI, 5 MB guard and explicit Rust app mode on all hosts.
+- [ ] Publish first alpha prerelease from exact verified main merge.

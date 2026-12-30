@@ -68,6 +68,7 @@ def verify_assets(directory, version, commit):
             require(report["installer_smoke_test"] == "passed", f"Installer smoke missing: {name}")
             require(report["editor_smoke_test"] == "passed", f"LSP smoke missing: {name}")
             require(report["package_manager_smoke_test"] == "passed", f"Package manager smoke missing: {name}")
+            require(report["app_build_smoke_test"] == "passed", f"Application build smoke missing: {name}")
             require(report["https_registry_smoke_test"] == ("passed" if system == "Linux" else "linux-only"),
                     f"HTTPS registry smoke missing: {name}")
             scripts = {"setup.cmd", "uninstall.cmd", "setup.ps1", "uninstall.ps1"} if suffix else {"setup.sh", "uninstall.sh"}
@@ -81,12 +82,12 @@ def verify_assets(directory, version, commit):
             require(required <= report["sha256"].keys(), f"Missing file hashes: {name}")
             for path, checksum in report["sha256"].items():
                 require(digest(read(f"{root}/{path}")) == checksum, f"Binary/asset hash mismatch: {name}:{path}")
-            for path in ("LICENSE", "BUILTINS.txt", "START-HERE.txt", "docs/GUIDE_UZ.md",
-                         "docs/ERRORS_UZ.md", "docs/REFERENCE.md", "docs/DEVELOPER_TOOLS.md",
+            for path in ("LICENSE", "BUILTINS.txt", "START-HERE.txt", "docs/lang/GUIDE_UZ.md",
+                         "docs/lang/ERRORS_UZ.md", "docs/lang/REFERENCE.md", "docs/lang/DEVELOPER_TOOLS.md", "docs/lang/BUILD.md", "docs/lang/README.md",
                          "tools/infinite_lsp.py", "editors/vscode/package.json", "editors/vscode/extension.js"):
                 require(f"{root}/{path}" in files, f"Missing package documentation: {path}")
             catalog = read(f"{root}/BUILTINS.txt").decode("utf-8").splitlines()
-            reference = read(f"{root}/docs/REFERENCE.md").decode("utf-8")
+            reference = read(f"{root}/docs/lang/REFERENCE.md").decode("utf-8")
             signatures = {line.split("`")[1] for line in reference.splitlines()
                           if line.startswith("| `")}
             actual = {line.split(" — ", 1)[0] for line in catalog}

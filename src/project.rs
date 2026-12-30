@@ -15,7 +15,7 @@ use std::{
 
 const MAX_MANIFEST: usize = 64 * 1024;
 const MAX_SOURCE: usize = 1_048_576;
-const MAX_TOTAL: usize = 4 * MAX_SOURCE;
+const MAX_TOTAL: usize = 5_000_000;
 const MAX_PACKAGES: usize = 64;
 const LOCK_HEADER: &str = "INFINITE-LOCK 1\n";
 static TEMP: AtomicU64 = AtomicU64::new(0);
@@ -46,7 +46,7 @@ pub(crate) fn semver(s: &str) -> bool {
                 && p.parse::<u32>().is_ok()
         })
 }
-fn portable_path(s: &str) -> bool {
+pub(crate) fn portable_path(s: &str) -> bool {
     // Strict UTF-8 portable relative paths, no dot components or Windows device/stream syntax.
     !s.is_empty()
         && s.len() <= 256
@@ -238,6 +238,7 @@ struct Graph {
     bytes: usize,
     next_line: usize,
     seen: HashSet<PathBuf>,
+    files: Vec<(PathBuf, String)>,
 }
 
 fn shift_expr(
@@ -317,7 +318,13 @@ fn shift_block(
     Ok(())
 }
 impl Graph {
-    fn visit(&mut self, root: &Path, prefix: &str, depth: usize) -> PResult<Manifest> {
+    fn visit(
+        &mut self,
+        root: &Path,
+        relative: &Path,
+        prefix: &str,
+        depth: usize,
+    ) -> PResult<Manifest> {
         if depth > 8 || self.seen.len() >= MAX_PACKAGES {
             return Err("package graph limit exceeded".into());
         }
@@ -335,7 +342,7 @@ impl Graph {
         let source = read_bounded(&entry, MAX_SOURCE)?;
         self.bytes += raw.len() + source.len();
         if self.bytes > MAX_TOTAL {
-            return Err("project source limit exceeded".into());
+            return Err("project source exceeds 5 MB; use Rust for large applications".into());
         }
         let mut parsed = parser::parse_with_record_base(&source, self.program.records.len() as u32)
             .map_err(|e| format!("{}:{e}", entry.display()))?;
@@ -394,12 +401,19 @@ impl Graph {
             )
             .unwrap();
         }
+        self.files.push((relative.join("inf.toml"), raw));
+        self.files.push((relative.join(&manifest.entry), source));
         for (alias, path) in &manifest.dependencies {
             let child = inside(root, &root.join(path))?;
             if child == root || !child.is_dir() {
                 return Err("dependency must be a child package directory".into());
             }
-            self.visit(&child, &format!("{prefix}{alias}."), depth + 1)?;
+            self.visit(
+                &child,
+                &relative.join(path),
+                &format!("{prefix}{alias}."),
+                depth + 1,
+            )?;
         }
         Ok(manifest)
     }
@@ -411,6 +425,7 @@ pub struct Project {
     program: Program,
     maps: Vec<Mapping>,
     lock: String,
+    files: Vec<(PathBuf, String)>,
 }
 impl Project {
     fn unlocked(path: &Path) -> PResult<Self> {
@@ -435,14 +450,16 @@ impl Project {
             bytes: 0,
             next_line: 1,
             seen: HashSet::new(),
+            files: Vec::new(),
         };
-        let manifest = graph.visit(&root, "", 0)?;
+        let manifest = graph.visit(&root, Path::new(""), "", 0)?;
         let mut project = Self {
             manifest,
             root,
             program: graph.program,
             maps: graph.maps,
             lock: graph.lock,
+            files: graph.files,
         };
         project.program =
             crate::monomorphize::expand(&project.program).map_err(|e| project.diagnostic(e))?;
@@ -509,6 +526,17 @@ impl Project {
     }
     pub fn build(&self, output: &Path) -> PResult<()> {
         crate::native::build_module(&self.ir()?, output)
+    }
+    /// Exact checked manifest/source bytes, with the computed dependency lock.
+    /// Paths are relative to the declared package hierarchy; no undeclared files.
+    pub fn snapshot(&self) -> impl Iterator<Item = (&Path, &str)> {
+        self.files
+            .iter()
+            .map(|(path, text)| (path.as_path(), text.as_str()))
+            .chain(std::iter::once((Path::new("inf.lock"), self.lock.as_str())))
+    }
+    pub fn root(&self) -> &Path {
+        &self.root
     }
     pub fn source_map(&self) -> String {
         self.maps

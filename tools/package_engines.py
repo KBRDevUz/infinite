@@ -139,6 +139,15 @@ def main():
         if len(listed) != 7 or "geomx\t1.0.0" not in listed:
             raise RuntimeError("Registry catalog does not match bundled libraries")
         report["package_manager_smoke_test"] = "passed"
+        app = Path(temp) / "hello.infapp"
+        run(stage, cli, "build", stage / "examples" / "hello.inf", "-o", app, "--engine", "infinite")
+        app_runtime = app / "runtime" / cli.name
+        if run(stage, app_runtime, "app-run", app, "--no-open") != run(stage, cli, "run-opt", stage / "examples" / "hello.inf"):
+            raise RuntimeError("INFINITE VM app output mismatch")
+        if not (app / "ui" / "infinite-result.html").is_file():
+            raise RuntimeError("Monochrome UI output missing")
+        report["app_build_smoke_test"] = "passed"
+
         if platform.system() == "Linux":
             check_https(cli)
             report["https_registry_smoke_test"] = "passed"
@@ -158,7 +167,7 @@ def main():
             "Linux/macOS: sh setup.sh; sh uninstall.sh removes INFINITE.\n"
             "Run inf run examples/hello.inf, inf run-ir or inf run-opt.\n"
             "Compiled smoke-test examples are not distributed.\n"
-            "Compiling your own native programs needs the host Rust toolchain.\n"
+            "Build small .infapp bundles without rustc; native builds require host Rust.\n"
             "Source examples are included; build them yourself.\n"
             "See ENGINE-REPORT.json for verified smoke tests and file hashes.\n",
             encoding="utf-8",
