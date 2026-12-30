@@ -9,10 +9,21 @@ use std::{
 const MAGIC: &[u8] = b"INFINITE-SETUP-1";
 const MARKER: &str = ".infinite-install";
 const LIMIT: usize = 512 * 1024 * 1024;
-const LANGUAGES: [&str; 11] = ["en", "uz", "ru", "zh", "es", "hi", "ar", "fr", "pt", "de", "ja"];
+const LANGUAGES: [&str; 11] = [
+    "en", "uz", "ru", "zh", "es", "hi", "ar", "fr", "pt", "de", "ja",
+];
 const NAMES: [&str; 11] = [
-    "English", "O‘zbekcha", "Русский", "中文", "Español", "हिन्दी", "العربية", "Français",
-    "Português", "Deutsch", "日本語",
+    "English",
+    "O‘zbekcha",
+    "Русский",
+    "中文",
+    "Español",
+    "हिन्दी",
+    "العربية",
+    "Français",
+    "Português",
+    "Deutsch",
+    "日本語",
 ];
 const CONFIRM: [&str; 11] = [
     "Install INFINITE here? [y/N]",
@@ -62,12 +73,37 @@ fn safe_path(name: &str) -> bool {
                 && part != "."
                 && part != ".."
                 && !part.ends_with(['.', ' '])
-                && part.bytes().all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b))
+                && part
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b))
                 && !matches!(
-                    part.split('.').next().unwrap_or("").to_ascii_uppercase().as_str(),
-                    "CON" | "PRN" | "AUX" | "NUL" | "COM1" | "COM2" | "COM3" | "COM4"
-                        | "COM5" | "COM6" | "COM7" | "COM8" | "COM9" | "LPT1" | "LPT2"
-                        | "LPT3" | "LPT4" | "LPT5" | "LPT6" | "LPT7" | "LPT8" | "LPT9"
+                    part.split('.')
+                        .next()
+                        .unwrap_or("")
+                        .to_ascii_uppercase()
+                        .as_str(),
+                    "CON"
+                        | "PRN"
+                        | "AUX"
+                        | "NUL"
+                        | "COM1"
+                        | "COM2"
+                        | "COM3"
+                        | "COM4"
+                        | "COM5"
+                        | "COM6"
+                        | "COM7"
+                        | "COM8"
+                        | "COM9"
+                        | "LPT1"
+                        | "LPT2"
+                        | "LPT3"
+                        | "LPT4"
+                        | "LPT5"
+                        | "LPT6"
+                        | "LPT7"
+                        | "LPT8"
+                        | "LPT9"
                 )
         })
 }
@@ -150,7 +186,10 @@ fn os_locale() -> String {
         }
     }
     if cfg!(target_os = "macos") {
-        if let Ok(output) = Command::new("/usr/bin/defaults").args(["read", "-g", "AppleLocale"]).output() {
+        if let Ok(output) = Command::new("/usr/bin/defaults")
+            .args(["read", "-g", "AppleLocale"])
+            .output()
+        {
             if output.status.success() {
                 return String::from_utf8_lossy(&output.stdout).trim().into();
             }
@@ -163,7 +202,9 @@ fn input(prompt: &str) -> Result<String, String> {
     print!("{prompt} ");
     io::stdout().flush().map_err(|e| e.to_string())?;
     let mut value = String::new();
-    io::stdin().read_line(&mut value).map_err(|e| e.to_string())?;
+    io::stdin()
+        .read_line(&mut value)
+        .map_err(|e| e.to_string())?;
     Ok(value.trim().to_owned())
 }
 
@@ -203,7 +244,10 @@ fn check_path(root: &Path, name: &str) -> Result<PathBuf, String> {
     for part in name.split('/') {
         path.push(part);
         if unsafe_node(&path) {
-            return Err(format!("Refusing linked or reparse path: {}", path.display()));
+            return Err(format!(
+                "Refusing linked or reparse path: {}",
+                path.display()
+            ));
         }
     }
     Ok(path)
@@ -219,31 +263,54 @@ fn executable(name: &str) -> bool {
 }
 
 fn install_files(root: &Path, records: &[(&str, &[u8])], language: usize) -> Result<(), String> {
-    let names: Vec<&str> = records.iter().filter(|(name, _)| selected(name, language)).map(|(name, _)| *name).collect();
+    let names: Vec<&str> = records
+        .iter()
+        .filter(|(name, _)| selected(name, language))
+        .map(|(name, _)| *name)
+        .collect();
     let cli = if cfg!(windows) { "inf.exe" } else { "inf" };
-    let uninstaller = if cfg!(windows) { "uninstall.exe" } else { "uninstall" };
-    if !names.contains(&cli) || !names.contains(&uninstaller)
-        || !names.contains(&format!("docs/{}/START.md", LANGUAGES[language]).as_str()) {
+    let uninstaller = if cfg!(windows) {
+        "uninstall.exe"
+    } else {
+        "uninstall"
+    };
+    if !names.contains(&cli)
+        || !names.contains(&uninstaller)
+        || !names.contains(&format!("docs/{}/START.md", LANGUAGES[language]).as_str())
+    {
         return Err("Missing required installer payload".into());
     }
     if fs::symlink_metadata(root).is_ok() {
-        return Err(format!("{} already exists. Uninstall first; existing files were not changed.", root.display()));
+        return Err(format!(
+            "{} already exists. Uninstall first; existing files were not changed.",
+            root.display()
+        ));
     }
     fs::create_dir_all(root.parent().ok_or("Invalid install root")?).map_err(|e| e.to_string())?;
     fs::create_dir(root).map_err(|e| e.to_string())?;
     let result = (|| {
         for (name, data) in records.iter().filter(|(name, _)| selected(name, language)) {
             let path = check_path(root, name)?;
-            fs::create_dir_all(path.parent().ok_or("Missing parent")?).map_err(|e| e.to_string())?;
-            let mut file = fs::OpenOptions::new().write(true).create_new(true).open(&path).map_err(|e| e.to_string())?;
+            fs::create_dir_all(path.parent().ok_or("Missing parent")?)
+                .map_err(|e| e.to_string())?;
+            let mut file = fs::OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .open(&path)
+                .map_err(|e| e.to_string())?;
             file.write_all(data).map_err(|e| e.to_string())?;
             #[cfg(unix)]
             if executable(name) {
                 use std::os::unix::fs::PermissionsExt;
-                file.set_permissions(fs::Permissions::from_mode(0o755)).map_err(|e| e.to_string())?;
+                file.set_permissions(fs::Permissions::from_mode(0o755))
+                    .map_err(|e| e.to_string())?;
             }
         }
-        fs::write(root.join(MARKER), format!("INFINITE setup 1\n{}\n", names.join("\n"))).map_err(|e| e.to_string())
+        fs::write(
+            root.join(MARKER),
+            format!("INFINITE setup 1\n{}\n", names.join("\n")),
+        )
+        .map_err(|e| e.to_string())
     })();
     if result.is_err() {
         // Never recursively remove unexpected files, even on a failed installation.
@@ -260,7 +327,9 @@ fn remove_files(root: &Path, names: &[&str]) -> Result<(), String> {
         let path = check_path(root, name)?;
         let mut parent = path.parent();
         while let Some(dir) = parent {
-            if dir == root { break; }
+            if dir == root {
+                break;
+            }
             directories.insert(dir.to_path_buf());
             parent = dir.parent();
         }
@@ -275,7 +344,9 @@ fn remove_files(root: &Path, names: &[&str]) -> Result<(), String> {
     }
     let mut dirs: Vec<_> = directories.into_iter().collect();
     dirs.sort_by_key(|dir| std::cmp::Reverse(dir.components().count()));
-    for dir in dirs { let _ = fs::remove_dir(dir); }
+    for dir in dirs {
+        let _ = fs::remove_dir(dir);
+    }
     Ok(())
 }
 
@@ -290,10 +361,13 @@ fn configure_path(root: &Path, remove: bool) -> Result<(), String> {
     } else {
         "$ErrorActionPreference='Stop'; $p=[Environment]::GetEnvironmentVariable('Path','User'); $a=@($p -split ';' | Where-Object { $_ }); if ($a -icontains 'C:\\infinite') { exit 10 }; [Environment]::SetEnvironmentVariable('Path',(($a + 'C:\\infinite') -join ';'),'User')"
     };
-    let output = Command::new(PathBuf::from(env::var_os("SystemRoot").ok_or("SystemRoot is not set")?).join(r"System32\WindowsPowerShell\v1.0\powershell.exe"))
-        .args(["-NoProfile", "-NonInteractive", "-Command", script])
-        .output()
-        .map_err(|e| e.to_string())?;
+    let output = Command::new(
+        PathBuf::from(env::var_os("SystemRoot").ok_or("SystemRoot is not set")?)
+            .join(r"System32\WindowsPowerShell\v1.0\powershell.exe"),
+    )
+    .args(["-NoProfile", "-NonInteractive", "-Command", script])
+    .output()
+    .map_err(|e| e.to_string())?;
     if !remove && output.status.code() == Some(10) {
         return Ok(());
     }
@@ -317,7 +391,8 @@ fn configure_path(root: &Path, remove: bool) -> Result<(), String> {
             fs::remove_file(link).map_err(|e| e.to_string())?;
         }
     } else {
-        fs::create_dir_all(link.parent().ok_or("Missing bin directory")?).map_err(|e| e.to_string())?;
+        fs::create_dir_all(link.parent().ok_or("Missing bin directory")?)
+            .map_err(|e| e.to_string())?;
         if fs::symlink_metadata(&link).is_ok() {
             println!("Existing command preserved: {}", link.display());
         } else {
@@ -343,14 +418,21 @@ fn uninstall(root: &Path, worker: bool) -> Result<(), String> {
         let temp = env::temp_dir().join(format!("infinite-remove-{}", process::id()));
         fs::create_dir(&temp).map_err(|e| e.to_string())?;
         let copy = temp.join("uninstall-worker.exe");
-        fs::copy(env::current_exe().map_err(|e| e.to_string())?, &copy).map_err(|e| e.to_string())?;
-        Command::new(copy).current_dir(&temp).arg("--uninstall-worker").spawn().map_err(|e| e.to_string())?;
+        fs::copy(env::current_exe().map_err(|e| e.to_string())?, &copy)
+            .map_err(|e| e.to_string())?;
+        Command::new(copy)
+            .current_dir(&temp)
+            .arg("--uninstall-worker")
+            .spawn()
+            .map_err(|e| e.to_string())?;
         return Ok(());
     }
     if cfg!(windows) {
         let launcher = check_path(root, "uninstall.exe")?;
         for _ in 0..100 {
-            if !launcher.exists() || fs::remove_file(&launcher).is_ok() { break; }
+            if !launcher.exists() || fs::remove_file(&launcher).is_ok() {
+                break;
+            }
             std::thread::sleep(std::time::Duration::from_millis(100));
         }
     }
@@ -363,8 +445,14 @@ fn uninstall(root: &Path, worker: bool) -> Result<(), String> {
 }
 
 fn editor_path(name: &str) -> Option<PathBuf> {
-    let command = if cfg!(windows) { format!("{name}.cmd") } else { name.to_owned() };
-    let mut paths: Vec<PathBuf> = env::var_os("PATH").map(|p| env::split_paths(&p).collect()).unwrap_or_default();
+    let command = if cfg!(windows) {
+        format!("{name}.cmd")
+    } else {
+        name.to_owned()
+    };
+    let mut paths: Vec<PathBuf> = env::var_os("PATH")
+        .map(|p| env::split_paths(&p).collect())
+        .unwrap_or_default();
     if cfg!(windows) {
         for key in ["LOCALAPPDATA", "ProgramFiles", "ProgramFiles(x86)"] {
             if let Some(base) = env::var_os(key) {
@@ -378,10 +466,18 @@ fn editor_path(name: &str) -> Option<PathBuf> {
     }
     if cfg!(target_os = "macos") {
         for app in ["Visual Studio Code.app", "VSCodium.app", "Cursor.app"] {
-            paths.push(PathBuf::from("/Applications").join(app).join("Contents/Resources/app/bin"));
+            paths.push(
+                PathBuf::from("/Applications")
+                    .join(app)
+                    .join("Contents/Resources/app/bin"),
+            );
         }
     }
-    paths.into_iter().filter(|path| path.is_absolute()).map(|path| path.join(&command)).find(|path| path.is_file())
+    paths
+        .into_iter()
+        .filter(|path| path.is_absolute())
+        .map(|path| path.join(&command))
+        .find(|path| path.is_file())
 }
 
 fn editors(root: &Path, language: usize) -> Result<(), String> {
@@ -424,7 +520,8 @@ fn run() -> Result<(), String> {
             "--yes" | "--no-editor" | "--uninstall-worker" => {}
             "--lang" if explicit.is_none() && index + 1 < args.len() => {
                 index += 1;
-                explicit = Some(locale_index(&args[index]).ok_or("Unsupported documentation language")?);
+                explicit =
+                    Some(locale_index(&args[index]).ok_or("Unsupported documentation language")?);
             }
             "--payload" if payload_path.is_none() && index + 1 < args.len() => {
                 index += 1;
@@ -449,31 +546,65 @@ fn run() -> Result<(), String> {
         }
         let choice = input(&format!("Language [{}]:", LANGUAGES[language]))?;
         if !choice.is_empty() {
-            language = choice.parse::<usize>().ok().and_then(|x| x.checked_sub(1)).filter(|x| *x < LANGUAGES.len()).or_else(|| locale_index(&choice)).ok_or("Unsupported language")?;
+            language = choice
+                .parse::<usize>()
+                .ok()
+                .and_then(|x| x.checked_sub(1))
+                .filter(|x| *x < LANGUAGES.len())
+                .or_else(|| locale_index(&choice))
+                .ok_or("Unsupported language")?;
         }
     }
-    println!("INFINITE {} -> {}", env!("CARGO_PKG_VERSION"), root.display());
-    if !noninteractive && !yes(CONFIRM[language])? { return Ok(()); }
+    println!(
+        "INFINITE {} -> {}",
+        env!("CARGO_PKG_VERSION"),
+        root.display()
+    );
+    if !noninteractive && !yes(CONFIRM[language])? {
+        return Ok(());
+    }
     let data = fs::read(payload_path.as_ref().unwrap_or(&current)).map_err(|e| e.to_string())?;
-    let records = payload(if payload_path.is_some() { &data } else { embedded(&data)? })?;
+    let records = payload(if payload_path.is_some() {
+        &data
+    } else {
+        embedded(&data)?
+    })?;
     install_files(&root, &records, language)?;
     if let Err(error) = configure_path(&root, false) {
         eprintln!("PATH registration failed: {error}. Use the installed terminal launcher.");
     }
     println!("{}", DONE[language]);
-    println!("Terminal: {}", root.join(if cfg!(windows) { "infinite.cmd" } else { "infinite.sh" }).display());
-    if !noninteractive && !args.iter().any(|x| x == "--no-editor") { editors(&root, language)?; }
+    println!(
+        "Terminal: {}",
+        root.join(if cfg!(windows) {
+            "infinite.cmd"
+        } else {
+            "infinite.sh"
+        })
+        .display()
+    );
+    if !noninteractive && !args.iter().any(|x| x == "--no-editor") {
+        editors(&root, language)?;
+    }
     Ok(())
 }
 
 fn main() {
     let result = run();
-    if let Err(error) = &result { eprintln!("INFINITE: {error}"); }
-    let removing = env::current_exe().is_ok_and(|path| path.file_stem().is_some_and(|name| name == "uninstall"));
-    if !removing && io::stdin().is_terminal() && !env::args().any(|x| x == "--yes" || x == "--uninstall-worker") {
+    if let Err(error) = &result {
+        eprintln!("INFINITE: {error}");
+    }
+    let removing = env::current_exe()
+        .is_ok_and(|path| path.file_stem().is_some_and(|name| name == "uninstall"));
+    if !removing
+        && io::stdin().is_terminal()
+        && !env::args().any(|x| x == "--yes" || x == "--uninstall-worker")
+    {
         let _ = input("Press Enter to close.");
     }
-    if result.is_err() { process::exit(1); }
+    if result.is_err() {
+        process::exit(1);
+    }
 }
 
 #[cfg(test)]
@@ -482,7 +613,9 @@ mod tests {
 
     #[test]
     fn unsafe_names_and_truncated_payload_fail_closed() {
-        for name in ["../x", "a/../x", "C:/x", "/x", "a\\b", "CON.txt", "name.", "a//b"] {
+        for name in [
+            "../x", "a/../x", "C:/x", "/x", "a\\b", "CON.txt", "name.", "a//b",
+        ] {
             assert!(!safe_path(name), "{name}");
         }
         assert!(safe_path("docs/uz/START.md"));
@@ -495,7 +628,10 @@ mod tests {
         for (i, lang) in LANGUAGES.iter().enumerate() {
             assert_eq!(locale_index(&format!("{lang}-XX")), Some(i));
             for other in LANGUAGES {
-                assert_eq!(selected(&format!("docs/{other}/START.md"), i), other == *lang);
+                assert_eq!(
+                    selected(&format!("docs/{other}/START.md"), i),
+                    other == *lang
+                );
             }
         }
         assert_eq!(locale_index("unknown"), None);

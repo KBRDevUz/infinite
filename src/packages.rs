@@ -249,7 +249,8 @@ impl Registry {
 }
 
 pub const BUNDLED: &[&str] = &[
-    "colorx", "decimalx", "geomx", "integerx", "interpx", "mathx", "physicsx", "probx", "statsx", "textx", "unitsx", "vectorx",
+    "colorx", "decimalx", "geomx", "integerx", "interpx", "mathx", "physicsx", "probx", "statsx",
+    "textx", "unitsx", "vectorx",
 ];
 
 pub fn builtin(root: &Path, name: &str) -> Result<(), String> {
@@ -306,4 +307,3 @@ pub fn builtin(root: &Path, name: &str) -> Result<(), String> {
     };
     project::install_library(root, name, manifest, source)
 }
-
