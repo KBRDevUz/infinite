@@ -156,7 +156,11 @@ fn ui_serve_cli(args: &[String]) -> Result<String, String> {
                 cursor += 5;
             }
             "--max-requests" if cursor + 1 < args.len() && limit.is_none() => {
-                limit = Some(args[cursor + 1].parse::<usize>().map_err(|_| "invalid UI request limit")?);
+                limit = Some(
+                    args[cursor + 1]
+                        .parse::<usize>()
+                        .map_err(|_| "invalid UI request limit")?,
+                );
                 cursor += 2;
             }
             _ => return Err(usage.into()),
@@ -165,7 +169,10 @@ fn ui_serve_cli(args: &[String]) -> Result<String, String> {
     let mut session = Session::new(&source, state, view, events)?;
     let listener = std::net::TcpListener::bind((std::net::Ipv4Addr::LOCALHOST, port))
         .map_err(|e| e.to_string())?;
-    eprintln!("INFINITE UI at http://{}", listener.local_addr().map_err(|e| e.to_string())?);
+    eprintln!(
+        "INFINITE UI at http://{}",
+        listener.local_addr().map_err(|e| e.to_string())?
+    );
     infinite::http::serve_ui(listener, &mut session, &token, limit.unwrap_or(10_000))?;
     Ok("UI connection limit reached\n".into())
 }

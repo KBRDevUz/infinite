@@ -193,7 +193,12 @@ pub fn emit_linux_x64(module: &Module) -> Result<Vec<u8>> {
             labels.push(code.position());
             code.emit(&[0x49, 0xff, 0xcf]); // decrement remaining steps
             code.fail_if(&[0x0f, 0x88])?;
-            let unsupported = || format!("direct backend unsupported IR at {}:{}", inst.span.line, inst.span.column);
+            let unsupported = || {
+                format!(
+                    "direct backend unsupported IR at {}:{}",
+                    inst.span.line, inst.span.column
+                )
+            };
             match &inst.kind {
                 Kind::Push(Value::Int(n)) => code.constant(*n),
                 Kind::Push(Value::Bool(v)) => code.constant(i64::from(*v)),
@@ -273,7 +278,9 @@ fn qword(image: &mut [u8], offset: usize, value: u64) {
 }
 
 fn elf(code: Vec<u8>, entry: usize) -> Result<Vec<u8>> {
-    let size = CODE_OFFSET.checked_add(code.len()).ok_or("image overflow")?;
+    let size = CODE_OFFSET
+        .checked_add(code.len())
+        .ok_or("image overflow")?;
     let mut image = vec![0; CODE_OFFSET];
     image[..7].copy_from_slice(b"\x7fELF\x02\x01\x01");
     word(&mut image, 16, 2); // ET_EXEC

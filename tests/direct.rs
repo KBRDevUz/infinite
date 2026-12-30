@@ -1,5 +1,9 @@
 use infinite::{direct, ir, optimizer};
-use std::{fs, path::PathBuf, sync::atomic::{AtomicU64, Ordering}};
+use std::{
+    fs,
+    path::PathBuf,
+    sync::atomic::{AtomicU64, Ordering},
+};
 
 static NEXT: AtomicU64 = AtomicU64::new(0);
 
@@ -22,7 +26,9 @@ impl Drop for Temp {
 }
 
 fn module(source: &str) -> ir::Module {
-    optimizer::optimize(&ir::compile(source).unwrap()).unwrap().0
+    optimizer::optimize(&ir::compile(source).unwrap())
+        .unwrap()
+        .0
 }
 
 #[test]
@@ -100,7 +106,10 @@ fn direct_runtime_checks_arithmetic_and_quota_without_partial_output() {
         "fn main() { print((-9223372036854775807-1) % -1); }",
         "fn main() { while true { } }",
         "fn f() { f(); } fn main() { f(); }",
-    ].iter().enumerate() {
+    ]
+    .iter()
+    .enumerate()
+    {
         let output = temp.0.join(format!("app{index}"));
         direct::build(&module(src), &output).unwrap();
         let result = std::process::Command::new(output).output().unwrap();
