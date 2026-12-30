@@ -24,8 +24,12 @@ Independent iterative IR VM, bigint/decimal/matrix types and 68 library addition
 
 Next: implement semantics-preserving IR optimization, check optimized/unoptimized/AST equivalence and investigate native backend and ownership model.
 
-## Current iteration — pending CI
+## MIT license, optimizer and advanced numerics
 
-MIT LICENSE added to match Cargo metadata. Conservative verified IR optimizer, 81 new typed functions across rational, complex, poly and numeric namespaces (303 total), and 100 additional tests (368 total authored). All library examples exercise AST, raw VM and optimized VM. Additional exact fraction oracle, complex identities, polynomial reconstruction, interpolation, numerical integration and resource checks. Current iteration verification pending.
+MIT LICENSE added to match Cargo metadata. Conservative verified IR optimizer, 81 new typed functions across rational, complex, poly and numeric namespaces (303 total), and 100 additional tests (368 total authored). All library examples exercise AST, raw VM and optimized VM. Additional exact fraction oracle, complex identities, polynomial reconstruction, interpolation, numerical integration and resource checks. Final formatted code commit 0440be2889232476a1795a4dab6aa1bca5dad937 passed strict Linux and Windows jobs in push run 52704255790 (163110757557, 163110758128). macOS was queued at checkpoint.
 
-Next: validate all three OS, then evaluate native codegen and ownership design; continue larger scientific and developer libraries.
+Next: validate native compilation and continue ownership design.
+
+## Native AOT iteration — pending CI
+
+Host-native Rust source backend and `inf emit-rust` / `inf build` commands, shared primitives, 7 extra integration tests (375 authored total). Native conformance fixture has one example for every 303 built-ins, plus control flow/recursion and error checks. Native testing requires rustc; build refuses overwrite and never executes result. Verification pending; direct LLVM/Cranelift, cross compilation and ownership remain future work.

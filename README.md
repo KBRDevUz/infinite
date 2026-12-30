@@ -1,6 +1,6 @@
 # INFINITE Programming Language
 
-INFINITE is an experimental, original typed programming language with a modular Rust frontend, interpreter and built-in standard library. This is not a native compiler or stable 1.0 release.
+INFINITE is an experimental, original typed programming language with a modular Rust frontend, interpreter and built-in standard library. It includes an experimental host-native compiler backend via Rust source generation and rustc. Not a stable 1.0 release.
 
 ## Quick start
 
@@ -15,6 +15,8 @@ cargo run -- run-ir examples/science.inf
 cargo run -- run-ir examples/precision.inf
 cargo run -- ir-opt examples/advanced.inf
 cargo run -- run-opt examples/advanced.inf
+cargo run -- emit-rust examples/advanced.inf
+cargo run -- build examples/advanced.inf -o advanced-native
 cargo install --path .
 ```
 
@@ -35,7 +37,7 @@ The standard library provides 303 functions in 17 namespaces: math, int, bits, c
 
 The checker validates all function definitions, call signatures, scoped names, mutability, operators and return paths without executing programs. Runtime domain errors occur only during execution. Functions, recursion, if/else, while, mutable bindings and floating vectors are supported. Execution resources have bounds but the runtime is not a security sandbox.
 
-See [language specification](docs/LANGUAGE.md), [architecture](ARCHITECTURE.md), [status](STATUS.md), [tasks](TASKS.md) and [roadmap](ROADMAP.md). The typed stack IR is generated with `inf ir` and runs in an independent, bounded stack VM with `inf run-ir`. `inf run` keeps the AST reference interpreter. First-class bigint (4096 decimal digit cap), decimal (1024 fractional digit cap, half-even division/rounding), and matrix (64×64 finite binary64) types are explicit. Rational fractions are exact within bigint bounds, and complex values use finite binary64. Polynomial and sampled numerical algorithms have explicit size and domain limits. `inf ir-opt` displays verified optimized IR; `inf run-opt` executes it. Native code generation, proof of ownership/borrowing, package management, hosted runtimes and mobile SDKs remain future work.
+See [language specification](docs/LANGUAGE.md), [architecture](ARCHITECTURE.md), [status](STATUS.md), [tasks](TASKS.md) and [roadmap](ROADMAP.md). The typed stack IR is generated with `inf ir` and runs in an independent, bounded stack VM with `inf run-ir`. `inf run` keeps the AST reference interpreter. First-class bigint (4096 decimal digit cap), decimal (1024 fractional digit cap, half-even division/rounding), and matrix (64×64 finite binary64) types are explicit. Rational fractions are exact within bigint bounds, and complex values use finite binary64. Polynomial and sampled numerical algorithms have explicit size and domain limits. `inf ir-opt` displays verified optimized IR; `inf run-opt` executes it. The experimental `inf build file.inf -o output` backend emits and compiles host-native Rust code, requires rustc, and refuses to overwrite output. On Windows use an .exe filename. Direct LLVM/Cranelift lowering, cross-compilation, proof of ownership/borrowing, package management, hosted runtimes and mobile SDKs remain future work.
 
 
 ## License

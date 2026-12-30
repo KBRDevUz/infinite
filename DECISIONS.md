@@ -36,3 +36,6 @@ Optimize verified stack IR only, with block-local successful scalar folding, con
 
 ## ADR-012 — Rational, complex and scientific algorithms
 Rational fractions use bounded canonical bigint numerator and positive denominator, partial cross-cancellation and continued-fraction comparison. Complex, polynomial and sampled algorithms are finite binary64, not arbitrary-precision numerical solvers. Polynomial coefficients are ascending degree; size bounds and invalid domains are checked.
+
+## ADR-013 — Host-native AOT via Rust source
+Start with a dependency-free verified IR-to-Rust translation and installed host rustc, not direct LLVM/Cranelift APIs. Direct generated function calls and bounded basic blocks contain emitted instructions without an IR opcode interpreter. Embed shared primitive and builtin sources with the MIT notice; retain diagnostics and resource budgets. Compiler argument arrays avoid shell evaluation; result publication refuses overwrite. This is an experimental host-native backend, not cross-compilation or static ownership proof.

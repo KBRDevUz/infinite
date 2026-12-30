@@ -2,7 +2,7 @@
 use crate::{
     ast::{Diagnostic, Result, Span, Type},
     ir::{Kind, Module},
-    runtime::{binary, negate},
+    primitives::{binary, negate},
     stdlib,
     value::Value,
 };

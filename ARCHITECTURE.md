@@ -11,7 +11,7 @@
 - `lib.rs`: reusable `check` and `run` APIs; `main.rs`: CLI.
 - `tests/`: language regression, CLI, domain/limit tests and per-builtin examples.
 
-The runtime operates on AST after static validation; the verified typed stack IR can be inspected using `inf ir` and executed independently by `inf run-ir`. No ownership checker or machine-code backend yet. The opt-in IR optimizer is verified before and after each pass. Next: native backend investigation and ownership model.
+The runtime operates on AST after static validation; the verified typed stack IR can be inspected using `inf ir` and executed independently by `inf run-ir`. No ownership checker or direct LLVM/Cranelift backend yet. The opt-in IR optimizer is verified before and after each pass. Next: validate the host-native backend and investigate specialized native lowering/ownership.
 
 
 - `vm.rs`: iterative stack VM for verified IR, local slots, calls, branches, explicit operand stacks, bounded frames/instructions/output. Uses shared checked primitive operations and builtin implementations, but never traverses AST.
@@ -22,3 +22,6 @@ The runtime operates on AST after static validation; the verified typed stack IR
 - `numeric/rational.rs`: canonical reduced exact fractions, positive denominator, continued-fraction comparison and cross-cancellation.
 - `numeric/complex.rs`: finite binary64 complex arithmetic and principal elementary functions.
 - `numeric/polynomial.rs` and `numeric/sampled.rs`: bounded normalized ascending coefficient vectors, Horner evaluation, polynomial division, interpolation, root bracketing, sampled integration and finite differences.
+
+- `primitives.rs`: checked arithmetic used by AST, IR VM, optimizer and generated native runtime.
+- `native.rs`: AOT source generation from verified optimized IR; basic block dispatch and direct Rust user-function calls without IR opcode interpretation. All built-ins use embedded shared implementations, literal text safely escaped. `rustc` compiles a standalone executable for its host. Temporary build directory is removed, result is published via non-overwriting hard link. Direct object emission, cross-target SDKs, full native specialization and ownership are future work.

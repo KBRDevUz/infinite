@@ -7,10 +7,11 @@
 - [x] Verified final formatted IR code at afb6eae on Linux, Windows and macOS (run 52701119083): strict rustfmt, Clippy, 182 tests, examples and optimized builds.
 - [!] Local Rust toolchain unavailable; use GitHub-hosted CI.
 - [x] Independent IR executor and AST/IR differential tests; verified on all three OS in PR run 52702822455 at 2b9c364.
-- [ ] Investigate native backend, ownership/borrowing and generic data structures.
+- [~] Experimental host-native AOT via Rust source and rustc, direct calls and emitted blocks; CI pending.
+- [ ] Investigate direct LLVM/Cranelift backend, ownership/borrowing and generic data structures.
 - [x] Bounded bigint, exact decimal and finite dense matrices; 68 new built-ins, 222 total; all 268 tests and strict CI passed on each OS in PR run 52702822455.
-- [~] Conservative IR optimizer, triple-engine conformance; CI pending.
-- [~] Add MIT LICENSE matching Cargo metadata and 81 new rational/complex/polynomial/numerical built-ins; CI pending.
+- [~] Conservative IR optimizer, triple-engine conformance; Linux/Windows passed at 0440be2; macOS pending.
+- [~] Add MIT LICENSE matching Cargo metadata and 81 new rational/complex/polynomial/numerical built-ins; Linux/Windows passed at 0440be2; macOS pending.
 - [ ] Explicit-permission IO and packages.
 - [ ] Implement project manifest, lockfile and CLI doctor.
 - [ ] Native/PHP/Python conformance, target SDKs, developer tools and release engineering.

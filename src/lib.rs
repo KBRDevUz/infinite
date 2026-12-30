@@ -3,6 +3,8 @@ mod checker;
 pub mod ir;
 pub mod lexer;
 pub mod numeric;
+pub mod native;
+mod primitives;
 pub mod optimizer;
 pub mod parser;
 mod runtime;

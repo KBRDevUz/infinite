@@ -25,10 +25,10 @@ No implicit int/float conversions. Equality accepts same non-unit type; ordering
 
 `inf check` performs static checking only: even `1/0` type-checks, but running it fails. Error messages include source line/column. Runtime is bounded by source/token/nesting limits, 200,000 expression/statement/call steps, call depth 64, vector length 4096 and string/output size limits. These are reliability guards, not a security sandbox or complete resource accounting. Built-ins have their own domain and size limits.
 
-Native backend, generic arrays, user modules, ownership, references, async, and PHP/Python parity remain unsupported.
+Direct LLVM/Cranelift backend, generic arrays, user modules, ownership, references, async, and PHP/Python parity remain unsupported.
 
 
-`inf ir file.inf` parses/checks and lowers the program into verified typed stack instructions including source positions. `inf run-ir file.inf` executes verified IR using explicit call frames and operand stacks. `inf run file.inf` remains the reference AST interpreter. Both engines have bounded call depth 64 and 200,000 execution steps (steps are counted differently, so limits may be reached at different points). They share primitive arithmetic and standard-library semantics. Neither is native code or a security sandbox.
+`inf ir file.inf` parses/checks and lowers the program into verified typed stack instructions including source positions. `inf run-ir file.inf` executes verified IR using explicit call frames and operand stacks. `inf run file.inf` remains the reference AST interpreter. Both engines have bounded call depth 64 and 200,000 execution steps (steps are counted differently, so limits may be reached at different points). They share primitive arithmetic and standard-library semantics. These interpreter modes are not native code or a security sandbox.
 
 ## Extended numeric types
 - `bigint`: signed arbitrary-precision integer (bounded to 4096 decimal digits); construct from a decimal string or explicit int conversion. Operators +, -, *, /, %, unary minus, and comparisons are exact within bounds. Division truncates toward zero and remainder has dividend sign.
@@ -43,3 +43,7 @@ Native backend, generic arrays, user modules, ownership, references, async, and 
 `inf ir-opt file.inf` displays verified optimized IR; `inf run-opt file.inf` executes it. Opt-in block-local literal folding preserves checked operations and source diagnostics; unreachable code and unused literal drops are pruned, branch targets remapped and verifier rerun. It does not evaluate calls or rearrange arithmetic. Resource instruction counts can differ; no wall-time or security-isolation guarantees.
 
 Polynomial and sampled numerical functions use ascending coefficient float vectors (up to 256 coefficients), degree -1 for the zero polynomial, interpolation of up to 64 distinct nodes, and grids up to 4096 samples. These algorithms use approximate floating point; ill-conditioned systems and extreme inputs may lose precision or fail. See [STDLIB](STDLIB.md).
+
+## Experimental host-native build
+
+`inf emit-rust file.inf` emits standalone Rust source from verified optimized IR. `inf build file.inf -o output` compiles it with host `rustc` (Windows use .exe); requires an installed Rust toolchain and a filesystem supporting hard links. It does not run the compiled program and does not overwrite existing output paths. Native code uses direct Rust function calls, statically emitted basic blocks and shared checked values and built-ins. It retains optimized IR instruction budget, call depth, output limit and diagnostic spans; no claim of sandboxing, cross-target toolchains, direct LLVM API, ownership or guaranteed native performance.

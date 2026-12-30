@@ -3,7 +3,7 @@
 use crate::{
     ast::Result,
     ir::{Instruction, Kind, Module},
-    runtime::{binary, negate},
+    primitives::{binary, negate},
     value::Value,
 };
 
