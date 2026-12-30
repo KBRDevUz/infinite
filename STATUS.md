@@ -14,7 +14,7 @@ Modular frontend, static type checking (does not evaluate), typed functions/cont
 
 ## Limitations and next steps
 
-Local Rust compiler unavailable; validation runs in GitHub Actions. Float arithmetic and matrix operations are approximate binary64; separate bigint and decimal types provide bounded exact arithmetic. Direct LLVM/Cranelift lowering, cross-compilation, true ownership and borrowing, packages, PHP/Python runtimes, generic collections and mobile SDKs not complete. Interpreter limits are not a security sandbox. No stable release or overall completion percentage claimed.
+Local Rust compiler unavailable; validation runs in GitHub Actions. Float arithmetic and matrix operations are approximate binary64; separate bigint and decimal types provide bounded exact arithmetic. Direct LLVM/Cranelift lowering, cross-compilation, full borrowing and lifetime checking, remote package registry, PHP/Python runtimes, generic collections and mobile SDKs not complete. Interpreter limits are not a security sandbox. No stable release or overall completion percentage claimed.
 
 Next: ownership/borrowing design and more specialized native lowering.
 
@@ -36,8 +36,8 @@ Host-native Rust source backend and `inf emit-rust` / `inf build` commands, shar
 
 Next: design ownership/borrowing and generic collections with acceptance tests, add a project manifest and package tooling, and evaluate direct typed native lowering. No release or merge yet.
 
-## Current iteration — project toolchain and explicit move, CI pending
+## Current iteration — project toolchain and explicit move
 
-Previous documentation head c6d4332 passed PR CI 52705425552 on all three OS; separate push macOS job cancelled, Linux/Windows passed. Implement bounded offline local package graph, strict inf.toml, SHA-256 deterministic inf.lock and new/lock/source-map/doctor CLI. Add explicit move flow across AST/IR/optimizer/native and reinitialize mutable binding. 400 tests authored including SHA-256 known vectors, package graph, native project conformance and move-flow checks (platform-specific lexical/symlink alternative counted once). Current iteration pending CI.
+Previous documentation head c6d4332 passed PR CI 52705425552 on all three OS; separate push macOS job cancelled, Linux/Windows passed. Implement bounded offline local package graph, strict inf.toml, SHA-256 deterministic inf.lock and new/lock/source-map/doctor CLI. Add explicit move flow across AST/IR/optimizer/native and reinitialize mutable binding. 400 tests authored including SHA-256 known vectors, package graph, native project conformance and move-flow checks (platform-specific lexical/symlink alternative counted once). Final formatted code commit ee6a30fafb29a90b62765b51b124b021281afb31: PR run 52710142609 passed Linux (163130070252) and Windows (163130069720), each with strict rustfmt, Clippy with warnings denied, 400 tests (zero failures), project native executable conformance, smoke examples and release-mode builds. Push run 52710135287 also passed Linux and Windows. macOS jobs queued at the time of recording; cross-platform validation of this increment is not complete.
 
 Next: verify all three OS, then continue on borrowing/lifetimes and generic collections as separate language designs.
