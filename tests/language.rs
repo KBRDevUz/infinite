@@ -14,11 +14,17 @@ fn parentheses() {
 }
 #[test]
 fn booleans() {
-    assert_eq!(run("fn main(){print(true);print(false);}").unwrap(), "true\nfalse\n");
+    assert_eq!(
+        run("fn main(){print(true);print(false);}").unwrap(),
+        "true\nfalse\n"
+    );
 }
 #[test]
 fn strings() {
-    assert_eq!(run("fn main(){print(\"hello\"+\" world\");}").unwrap(), "hello world\n");
+    assert_eq!(
+        run("fn main(){print(\"hello\"+\" world\");}").unwrap(),
+        "hello world\n"
+    );
 }
 #[test]
 fn comments() {
@@ -34,7 +40,27 @@ fn duplicates() {
 }
 #[test]
 fn runtime_errors_do_not_execute_during_check() {
-    for expr in ["1/0", "9223372036854775807+1", "math.sqrt(-1.0)", "int.factorial(21)", "math.log(1.0, 1.0)", "list.get([], 0)", "stats.mean([])", "list.dot([1.0], [])", "stats.quantile([1.0], 1.1)", "int.pow(2, 64)", "convert.int(9.223372036854776e18)", "math.clamp(2.0, 4.0, 1.0)", "text.repeat(\"x\", 1048577)", "list.range(0.0, 5000.0, 1.0)", "stats.sample_variance([1.0])", "stats.correlation([1.0, 1.0], [2.0, 3.0])", "finance.payment(1.0, 0.1, 1.5)", "text.slice(\"x\", 0, 5)", "text.replace(\"aaa\", \"\", \"b\")"] {
+    for expr in [
+        "1/0",
+        "9223372036854775807+1",
+        "math.sqrt(-1.0)",
+        "int.factorial(21)",
+        "math.log(1.0, 1.0)",
+        "list.get([], 0)",
+        "stats.mean([])",
+        "list.dot([1.0], [])",
+        "stats.quantile([1.0], 1.1)",
+        "int.pow(2, 64)",
+        "convert.int(9.223372036854776e18)",
+        "math.clamp(2.0, 4.0, 1.0)",
+        "text.repeat(\"x\", 1048577)",
+        "list.range(0.0, 5000.0, 1.0)",
+        "stats.sample_variance([1.0])",
+        "stats.correlation([1.0, 1.0], [2.0, 3.0])",
+        "finance.payment(1.0, 0.1, 1.5)",
+        "text.slice(\"x\", 0, 5)",
+        "text.replace(\"aaa\", \"\", \"b\")",
+    ] {
         let source = format!("fn main(){{print({expr});}}");
         assert!(check(&source).is_ok(), "{expr}");
         assert!(run(&source).is_err(), "{expr}");
@@ -42,7 +68,16 @@ fn runtime_errors_do_not_execute_during_check() {
 }
 #[test]
 fn malformed_program() {
-    for src in ["fn main(){print(2)}", "fn main(){print(\"wrong);}", "fn main(){} fn main(){}", "fn test(){}", "fn main(x: int){}", "fn main()->int{return 0;}", "fn main(){print(1e);}", "fn main(){print(1e999);}"] {
+    for src in [
+        "fn main(){print(2)}",
+        "fn main(){print(\"wrong);}",
+        "fn main(){} fn main(){}",
+        "fn test(){}",
+        "fn main(x: int){}",
+        "fn main()->int{return 0;}",
+        "fn main(){print(1e);}",
+        "fn main(){print(1e999);}",
+    ] {
         assert!(check(src).is_err(), "{src}");
     }
 }
@@ -89,9 +124,19 @@ fn lexical_float_and_type_annotation() {
 }
 #[test]
 fn execution_limits() {
-    assert!(run("fn main(){while true{}}").unwrap_err().message.contains("step limit"));
-    assert!(run("fn f(){f();}fn main(){f();}").unwrap_err().message.contains("depth limit"));
-    let src = format!("fn main(){{print({}1{});}}", "(".repeat(100), ")".repeat(100));
+    assert!(run("fn main(){while true{}}")
+        .unwrap_err()
+        .message
+        .contains("step limit"));
+    assert!(run("fn f(){f();}fn main(){f();}")
+        .unwrap_err()
+        .message
+        .contains("depth limit"));
+    let src = format!(
+        "fn main(){{print({}1{});}}",
+        "(".repeat(100),
+        ")".repeat(100)
+    );
     assert!(check(&src).unwrap_err().message.contains("nesting limit"));
 }
 #[test]
@@ -101,7 +146,10 @@ fn diagnostic_position() {
 }
 #[test]
 fn forward_calls() {
-    assert_eq!(run("fn main(){print(f(6));}fn f(x:int)->int{return x*7;}").unwrap(), "42\n");
+    assert_eq!(
+        run("fn main(){print(f(6));}fn f(x:int)->int{return x*7;}").unwrap(),
+        "42\n"
+    );
 }
 #[test]
 fn stable_numeric_edges() {
@@ -110,12 +158,26 @@ fn stable_numeric_edges() {
 #[test]
 fn cli_check_run_and_catalog() {
     let binary = env!("CARGO_BIN_EXE_inf");
-    let output = std::process::Command::new(binary).args(["run", "examples/hello.inf"]).output().unwrap();
+    let output = std::process::Command::new(binary)
+        .args(["run", "examples/hello.inf"])
+        .output()
+        .unwrap();
     assert!(output.status.success());
-    assert_eq!(String::from_utf8(output.stdout).unwrap(), "Hello, INFINITE\n42\n");
-    let output = std::process::Command::new(binary).args(["check", "examples/hello.inf"]).output().unwrap();
+    assert_eq!(
+        String::from_utf8(output.stdout).unwrap(),
+        "Hello, INFINITE\n42\n"
+    );
+    let output = std::process::Command::new(binary)
+        .args(["check", "examples/hello.inf"])
+        .output()
+        .unwrap();
     assert!(output.status.success());
-    let output = std::process::Command::new(binary).arg("builtins").output().unwrap();
+    let output = std::process::Command::new(binary)
+        .arg("builtins")
+        .output()
+        .unwrap();
     assert!(output.status.success());
-    assert!(String::from_utf8(output.stdout).unwrap().contains("stats.mean(floats) -> float"));
+    assert!(String::from_utf8(output.stdout)
+        .unwrap()
+        .contains("stats.mean(floats) -> float"));
 }

@@ -2,7 +2,12 @@ use crate::ast::*;
 use crate::lexer::{lex, Located, Token};
 
 pub fn parse(source: &str) -> Result<Program> {
-    Parser { tokens: lex(source)?, index: 0, depth: 0 }.program()
+    Parser {
+        tokens: lex(source)?,
+        index: 0,
+        depth: 0,
+    }
+    .program()
 }
 
 struct Parser {
@@ -85,9 +90,19 @@ impl Parser {
                     self.expect(Token::Comma, "expected ','")?;
                 }
             }
-            let result = if self.eat(Token::Arrow) { self.ty()? } else { Type::Unit };
+            let result = if self.eat(Token::Arrow) {
+                self.ty()?
+            } else {
+                Type::Unit
+            };
             let body = self.block()?;
-            functions.push(Function { span, name, params, result, body });
+            functions.push(Function {
+                span,
+                name,
+                params,
+                result,
+                body,
+            });
         }
         Ok(functions)
     }
@@ -114,7 +129,11 @@ impl Parser {
         let kind = if self.eat(Token::Let) {
             let mutable = self.eat(Token::Mut);
             let name = self.name()?;
-            let ty = if self.eat(Token::Colon) { Some(self.ty()?) } else { None };
+            let ty = if self.eat(Token::Colon) {
+                Some(self.ty()?)
+            } else {
+                None
+            };
             self.expect(Token::Eq, "expected '='")?;
             let value = self.expr(0)?;
             self.expect(Token::Semi, "expected ';'")?;
@@ -126,19 +145,30 @@ impl Parser {
             self.expect(Token::Semi, "expected ';'")?;
             StmtKind::Print(value)
         } else if self.eat(Token::Return) {
-            let value = if self.here().token == Token::Semi { None } else { Some(self.expr(0)?) };
+            let value = if self.here().token == Token::Semi {
+                None
+            } else {
+                Some(self.expr(0)?)
+            };
             self.expect(Token::Semi, "expected ';'")?;
             StmtKind::Return(value)
         } else if self.eat(Token::If) {
             let condition = self.expr(0)?;
             let yes = self.block()?;
-            let no = if self.eat(Token::Else) { self.block()? } else { Vec::new() };
+            let no = if self.eat(Token::Else) {
+                self.block()?
+            } else {
+                Vec::new()
+            };
             StmtKind::If(condition, yes, no)
         } else if self.eat(Token::While) {
             let condition = self.expr(0)?;
             StmtKind::While(condition, self.block()?)
         } else if matches!(self.here().token, Token::Ident(_))
-            && self.tokens.get(self.index + 1).is_some_and(|t| t.token == Token::Eq)
+            && self
+                .tokens
+                .get(self.index + 1)
+                .is_some_and(|t| t.token == Token::Eq)
         {
             let name = self.name()?;
             self.expect(Token::Eq, "expected '='")?;
@@ -213,7 +243,10 @@ impl Parser {
             }
             let span = self.bump().span;
             let right = self.expr(r)?;
-            left = Expr { span, kind: ExprKind::Binary(Box::new(left), op, Box::new(right)) };
+            left = Expr {
+                span,
+                kind: ExprKind::Binary(Box::new(left), op, Box::new(right)),
+            };
         }
         self.depth -= 1;
         Ok(left)

@@ -2,11 +2,47 @@ use crate::ast::{Diagnostic, Result, Span};
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Token {
-    Fn, Let, Mut, Return, If, Else, While, Print, True, False,
-    Ident(String), Int(i64), Float(f64), String(String),
-    Plus, Minus, Star, Slash, Percent, Eq, EqEq, Bang, Ne, Lt, Le,
-    Gt, Ge, And, Or, Arrow, Colon, Dot, Comma, Semi,
-    LParen, RParen, LBrace, RBrace, LBracket, RBracket, Eof,
+    Fn,
+    Let,
+    Mut,
+    Return,
+    If,
+    Else,
+    While,
+    Print,
+    True,
+    False,
+    Ident(String),
+    Int(i64),
+    Float(f64),
+    String(String),
+    Plus,
+    Minus,
+    Star,
+    Slash,
+    Percent,
+    Eq,
+    EqEq,
+    Bang,
+    Ne,
+    Lt,
+    Le,
+    Gt,
+    Ge,
+    And,
+    Or,
+    Arrow,
+    Colon,
+    Dot,
+    Comma,
+    Semi,
+    LParen,
+    RParen,
+    LBrace,
+    RBrace,
+    LBracket,
+    RBracket,
+    Eof,
 }
 
 #[derive(Clone, Debug)]
@@ -42,7 +78,10 @@ pub fn lex(source: &str) -> Result<Vec<Located>> {
         }
         let token = if c.is_ascii_alphabetic() || c == '_' {
             let mut name = String::from(c);
-            while input.peek().is_some_and(|c| c.is_ascii_alphanumeric() || *c == '_') {
+            while input
+                .peek()
+                .is_some_and(|c| c.is_ascii_alphanumeric() || *c == '_')
+            {
                 name.push(input.next().unwrap());
                 pos.column += 1;
             }
@@ -89,24 +128,34 @@ pub fn lex(source: &str) -> Result<Vec<Located>> {
                 }
             }
             if float {
-                let value: f64 = number.parse().map_err(|_| Diagnostic::new(span, "invalid float"))?;
+                let value: f64 = number
+                    .parse()
+                    .map_err(|_| Diagnostic::new(span, "invalid float"))?;
                 if !value.is_finite() {
                     return Err(Diagnostic::new(span, "float out of range"));
                 }
                 Token::Float(value)
             } else {
-                Token::Int(number.parse().map_err(|_| Diagnostic::new(span, "integer out of range"))?)
+                Token::Int(
+                    number
+                        .parse()
+                        .map_err(|_| Diagnostic::new(span, "integer out of range"))?,
+                )
             }
         } else if c == '"' {
             let mut value = String::new();
             loop {
-                let ch = input.next().ok_or_else(|| Diagnostic::new(span, "unterminated string"))?;
+                let ch = input
+                    .next()
+                    .ok_or_else(|| Diagnostic::new(span, "unterminated string"))?;
                 pos.column += 1;
                 match ch {
                     '"' => break,
                     '\n' | '\r' => return Err(Diagnostic::new(span, "newline in string")),
                     '\\' => {
-                        let escape = input.next().ok_or_else(|| Diagnostic::new(span, "unfinished escape"))?;
+                        let escape = input
+                            .next()
+                            .ok_or_else(|| Diagnostic::new(span, "unfinished escape"))?;
                         pos.column += 1;
                         value.push(match escape {
                             'n' => '\n',
@@ -166,6 +215,9 @@ pub fn lex(source: &str) -> Result<Vec<Located>> {
             return Err(Diagnostic::new(span, "token limit exceeded"));
         }
     }
-    tokens.push(Located { token: Token::Eof, span: pos });
+    tokens.push(Located {
+        token: Token::Eof,
+        span: pos,
+    });
     Ok(tokens)
 }

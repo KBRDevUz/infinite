@@ -19,8 +19,18 @@ pub fn lookup(name: &str) -> Option<&'static Builtin> {
 pub fn catalog() -> String {
     let mut output = String::new();
     for item in BUILTINS {
-        let params = item.params.iter().map(Type::to_string).collect::<Vec<_>>().join(", ");
-        writeln!(output, "{}({}) -> {} — {}", item.name, params, item.result, item.description).unwrap();
+        let params = item
+            .params
+            .iter()
+            .map(Type::to_string)
+            .collect::<Vec<_>>()
+            .join(", ");
+        writeln!(
+            output,
+            "{}({}) -> {} — {}",
+            item.name, params, item.result, item.description
+        )
+        .unwrap();
     }
     output
 }
@@ -57,7 +67,9 @@ fn finite(value: f64) -> Outcome {
     }
 }
 fn checked(value: Option<i64>) -> Outcome {
-    value.map(Value::Int).ok_or_else(|| "integer overflow or invalid operation".into())
+    value
+        .map(Value::Int)
+        .ok_or_else(|| "integer overflow or invalid operation".into())
 }
 fn string(value: String) -> Outcome {
     if value.len() > 1_048_576 {
@@ -74,13 +86,25 @@ fn vector(values: Vec<f64>) -> Outcome {
     }
 }
 fn nonempty(values: &[f64]) -> std::result::Result<(), String> {
-    if values.is_empty() { Err("empty vector".into()) } else { Ok(()) }
+    if values.is_empty() {
+        Err("empty vector".into())
+    } else {
+        Ok(())
+    }
 }
 fn same_len(x: &[f64], y: &[f64]) -> std::result::Result<(), String> {
-    if x.len() == y.len() { Ok(()) } else { Err("vector lengths differ".into()) }
+    if x.len() == y.len() {
+        Ok(())
+    } else {
+        Err("vector lengths differ".into())
+    }
 }
 fn nonnegative(values: &[f64]) -> std::result::Result<(), String> {
-    if values.iter().any(|v| *v < 0.0) { Err("negative dimension or period".into()) } else { Ok(()) }
+    if values.iter().any(|v| *v < 0.0) {
+        Err("negative dimension or period".into())
+    } else {
+        Ok(())
+    }
 }
 fn float_to_int(x: f64) -> Outcome {
     if !(-9_223_372_036_854_775_808.0..9_223_372_036_854_775_808.0).contains(&x) {
@@ -90,7 +114,7 @@ fn float_to_int(x: f64) -> Outcome {
 }
 fn gcd(mut a: u64, mut b: u64) -> u64 {
     while b != 0 {
-        (a,b) = (b,a%b);
+        (a, b) = (b, a % b);
     }
     a
 }
@@ -98,8 +122,12 @@ fn lcm(x: i64, y: i64) -> Outcome {
     if x == 0 || y == 0 {
         return Ok(Value::Int(0));
     }
-    let (a,b) = (x.unsigned_abs(), y.unsigned_abs());
-    checked((a/gcd(a,b)).checked_mul(b).and_then(|v| i64::try_from(v).ok()))
+    let (a, b) = (x.unsigned_abs(), y.unsigned_abs());
+    checked(
+        (a / gcd(a, b))
+            .checked_mul(b)
+            .and_then(|v| i64::try_from(v).ok()),
+    )
 }
 fn factorial(n: i64) -> Outcome {
     if !(0..=20).contains(&n) {
@@ -113,7 +141,7 @@ fn fibonacci(n: i64) -> Outcome {
     }
     let (mut a, mut b) = (0_u64, 1_u64);
     for _ in 0..n {
-        (a,b) = (b,a+b);
+        (a, b) = (b, a + b);
     }
     Ok(Value::Int(a as i64))
 }
@@ -121,10 +149,10 @@ fn binomial(n: i64, k: i64) -> Outcome {
     if !(0..=10_000).contains(&n) || k < 0 || k > n {
         return Err("binomial requires 0 <= k <= n <= 10000".into());
     }
-    let k = k.min(n-k);
+    let k = k.min(n - k);
     let mut result = 1_i128;
     for i in 1..=k {
-        result = result*i128::from(n-k+i)/i128::from(i);
+        result = result * i128::from(n - k + i) / i128::from(i);
         if result > i128::from(i64::MAX) {
             return Err("binomial overflow".into());
         }
@@ -135,9 +163,9 @@ fn modular_pow(mut base: u64, mut exponent: u64, modulus: u64) -> u64 {
     let mut result = 1_u64;
     while exponent != 0 {
         if exponent & 1 != 0 {
-            result = (u128::from(result)*u128::from(base)%u128::from(modulus)) as u64;
+            result = (u128::from(result) * u128::from(base) % u128::from(modulus)) as u64;
         }
-        base = (u128::from(base)*u128::from(base)%u128::from(modulus)) as u64;
+        base = (u128::from(base) * u128::from(base) % u128::from(modulus)) as u64;
         exponent >>= 1;
     }
     result
@@ -146,20 +174,30 @@ fn prime(n: u64) -> bool {
     if n < 2 {
         return false;
     }
-    for p in [2,3,5,7,11,13,17,19,23,29,31,37] {
-        if n == p { return true; }
-        if n.checked_rem(p) == Some(0) { return false; }
+    for p in [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37] {
+        if n == p {
+            return true;
+        }
+        if n.checked_rem(p) == Some(0) {
+            return false;
+        }
     }
-    let s = (n-1).trailing_zeros();
-    let d = (n-1)>>s;
-    'witness: for a in [2,325,9375,28178,450775,9780504,1795265022] {
-        let a = a%n;
-        if a == 0 { continue; }
-        let mut x = modular_pow(a,d,n);
-        if x == 1 || x == n-1 { continue; }
+    let s = (n - 1).trailing_zeros();
+    let d = (n - 1) >> s;
+    'witness: for a in [2, 325, 9375, 28178, 450775, 9780504, 1795265022] {
+        let a = a % n;
+        if a == 0 {
+            continue;
+        }
+        let mut x = modular_pow(a, d, n);
+        if x == 1 || x == n - 1 {
+            continue;
+        }
         for _ in 1..s {
-            x = (u128::from(x)*u128::from(x)%u128::from(n)) as u64;
-            if x == n-1 { continue 'witness; }
+            x = (u128::from(x) * u128::from(x) % u128::from(n)) as u64;
+            if x == n - 1 {
+                continue 'witness;
+            }
         }
         return false;
     }
@@ -170,19 +208,34 @@ fn sum(values: &[f64]) -> std::result::Result<f64, String> {
     let mut correction = 0.0_f64;
     for &value in values {
         let next = total + value;
-        correction += if total.abs() >= value.abs() { (total-next)+value } else { (value-next)+total };
+        correction += if total.abs() >= value.abs() {
+            (total - next) + value
+        } else {
+            (value - next) + total
+        };
         total = next;
     }
-    let value = total+correction;
-    if value.is_finite() { Ok(value) } else { Err("sum overflow".into()) }
+    let value = total + correction;
+    if value.is_finite() {
+        Ok(value)
+    } else {
+        Err("sum overflow".into())
+    }
 }
 fn mean(values: &[f64]) -> std::result::Result<f64, String> {
     nonempty(values)?;
-    sum(&values.iter().map(|v| v/values.len() as f64).collect::<Vec<_>>())
+    sum(&values
+        .iter()
+        .map(|v| v / values.len() as f64)
+        .collect::<Vec<_>>())
 }
 fn extreme(values: &[f64], max: bool) -> std::result::Result<f64, String> {
     nonempty(values)?;
-    Ok(values.iter().copied().reduce(|a,b| if max { a.max(b) } else { a.min(b) }).unwrap())
+    Ok(values
+        .iter()
+        .copied()
+        .reduce(|a, b| if max { a.max(b) } else { a.min(b) })
+        .unwrap())
 }
 fn quantile(values: &[f64], q: f64) -> std::result::Result<f64, String> {
     nonempty(values)?;
@@ -191,29 +244,44 @@ fn quantile(values: &[f64], q: f64) -> std::result::Result<f64, String> {
     }
     let mut sorted = values.to_vec();
     sorted.sort_by(f64::total_cmp);
-    let pos = q*(sorted.len()-1) as f64;
+    let pos = q * (sorted.len() - 1) as f64;
     let fraction = pos.fract();
-    Ok(sorted[pos.floor() as usize]*(1.0-fraction)+sorted[pos.ceil() as usize]*fraction)
+    Ok(sorted[pos.floor() as usize] * (1.0 - fraction) + sorted[pos.ceil() as usize] * fraction)
 }
 fn variance(values: &[f64], sample: bool) -> std::result::Result<f64, String> {
     let center = mean(values)?;
     let n = values.len() - usize::from(sample);
-    if n == 0 { return Err("sample requires at least two values".into()); }
-    sum(&values.iter().map(|v| ((v-center)/(n as f64).sqrt()).powi(2)).collect::<Vec<_>>())
+    if n == 0 {
+        return Err("sample requires at least two values".into());
+    }
+    sum(&values
+        .iter()
+        .map(|v| ((v - center) / (n as f64).sqrt()).powi(2))
+        .collect::<Vec<_>>())
 }
 fn covariance(x: &[f64], y: &[f64]) -> std::result::Result<f64, String> {
-    same_len(x,y)?;
-    let a=mean(x)?;
-    let b=mean(y)?;
-    sum(&x.iter().zip(y).map(|(v,w)| (v-a)*(w-b)/x.len() as f64).collect::<Vec<_>>())
+    same_len(x, y)?;
+    let a = mean(x)?;
+    let b = mean(y)?;
+    sum(&x
+        .iter()
+        .zip(y)
+        .map(|(v, w)| (v - a) * (w - b) / x.len() as f64)
+        .collect::<Vec<_>>())
 }
 fn range(start: f64, stop: f64, step: f64) -> Outcome {
-    if step == 0.0 { return Err("step cannot be zero".into()); }
+    if step == 0.0 {
+        return Err("step cannot be zero".into());
+    }
     let mut values = Vec::new();
     for index in 0..=4096 {
-        let value = start+step*f64::from(index);
-        if (step > 0.0 && value >= stop) || (step < 0.0 && value <= stop) { return vector(values); }
-        if !value.is_finite() || values.last() == Some(&value) { return Err("range cannot progress".into()); }
+        let value = start + step * f64::from(index);
+        if (step > 0.0 && value >= stop) || (step < 0.0 && value <= stop) {
+            return vector(values);
+        }
+        if !value.is_finite() || values.last() == Some(&value) {
+            return Err("range cannot progress".into());
+        }
         values.push(value);
     }
     Err("range exceeds 4096 elements".into())
@@ -224,14 +292,19 @@ fn payment(principal: f64, rate: f64, periods: f64) -> Outcome {
         return Err("invalid rate or periods".into());
     }
     if rate == 0.0 {
-        finite(principal/periods)
+        finite(principal / periods)
     } else {
-        finite(principal*rate/-(-periods*rate.ln_1p()).exp_m1())
+        finite(principal * rate / -(-periods * rate.ln_1p()).exp_m1())
     }
 }
 fn repeat(value: &str, count: i64) -> Outcome {
     let n = usize::try_from(count).map_err(|_| "negative or oversized repeat")?;
-    if n > 1_048_576 || value.len().checked_mul(n).is_none_or(|size| size > 1_048_576) {
+    if n > 1_048_576
+        || value
+            .len()
+            .checked_mul(n)
+            .is_none_or(|size| size > 1_048_576)
+    {
         return Err("repeat exceeds size limit".into());
     }
     string(value.repeat(n))
@@ -242,16 +315,22 @@ fn slice(value: &str, start: i64, end: i64) -> Outcome {
     if start > end || end > value.chars().count() {
         return Err("slice out of bounds".into());
     }
-    string(value.chars().skip(start).take(end-start).collect())
+    string(value.chars().skip(start).take(end - start).collect())
 }
 fn replace(value: &str, from: &str, to: &str) -> Outcome {
-    if from.is_empty() { return Err("empty search string".into()); }
+    if from.is_empty() {
+        return Err("empty search string".into());
+    }
     let count = value.matches(from).count();
-    let size = value.len()-count*from.len();
-    if count.checked_mul(to.len()).and_then(|n| size.checked_add(n)).is_none_or(|n| n > 1_048_576) {
+    let size = value.len() - count * from.len();
+    if count
+        .checked_mul(to.len())
+        .and_then(|n| size.checked_add(n))
+        .is_none_or(|n| n > 1_048_576)
+    {
         return Err("replacement exceeds size limit".into());
     }
-    string(value.replace(from,to))
+    string(value.replace(from, to))
 }
 
 pub static BUILTINS: &[Builtin] = &[
@@ -658,27 +737,21 @@ pub static BUILTINS: &[Builtin] = &[
         params: &[],
         result: Type::Float,
         description: "π constant.",
-        run: |_| {
-            finite(std::f64::consts::PI)
-        },
+        run: |_| finite(std::f64::consts::PI),
     },
     Builtin {
         name: "math.e",
         params: &[],
         result: Type::Float,
         description: "Euler constant.",
-        run: |_| {
-            finite(std::f64::consts::E)
-        },
+        run: |_| finite(std::f64::consts::E),
     },
     Builtin {
         name: "math.tau",
         params: &[],
         result: Type::Float,
         description: "2π.",
-        run: |_| {
-            finite(std::f64::consts::TAU)
-        },
+        run: |_| finite(std::f64::consts::TAU),
     },
     Builtin {
         name: "math.clamp",
@@ -689,7 +762,11 @@ pub static BUILTINS: &[Builtin] = &[
             let x = float(a, 0)?;
             let y = float(a, 1)?;
             let z = float(a, 2)?;
-            if y > z { Err("invalid bounds".into()) } else { finite(x.clamp(y,z)) }
+            if y > z {
+                Err("invalid bounds".into())
+            } else {
+                finite(x.clamp(y, z))
+            }
         },
     },
     Builtin {
@@ -701,7 +778,7 @@ pub static BUILTINS: &[Builtin] = &[
             let x = float(a, 0)?;
             let y = float(a, 1)?;
             let z = float(a, 2)?;
-            finite(x*(1.0-z)+y*z)
+            finite(x * (1.0 - z) + y * z)
         },
     },
     Builtin {
@@ -713,7 +790,7 @@ pub static BUILTINS: &[Builtin] = &[
             let x = float(a, 0)?;
             let y = float(a, 1)?;
             let z = float(a, 2)?;
-            finite(x.mul_add(y,z))
+            finite(x.mul_add(y, z))
         },
     },
     Builtin {
@@ -725,7 +802,11 @@ pub static BUILTINS: &[Builtin] = &[
             let x = float(a, 0)?;
             let y = float(a, 1)?;
             let z = float(a, 2)?;
-            if z < 0.0 { Err("negative tolerance".into()) } else { Ok(Value::Bool((x-y).abs() <= z)) }
+            if z < 0.0 {
+                Err("negative tolerance".into())
+            } else {
+                Ok(Value::Bool((x - y).abs() <= z))
+            }
         },
     },
     Builtin {
@@ -735,7 +816,7 @@ pub static BUILTINS: &[Builtin] = &[
         description: "Square.",
         run: |a| {
             let x = float(a, 0)?;
-            finite(x*x)
+            finite(x * x)
         },
     },
     Builtin {
@@ -745,7 +826,7 @@ pub static BUILTINS: &[Builtin] = &[
         description: "Cube.",
         run: |a| {
             let x = float(a, 0)?;
-            finite(x*x*x)
+            finite(x * x * x)
         },
     },
     Builtin {
@@ -756,7 +837,7 @@ pub static BUILTINS: &[Builtin] = &[
         run: |a| {
             let x = float(a, 0)?;
             let y = float(a, 1)?;
-            finite(x*y/100.0)
+            finite(x * y / 100.0)
         },
     },
     Builtin {
@@ -768,7 +849,11 @@ pub static BUILTINS: &[Builtin] = &[
             let x = float(a, 0)?;
             let y = float(a, 1)?;
             let z = float(a, 2)?;
-            if y >= z { Err("invalid range".into()) } else { finite((x-y)/(z-y)) }
+            if y >= z {
+                Err("invalid range".into())
+            } else {
+                finite((x - y) / (z - y))
+            }
         },
     },
     Builtin {
@@ -780,7 +865,12 @@ pub static BUILTINS: &[Builtin] = &[
             let x = float(a, 0)?;
             let y = float(a, 1)?;
             let z = float(a, 2)?;
-            if y >= z { Err("invalid bounds".into()) } else { let t = ((x-y)/(z-y)).clamp(0.0,1.0); finite(t*t*(3.0-2.0*t)) }
+            if y >= z {
+                Err("invalid bounds".into())
+            } else {
+                let t = ((x - y) / (z - y)).clamp(0.0, 1.0);
+                finite(t * t * (3.0 - 2.0 * t))
+            }
         },
     },
     Builtin {
@@ -932,7 +1022,7 @@ pub static BUILTINS: &[Builtin] = &[
         run: |a| {
             let x = integer(a, 0)?;
             let y = integer(a, 1)?;
-            lcm(x,y)
+            lcm(x, y)
         },
     },
     Builtin {
@@ -963,7 +1053,7 @@ pub static BUILTINS: &[Builtin] = &[
         run: |a| {
             let x = integer(a, 0)?;
             let y = integer(a, 1)?;
-            binomial(x,y)
+            binomial(x, y)
         },
     },
     Builtin {
@@ -1118,7 +1208,9 @@ pub static BUILTINS: &[Builtin] = &[
         description: "Parse signed decimal integer.",
         run: |a| {
             let x = text(a, 0)?;
-            x.parse::<i64>().map(Value::Int).map_err(|_| "invalid integer".into())
+            x.parse::<i64>()
+                .map(Value::Int)
+                .map_err(|_| "invalid integer".into())
         },
     },
     Builtin {
@@ -1169,7 +1261,10 @@ pub static BUILTINS: &[Builtin] = &[
         run: |a| {
             let x = floats(a, 0)?;
             let y = integer(a, 1)?;
-            finite(*x.get(usize::try_from(y).map_err(|_| "negative index")?).ok_or("index out of bounds")?)
+            finite(
+                *x.get(usize::try_from(y).map_err(|_| "negative index")?)
+                    .ok_or("index out of bounds")?,
+            )
         },
     },
     Builtin {
@@ -1219,7 +1314,9 @@ pub static BUILTINS: &[Builtin] = &[
         description: "Sorted copy.",
         run: |a| {
             let x = floats(a, 0)?;
-            let mut a = x.to_vec(); a.sort_by(f64::total_cmp); vector(a)
+            let mut a = x.to_vec();
+            a.sort_by(f64::total_cmp);
+            vector(a)
         },
     },
     Builtin {
@@ -1240,7 +1337,9 @@ pub static BUILTINS: &[Builtin] = &[
         run: |a| {
             let x = floats(a, 0)?;
             let y = float(a, 1)?;
-            let mut a=x.to_vec(); a.push(y); vector(a)
+            let mut a = x.to_vec();
+            a.push(y);
+            vector(a)
         },
     },
     Builtin {
@@ -1262,7 +1361,7 @@ pub static BUILTINS: &[Builtin] = &[
         run: |a| {
             let x = floats(a, 0)?;
             let y = float(a, 1)?;
-            vector(x.iter().map(|v| v*y).collect())
+            vector(x.iter().map(|v| v * y).collect())
         },
     },
     Builtin {
@@ -1273,7 +1372,8 @@ pub static BUILTINS: &[Builtin] = &[
         run: |a| {
             let x = floats(a, 0)?;
             let y = floats(a, 1)?;
-            same_len(x,y)?; vector(x.iter().zip(y).map(|(a,b)| a+b).collect())
+            same_len(x, y)?;
+            vector(x.iter().zip(y).map(|(a, b)| a + b).collect())
         },
     },
     Builtin {
@@ -1284,7 +1384,8 @@ pub static BUILTINS: &[Builtin] = &[
         run: |a| {
             let x = floats(a, 0)?;
             let y = floats(a, 1)?;
-            same_len(x,y)?; vector(x.iter().zip(y).map(|(a,b)| a-b).collect())
+            same_len(x, y)?;
+            vector(x.iter().zip(y).map(|(a, b)| a - b).collect())
         },
     },
     Builtin {
@@ -1295,7 +1396,12 @@ pub static BUILTINS: &[Builtin] = &[
         run: |a| {
             let x = floats(a, 0)?;
             let y = floats(a, 1)?;
-            same_len(x,y)?; finite(sum(&x.iter().zip(y).map(|(a,b)| a*b).collect::<Vec<_>>())?)
+            same_len(x, y)?;
+            finite(sum(&x
+                .iter()
+                .zip(y)
+                .map(|(a, b)| a * b)
+                .collect::<Vec<_>>())?)
         },
     },
     Builtin {
@@ -1305,7 +1411,7 @@ pub static BUILTINS: &[Builtin] = &[
         description: "Euclidean norm.",
         run: |a| {
             let x = floats(a, 0)?;
-            finite(x.iter().fold(0.0_f64, |a,b| a.hypot(*b)))
+            finite(x.iter().fold(0.0_f64, |a, b| a.hypot(*b)))
         },
     },
     Builtin {
@@ -1317,7 +1423,7 @@ pub static BUILTINS: &[Builtin] = &[
             let x = float(a, 0)?;
             let y = float(a, 1)?;
             let z = float(a, 2)?;
-            range(x,y,z)
+            range(x, y, z)
         },
     },
     Builtin {
@@ -1348,7 +1454,7 @@ pub static BUILTINS: &[Builtin] = &[
         run: |a| {
             let x = floats(a, 0)?;
             let y = float(a, 1)?;
-            finite(quantile(x,y)?)
+            finite(quantile(x, y)?)
         },
     },
     Builtin {
@@ -1358,7 +1464,7 @@ pub static BUILTINS: &[Builtin] = &[
         description: "Population variance.",
         run: |a| {
             let x = floats(a, 0)?;
-            finite(variance(x,false)?)
+            finite(variance(x, false)?)
         },
     },
     Builtin {
@@ -1368,7 +1474,7 @@ pub static BUILTINS: &[Builtin] = &[
         description: "Sample variance.",
         run: |a| {
             let x = floats(a, 0)?;
-            finite(variance(x,true)?)
+            finite(variance(x, true)?)
         },
     },
     Builtin {
@@ -1378,7 +1484,7 @@ pub static BUILTINS: &[Builtin] = &[
         description: "Population standard deviation.",
         run: |a| {
             let x = floats(a, 0)?;
-            finite(variance(x,false)?.sqrt())
+            finite(variance(x, false)?.sqrt())
         },
     },
     Builtin {
@@ -1388,7 +1494,7 @@ pub static BUILTINS: &[Builtin] = &[
         description: "Sample standard deviation.",
         run: |a| {
             let x = floats(a, 0)?;
-            finite(variance(x,true)?.sqrt())
+            finite(variance(x, true)?.sqrt())
         },
     },
     Builtin {
@@ -1398,7 +1504,7 @@ pub static BUILTINS: &[Builtin] = &[
         description: "Max minus min.",
         run: |a| {
             let x = floats(a, 0)?;
-            finite(extreme(x,true)?-extreme(x,false)?)
+            finite(extreme(x, true)? - extreme(x, false)?)
         },
     },
     Builtin {
@@ -1408,7 +1514,8 @@ pub static BUILTINS: &[Builtin] = &[
         description: "Root mean square.",
         run: |a| {
             let x = floats(a, 0)?;
-            nonempty(x)?; finite(x.iter().fold(0.0_f64, |a,b| a.hypot(*b))/(x.len() as f64).sqrt())
+            nonempty(x)?;
+            finite(x.iter().fold(0.0_f64, |a, b| a.hypot(*b)) / (x.len() as f64).sqrt())
         },
     },
     Builtin {
@@ -1419,7 +1526,7 @@ pub static BUILTINS: &[Builtin] = &[
         run: |a| {
             let x = floats(a, 0)?;
             let y = floats(a, 1)?;
-            finite(covariance(x,y)?)
+            finite(covariance(x, y)?)
         },
     },
     Builtin {
@@ -1430,7 +1537,9 @@ pub static BUILTINS: &[Builtin] = &[
         run: |a| {
             let x = floats(a, 0)?;
             let y = floats(a, 1)?;
-            let sx=variance(x,false)?.sqrt(); let sy=variance(y,false)?.sqrt(); finite(covariance(x,y)?/sx/sy)
+            let sx = variance(x, false)?.sqrt();
+            let sy = variance(y, false)?.sqrt();
+            finite(covariance(x, y)? / sx / sy)
         },
     },
     Builtin {
@@ -1441,7 +1550,11 @@ pub static BUILTINS: &[Builtin] = &[
         run: |a| {
             let x = floats(a, 0)?;
             let y = floats(a, 1)?;
-            same_len(x,y)?; if y.iter().any(|w| *w < 0.0) { return Err("negative weight".into()); } finite(sum(&x.iter().zip(y).map(|(a,b)| a*b).collect::<Vec<_>>())?/sum(y)?)
+            same_len(x, y)?;
+            if y.iter().any(|w| *w < 0.0) {
+                return Err("negative weight".into());
+            }
+            finite(sum(&x.iter().zip(y).map(|(a, b)| a * b).collect::<Vec<_>>())? / sum(y)?)
         },
     },
     Builtin {
@@ -1451,7 +1564,11 @@ pub static BUILTINS: &[Builtin] = &[
         description: "Geometric mean for positive values.",
         run: |a| {
             let x = floats(a, 0)?;
-            nonempty(x)?; if x.iter().any(|v| *v <= 0.0) { return Err("positive values required".into()); } finite((sum(&x.iter().map(|v| v.ln()).collect::<Vec<_>>())?/x.len() as f64).exp())
+            nonempty(x)?;
+            if x.iter().any(|v| *v <= 0.0) {
+                return Err("positive values required".into());
+            }
+            finite((sum(&x.iter().map(|v| v.ln()).collect::<Vec<_>>())? / x.len() as f64).exp())
         },
     },
     Builtin {
@@ -1461,7 +1578,11 @@ pub static BUILTINS: &[Builtin] = &[
         description: "Harmonic mean for positive values.",
         run: |a| {
             let x = floats(a, 0)?;
-            nonempty(x)?; if x.iter().any(|v| *v <= 0.0) { return Err("positive values required".into()); } finite(x.len() as f64 / sum(&x.iter().map(|v| v.recip()).collect::<Vec<_>>())?)
+            nonempty(x)?;
+            if x.iter().any(|v| *v <= 0.0) {
+                return Err("positive values required".into());
+            }
+            finite(x.len() as f64 / sum(&x.iter().map(|v| v.recip()).collect::<Vec<_>>())?)
         },
     },
     Builtin {
@@ -1471,7 +1592,8 @@ pub static BUILTINS: &[Builtin] = &[
         description: "Circle area; radius ≥ 0.",
         run: |a| {
             let x = float(a, 0)?;
-            nonnegative(&[x])?; finite(std::f64::consts::PI*x*x)
+            nonnegative(&[x])?;
+            finite(std::f64::consts::PI * x * x)
         },
     },
     Builtin {
@@ -1481,7 +1603,8 @@ pub static BUILTINS: &[Builtin] = &[
         description: "Circle circumference.",
         run: |a| {
             let x = float(a, 0)?;
-            nonnegative(&[x])?; finite(std::f64::consts::TAU*x)
+            nonnegative(&[x])?;
+            finite(std::f64::consts::TAU * x)
         },
     },
     Builtin {
@@ -1492,7 +1615,8 @@ pub static BUILTINS: &[Builtin] = &[
         run: |a| {
             let x = float(a, 0)?;
             let y = float(a, 1)?;
-            nonnegative(&[x,y])?; finite(x*y)
+            nonnegative(&[x, y])?;
+            finite(x * y)
         },
     },
     Builtin {
@@ -1503,7 +1627,8 @@ pub static BUILTINS: &[Builtin] = &[
         run: |a| {
             let x = float(a, 0)?;
             let y = float(a, 1)?;
-            nonnegative(&[x,y])?; finite(2.0*(x+y))
+            nonnegative(&[x, y])?;
+            finite(2.0 * (x + y))
         },
     },
     Builtin {
@@ -1514,7 +1639,8 @@ pub static BUILTINS: &[Builtin] = &[
         run: |a| {
             let x = float(a, 0)?;
             let y = float(a, 1)?;
-            nonnegative(&[x,y])?; finite(0.5*x*y)
+            nonnegative(&[x, y])?;
+            finite(0.5 * x * y)
         },
     },
     Builtin {
@@ -1524,7 +1650,8 @@ pub static BUILTINS: &[Builtin] = &[
         description: "Sphere volume.",
         run: |a| {
             let x = float(a, 0)?;
-            nonnegative(&[x])?; finite(4.0/3.0*std::f64::consts::PI*x*x*x)
+            nonnegative(&[x])?;
+            finite(4.0 / 3.0 * std::f64::consts::PI * x * x * x)
         },
     },
     Builtin {
@@ -1534,7 +1661,8 @@ pub static BUILTINS: &[Builtin] = &[
         description: "Sphere surface area.",
         run: |a| {
             let x = float(a, 0)?;
-            nonnegative(&[x])?; finite(4.0*std::f64::consts::PI*x*x)
+            nonnegative(&[x])?;
+            finite(4.0 * std::f64::consts::PI * x * x)
         },
     },
     Builtin {
@@ -1545,7 +1673,8 @@ pub static BUILTINS: &[Builtin] = &[
         run: |a| {
             let x = float(a, 0)?;
             let y = float(a, 1)?;
-            nonnegative(&[x,y])?; finite(std::f64::consts::PI*x*x*y)
+            nonnegative(&[x, y])?;
+            finite(std::f64::consts::PI * x * x * y)
         },
     },
     Builtin {
@@ -1556,7 +1685,8 @@ pub static BUILTINS: &[Builtin] = &[
         run: |a| {
             let x = float(a, 0)?;
             let y = float(a, 1)?;
-            nonnegative(&[x,y])?; finite(std::f64::consts::PI*x*x*y/3.0)
+            nonnegative(&[x, y])?;
+            finite(std::f64::consts::PI * x * x * y / 3.0)
         },
     },
     Builtin {
@@ -1568,7 +1698,8 @@ pub static BUILTINS: &[Builtin] = &[
             let x = float(a, 0)?;
             let y = float(a, 1)?;
             let z = float(a, 2)?;
-            nonnegative(&[x,y,z])?; finite(x*y*z)
+            nonnegative(&[x, y, z])?;
+            finite(x * y * z)
         },
     },
     Builtin {
@@ -1581,7 +1712,7 @@ pub static BUILTINS: &[Builtin] = &[
             let y = float(a, 1)?;
             let z = float(a, 2)?;
             let w = float(a, 3)?;
-            finite((x-z).hypot(y-w))
+            finite((x - z).hypot(y - w))
         },
     },
     Builtin {
@@ -1593,7 +1724,12 @@ pub static BUILTINS: &[Builtin] = &[
             let x = float(a, 0)?;
             let y = float(a, 1)?;
             let z = float(a, 2)?;
-            nonnegative(&[x,y,z])?; if x+y <= z || x+z <= y || y+z <= x { return Err("invalid triangle".into()); } let s=(x+y+z)/2.0; finite((s*(s-x)*(s-y)*(s-z)).sqrt())
+            nonnegative(&[x, y, z])?;
+            if x + y <= z || x + z <= y || y + z <= x {
+                return Err("invalid triangle".into());
+            }
+            let s = (x + y + z) / 2.0;
+            finite((s * (s - x) * (s - y) * (s - z)).sqrt())
         },
     },
     Builtin {
@@ -1605,7 +1741,8 @@ pub static BUILTINS: &[Builtin] = &[
             let x = float(a, 0)?;
             let y = float(a, 1)?;
             let z = float(a, 2)?;
-            nonnegative(&[x,z])?; finite(x*y*z)
+            nonnegative(&[x, z])?;
+            finite(x * y * z)
         },
     },
     Builtin {
@@ -1617,7 +1754,11 @@ pub static BUILTINS: &[Builtin] = &[
             let x = float(a, 0)?;
             let y = float(a, 1)?;
             let z = float(a, 2)?;
-            nonnegative(&[x,z])?; if y <= -1.0 { return Err("rate must exceed -1".into()); } finite(x*(1.0+y).powf(z))
+            nonnegative(&[x, z])?;
+            if y <= -1.0 {
+                return Err("rate must exceed -1".into());
+            }
+            finite(x * (1.0 + y).powf(z))
         },
     },
     Builtin {
@@ -1629,7 +1770,11 @@ pub static BUILTINS: &[Builtin] = &[
             let x = float(a, 0)?;
             let y = float(a, 1)?;
             let z = float(a, 2)?;
-            nonnegative(&[x,z])?; if y <= -1.0 { return Err("rate must exceed -1".into()); } finite(x/(1.0+y).powf(z))
+            nonnegative(&[x, z])?;
+            if y <= -1.0 {
+                return Err("rate must exceed -1".into());
+            }
+            finite(x / (1.0 + y).powf(z))
         },
     },
     Builtin {
@@ -1641,7 +1786,7 @@ pub static BUILTINS: &[Builtin] = &[
             let x = float(a, 0)?;
             let y = float(a, 1)?;
             let z = float(a, 2)?;
-            payment(x,y,z)
+            payment(x, y, z)
         },
     },
     Builtin {
@@ -1652,7 +1797,14 @@ pub static BUILTINS: &[Builtin] = &[
         run: |a| {
             let x = float(a, 0)?;
             let y = floats(a, 1)?;
-            if x <= -1.0 { return Err("rate must exceed -1".into()); } finite(sum(&y.iter().enumerate().map(|(i,v)| v/(1.0+x).powi(i as i32)).collect::<Vec<_>>())?)
+            if x <= -1.0 {
+                return Err("rate must exceed -1".into());
+            }
+            finite(sum(&y
+                .iter()
+                .enumerate()
+                .map(|(i, v)| v / (1.0 + x).powi(i as i32))
+                .collect::<Vec<_>>())?)
         },
     },
     Builtin {
@@ -1663,7 +1815,7 @@ pub static BUILTINS: &[Builtin] = &[
         run: |a| {
             let x = float(a, 0)?;
             let y = float(a, 1)?;
-            finite((y-x)/x)
+            finite((y - x) / x)
         },
     },
     Builtin {
@@ -1674,7 +1826,7 @@ pub static BUILTINS: &[Builtin] = &[
         run: |a| {
             let x = float(a, 0)?;
             let y = float(a, 1)?;
-            finite((y-x)/x*100.0)
+            finite((y - x) / x * 100.0)
         },
     },
     Builtin {
@@ -1684,7 +1836,7 @@ pub static BUILTINS: &[Builtin] = &[
         description: "Unit conversion; temperature conversions are algebraic.",
         run: |a| {
             let x = float(a, 0)?;
-            finite(x*1.8+32.0)
+            finite(x * 1.8 + 32.0)
         },
     },
     Builtin {
@@ -1694,7 +1846,7 @@ pub static BUILTINS: &[Builtin] = &[
         description: "Unit conversion; temperature conversions are algebraic.",
         run: |a| {
             let x = float(a, 0)?;
-            finite((x-32.0)/1.8)
+            finite((x - 32.0) / 1.8)
         },
     },
     Builtin {
@@ -1704,7 +1856,7 @@ pub static BUILTINS: &[Builtin] = &[
         description: "Unit conversion; temperature conversions are algebraic.",
         run: |a| {
             let x = float(a, 0)?;
-            finite(x+273.15)
+            finite(x + 273.15)
         },
     },
     Builtin {
@@ -1714,7 +1866,7 @@ pub static BUILTINS: &[Builtin] = &[
         description: "Unit conversion; temperature conversions are algebraic.",
         run: |a| {
             let x = float(a, 0)?;
-            finite(x/1.609344)
+            finite(x / 1.609344)
         },
     },
     Builtin {
@@ -1724,7 +1876,7 @@ pub static BUILTINS: &[Builtin] = &[
         description: "Unit conversion; temperature conversions are algebraic.",
         run: |a| {
             let x = float(a, 0)?;
-            finite(x*1.609344)
+            finite(x * 1.609344)
         },
     },
     Builtin {
@@ -1734,7 +1886,7 @@ pub static BUILTINS: &[Builtin] = &[
         description: "Unit conversion; temperature conversions are algebraic.",
         run: |a| {
             let x = float(a, 0)?;
-            finite(x/0.45359237)
+            finite(x / 0.45359237)
         },
     },
     Builtin {
@@ -1744,7 +1896,7 @@ pub static BUILTINS: &[Builtin] = &[
         description: "Unit conversion; temperature conversions are algebraic.",
         run: |a| {
             let x = float(a, 0)?;
-            finite(x*0.45359237)
+            finite(x * 0.45359237)
         },
     },
     Builtin {
@@ -1838,7 +1990,7 @@ pub static BUILTINS: &[Builtin] = &[
         run: |a| {
             let x = text(a, 0)?;
             let y = integer(a, 1)?;
-            repeat(x,y)
+            repeat(x, y)
         },
     },
     Builtin {
@@ -1850,7 +2002,7 @@ pub static BUILTINS: &[Builtin] = &[
             let x = text(a, 0)?;
             let y = integer(a, 1)?;
             let z = integer(a, 2)?;
-            slice(x,y,z)
+            slice(x, y, z)
         },
     },
     Builtin {
@@ -1862,7 +2014,7 @@ pub static BUILTINS: &[Builtin] = &[
             let x = text(a, 0)?;
             let y = text(a, 1)?;
             let z = text(a, 2)?;
-            replace(x,y,z)
+            replace(x, y, z)
         },
     },
     Builtin {
@@ -1876,4 +2028,3 @@ pub static BUILTINS: &[Builtin] = &[
         },
     },
 ];
-

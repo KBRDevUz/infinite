@@ -14,25 +14,53 @@ pub fn check(program: &Program) -> Result<()> {
     let mut functions = HashMap::new();
     for function in program {
         if functions.insert(function.name.as_str(), function).is_some() {
-            return Err(Diagnostic::new(function.span, format!("duplicate function '{}'", function.name)));
+            return Err(Diagnostic::new(
+                function.span,
+                format!("duplicate function '{}'", function.name),
+            ));
         }
     }
     let fallback = Span { line: 1, column: 1 };
-    let main = functions.get("main").ok_or_else(|| Diagnostic::new(fallback, "missing main function"))?;
+    let main = functions
+        .get("main")
+        .ok_or_else(|| Diagnostic::new(fallback, "missing main function"))?;
     if !main.params.is_empty() || main.result != Type::Unit {
-        return Err(Diagnostic::new(main.span, "main must have no parameters and return unit"));
+        return Err(Diagnostic::new(
+            main.span,
+            "main must have no parameters and return unit",
+        ));
     }
     for function in program {
         let mut root = Scope::new();
         for (name, ty) in &function.params {
-            if *ty == Type::Unit || root.insert(name.clone(), Binding { ty: *ty, mutable: false }).is_some() {
-                return Err(Diagnostic::new(function.span, format!("invalid or duplicate parameter '{name}'")));
+            if *ty == Type::Unit
+                || root
+                    .insert(
+                        name.clone(),
+                        Binding {
+                            ty: *ty,
+                            mutable: false,
+                        },
+                    )
+                    .is_some()
+            {
+                return Err(Diagnostic::new(
+                    function.span,
+                    format!("invalid or duplicate parameter '{name}'"),
+                ));
             }
         }
-        let mut checker = Checker { functions: &functions, scopes: vec![root], result: function.result };
+        let mut checker = Checker {
+            functions: &functions,
+            scopes: vec![root],
+            result: function.result,
+        };
         let returns = checker.block(&function.body, false)?;
         if function.result != Type::Unit && !returns {
-            return Err(Diagnostic::new(function.span, "not all paths return a value"));
+            return Err(Diagnostic::new(
+                function.span,
+                "not all paths return a value",
+            ));
         }
     }
     Ok(())
@@ -48,13 +76,19 @@ fn require(span: Span, actual: Type, expected: Type) -> Result<()> {
     if actual == expected {
         Ok(())
     } else {
-        Err(Diagnostic::new(span, format!("expected {expected}, got {actual}")))
+        Err(Diagnostic::new(
+            span,
+            format!("expected {expected}, got {actual}"),
+        ))
     }
 }
 
 impl Checker<'_> {
     fn resolve(&self, name: &str, span: Span) -> Result<Binding> {
-        self.scopes.iter().rev().find_map(|scope| scope.get(name).copied())
+        self.scopes
+            .iter()
+            .rev()
+            .find_map(|scope| scope.get(name).copied())
             .ok_or_else(|| Diagnostic::new(span, format!("undefined variable '{name}'")))
     }
 
@@ -76,9 +110,18 @@ impl Checker<'_> {
                     }
                     let scope = self.scopes.last_mut().unwrap();
                     if scope.contains_key(name) {
-                        return Err(Diagnostic::new(span, format!("duplicate variable '{name}'")));
+                        return Err(Diagnostic::new(
+                            span,
+                            format!("duplicate variable '{name}'"),
+                        ));
                     }
-                    scope.insert(name.clone(), Binding { ty, mutable: *mutable });
+                    scope.insert(
+                        name.clone(),
+                        Binding {
+                            ty,
+                            mutable: *mutable,
+                        },
+                    );
                     false
                 }
                 StmtKind::Assign(name, expr) => {
@@ -153,9 +196,17 @@ impl Checker<'_> {
                 match op {
                     Op::Eq | Op::Ne if left != Type::Unit => Type::Bool,
                     Op::And | Op::Or if left == Type::Bool => Type::Bool,
-                    Op::Lt | Op::Le | Op::Gt | Op::Ge if matches!(left, Type::Int | Type::Float) => Type::Bool,
+                    Op::Lt | Op::Le | Op::Gt | Op::Ge
+                        if matches!(left, Type::Int | Type::Float) =>
+                    {
+                        Type::Bool
+                    }
                     Op::Add if left == Type::String => Type::String,
-                    Op::Add | Op::Sub | Op::Mul | Op::Div | Op::Rem if matches!(left, Type::Int | Type::Float) => left,
+                    Op::Add | Op::Sub | Op::Mul | Op::Div | Op::Rem
+                        if matches!(left, Type::Int | Type::Float) =>
+                    {
+                        left
+                    }
                     _ => return Err(Diagnostic::new(span, "unsupported operand types")),
                 }
             }
@@ -163,12 +214,22 @@ impl Checker<'_> {
                 let (parameters, result) = if let Some(signature) = lookup(name) {
                     (signature.params.to_vec(), signature.result)
                 } else if let Some(function) = self.functions.get(name.as_str()) {
-                    (function.params.iter().map(|(_, ty)| *ty).collect(), function.result)
+                    (
+                        function.params.iter().map(|(_, ty)| *ty).collect(),
+                        function.result,
+                    )
                 } else {
                     return Err(Diagnostic::new(span, format!("unknown function '{name}'")));
                 };
                 if args.len() != parameters.len() {
-                    return Err(Diagnostic::new(span, format!("{name} expects {} arguments, got {}", parameters.len(), args.len())));
+                    return Err(Diagnostic::new(
+                        span,
+                        format!(
+                            "{name} expects {} arguments, got {}",
+                            parameters.len(),
+                            args.len()
+                        ),
+                    ));
                 }
                 for (arg, expected) in args.iter().zip(parameters) {
                     require(arg.span, self.expr(arg)?, expected)?;

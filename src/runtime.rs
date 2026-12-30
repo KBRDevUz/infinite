@@ -7,7 +7,12 @@ type Scope = HashMap<String, Value>;
 
 pub fn execute(program: &Program) -> Result<String> {
     let functions = program.iter().map(|f| (f.name.as_str(), f)).collect();
-    let mut vm = Runtime { functions, remaining: LIMIT, depth: 0, output: String::new() };
+    let mut vm = Runtime {
+        functions,
+        remaining: LIMIT,
+        depth: 0,
+        output: String::new(),
+    };
     vm.call(Span { line: 1, column: 1 }, "main", Vec::new())?;
     Ok(vm.output)
 }
@@ -21,7 +26,10 @@ struct Runtime<'a> {
 
 impl Runtime<'_> {
     fn step(&mut self, span: Span) -> Result<()> {
-        self.remaining = self.remaining.checked_sub(1).ok_or_else(|| Diagnostic::new(span, "execution step limit exceeded"))?;
+        self.remaining = self
+            .remaining
+            .checked_sub(1)
+            .ok_or_else(|| Diagnostic::new(span, "execution step limit exceeded"))?;
         Ok(())
     }
 
@@ -33,15 +41,28 @@ impl Runtime<'_> {
         if self.depth >= 64 {
             return Err(Diagnostic::new(span, "call depth limit exceeded"));
         }
-        let function = *self.functions.get(name).ok_or_else(|| Diagnostic::new(span, "unknown function"))?;
-        let root = function.params.iter().map(|(name, _)| name.clone()).zip(args).collect();
+        let function = *self
+            .functions
+            .get(name)
+            .ok_or_else(|| Diagnostic::new(span, "unknown function"))?;
+        let root = function
+            .params
+            .iter()
+            .map(|(name, _)| name.clone())
+            .zip(args)
+            .collect();
         self.depth += 1;
         let returned = self.block(&function.body, &mut vec![root], false);
         self.depth -= 1;
         Ok(returned?.unwrap_or(Value::Unit))
     }
 
-    fn block(&mut self, body: &[Stmt], scopes: &mut Vec<Scope>, scoped: bool) -> Result<Option<Value>> {
+    fn block(
+        &mut self,
+        body: &[Stmt],
+        scopes: &mut Vec<Scope>,
+        scoped: bool,
+    ) -> Result<Option<Value>> {
         if scoped {
             scopes.push(Scope::new());
         }
@@ -56,7 +77,10 @@ impl Runtime<'_> {
                 }
                 StmtKind::Assign(name, expr) => {
                     let value = self.expr(expr, scopes)?;
-                    let slot = scopes.iter_mut().rev().find_map(|scope| scope.get_mut(name))
+                    let slot = scopes
+                        .iter_mut()
+                        .rev()
+                        .find_map(|scope| scope.get_mut(name))
                         .ok_or_else(|| Diagnostic::new(span, "undefined variable"))?;
                     *slot = value;
                 }
@@ -79,7 +103,11 @@ impl Runtime<'_> {
                     break;
                 }
                 StmtKind::If(condition, yes, no) => {
-                    let body = if self.expr(condition, scopes)? == Value::Bool(true) { yes } else { no };
+                    let body = if self.expr(condition, scopes)? == Value::Bool(true) {
+                        yes
+                    } else {
+                        no
+                    };
                     returned = self.block(body, scopes, true)?;
                     if returned.is_some() {
                         break;
@@ -113,7 +141,10 @@ impl Runtime<'_> {
             ExprKind::Float(v) => Ok(Value::Float(*v)),
             ExprKind::Bool(v) => Ok(Value::Bool(*v)),
             ExprKind::String(v) => Ok(Value::String(v.as_str().into())),
-            ExprKind::Name(name) => scopes.iter().rev().find_map(|s| s.get(name).cloned())
+            ExprKind::Name(name) => scopes
+                .iter()
+                .rev()
+                .find_map(|s| s.get(name).cloned())
                 .ok_or_else(|| Diagnostic::new(span, "undefined variable")),
             ExprKind::List(values) => {
                 if values.len() > 4096 {
@@ -130,21 +161,31 @@ impl Runtime<'_> {
                 Ok(Value::Floats(list.into()))
             }
             ExprKind::Neg(value) => match self.expr(value, scopes)? {
-                Value::Int(v) => v.checked_neg().map(Value::Int).ok_or_else(|| Diagnostic::new(span, "integer overflow")),
+                Value::Int(v) => v
+                    .checked_neg()
+                    .map(Value::Int)
+                    .ok_or_else(|| Diagnostic::new(span, "integer overflow")),
                 Value::Float(v) => Ok(Value::Float(-v)),
                 _ => Err(Diagnostic::new(span, "expected number")),
             },
-            ExprKind::Not(value) => Ok(Value::Bool(self.expr(value, scopes)? == Value::Bool(false))),
+            ExprKind::Not(value) => {
+                Ok(Value::Bool(self.expr(value, scopes)? == Value::Bool(false)))
+            }
             ExprKind::Binary(left, op, right) => {
                 let left = self.expr(left, scopes)?;
-                if (*op == Op::And && left == Value::Bool(false)) || (*op == Op::Or && left == Value::Bool(true)) {
+                if (*op == Op::And && left == Value::Bool(false))
+                    || (*op == Op::Or && left == Value::Bool(true))
+                {
                     return Ok(left);
                 }
                 let right = self.expr(right, scopes)?;
                 binary(span, *op, left, right)
             }
             ExprKind::Call(name, args) => {
-                let args = args.iter().map(|arg| self.expr(arg, scopes)).collect::<Result<Vec<_>>>()?;
+                let args = args
+                    .iter()
+                    .map(|arg| self.expr(arg, scopes))
+                    .collect::<Result<Vec<_>>>()?;
                 self.call(span, name, args)
             }
         }
@@ -173,7 +214,13 @@ fn binary(span: Span, op: Op, left: Value, right: Value) -> Result<Value> {
                 Op::Ge => return Ok(Value::Bool(a >= b)),
                 _ => return Err(fail("invalid integer operator")),
             };
-            result.map(Value::Int).ok_or_else(|| fail(if b == 0 && matches!(op, Op::Div | Op::Rem) { "division by zero" } else { "integer overflow" }))
+            result.map(Value::Int).ok_or_else(|| {
+                fail(if b == 0 && matches!(op, Op::Div | Op::Rem) {
+                    "division by zero"
+                } else {
+                    "integer overflow"
+                })
+            })
         }
         (Value::Float(a), Value::Float(b)) => {
             let result = match op {
@@ -188,7 +235,11 @@ fn binary(span: Span, op: Op, left: Value, right: Value) -> Result<Value> {
                 Op::Ge => return Ok(Value::Bool(a >= b)),
                 _ => return Err(fail("invalid float operator")),
             };
-            if result.is_finite() { Ok(Value::Float(result)) } else { Err(fail("non-finite float result")) }
+            if result.is_finite() {
+                Ok(Value::Float(result))
+            } else {
+                Err(fail("non-finite float result"))
+            }
         }
         (Value::String(a), Value::String(b)) if op == Op::Add => {
             if a.len() + b.len() > MAX_OUTPUT {
