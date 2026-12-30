@@ -6,6 +6,7 @@ from pathlib import Path
 import platform
 import shutil
 import subprocess
+import sys
 import tempfile
 from test_editor import check as check_editor
 
@@ -54,10 +55,11 @@ def main():
         shutil.copy2(source, cli)
         for name in ("README.md", "LICENSE", "ARCHITECTURE.md"):
             shutil.copy2(ROOT / name, stage / name)
-        for name in ("docs", "examples", "editors"):
+        for name in ("docs", "examples", "editors", "packages"):
             shutil.copytree(ROOT / name, stage / name)
         (stage / "tools").mkdir()
-        shutil.copy2(ROOT / "tools" / "infinite_lsp.py", stage / "tools" / "infinite_lsp.py")
+        for name in ("infinite_lsp.py", "generate_registry.py"):
+            shutil.copy2(ROOT / "tools" / name, stage / "tools" / name)
         native = Path(temp) / "native-smoke"
         native.mkdir()
         scripts = ("setup.cmd", "uninstall.cmd", "setup.ps1", "uninstall.ps1") if os.name == "nt" else ("setup.sh", "uninstall.sh")
@@ -118,9 +120,27 @@ def main():
         report["installer_smoke_test"] = "passed"
         check_editor(cli)
         report["editor_smoke_test"] = "passed"
+        # Exercise the packaged CLI, including a generated offline snapshot.
+        pkgroot = Path(temp) / "pkg_smoke"
+        run(stage, cli, "new", pkgroot)
+        run(stage, cli, "pkg", "builtin", pkgroot, "geomx")
+        before = run(stage, cli, "pkg", "installed", pkgroot)
+        if b"geomx\tgeomx\t1.0.0" not in before:
+            raise RuntimeError("Missing installed package")
+        run(stage, cli, "pkg", "update-local", pkgroot, "geomx", stage / "packages" / "geomx")
+        run(stage, cli, "pkg", "remove", pkgroot, "geomx")
+        if run(stage, cli, "pkg", "installed", pkgroot).strip():
+            raise RuntimeError("Package was not detached")
+        index = Path(temp) / "registry.tsv"
+        digest = run(stage, sys.executable, stage / "tools" / "generate_registry.py",
+                     "https://example.org/packages", index).decode("ascii").strip()
+        listed = run(stage, cli, "pkg", "registry", index, digest).decode("utf-8").splitlines()
+        if len(listed) != 7 or "geomx\t1.0.0" not in listed:
+            raise RuntimeError("Registry catalog does not match bundled libraries")
+        report["package_manager_smoke_test"] = "passed"
         report["sha256"] = {
             path.relative_to(stage).as_posix(): sha256(path)
-            for path in (cli, *(stage / name for name in scripts))
+            for path in (cli, *(stage / name for name in scripts), *(p for p in (stage / "packages").rglob("*") if p.is_file()), stage / "tools" / "generate_registry.py")
         }
         (stage / "ENGINE-REPORT.json").write_text(
             json.dumps(report, indent=2) + "\n", encoding="utf-8"

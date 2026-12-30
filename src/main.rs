@@ -141,7 +141,30 @@ fn package_cli(args: &[String]) -> Result<String, String> {
             infinite::packages::install(Path::new(root), alias, url, manifest, source)?;
             Ok(format!("Installed verified {alias} and updated inf.lock\n"))
         }
-        _ => Err("usage: inf pkg list | builtin <project> <name> | add <project> <alias> <library-dir> | install <project> <alias> <https-base-url> <manifest-sha256> <source-sha256>".into()),
+        [command, root] if command == "installed" => project::installed_libraries(Path::new(root)),
+        [command, root, alias] if command == "remove" => {
+            project::remove_library(Path::new(root), alias)?;
+            Ok(format!("Detached {alias}; previous package files retained\n"))
+        }
+        [command, root, alias, path] if command == "update-local" => {
+            project::update_local_library(Path::new(root), alias, Path::new(path))?;
+            Ok(format!("Updated {alias} and inf.lock\n"))
+        }
+        [command, root, alias, url, manifest, source] if command == "update" => {
+            infinite::packages::update(Path::new(root), alias, url, manifest, source)?;
+            Ok(format!("Updated verified {alias} and inf.lock\n"))
+        }
+        [command, index, digest] if command == "registry" => {
+            Ok(infinite::packages::Registry::load(index, digest)?.list())
+        }
+        [command, root, alias, index, digest, name, version]
+            if matches!(command.as_str(), "fetch" | "fetch-update") =>
+        {
+            let registry = infinite::packages::Registry::load(index, digest)?;
+            registry.install(Path::new(root), alias, name, version, command == "fetch-update")?;
+            Ok(format!("Installed verified {name} {version} as {alias} and updated inf.lock\n"))
+        }
+        _ => Err("usage: inf pkg list | installed <project> | builtin <project> <name> | add <project> <alias> <library-dir> | update-local <project> <alias> <library-dir> | remove <project> <alias> | install|update <project> <alias> <https-base-url> <manifest-sha256> <source-sha256> | registry <index> <index-sha256> | fetch|fetch-update <project> <alias> <index> <index-sha256> <name> <version>".into()),
     }
 }
 
@@ -160,7 +183,7 @@ fn bridge(source: &str, name: &str, value: infinite::value::Value) -> Result<Str
 
 fn cli(args: &[String]) -> Result<String, String> {
     match args.get(1).map(String::as_str){
-        None|Some("help"|"--help")=>Ok("INFINITE experimental toolchain\nUsage:\n  inf <run|run-ir|run-opt|check|ir|ir-opt|emit-rust> [file.inf|project]\n  inf build [file.inf|project] -o <output>\n  inf web-build <entry.inf|entry.html> <style.css|style.scss> -o <directory> [--script app.js] [--sass executable]\n  inf serve <source.inf> <port> --route GET /path handler text [--route ...] [--token-env NAME] [--max-requests N]\n  inf new <directory>\n  inf lock [project]\n  inf source-map [project]\n  inf check-native [file.inf|project]\n  inf sandbox <file.inf> (Linux)\n  inf pkg list | builtin <project> <name> | add <project> <alias> <library-dir> | install <project> <alias> <https-base-url> <manifest-sha256> <source-sha256>\n  inf debug <file.inf> [--machine]\n  inf check-stdin\n  inf parallel <file.inf> <export> <workers> <int>...\n  inf fs <root> <list|text|hex|stat|mkdir> <relative>\n  inf file-write <file.inf> <export> <root> <new-relative>\n  inf file-run <file.inf> <export> <root> <list|text|hex> <relative>\n  inf ffi-run <file.inf> <export> --trust-native <absolute-library> <symbol> <i64|f64> <value>\n  inf doctor | inf builtins | inf version\n".into()),
+        None|Some("help"|"--help")=>Ok("INFINITE experimental toolchain\nUsage:\n  inf <run|run-ir|run-opt|check|ir|ir-opt|emit-rust> [file.inf|project]\n  inf build [file.inf|project] -o <output>\n  inf web-build <entry.inf|entry.html> <style.css|style.scss> -o <directory> [--script app.js] [--sass executable]\n  inf serve <source.inf> <port> --route GET /path handler text [--route ...] [--token-env NAME] [--max-requests N]\n  inf new <directory>\n  inf lock [project]\n  inf source-map [project]\n  inf check-native [file.inf|project]\n  inf sandbox <file.inf> (Linux)\n  inf pkg list | installed <project> | builtin <project> <name> | add <project> <alias> <library-dir> | update-local <project> <alias> <library-dir> | remove <project> <alias> | install|update <project> <alias> <https-base-url> <manifest-sha256> <source-sha256> | registry <index> <index-sha256> | fetch|fetch-update <project> <alias> <index> <index-sha256> <name> <version>\n  inf debug <file.inf> [--machine]\n  inf check-stdin\n  inf parallel <file.inf> <export> <workers> <int>...\n  inf fs <root> <list|text|hex|stat|mkdir> <relative>\n  inf file-write <file.inf> <export> <root> <new-relative>\n  inf file-run <file.inf> <export> <root> <list|text|hex> <relative>\n  inf ffi-run <file.inf> <export> --trust-native <absolute-library> <symbol> <i64|f64> <value>\n  inf doctor | inf builtins | inf version\n".into()),
         Some("version"|"--version")=>Ok(format!("inf {}\n",env!("CARGO_PKG_VERSION"))),
         Some("builtins")=>Ok(infinite::stdlib::catalog()),
         Some("doctor") if args.len()==2=>Ok(doctor()),

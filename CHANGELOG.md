@@ -108,3 +108,12 @@
   statements with recoverable domain classification across all engines.
 - Add rooted exclusive file creation from a typed export, directory creation
   and metadata inspection. No guest-wide OS permissions or overwrite.
+
+## Unreleased — package lifecycle and registry snapshots
+- List direct locked dependencies, update a same-name leaf using explicit
+  versioned source bytes, detach dependencies without deleting old content;
+  restore prior manifest on invalid graph.
+- Add hash-pinned, bounded HTTPS or offline registry snapshots with exact
+  name/version resolution and package hash verification; static index generator.
+- Add geomx, unitsx, decimalx, vectorx (16 functions) and distribute all seven
+  source libraries with the existing installer payload and smoke tests.

@@ -117,3 +117,111 @@ fn package_hash_and_invalid_install_rejected() {
     assert!(!root.join("vendor/testlib").exists());
     assert!(!root.join("inf.lock").exists());
 }
+
+#[test]
+fn package_update_remove_and_reinstall_preserve_previous_files() {
+    let temp = Temp::new();
+    let root = temp.0.join("app");
+    project::new_project(&root).unwrap();
+    let manifest = |version: &str| format!("[package]\nname = \"calc\"\nversion = \"{version}\"\nkind = \"lib\"\n");
+    project::install_library(&root, "calc", &manifest("1.0.0"), "fn value()->int { return 1; }").unwrap();
+    fs::write(root.join("src/main.inf"), "fn main(){ print(calc.value()); }").unwrap();
+    let previous = fs::read(root.join("vendor/calc/src/lib.inf")).unwrap();
+    let old_manifest = fs::read(root.join("inf.toml")).unwrap();
+    let old_lock = fs::read(root.join("inf.lock")).unwrap();
+    assert!(project::remove_library(&root, "calc").is_err());
+    assert!(project::update_library(&root, "calc", &manifest("2.0.0"), "fn value()->string { return \"x\"; }").is_ok());
+    assert_eq!(Project::load(&root).unwrap().run().unwrap(), "x\n");
+    assert_eq!(fs::read(root.join("vendor/calc/src/lib.inf")).unwrap(), previous);
+    let updated_manifest = fs::read(root.join("inf.toml")).unwrap();
+    let updated_lock = fs::read(root.join("inf.lock")).unwrap();
+    assert_ne!(updated_manifest, old_manifest);
+    assert_ne!(updated_lock, old_lock);
+    assert!(project::update_library(&root, "calc", &manifest("3.0.0"), "fn missing(){}").is_err());
+    assert_eq!(fs::read(root.join("inf.toml")).unwrap(), updated_manifest);
+    assert_eq!(fs::read(root.join("inf.lock")).unwrap(), updated_lock);
+    assert!(project::installed_libraries(&root).unwrap().contains("calc\tcalc\t2.0.0\t"));
+    fs::write(root.join("src/main.inf"), "fn main(){}").unwrap();
+    project::remove_library(&root, "calc").unwrap();
+    assert!(project::installed_libraries(&root).unwrap().is_empty());
+    project::install_library(&root, "calc", &manifest("1.0.0"), "fn value()->int { return 1; }").unwrap();
+    assert!(project::installed_libraries(&root).unwrap().contains("1.0.0"));
+    assert_eq!(fs::read(root.join("vendor/calc/src/lib.inf")).unwrap(), previous);
+}
+
+#[test]
+fn package_update_refuses_stale_lock_and_different_package_identity() {
+    let temp = Temp::new();
+    let root = temp.0.join("app");
+    project::new_project(&root).unwrap();
+    packages::builtin(&root, "mathx").unwrap();
+    let old = fs::read(root.join("inf.toml")).unwrap();
+    let other = "[package]\nname = \"other\"\nversion = \"1.0.0\"\nkind = \"lib\"\n";
+    assert!(project::update_library(&root, "mathx", other, "fn x(){}").is_err());
+    fs::write(root.join("vendor/mathx/src/lib.inf"), "fn x(){}").unwrap();
+    assert!(project::remove_library(&root, "mathx").is_err());
+    assert_eq!(fs::read(root.join("inf.toml")).unwrap(), old);
+}
+
+#[test]
+fn pinned_registry_checks_exact_versions_and_rejects_invalid_entries() {
+    let digest = "a".repeat(64);
+    let row = |name: &str, version: &str, url: &str| format!("{name}\t{version}\t{url}\t{digest}\t{digest}\n");
+    let text = format!("INFINITE-REGISTRY 1\n{}{}", row("calc", "2.0.0", "https://example.org/calc/v2"), row("calc", "1.0.0", "https://example.org/calc/v1"));
+    let hash = infinite::digest::sha256(text.as_bytes());
+    let registry = packages::Registry::parse(&text, &hash).unwrap();
+    assert_eq!(registry.list(), "calc\t1.0.0\ncalc\t2.0.0\n");
+    assert!(registry.get("calc", "3.0.0").is_none());
+    assert_eq!(registry.get("calc", "1.0.0").unwrap().url, "https://example.org/calc/v1");
+    assert!(packages::Registry::parse(&text, &"0".repeat(64)).is_err());
+    for bad in [
+        format!("{text}{}", row("calc", "1.0.0", "https://example.org/other")),
+        format!("INFINITE-REGISTRY 1\n{}", row("calc", "1.0.0", "http://example.org")),
+        format!("INFINITE-REGISTRY 1\n{}", row("calc", "latest", "https://example.org")),
+        format!("INFINITE-REGISTRY 1\n{}", row("calc", "1.0.0", "https://user@example.org")),
+        "INFINITE-REGISTRY 1\ncalc\t1.0.0\n".into(),
+    ] {
+        assert!(packages::Registry::parse(&bad, &infinite::digest::sha256(bad.as_bytes())).is_err());
+    }
+    let temp = Temp::new();
+    let index = temp.0.join("registry.tsv");
+    fs::write(&index, &text).unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_inf")).arg("pkg").arg("registry").arg(&index).arg(&hash).output().unwrap();
+    assert!(output.status.success());
+    assert_eq!(String::from_utf8_lossy(&output.stdout), registry.list());
+    assert!(registry.install(&temp.0, "calc", "calc", "3.0.0", false).is_err());
+}
+
+#[test]
+fn extended_bundled_libraries_execute_all_new_exports() {
+    let temp = Temp::new();
+    let root = temp.0.join("app");
+    project::new_project(&root).unwrap();
+    for name in ["geomx", "unitsx", "decimalx", "vectorx"] {
+        packages::builtin(&root, name).unwrap();
+    }
+    fs::write(root.join("src/main.inf"), r#"fn main() {
+        print(geomx.rectangle_area(2.0,3.0));
+        print(geomx.circle_area(0.0));
+        print(geomx.triangle_area(3.0,4.0));
+        print(geomx.distance3(3.0,4.0,12.0));
+        print(unitsx.km_to_m(2.0));
+        print(unitsx.m_to_km(500.0));
+        print(unitsx.celsius_to_fahrenheit(0.0));
+        print(unitsx.fahrenheit_to_celsius(32.0));
+        print(decimalx.ratio_percent(decimal.parse("1"),decimal.parse("4"),2));
+        print(decimalx.percent_of(decimal.parse("200"),decimal.parse("15"),2));
+        print(decimalx.average(decimal.parse("2"),decimal.parse("3"),2));
+        print(decimalx.minor_units(decimal.parse("1.125"),2));
+        print(vectorx.squared_norm([3.0,4.0]));
+        print(vectorx.euclidean_distance([0.0,0.0],[3.0,4.0]));
+        print(vectorx.unit_vector([0.0,2.0]));
+        print(vectorx.projection_length([1.0,2.0],[0.0,1.0]));
+        print(try { geomx.circle_area(-1.0) } catch { 42.0 });
+    }"#).unwrap();
+    let project = Project::load(&root).unwrap();
+    let result = project.run().unwrap();
+    assert_eq!(result,project.run_vm(false).unwrap());
+    assert_eq!(result,project.run_vm(true).unwrap());
+    assert_eq!(result,"6\n0\n6\n13\n2000\n0.5\n32\n0\n25\n30\n2.5\n1.12\n25\n5\n[0, 1]\n2\n42\n");
+}
