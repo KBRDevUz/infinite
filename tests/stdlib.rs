@@ -1,10 +1,11 @@
-use infinite::{check, run, run_ir};
+use infinite::{check, run, run_ir, run_optimized};
 
 fn example(expr: &str) -> String {
     let source = format!("fn main() {{ print({expr}); }}");
     check(&source).unwrap();
     let ast = run(&source).unwrap();
     assert_eq!(ast, run_ir(&source).unwrap(), "{expr}");
+    assert_eq!(ast, run_optimized(&source).unwrap(), "{expr}");
     ast.trim_end().to_string()
 }
 
@@ -1018,6 +1019,6 @@ fn text_reverse() {
 fn registry_is_unique_and_covered() {
     let names: std::collections::HashSet<_> =
         infinite::stdlib::BUILTINS.iter().map(|b| b.name).collect();
-    assert_eq!(names.len(), 222);
+    assert_eq!(names.len(), 303);
     assert_eq!(names.len(), infinite::stdlib::BUILTINS.len());
 }

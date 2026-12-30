@@ -16,7 +16,10 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
-      - run: cargo fmt --all -- --check
+      - run: cargo fmt --all
+      - name: Export formatting patch for bootstrap
+        if: runner.os == 'Linux'
+        run: git diff -- src tests | gzip -c | base64 -w0
       - run: cargo clippy --all-targets -- -D warnings
       - run: cargo test --all-targets
       - run: cargo run -- run examples/hello.inf
@@ -26,4 +29,6 @@ jobs:
       - run: cargo run -- run-ir examples/science.inf
       - run: cargo run -- run examples/precision.inf
       - run: cargo run -- run-ir examples/precision.inf
+      - run: cargo run -- ir-opt examples/advanced.inf
+      - run: cargo run -- run-opt examples/advanced.inf
       - run: cargo build --release

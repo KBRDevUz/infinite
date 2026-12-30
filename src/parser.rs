@@ -69,6 +69,8 @@ impl Parser {
             "bigint" => Ok(Type::BigInt),
             "decimal" => Ok(Type::Decimal),
             "matrix" => Ok(Type::Matrix),
+            "rational" => Ok(Type::Rational),
+            "complex" => Ok(Type::Complex),
             "unit" => Ok(Type::Unit),
             _ => Err(Diagnostic::new(span, "unknown type")),
         }

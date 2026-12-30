@@ -23,3 +23,9 @@ Next: optimize IR with differential conformance and evaluate native backend/owne
 Independent iterative IR VM, bigint/decimal/matrix types and 68 library additions, 222 total functions and 268 tests. Retain AST engine, compare outputs across both. BigInt: max 4096 decimal digits; Decimal: canonical fractional scale up to 1024 with explicit half-even division; Matrix: finite f64 up to 64×64, partial pivoting. Bootstrap push CI 52702672649 (commit 1eaaa92) passed all three OS jobs (Linux 163105608098, Windows 163105608463, macOS 163105608494). Final formatted code commit 2b9c3644eeb5625b35b7e78e05d351faf9cf3ab6: PR CI 52702822455 passed all three OS jobs (Linux 163106087143, Windows 163106087377, macOS 163106087358), strict rustfmt check, Clippy with denied warnings, 268 tests on each platform, AST/IR smoke examples and optimized builds. Evidence applies to the exact tested code head; this documentation-only update does not modify it.
 
 Next: implement semantics-preserving IR optimization, check optimized/unoptimized/AST equivalence and investigate native backend and ownership model.
+
+## Current iteration — pending CI
+
+MIT LICENSE added to match Cargo metadata. Conservative verified IR optimizer, 81 new typed functions across rational, complex, poly and numeric namespaces (303 total), and 100 additional tests (368 total authored). All library examples exercise AST, raw VM and optimized VM. Additional exact fraction oracle, complex identities, polynomial reconstruction, interpolation, numerical integration and resource checks. Current iteration verification pending.
+
+Next: validate all three OS, then evaluate native codegen and ownership design; continue larger scientific and developer libraries.

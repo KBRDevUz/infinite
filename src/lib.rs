@@ -3,6 +3,7 @@ mod checker;
 pub mod ir;
 pub mod lexer;
 pub mod numeric;
+pub mod optimizer;
 pub mod parser;
 mod runtime;
 pub mod stdlib;
@@ -22,4 +23,10 @@ pub fn run(source: &str) -> ast::Result<String> {
 /// Compile and execute typed stack IR.
 pub fn run_ir(source: &str) -> ast::Result<String> {
     vm::execute(&ir::compile(source)?)
+}
+
+/// Execute verified and conservatively optimized typed stack IR.
+pub fn run_optimized(source: &str) -> ast::Result<String> {
+    let (module, _) = optimizer::optimize(&ir::compile(source)?)?;
+    vm::execute(&module)
 }

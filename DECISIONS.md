@@ -27,3 +27,12 @@ Keep the AST evaluator as the reference engine; add an explicit-frame iterative 
 
 ## ADR-009 — Exact bounded arithmetic and matrix types
 Use dependency-free base-10^9 signed bigint limbs, bounded at 4096 decimal digits. Decimal uses bigint coefficient and canonical base-10 scale up to 1024 fractional digits. Division requires explicit scale, half-even rounding; alignment/intermediate overflow fails. No implicit conversion from binary64. Matrix uses finite dense f64 data up to 64×64, row-major; Gaussian elimination with partial pivoting, no claim of robust SVD or exact matrix arithmetic.
+
+## ADR-010 — MIT repository license
+Add the MIT license text consistent with existing Cargo package metadata (MIT). Use KBRDevUz and INFINITE contributors as copyright notice. No additional third-party library is introduced.
+
+## ADR-011 — Verified conservative optimization
+Optimize verified stack IR only, with block-local successful scalar folding, constant branches, unreachable instructions, unused literal/drop pairs and fallthrough jumps. Preserve trapping expressions, call evaluation order, signed zero and floating-point association. Reverify after passes; opt-in execution and bounded pass count.
+
+## ADR-012 — Rational, complex and scientific algorithms
+Rational fractions use bounded canonical bigint numerator and positive denominator, partial cross-cancellation and continued-fraction comparison. Complex, polynomial and sampled algorithms are finite binary64, not arbitrary-precision numerical solvers. Polynomial coefficients are ascending degree; size bounds and invalid domains are checked.

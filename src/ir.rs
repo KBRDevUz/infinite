@@ -349,7 +349,16 @@ impl FunctionIr {
             let fail = |message| Diagnostic::new(span, message);
             let mut edges = vec![pc + 1];
             match &inst.kind {
-                Kind::Push(value) => state.stack.push(value.ty()),
+                Kind::Push(value) => {
+                    let valid = match value {
+                        Value::Float(v) => v.is_finite(),
+                        Value::Floats(v) => v.len()<=4096 && v.iter().all(|x|x.is_finite()),
+                        Value::String(v) => v.len()<=1_048_576,
+                        _=>true,
+                    };
+                    if !valid {return Err(fail("invalid IR literal value"));}
+                    state.stack.push(value.ty());
+                }
                 Kind::Load(slot) => {
                     let ty = *self
                         .locals
@@ -388,6 +397,7 @@ impl FunctionIr {
                     state.stack.push(*result);
                 }
                 Kind::Vector(count) => {
+                    if *count>4096 {return Err(fail("IR vector limit exceeded"));}
                     for _ in 0..*count {
                         pop(&mut state.stack, Type::Float, span)?;
                     }

@@ -294,3 +294,108 @@ The following operations accept first-class `bigint`, `decimal`, and `matrix` va
 | `matrix.row` | `(matrix, int) -> floats` | Copy selected row. | `matrix.row(matrix.new(2, 2, [1.0, 2.0, 3.0, 4.0]), 1)` |
 | `matrix.col` | `(matrix, int) -> floats` | Copy selected column. | `matrix.col(matrix.new(2, 2, [1.0, 2.0, 3.0, 4.0]), 0)` |
 
+
+## Advanced numerical library
+
+Rational values are canonical exact fractions bounded by bigint limits. Complex values and polynomial/sample algorithms use finite binary64; coefficient order is constant term first. Numerical methods reject invalid sizes or domains.
+
+### rational
+
+| Signature | Description | Example |
+|---|---|---|
+| `rational.new(bigint, bigint) -> rational` | Reduce exact bigint numerator and denominator. | `rational.new(bigint.from_int(12), bigint.from_int(-18))` |
+| `rational.from_int(int, int) -> rational` | Construct and reduce a fraction of checked integers. | `rational.from_int(6, 8)` |
+| `rational.from_bigint(bigint) -> rational` | Convert bigint to an exact fraction with denominator one. | `rational.from_bigint(bigint.parse("12345678901234567890"))` |
+| `rational.from_decimal(decimal) -> rational` | Convert a bounded decimal exactly. | `rational.from_decimal(decimal.parse("0.125"))` |
+| `rational.parse(string) -> rational` | Parse an integer or numerator/denominator. | `rational.parse("-30/-45")` |
+| `rational.numerator(rational) -> bigint` | Return canonical numerator. | `rational.numerator(rational.from_int(2, 3))` |
+| `rational.denominator(rational) -> bigint` | Return canonical denominator. | `rational.denominator(rational.from_int(2, 3))` |
+| `rational.to_string(rational) -> string` | Canonical numerator/denominator text. | `rational.to_string(rational.from_int(2, 3))` |
+| `rational.abs(rational) -> rational` | Exact abs. | `rational.abs(rational.from_int(-2,3))` |
+| `rational.neg(rational) -> rational` | Exact neg. | `rational.neg(rational.from_int(-2,3))` |
+| `rational.add(rational, rational) -> rational` | Exact reduced rational add. | `rational.add(rational.from_int(2, 3), rational.from_int(1, 6))` |
+| `rational.sub(rational, rational) -> rational` | Exact reduced rational sub. | `rational.sub(rational.from_int(2, 3), rational.from_int(1, 6))` |
+| `rational.mul(rational, rational) -> rational` | Exact reduced rational mul. | `rational.mul(rational.from_int(2, 3), rational.from_int(1, 6))` |
+| `rational.div(rational, rational) -> rational` | Exact reduced rational div. | `rational.div(rational.from_int(2, 3), rational.from_int(1, 6))` |
+| `rational.reciprocal(rational) -> rational` | Multiplicative inverse; zero is invalid. | `rational.reciprocal(rational.from_int(2, 3))` |
+| `rational.pow(rational, int) -> rational` | Integer power from -4096 to 4096. | `rational.pow(rational.from_int(2, 3), -3)` |
+| `rational.trunc(rational) -> bigint` | Exact integer trunc. | `rational.trunc(rational.from_int(-7,3))` |
+| `rational.floor(rational) -> bigint` | Exact integer floor. | `rational.floor(rational.from_int(-7,3))` |
+| `rational.ceil(rational) -> bigint` | Exact integer ceil. | `rational.ceil(rational.from_int(-7,3))` |
+| `rational.to_decimal(rational, int) -> decimal` | Convert with explicit scale and half-even rounding. | `rational.to_decimal(rational.from_int(1,3),5)` |
+| `rational.is_zero(rational) -> bool` | Test exact zero. | `rational.is_zero(rational.from_int(0,-2))` |
+| `rational.is_integer(rational) -> bool` | Test denominator one. | `rational.is_integer(rational.from_int(6,3))` |
+| `rational.cmp(rational, rational) -> int` | Exact ordered comparison without cross-product overflow. | `rational.cmp(rational.from_int(2, 3), rational.from_int(1, 6))` |
+| `rational.min(rational, rational) -> rational` | Smaller exact fraction. | `rational.min(rational.from_int(2, 3), rational.from_int(1, 6))` |
+| `rational.max(rational, rational) -> rational` | Larger exact fraction. | `rational.max(rational.from_int(2, 3), rational.from_int(1, 6))` |
+
+### complex
+
+| Signature | Description | Example |
+|---|---|---|
+| `complex.new(float, float) -> complex` | Finite real and imaginary components. | `complex.new(3.0, 4.0)` |
+| `complex.from_real(float) -> complex` | Promote a finite real value explicitly. | `complex.from_real(3.0)` |
+| `complex.zero() -> complex` | Return complex zero. | `complex.zero()` |
+| `complex.one() -> complex` | Return complex one. | `complex.one()` |
+| `complex.i() -> complex` | Return complex i. | `complex.i()` |
+| `complex.real(complex) -> float` | Return complex real. | `complex.real(complex.new(3.0, 4.0))` |
+| `complex.imag(complex) -> float` | Return complex imag. | `complex.imag(complex.new(3.0, 4.0))` |
+| `complex.abs(complex) -> float` | Return complex abs. | `complex.abs(complex.new(3.0, 4.0))` |
+| `complex.arg(complex) -> float` | Principal argument in radians; zero is invalid. | `complex.arg(complex.from_real(2.0))` |
+| `complex.is_zero(complex) -> bool` | Test both components for zero. | `complex.is_zero(complex.zero())` |
+| `complex.conj(complex) -> complex` | Complex conj. | `complex.conj(complex.new(3.0, 4.0))` |
+| `complex.neg(complex) -> complex` | Complex neg. | `complex.neg(complex.new(3.0, 4.0))` |
+| `complex.add(complex, complex) -> complex` | Finite complex add. | `complex.add(complex.new(3.0, 4.0), complex.new(1.0, 2.0))` |
+| `complex.sub(complex, complex) -> complex` | Finite complex sub. | `complex.sub(complex.new(3.0, 4.0), complex.new(1.0, 2.0))` |
+| `complex.mul(complex, complex) -> complex` | Finite complex mul. | `complex.mul(complex.new(3.0, 4.0), complex.new(1.0, 2.0))` |
+| `complex.div(complex, complex) -> complex` | Scaled complex division. | `complex.div(complex.new(4.0,6.0),complex.from_real(2.0))` |
+| `complex.scale(complex, float) -> complex` | Multiply by a finite scalar. | `complex.scale(complex.new(3.0, 4.0),2.0)` |
+| `complex.reciprocal(complex) -> complex` | Multiplicative inverse. | `complex.reciprocal(complex.from_real(2.0))` |
+| `complex.polar(float, float) -> complex` | Convert nonnegative radius and radians. | `complex.polar(2.0,0.0)` |
+| `complex.exp(complex) -> complex` | Principal or analytic complex exp. | `complex.exp(complex.zero())` |
+| `complex.log(complex) -> complex` | Principal or analytic complex log. | `complex.log(complex.one())` |
+| `complex.sqrt(complex) -> complex` | Principal or analytic complex sqrt. | `complex.sqrt(complex.new(-4.0,0.0))` |
+| `complex.sin(complex) -> complex` | Principal or analytic complex sin. | `complex.sin(complex.zero())` |
+| `complex.cos(complex) -> complex` | Principal or analytic complex cos. | `complex.cos(complex.zero())` |
+| `complex.tan(complex) -> complex` | Principal or analytic complex tan. | `complex.tan(complex.zero())` |
+| `complex.pow_int(complex, int) -> complex` | Integer power from -4096 to 4096. | `complex.pow_int(complex.i(),2)` |
+| `complex.to_vector(complex) -> floats` | Return [real, imaginary]. | `complex.to_vector(complex.new(3.0, 4.0))` |
+
+### poly
+
+| Signature | Description | Example |
+|---|---|---|
+| `poly.normalize(floats) -> floats` | Canonical normalize polynomial coefficients. | `poly.normalize([1.0,2.0,0.0])` |
+| `poly.monic(floats) -> floats` | Canonical monic polynomial coefficients. | `poly.monic([1.0,2.0,0.0])` |
+| `poly.degree(floats) -> int` | Degree; zero polynomial has degree -1. | `poly.degree([1.0, 2.0, 3.0])` |
+| `poly.eval(floats, float) -> float` | Horner evaluation with ascending coefficients. | `poly.eval([1.0, 2.0, 3.0],2.0)` |
+| `poly.eval_many(floats, floats) -> floats` | Evaluate at bounded sample points. | `poly.eval_many([1.0, 2.0, 3.0],[0.0,1.0,2.0])` |
+| `poly.add(floats, floats) -> floats` | Polynomial add with finite coefficients. | `poly.add([1.0, 2.0, 3.0],[1.0,1.0])` |
+| `poly.sub(floats, floats) -> floats` | Polynomial sub with finite coefficients. | `poly.sub([1.0, 2.0, 3.0],[1.0,1.0])` |
+| `poly.mul(floats, floats) -> floats` | Polynomial mul with finite coefficients. | `poly.mul([1.0, 2.0, 3.0],[1.0,1.0])` |
+| `poly.scale(floats, float) -> floats` | Scale all coefficients. | `poly.scale([1.0, 2.0, 3.0],2.0)` |
+| `poly.derivative(floats) -> floats` | Analytic first derivative coefficients. | `poly.derivative([1.0, 2.0, 3.0])` |
+| `poly.integral(floats, float) -> floats` | Analytic antiderivative with supplied constant. | `poly.integral([1.0, 2.0, 3.0],4.0)` |
+| `poly.definite_integral(floats, float, float) -> float` | Evaluate antiderivative across limits. | `poly.definite_integral([1.0, 2.0, 3.0],0.0,1.0)` |
+| `poly.quotient(floats, floats) -> floats` | Polynomial long division quotient. | `poly.quotient([3.0,3.0,1.0],[1.0,1.0])` |
+| `poly.remainder(floats, floats) -> floats` | Polynomial long division remainder. | `poly.remainder([3.0,3.0,1.0],[1.0,1.0])` |
+| `poly.compose(floats, floats) -> floats` | Compose p(q(x)). | `poly.compose([1.0,0.0,1.0],[1.0,1.0])` |
+| `poly.shift(floats, float) -> floats` | Substitute x + shift. | `poly.shift([0.0,0.0,1.0],2.0)` |
+| `poly.pow(floats, int) -> floats` | Nonnegative polynomial power up to 255. | `poly.pow([1.0,1.0],3)` |
+| `poly.from_roots(floats) -> floats` | Construct a monic polynomial from real roots. | `poly.from_roots([2.0,3.0])` |
+| `poly.real_roots(floats) -> floats` | Distinct real roots of degree at most two. | `poly.real_roots([-4.0,0.0,1.0])` |
+| `poly.interpolate(floats, floats) -> floats` | Newton interpolation through up to 64 distinct nodes. | `poly.interpolate([0.0,1.0,2.0],[1.0,4.0,9.0])` |
+| `poly.bisect(floats, float, float, float) -> float` | Find a bracketed polynomial root at explicit x tolerance. | `poly.bisect([-4.0,0.0,1.0],1.0,3.0,0.000001)` |
+
+### numeric
+
+| Signature | Description | Example |
+|---|---|---|
+| `numeric.trapezoid(floats, floats) -> float` | Composite trapezoid on an increasing explicit grid. | `numeric.trapezoid([0.0,1.0,2.0],[0.0,1.0,4.0])` |
+| `numeric.cumulative_trapezoid(floats, floats) -> floats` | Prefix trapezoid integrals including initial zero. | `numeric.cumulative_trapezoid([0.0,1.0,2.0],[0.0,1.0,4.0])` |
+| `numeric.simpson(floats, float) -> float` | Composite Simpson on an odd uniform sample grid. | `numeric.simpson([0.0,0.0,3.0],1.0)` |
+| `numeric.gradient(floats, floats) -> floats` | Uneven-grid gradient with one-sided endpoints. | `numeric.gradient([0.0,1.0,2.0],[0.0,1.0,4.0])` |
+| `numeric.linear(floats, floats, float) -> float` | Piecewise linear interpolation without extrapolation. | `numeric.linear([0.0,1.0,2.0],[0.0,1.0,4.0],1.5)` |
+| `numeric.resample(floats, floats, floats) -> floats` | Piecewise linear interpolation at bounded query points. | `numeric.resample([0.0,1.0,2.0],[0.0,1.0,4.0],[0.5,1.5])` |
+| `numeric.central_difference(floats, float) -> floats` | Interior central first derivative at uniform step. | `numeric.central_difference([0.0,1.0,4.0],1.0)` |
+| `numeric.second_difference(floats, float) -> floats` | Interior central second derivative at uniform step. | `numeric.second_difference([0.0,1.0,4.0],1.0)` |

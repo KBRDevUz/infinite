@@ -63,6 +63,9 @@ impl Decimal {
             scale: 0,
         }
     }
+    pub fn coefficient(&self) -> &BigInt {
+        &self.coefficient
+    }
     pub fn scale(&self) -> usize {
         self.scale
     }

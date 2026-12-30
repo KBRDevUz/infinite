@@ -268,6 +268,30 @@ pub(crate) fn binary(span: Span, op: Op, left: Value, right: Value) -> Result<Va
                 .map(|v| Value::Decimal(v.into()))
                 .map_err(|e| Diagnostic::new(span, e))
         }
+        (Value::Rational(a), Value::Rational(b)) => {
+            if matches!(op, Op::Lt | Op::Le | Op::Gt | Op::Ge) {
+                let order = a.compare(&b).map_err(|e| Diagnostic::new(span, e))?;
+                return Ok(compare(op,order).expect("ordering operator"));
+            }
+            let result = match op {
+                Op::Add => a.add(&b),
+                Op::Sub => a.sub(&b),
+                Op::Mul => a.mul(&b),
+                Op::Div => a.div(&b),
+                _ => return Err(fail("invalid rational operator")),
+            };
+            result.map(|v|Value::Rational(v.into())).map_err(|e|Diagnostic::new(span,e))
+        }
+        (Value::Complex(a), Value::Complex(b)) => {
+            let result = match op {
+                Op::Add => a.plus(b),
+                Op::Sub => a.minus(b),
+                Op::Mul => a.times(b),
+                Op::Div => a.over(b),
+                _ => return Err(fail("invalid complex operator")),
+            };
+            result.map(Value::Complex).map_err(|e|Diagnostic::new(span,e))
+        }
         (Value::Matrix(a), Value::Matrix(b)) => {
             let result = match op {
                 Op::Add => a.add(&b),
@@ -303,6 +327,8 @@ pub(crate) fn negate(span: Span, value: Value) -> Result<Value> {
         Value::Float(v) => Ok(Value::Float(-v)),
         Value::BigInt(v) => Ok(Value::BigInt(v.neg().into())),
         Value::Decimal(v) => Ok(Value::Decimal(v.neg().into())),
+        Value::Rational(v) => Ok(Value::Rational(v.neg().into())),
+        Value::Complex(v) => Ok(Value::Complex(v.negated())),
         Value::Matrix(v) => v
             .scale(-1.0)
             .map(|v| Value::Matrix(v.into()))

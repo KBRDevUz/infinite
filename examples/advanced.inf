@@ -1,0 +1,18 @@
+fn main() {
+    let r: rational = rational.from_int(1, 3) + rational.from_int(1, 6);
+    print(r);
+    print(rational.to_decimal(r, 20));
+    let z: complex = complex.new(3.0, 4.0);
+    print(z * complex.conj(z));
+    print(complex.sqrt(complex.new(-4.0, 0.0)));
+    let p = poly.from_roots([2.0, 3.0]);
+    print(p);
+    print(poly.real_roots(p));
+    print(poly.bisect([-2.0, 0.0, 1.0], 1.0, 2.0, 0.000000000001));
+    print(numeric.trapezoid([0.0, 1.0, 2.0], [0.0, 1.0, 4.0]));
+    if (1 + 2) == 3 {
+        print("optimized control flow");
+    } else {
+        print(1 / 0);
+    }
+}

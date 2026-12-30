@@ -10,6 +10,8 @@ pub enum Type {
     BigInt,
     Decimal,
     Matrix,
+    Rational,
+    Complex,
     Unit,
 }
 
@@ -24,6 +26,8 @@ impl fmt::Display for Type {
             Self::BigInt => "bigint",
             Self::Decimal => "decimal",
             Self::Matrix => "matrix",
+            Self::Rational => "rational",
+            Self::Complex => "complex",
             Self::Unit => "unit",
         })
     }
@@ -33,7 +37,7 @@ impl Type {
     pub fn supports_negation(self) -> bool {
         matches!(
             self,
-            Self::Int | Self::Float | Self::BigInt | Self::Decimal | Self::Matrix
+            Self::Int | Self::Float | Self::BigInt | Self::Decimal | Self::Matrix | Self::Rational | Self::Complex
         )
     }
 }
@@ -98,7 +102,7 @@ impl Op {
             Self::Lt | Self::Le | Self::Gt | Self::Ge
                 if matches!(
                     input,
-                    Type::Int | Type::Float | Type::BigInt | Type::Decimal
+                    Type::Int | Type::Float | Type::BigInt | Type::Decimal | Type::Rational
                 ) =>
             {
                 Some(Type::Bool)
@@ -107,11 +111,12 @@ impl Op {
             Self::Add | Self::Sub | Self::Mul
                 if matches!(
                     input,
-                    Type::Int | Type::Float | Type::BigInt | Type::Decimal | Type::Matrix
+                    Type::Int | Type::Float | Type::BigInt | Type::Decimal | Type::Matrix | Type::Rational | Type::Complex
                 ) =>
             {
                 Some(input)
             }
+            Self::Div if matches!(input, Type::Rational | Type::Complex) => Some(input),
             Self::Div | Self::Rem if matches!(input, Type::Int | Type::Float | Type::BigInt) => {
                 Some(input)
             }

@@ -13,6 +13,8 @@ cargo run -- builtins
 cargo run -- ir examples/science.inf
 cargo run -- run-ir examples/science.inf
 cargo run -- run-ir examples/precision.inf
+cargo run -- ir-opt examples/advanced.inf
+cargo run -- run-opt examples/advanced.inf
 cargo install --path .
 ```
 
@@ -29,9 +31,13 @@ fn main() {
 }
 ```
 
-The standard library provides 222 functions in 13 namespaces: math, int, bits, convert, list, stats, geometry, finance, units, text, bigint, decimal and matrix. See [STDLIB](docs/STDLIB.md) for exact signatures and tested examples. Int arithmetic is checked; floating arithmetic uses finite IEEE-754 binary64, not arbitrary-precision decimals (use decimal or bigint explicitly). No implicit numeric conversions.
+The standard library provides 303 functions in 17 namespaces: math, int, bits, convert, list, stats, geometry, finance, units, text, bigint, decimal, matrix, rational, complex, poly and numeric. See [STDLIB](docs/STDLIB.md) for exact signatures and tested examples. Int arithmetic is checked; floating arithmetic uses finite IEEE-754 binary64, not arbitrary-precision decimals (use decimal or bigint explicitly). No implicit numeric conversions.
 
 The checker validates all function definitions, call signatures, scoped names, mutability, operators and return paths without executing programs. Runtime domain errors occur only during execution. Functions, recursion, if/else, while, mutable bindings and floating vectors are supported. Execution resources have bounds but the runtime is not a security sandbox.
 
-See [language specification](docs/LANGUAGE.md), [architecture](ARCHITECTURE.md), [status](STATUS.md), [tasks](TASKS.md) and [roadmap](ROADMAP.md). The typed stack IR is generated with `inf ir` and runs in an independent, bounded stack VM with `inf run-ir`. `inf run` keeps the AST reference interpreter. First-class bigint (4096 decimal digit cap), decimal (1024 fractional digit cap, half-even division/rounding), and matrix (64×64 finite binary64) types are explicit. Native code generation, proof of ownership/borrowing, package management, hosted runtimes and mobile SDKs remain future work.
+See [language specification](docs/LANGUAGE.md), [architecture](ARCHITECTURE.md), [status](STATUS.md), [tasks](TASKS.md) and [roadmap](ROADMAP.md). The typed stack IR is generated with `inf ir` and runs in an independent, bounded stack VM with `inf run-ir`. `inf run` keeps the AST reference interpreter. First-class bigint (4096 decimal digit cap), decimal (1024 fractional digit cap, half-even division/rounding), and matrix (64×64 finite binary64) types are explicit. Rational fractions are exact within bigint bounds, and complex values use finite binary64. Polynomial and sampled numerical algorithms have explicit size and domain limits. `inf ir-opt` displays verified optimized IR; `inf run-opt` executes it. Native code generation, proof of ownership/borrowing, package management, hosted runtimes and mobile SDKs remain future work.
 
+
+## License
+
+INFINITE is licensed under the [MIT License](LICENSE), matching the existing Cargo package metadata.

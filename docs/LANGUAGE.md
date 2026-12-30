@@ -21,7 +21,7 @@ ASCII identifiers contain letters, digits and underscores and start with a lette
 - `floats`: immutable finite float vector; literal `[1.0, 2.0]` or empty `[]`; element types are strict, no coercions. Vector equality compares values.
 - `unit`: return-only value, not storable or accepted as a parameter.
 
-No implicit int/float conversions. Equality accepts same non-unit type; ordering accepts same numeric type. Conditions must be bool. Function calls validate arity and arguments. Use `convert.float` or `convert.int` explicitly when needed. The [standard library](STDLIB.md) is built in; dotted names refer to registered namespaces, not user modules.
+No implicit int/float conversions. Equality accepts same non-unit type; ordering accepts int, float, bigint, decimal and rational (not complex or matrices). Conditions must be bool. Function calls validate arity and arguments. Use `convert.float` or `convert.int` explicitly when needed. The [standard library](STDLIB.md) is built in; dotted names refer to registered namespaces, not user modules.
 
 `inf check` performs static checking only: even `1/0` type-checks, but running it fails. Error messages include source line/column. Runtime is bounded by source/token/nesting limits, 200,000 expression/statement/call steps, call depth 64, vector length 4096 and string/output size limits. These are reliability guards, not a security sandbox or complete resource accounting. Built-ins have their own domain and size limits.
 
@@ -34,3 +34,12 @@ Native backend, generic arrays, user modules, ownership, references, async, and 
 - `bigint`: signed arbitrary-precision integer (bounded to 4096 decimal digits); construct from a decimal string or explicit int conversion. Operators +, -, *, /, %, unary minus, and comparisons are exact within bounds. Division truncates toward zero and remainder has dividend sign.
 - `decimal`: exact decimal coefficient and canonical scale up to 1024 fractional digits, with coefficient limited like bigint. Operators +, -, *, negation and comparisons are exact within bounds. Division and rounding require explicit `decimal.div(a,b,scale)` / `decimal.round(a,scale)`, using round-half-to-even. Intermediate coefficient or scale overflow errors; no implicit float conversion. Canonical display removes insignificant trailing zeros.
 - `matrix`: immutable dense finite binary64 matrix (1..64 rows/columns); construct with `matrix.new(rows,cols,values)` in row-major order. +, -, * perform shape-checked matrix operations; unary minus scales by -1. Equality is exact value/shape equality; ordering is unsupported. Linear algebra uses partial pivoting; ill-conditioned problems may have substantial floating-point error.
+
+- `rational`: reduced signed bigint numerator with strictly positive bigint denominator (each bounded to 4096 decimal digits). Operators +, -, *, /, unary minus, comparisons; no remainder or implicit conversions. Cross-cancellation reduces intermediate overflow; exact comparison uses continued fractions.
+- `complex`: finite binary64 real and imaginary components. Operators +, -, *, /, unary minus and equality; ordering unsupported. Elementary functions use principal branches, reject invalid domains or nonfinite components, and may reject overflow-prone intermediates.
+
+## Optimized IR
+
+`inf ir-opt file.inf` displays verified optimized IR; `inf run-opt file.inf` executes it. Opt-in block-local literal folding preserves checked operations and source diagnostics; unreachable code and unused literal drops are pruned, branch targets remapped and verifier rerun. It does not evaluate calls or rearrange arithmetic. Resource instruction counts can differ; no wall-time or security-isolation guarantees.
+
+Polynomial and sampled numerical functions use ascending coefficient float vectors (up to 256 coefficients), degree -1 for the zero polynomial, interpolation of up to 64 distinct nodes, and grids up to 4096 samples. These algorithms use approximate floating point; ill-conditioned systems and extreme inputs may lose precision or fail. See [STDLIB](STDLIB.md).

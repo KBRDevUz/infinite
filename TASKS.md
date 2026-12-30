@@ -9,7 +9,8 @@
 - [x] Independent IR executor and AST/IR differential tests; verified on all three OS in PR run 52702822455 at 2b9c364.
 - [ ] Investigate native backend, ownership/borrowing and generic data structures.
 - [x] Bounded bigint, exact decimal and finite dense matrices; 68 new built-ins, 222 total; all 268 tests and strict CI passed on each OS in PR run 52702822455.
-- [ ] Next: semantics-preserving IR optimizer with differential conformance.
+- [~] Conservative IR optimizer, triple-engine conformance; CI pending.
+- [~] Add MIT LICENSE matching Cargo metadata and 81 new rational/complex/polynomial/numerical built-ins; CI pending.
 - [ ] Explicit-permission IO and packages.
 - [ ] Implement project manifest, lockfile and CLI doctor.
 - [ ] Native/PHP/Python conformance, target SDKs, developer tools and release engineering.

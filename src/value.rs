@@ -1,6 +1,6 @@
 use crate::{
     ast::Type,
-    numeric::{bigint::BigInt, decimal::Decimal, matrix::Matrix},
+    numeric::{bigint::BigInt, decimal::Decimal, matrix::Matrix, rational::Rational, complex::Complex},
 };
 use std::{fmt, rc::Rc};
 
@@ -14,6 +14,8 @@ pub enum Value {
     BigInt(Rc<BigInt>),
     Decimal(Rc<Decimal>),
     Matrix(Rc<Matrix>),
+    Rational(Rc<Rational>),
+    Complex(Complex),
     Unit,
 }
 
@@ -28,6 +30,8 @@ impl Value {
             Self::BigInt(_) => Type::BigInt,
             Self::Decimal(_) => Type::Decimal,
             Self::Matrix(_) => Type::Matrix,
+            Self::Rational(_) => Type::Rational,
+            Self::Complex(_) => Type::Complex,
             Self::Unit => Type::Unit,
         }
     }
@@ -53,6 +57,8 @@ impl fmt::Display for Value {
             Self::BigInt(v) => write!(f, "{v}"),
             Self::Decimal(v) => write!(f, "{v}"),
             Self::Matrix(v) => write!(f, "{v}"),
+            Self::Rational(v) => write!(f, "{v}"),
+            Self::Complex(v) => write!(f, "{v}"),
             Self::Unit => f.write_str("unit"),
         }
     }

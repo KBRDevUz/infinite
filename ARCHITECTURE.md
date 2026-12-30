@@ -11,9 +11,14 @@
 - `lib.rs`: reusable `check` and `run` APIs; `main.rs`: CLI.
 - `tests/`: language regression, CLI, domain/limit tests and per-builtin examples.
 
-The runtime operates on AST after static validation; the verified typed stack IR can be inspected using `inf ir` and executed independently by `inf run-ir`. No ownership checker, optimizer or machine-code backend yet. Next: semantics-preserving IR optimization, native backend investigation and ownership model.
+The runtime operates on AST after static validation; the verified typed stack IR can be inspected using `inf ir` and executed independently by `inf run-ir`. No ownership checker or machine-code backend yet. The opt-in IR optimizer is verified before and after each pass. Next: native backend investigation and ownership model.
 
 
 - `vm.rs`: iterative stack VM for verified IR, local slots, calls, branches, explicit operand stacks, bounded frames/instructions/output. Uses shared checked primitive operations and builtin implementations, but never traverses AST.
 - `numeric/`: dependency-free signed arbitrary-precision integer (base 10^9 limbs), exact decimal coefficient/scale with ties-to-even rounding, and dense approximate matrices (partial pivoting solve/determinant, rank tolerance). Typed immutable Rc values are shared by both engines.
-- Differential tests exercise all 222 built-ins in both engines plus generated recursive/loop programs and errors. Independent numeric tests compare bigint arithmetic to i128 and check residuals and exact decimal arithmetic.
+- Differential tests exercise all 303 built-ins in both engines plus generated recursive/loop programs and errors. Independent numeric tests compare bigint arithmetic to i128 and check residuals and exact decimal arithmetic.
+
+- `optimizer.rs`: basic-block-local folding of successful primitive operations, constant branch simplification, reachability pruning, unused literal/drop and fallthrough-jump elimination; branch indices remapped and IR reverified. Calls and failing operations are preserved; no reassociation or speculation.
+- `numeric/rational.rs`: canonical reduced exact fractions, positive denominator, continued-fraction comparison and cross-cancellation.
+- `numeric/complex.rs`: finite binary64 complex arithmetic and principal elementary functions.
+- `numeric/polynomial.rs` and `numeric/sampled.rs`: bounded normalized ascending coefficient vectors, Horner evaluation, polynomial division, interpolation, root bracketing, sampled integration and finite differences.

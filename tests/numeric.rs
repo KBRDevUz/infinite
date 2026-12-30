@@ -1,10 +1,11 @@
-use infinite::{check, run, run_ir};
+use infinite::{check, run, run_ir, run_optimized};
 
 fn example(expr: &str) -> String {
     let source = format!("fn main(){{print({expr});}}");
     check(&source).unwrap();
     let ast = run(&source).unwrap();
     assert_eq!(ast, run_ir(&source).unwrap(), "{expr}");
+    assert_eq!(ast, run_optimized(&source).unwrap(), "{expr}");
     ast.trim_end().into()
 }
 

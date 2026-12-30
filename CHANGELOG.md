@@ -24,3 +24,10 @@
 - First-class bigint, exact bounded decimal and dense binary64 matrix types and operators; 68 new documented built-ins (222 total).
 - Add per-function dual-engine tests, i128 oracle, long-division invariants, decimal scaled-integer oracle, numerical matrix residual tests and domain limits.
 - Add precision example and extended CI smoke tests. Final formatted code commit 2b9c364 verified in PR run 52702822455: Linux, Windows and macOS passed strict rustfmt, Clippy, 268 tests per OS, smoke examples and optimized builds.
+
+## Unreleased — MIT license, optimizer and advanced numerical library
+
+- Add MIT LICENSE, matching Cargo license metadata.
+- Add conservative verified stack IR optimization and `inf ir-opt` / `inf run-opt`.
+- Add first-class exact bounded rational and finite complex values, arithmetic and conversion; polynomial and sampled numerical analysis. 81 new functions (303 total), 100 additional tests (368 total authored); triple-engine builtin conformance.
+- Reject nonfinite or oversized IR literals/vector instructions in verification. Add advanced example and extended CI. Verification pending.
