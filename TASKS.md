@@ -20,3 +20,21 @@
 - [x] 87 scientific functions (390 total), 101 additional tests (501 passed per OS), cross-engine native fixture and scientific documentation; push CI 52713228323 at bdc38de passed Linux, Windows and macOS.
 
 - [x] Explicit generic monomorphization, 21 array intrinsics, bounded output and linked generic libraries; 525 tests passed per OS at 4d9a806 (push CI 52714996674). Nested arrays, map/record and borrowing remain.
+
+- [ ] Verify Phase 2 general ODE/BVP/PDE, web/UI, embedding and work guard tests in strict CI.
+- [ ] Expand scientific engine: general nonlinear BVP, DAE, multidimensional PDE, events, symbolic differentiation, higher-order stiff methods and numerical accuracy testing.
+- [ ] Native UI toolkit plus WebView platform bridges, layout/rendering, input/events, accessibility, CSS/SCSS integration and multi-asset frontend support; current static HTML/CSS packaging is a foundation only.
+- [ ] HTTP server adapters, routing, auth/session, database and transport with capability restrictions, process isolation, fuzzing, memory/time accounting. Never expose unrestricted .inf execution.
+- [x] Phase 2 Ubuntu/Windows verification (542 tests per OS, Rustfmt/Clippy, native conformance, release-mode compiler; Ubuntu ODE and CSS UI example) at b59c6c6; macOS and actual Sass compiler still to verify.
+
+- [x] Phase 2 baseline all three platforms (542 tests per OS at b59c6c6, push run 52719706909).
+- [ ] Verify trusted local HTTP adapter and additional numerical methods in strict CI (malformed request, real TCP, route policies, shooting/stencil stability, native conformance).
+- [ ] Extend host adapters with audited HTTP library/TLS, typed request/response schema, resource capabilities, storage/auth, native events/UI and process isolation before considering public hosting.
+- [x] New continuation Ubuntu/Windows verification at 46fa3a8 (551 tests, full registry coverage across two native fixtures, real TCP, numerical tests and strict checks). macOS pending.
+
+- [x] Continuation verification on Linux, Windows and macOS at bf3290e (551 tests per OS, strict CI 52723637547).
+- [ ] Verify downloadable host-engine archives in push CI: build release-mode CLI, compare three fixtures across all four engine paths, build static web demo, publish checksummed artifacts.
+
+- [x] Verified host packages in push CI 52725584522 at 1ea69b7: Windows X64, Linux X64 and macOS ARM64, 551 tests per OS, four-path packaged execution matches.
+- [ ] Verify complete 425-operation reference and Uzbek guide/error examples in strict CI (two new integration tests; every documented expression).
+- [ ] Publish maintainer-requested 0.1.0-alpha.1 prerelease only after merged main passes strict builds and archive validation; verify tag, six assets and prerelease status.

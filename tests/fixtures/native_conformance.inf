@@ -429,4 +429,15 @@ fn main(){
     print(-0.0);
     print("quotes: \"; braces: {} [] ; backslash: \\ and unicode: Salom 世界");
     if true {print("native branch");} else {print(1/0);}
+    print(ode.solve("y1; y0 neg",[1.0,0.0],0.0,1.0,4,"rk4"));
+    print(ode.adaptive("t",[0.0],0.0,1.0,4,[0.000001,0.000001]));
+    print(ode.stiff("y0 -10 *",[1.0],0.0,1.0,4,[0.00001,0.00001]));
+    print(ode.linear_bvp([0.0,0.0,2.0],[0.0,1.0],[0.0,1.0],4));
+    print(ode.heat([0.0,1.0,0.0],1.0,0.1,2));
+    print(web.html_escape("<x>&"));
+    print(web.json_quote("a b"));
+    print(web.url_encode("a/b"));
+    print(ui.element("p","<example>","text"));
+    print(ui.group("main",ui.element("p","Hello",""),"app"));
+    print(ui.document("App",ui.element("h1","Hello",""),false));
 }

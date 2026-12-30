@@ -1,7 +1,9 @@
 pub mod ast;
+pub mod backend;
 mod checker;
 mod collections;
 mod digest;
+pub mod http;
 pub mod ir;
 pub mod lexer;
 mod monomorphize;
@@ -15,6 +17,8 @@ mod runtime;
 pub mod stdlib;
 pub mod value;
 pub mod vm;
+pub mod web;
+pub mod web_build;
 
 pub fn check(source: &str) -> ast::Result<()> {
     checker::check(&monomorphize::expand(&parser::parse(source)?)?)

@@ -1,0 +1,6 @@
+fn main() {
+    let title = ui.element("h1", "INFINITE scientific workspace", "title");
+    let card = ui.element("p", "Safe text rendering and a local stylesheet.", "summary");
+    let body = ui.group("main", title + card, "workspace");
+    print(ui.document("INFINITE workspace", body, false));
+}

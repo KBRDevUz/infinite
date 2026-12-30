@@ -72,6 +72,10 @@ impl Frame {
 /// The VM shares checked primitive operations and standard-library semantics
 /// with the reference interpreter. Instruction limits are separate from AST steps.
 pub fn execute(module: &Module) -> Result<String> {
+    invoke(module, "main", Vec::new()).map(|(_, output)| output)
+}
+
+pub(crate) fn invoke(module: &Module, entry: &str, args: Vec<Value>) -> Result<(Value, String)> {
     module.verify()?;
     let source = Span { line: 1, column: 1 };
     let indices: HashMap<_, _> = module
@@ -80,11 +84,12 @@ pub fn execute(module: &Module) -> Result<String> {
         .enumerate()
         .map(|(n, f)| (f.name.as_str(), n))
         .collect();
-    let main = *indices
-        .get("main")
-        .ok_or_else(|| Diagnostic::new(source, "missing main"))?;
-    let mut frames = vec![Frame::new(module, main, Vec::new(), source)?];
+    let entry = *indices
+        .get(entry)
+        .ok_or_else(|| Diagnostic::new(source, "missing entry function"))?;
+    let mut frames = vec![Frame::new(module, entry, args, source)?];
     let mut remaining = MAX_STEPS;
+    let mut work = stdlib::BuiltinBudget::new();
     let mut output = String::new();
     loop {
         let frame = frames.last_mut().expect("active frame");
@@ -165,6 +170,7 @@ pub fn execute(module: &Module) -> Result<String> {
             Kind::Call(name, params, result) => {
                 let args = frame.take_args(span, params)?;
                 if let Some(builtin) = stdlib::lookup(name) {
+                    work.charge(name).map_err(|e| Diagnostic::new(span, e))?;
                     let value = (builtin.run)(&args)
                         .map_err(|e| Diagnostic::new(span, format!("{name}: {e}")))?;
                     if value.ty() != *result {
@@ -208,7 +214,7 @@ pub fn execute(module: &Module) -> Result<String> {
                 if let Some(caller) = frames.last_mut() {
                     caller.stack.push(value);
                 } else {
-                    return Ok(output);
+                    return Ok((value, output));
                 }
             }
             Kind::Unreachable => {

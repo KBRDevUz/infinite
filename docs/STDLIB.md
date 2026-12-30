@@ -1,5 +1,7 @@
 # Standard library — experimental
 
+For every current signature with a valid and invalid executable example, see [complete API reference](REFERENCE.md) and [Uzbek guide](GUIDE_UZ.md).
+
 All functions are built in, no imports required. Use `inf builtins` for the current signatures. `int` is checked i64, `float` is finite binary64 (not exact decimal arithmetic), `floats` is an immutable vector of finite floats (max 4096). All angles are radians unless stated. Domain, bounds, overflow and non-finite outputs are runtime errors. Finance helpers are mathematical models, not currency accounting: no exact decimals, fees, taxes or financial advice. Examples are exercised in the integration suite.
 
 ## math
@@ -514,4 +516,35 @@ Rational values are canonical exact fractions bounded by bigint limits. Complex 
 
 ### Generic collection operations
 
-The 21 `array.*::<T>(...)` intrinsics operate on homogeneous `array<T>` types; see [GENERICS](GENERICS.md) for every signature, limits and examples. The fixed registry remains 390 functions; generic collection signatures are listed separately by `inf builtins`.
+The 21 `array.*::<T>(...)` intrinsics operate on homogeneous `array<T>` types; see [GENERICS](GENERICS.md) for every signature, limits and examples. The fixed registry contains 404 functions; generic collection signatures are listed separately by `inf builtins`.
+
+### General ODE and PDE extensions
+
+| Signature | Description |
+|---|---|
+| `ode.solve(string, floats, float, float, int, string) -> floats` | General fixed-step explicit coupled IVP; last arg euler, midpoint, heun, rk4. |
+| `ode.adaptive(string, floats, float, float, int, floats) -> floats` | Adaptive RK4 step doubling; tolerance vector [atol, rtol]. |
+| `ode.stiff(string, floats, float, float, int, floats) -> floats` | Implicit backward Euler with Newton and adaptive step doubling. |
+| `ode.linear_bvp(floats, floats, floats, int) -> floats` | Constant-coefficient linear second order BVP. |
+| `ode.heat(floats, float, float, int) -> floats` | 1D heat equation, fixed endpoints, stable explicit ratio. |
+
+### Web and UI
+
+| Signature | Description |
+|---|---|
+| `web.html_escape(string) -> string` | HTML text and quoted-attribute escape. |
+| `web.json_quote(string) -> string` | JSON string literal. |
+| `web.url_encode(string) -> string` | Percent-encode a single UTF-8 URL component. |
+| `ui.element(string, string, string) -> string` | Allowlisted tag, escaped text, class list. |
+| `ui.group(string, string, string) -> string` | Allowlisted container, trusted markup fragment, class list. |
+| `ui.document(string, string, bool) -> string` | Title, trusted body, optional local app.js; local app.css and meta CSP. |
+
+See [SCIENCE](SCIENCE.md) and [APPLICATIONS](APPLICATIONS.md).
+
+### Additional differential equation operations
+
+| Function | Signature | Description |
+|---|---|---|
+| `ode.shoot` | `(string, floats, floats, floats, int, float) -> floats` | Bracketed two-state Dirichlet shooting with shared work bound |
+| `ode.wave` | `(floats, floats, float, float, int) -> floats` | Stable fixed-boundary 1D wave stencil |
+| `ode.heat2d` | `(floats, int, float, float, int) -> floats` | Stable rectangular 2D heat stencil |

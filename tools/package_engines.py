@@ -1,0 +1,122 @@
+"""Package and smoke-test an existing host release build (Python stdlib only)."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import platform
+import shutil
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+SUFFIX = ".exe" if os.name == "nt" else ""
+DIST = ROOT / "dist"
+FIXTURES = ("hello", "generics", "ode_general")
+
+
+def run(cwd, *args):
+    command = [str(arg) for arg in args]
+    try:
+        return subprocess.run(
+            command, cwd=cwd, check=True, capture_output=True, timeout=240
+        ).stdout
+    except subprocess.CalledProcessError as error:
+        raise RuntimeError(
+            f"{command!r} failed ({error.returncode}): "
+            f"{error.stderr.decode('utf-8', errors='replace')}"
+        ) from error
+
+
+def sha256(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def main():
+    source = ROOT / "target" / "release" / f"inf{SUFFIX}"
+    if not source.is_file():
+        raise SystemExit("Run cargo build --release first.")
+    DIST.mkdir(exist_ok=True)
+    package = f"infinite-engines-{platform.system().lower()}-{platform.machine().lower()}"
+    extension = ".zip" if os.name == "nt" else ".tar.gz"
+    archive_path = DIST / (package + extension)
+    checksum_path = DIST / (archive_path.name + ".sha256")
+    for path in (archive_path, checksum_path):
+        if path.exists():
+            raise SystemExit(f"Refusing to overwrite {path}")
+    with tempfile.TemporaryDirectory(prefix="infinite-package-", dir=DIST) as temp:
+        stage = Path(temp) / package
+        stage.mkdir()
+        cli = stage / source.name
+        shutil.copy2(source, cli)
+        for name in ("README.md", "LICENSE", "ARCHITECTURE.md"):
+            shutil.copy2(ROOT / name, stage / name)
+        for name in ("docs", "examples"):
+            shutil.copytree(ROOT / name, stage / name)
+        native = stage / "native"
+        native.mkdir()
+        report = {
+            "version": run(stage, cli, "--version").decode("utf-8").strip(),
+            "commit": os.environ.get("GITHUB_SHA", "local"),
+            "platform": platform.system(),
+            "architecture": platform.machine(),
+            "rustc": run(stage, "rustc", "--version").decode("utf-8").strip(),
+            "engine_smoke_tests": [],
+        }
+        (stage / "BUILTINS.txt").write_bytes(run(stage, cli, "builtins"))
+        for fixture in FIXTURES:
+            program = stage / "examples" / f"{fixture}.inf"
+            outputs = {
+                mode: run(stage, cli, mode, program)
+                for mode in ("run", "run-ir", "run-opt")
+            }
+            executable = native / (fixture + SUFFIX)
+            run(stage, cli, "build", program, "-o", executable)
+            outputs["native"] = run(stage, executable)
+            if any(output != outputs["run"] for output in outputs.values()):
+                raise RuntimeError(f"Engine output mismatch for {fixture}")
+            report["engine_smoke_tests"].append(
+                {"fixture": fixture, "passed": list(outputs), "stdout_sha256": hashlib.sha256(outputs["run"]).hexdigest()}
+            )
+            print(f"{fixture}: AST, IR, optimized IR and standalone native outputs match")
+        run(stage, cli, "check", stage / "examples" / "backend" / "main.inf")
+        web = stage / "web-demo"
+        run(stage, cli, "web-build", stage / "examples" / "web" / "main.inf",
+            stage / "examples" / "web" / "app.css", "-o", web)
+        for asset in ("index.html", "app.css"):
+            if not (web / asset).is_file():
+                raise RuntimeError(f"Missing web asset {asset}")
+        report["application_smoke_tests"] = {
+            "backend_static_check": "passed", "static_css_web_build": "passed"
+        }
+        report["sha256"] = {
+            path.relative_to(stage).as_posix(): sha256(path)
+            for path in (cli, *sorted(native.iterdir()), *sorted(web.iterdir()))
+            if path.is_file()
+        }
+        (stage / "ENGINE-REPORT.json").write_text(
+            json.dumps(report, indent=2) + "\n", encoding="utf-8"
+        )
+        (stage / "START-HERE.txt").write_text(
+            "Experimental INFINITE host toolchain (not a stable release).\n"
+            "Run inf --help; all engines are included in the same inf executable.\n"
+            "Use .\\inf.exe on Windows or ./inf on Unix.\n"
+            "Run inf run examples/hello.inf, inf run-ir or inf run-opt.\n"
+            "The native/ folder contains compiled examples.\n"
+            "Compiling your own native programs needs the host Rust toolchain.\n"
+            "The web-demo/ folder is a static HTML/CSS example.\n"
+            "See ENGINE-REPORT.json for verified smoke tests and file hashes.\n",
+            encoding="utf-8",
+        )
+        archive = Path(shutil.make_archive(
+            str(DIST / package),
+            "zip" if os.name == "nt" else "gztar",
+            root_dir=temp,
+            base_dir=package,
+        ))
+        checksum_path.write_text(f"{sha256(archive)}  {archive.name}\n", encoding="ascii")
+        print(f"Packaged {archive.name}: {archive.stat().st_size} bytes")
+
+
+if __name__ == "__main__":
+    main()

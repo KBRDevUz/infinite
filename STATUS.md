@@ -1,6 +1,6 @@
 # INFINITE development status
 
-Date: 2026-12-30. Experimental 0.1.0; no stable release.
+Date: 2026-12-30. Experimental 0.1.0-alpha.1 candidate; no stable release.
 
 ## Verified
 
@@ -53,3 +53,23 @@ Next: implement generic collections and restricted borrowing/lifetimes with sepa
 Explicit generic function specialization (up to four type arguments), bounded flat homogeneous arrays of ten existing non-unit types, 21 generic collection intrinsics, bounded output formatter, direct dependency generic calls and shared AST/IR/native semantics. 24 additional tests (525 total authored), including real native library specialization and malformed IR. Existing 390 fixed built-ins and numeric types preserved. Final formatted code commit 4d9a806c66e7f3becceafc8f8dc65cae4cb0b35b: push CI 52714996674 passed Linux (163146281948), Windows (163146282260) and macOS (163146282473), strict rustfmt, Clippy with warnings denied, 525 tests per OS (zero failures), actual native executable exercising 390 fixed built-ins and all 21 array intrinsics, native nested generic library conformance, smoke examples and release-mode builds. PR run 52715002943 also passed Linux and Windows; its macOS job was queued at recording.
 
 Next: implement restricted borrowing and lifetime checking with separate acceptance tests; design map/record/nested collections and tensor primitives.
+
+## Phase 2 — application and mathematical foundation
+
+Main merge b7f0b056cb59c729f924daca1f8757a9491e6277 passed Linux, Windows and macOS in push run 52715923145 (525 tests per platform). New branch authors a general bounded coupled ODE solver (fixed and adaptive explicit, adaptive implicit), linear BVP and 1D heat solver; 11 new fixed built-ins (401 total + 21 generic intrinsics), static UI build, typed backend embedding, and aggregate heavy builtin limits. New tests and native conformance are authored, not yet verified. No network HTTP runtime, native UI, universal PDE/DAE/symbolic solver, production sandbox or stable release. Local rustc/cargo unavailable; verify via CI.
+
+Phase 2 formatted code b59c6c666fc17783b0e649b8e72f5f0d1d020021 passed Ubuntu strict CI job 163162112909 in push run 52719706909 (rustfmt, denied-warning Clippy, all tests, examples, release-mode build). Separate Ubuntu preview job 163162112217 in run 52719706831 also passed 542 tests, zero failed/ignored, the general ODE example, and a real static .inf/CSS build. Native conformance includes all 401 fixed built-ins and the 21 generic operations. The first preview detected the CLI chunks_exact Clippy lint; applied runner rustfmt and changed to as_chunks without suppressing the lint. Windows strict CI job 163162113217 in run 52719706909 also passed 542 tests with no failures/ignored, formatting, denied-warning Clippy, examples and release-mode build. macOS job 163162113141 remains queued as of this record. SCSS requires installed Sass and is not verified with a real Sass compiler in this run. No merge/release claimed for Phase 2.
+
+## Phase 2 continuation — local HTTP and additional equations
+
+Previous formatted code b59c6c666fc17783b0e649b8e72f5f0d1d020021 passed macOS job 163162113141, completing strict push run 52719706909 on Ubuntu, Windows and macOS (542 tests per platform). New code adds a trusted local loopback HTTP adapter plus bracketed two-state BVP shooting, 1D wave and rectangular 2D heat. 404 fixed built-ins and 21 generic operations authored; new tests await verification. Local Rust toolchain unavailable; use strict CI. Not public hosting, universal solvers, native GUI or production sandbox; actual Sass compilation not verified.
+
+Continuation formatted code 46fa3a8c96bec0d7498e16d1a83cea5a3ad7c74d passed Ubuntu job 163173715059 in strict push run 52723145855: 551 tests, zero failures and ignored tests, fmt, denied-warning Clippy, examples, optimized release-mode build. Includes actual TCP GET/POST and rejected requests, route/permission validation, nonlinear shooting analytical case, wave/heat stencils and a separate real native ODE executable. Initial preview 52722906448 passed HTTP tests but the combined native fixture exceeded the existing aggregate work guard; split conformance across two independently executed fixtures with full registry coverage, preserving quota and assertions. Windows job 163173714866 also passed 551 tests, strict format/Clippy, examples and release-mode build. macOS job 163173714508 remains queued as of this record.
+
+## Host executable packaging
+
+The continuation head bf3290e7b632572feaf532e18bd852bb23e4330b passed strict push CI 52723637547 on Linux (163175356031), Windows (163175356433) and macOS (163175356675), including 551 tests, examples and release-mode builds on each platform. Add push-CI artifact packaging after the existing checks: release-mode inf, three standalone native examples, sample static web assets, license, docs, builtin catalog and SHA-256 engine report. Packaging checks exact AST, IR, optimized IR and compiled-native stdout on three examples. Archive publication depends on successful smoke tests; packaging workflow awaits verification. No stable release, cross-target installer or merge.
+
+## Alpha.1 reference and release candidate
+
+Previous build 1ea69b70129e2069395303b688aa4177f3768d23 passed all three jobs of push CI 52725584522 (Linux 163181936577, Windows 163181937043, macOS 163181937078), including 551 tests, strict checks, 3 packaged fixtures compared on four engines and downloadable Windows X64/Linux X64/macOS ARM64 artifacts. The new candidate adds complete generated 425-operation reference with valid + invalid expressions, Uzbek syntax/application/science guide, 41 pairs of intentional error/correct examples, two integration tests exercising documented examples, Cargo prerelease version and lockfile. Strict release gate rechecks all platforms on main and independently verifies package hashes, commit, version and docs before creating a prerelease draft/tag. New tests and actual publication await CI. No stable release or unsupported-platform guarantees.

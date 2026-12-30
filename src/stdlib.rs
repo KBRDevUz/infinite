@@ -15,6 +15,42 @@ pub struct Builtin {
     pub run: fn(&[Value]) -> Outcome,
 }
 
+/// Conservative aggregate work guard for repeated heavy built-ins.
+/// Units are policy weights, not CPU time or a complete memory sandbox.
+pub struct BuiltinBudget {
+    remaining: usize,
+}
+
+impl BuiltinBudget {
+    pub fn new() -> Self {
+        Self {
+            remaining: 64_000_000,
+        }
+    }
+
+    pub fn charge(&mut self, name: &str) -> std::result::Result<(), String> {
+        let namespace = name.split_once('.').map_or("", |(namespace, _)| namespace);
+        let cost = match namespace {
+            "ode" => 4_000_000,
+            "matrix" | "bigint" | "decimal" | "rational" => 100_000,
+            "special" | "dist" | "signal" | "robust" | "poly" | "numeric" => 50_000,
+            "web" | "ui" | "text" => 65_536,
+            _ => 1024,
+        };
+        self.remaining = self
+            .remaining
+            .checked_sub(cost)
+            .ok_or_else(|| "built-in work budget exceeded".to_owned())?;
+        Ok(())
+    }
+}
+
+impl Default for BuiltinBudget {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 pub fn lookup(name: &str) -> Option<&'static Builtin> {
     BUILTINS.iter().find(|entry| entry.name == name)
 }
@@ -79,6 +115,12 @@ fn float(a: &[Value], n: usize) -> std::result::Result<f64, String> {
     match a.get(n) {
         Some(Value::Float(v)) if v.is_finite() => Ok(*v),
         _ => Err("expected finite float".into()),
+    }
+}
+fn boolean(a: &[Value], n: usize) -> std::result::Result<bool, String> {
+    match a.get(n) {
+        Some(Value::Bool(v)) => Ok(*v),
+        _ => Err("expected bool".into()),
     }
 }
 fn text(a: &[Value], n: usize) -> std::result::Result<&str, String> {
@@ -369,7 +411,7 @@ fn replace(value: &str, from: &str, to: &str) -> Outcome {
 
 // Extended numeric constructors and accessors.
 use crate::numeric::{
-    bigint::BigInt, complex::Complex, decimal::Decimal, dist, matrix::Matrix, ode, polynomial,
+    bigint::BigInt, complex::Complex, decimal::Decimal, dist, ivp, matrix::Matrix, ode, polynomial,
     rational::Rational, robust, sampled, signal, special,
 };
 use std::cmp::Ordering;
@@ -4213,6 +4255,215 @@ pub static BUILTINS: &[Builtin] = &[
                 float(a, 2)?,
                 float(a, 3)?,
                 index(integer(a, 4)?)?,
+            )?)
+        },
+    },
+    Builtin {
+        name: "ode.solve",
+        params: &[
+            Type::String,
+            Type::Floats,
+            Type::Float,
+            Type::Float,
+            Type::Int,
+            Type::String,
+        ],
+        result: Type::Floats,
+        description:
+            "General coupled ODE system, fixed Euler/midpoint/Heun/RK4, time-major state output.",
+        run: |a| {
+            vector(ivp::fixed(
+                text(a, 0)?,
+                floats(a, 1)?,
+                float(a, 2)?,
+                float(a, 3)?,
+                index(integer(a, 4)?)?,
+                text(a, 5)?,
+            )?)
+        },
+    },
+    Builtin {
+        name: "ode.adaptive",
+        params: &[
+            Type::String,
+            Type::Floats,
+            Type::Float,
+            Type::Float,
+            Type::Int,
+            Type::Floats,
+        ],
+        result: Type::Floats,
+        description: "General adaptive RK4 step-doubling with absolute/relative tolerance.",
+        run: |a| {
+            vector(ivp::adaptive(
+                text(a, 0)?,
+                floats(a, 1)?,
+                float(a, 2)?,
+                float(a, 3)?,
+                index(integer(a, 4)?)?,
+                floats(a, 5)?,
+                false,
+            )?)
+        },
+    },
+    Builtin {
+        name: "ode.stiff",
+        params: &[
+            Type::String,
+            Type::Floats,
+            Type::Float,
+            Type::Float,
+            Type::Int,
+            Type::Floats,
+        ],
+        result: Type::Floats,
+        description: "Adaptive implicit Euler/Newton integration for stiff systems.",
+        run: |a| {
+            vector(ivp::adaptive(
+                text(a, 0)?,
+                floats(a, 1)?,
+                float(a, 2)?,
+                float(a, 3)?,
+                index(integer(a, 4)?)?,
+                floats(a, 5)?,
+                true,
+            )?)
+        },
+    },
+    Builtin {
+        name: "ode.linear_bvp",
+        params: &[Type::Floats, Type::Floats, Type::Floats, Type::Int],
+        result: Type::Floats,
+        description:
+            "Constant-coefficient second-order linear Dirichlet BVP via central differences.",
+        run: |a| {
+            vector(ivp::linear_bvp(
+                floats(a, 0)?,
+                floats(a, 1)?,
+                floats(a, 2)?,
+                index(integer(a, 3)?)?,
+            )?)
+        },
+    },
+    Builtin {
+        name: "ode.heat",
+        params: &[Type::Floats, Type::Float, Type::Float, Type::Int],
+        result: Type::Floats,
+        description:
+            "One-dimensional heat equation with fixed boundaries and stable explicit stencil.",
+        run: |a| {
+            vector(ivp::heat(
+                floats(a, 0)?,
+                float(a, 1)?,
+                float(a, 2)?,
+                index(integer(a, 3)?)?,
+            )?)
+        },
+    },
+    Builtin {
+        name: "ode.shoot",
+        params: &[
+            Type::String,
+            Type::Floats,
+            Type::Floats,
+            Type::Floats,
+            Type::Int,
+            Type::Float,
+        ],
+        result: Type::Floats,
+        description: "Two-state nonlinear Dirichlet BVP via bracketed RK4 shooting.",
+        run: |a| {
+            vector(ivp::shooting(
+                text(a, 0)?,
+                floats(a, 1)?,
+                floats(a, 2)?,
+                floats(a, 3)?,
+                index(integer(a, 4)?)?,
+                float(a, 5)?,
+            )?)
+        },
+    },
+    Builtin {
+        name: "ode.wave",
+        params: &[
+            Type::Floats,
+            Type::Floats,
+            Type::Float,
+            Type::Float,
+            Type::Int,
+        ],
+        result: Type::Floats,
+        description: "One-dimensional centered wave stencil with fixed endpoints.",
+        run: |a| {
+            vector(ivp::wave(
+                floats(a, 0)?,
+                floats(a, 1)?,
+                float(a, 2)?,
+                float(a, 3)?,
+                index(integer(a, 4)?)?,
+            )?)
+        },
+    },
+    Builtin {
+        name: "ode.heat2d",
+        params: &[Type::Floats, Type::Int, Type::Float, Type::Float, Type::Int],
+        result: Type::Floats,
+        description: "Two-dimensional rectangular heat stencil with fixed perimeter.",
+        run: |a| {
+            vector(ivp::heat2d(
+                floats(a, 0)?,
+                index(integer(a, 1)?)?,
+                float(a, 2)?,
+                float(a, 3)?,
+                index(integer(a, 4)?)?,
+            )?)
+        },
+    },
+    Builtin {
+        name: "web.html_escape",
+        params: &[Type::String],
+        result: Type::String,
+        description: "Escape text for HTML text and quoted attributes.",
+        run: |a| string(crate::web::escape_html(text(a, 0)?)?),
+    },
+    Builtin {
+        name: "web.json_quote",
+        params: &[Type::String],
+        result: Type::String,
+        description: "Encode a complete JSON string literal (not HTML or script source).",
+        run: |a| string(crate::web::json_quote(text(a, 0)?)?),
+    },
+    Builtin {
+        name: "web.url_encode",
+        params: &[Type::String],
+        result: Type::String,
+        description: "Percent-encode one UTF-8 URL component.",
+        run: |a| string(crate::web::url_encode(text(a, 0)?)?),
+    },
+    Builtin {
+        name: "ui.element",
+        params: &[Type::String, Type::String, Type::String],
+        result: Type::String,
+        description: "Allowlisted HTML text element with escaped content and class tokens.",
+        run: |a| string(crate::web::element(text(a, 0)?, text(a, 1)?, text(a, 2)?)?),
+    },
+    Builtin {
+        name: "ui.group",
+        params: &[Type::String, Type::String, Type::String],
+        result: Type::String,
+        description: "Allowlisted HTML container wrapping trusted markup, not user input.",
+        run: |a| string(crate::web::group(text(a, 0)?, text(a, 1)?, text(a, 2)?)?),
+    },
+    Builtin {
+        name: "ui.document",
+        params: &[Type::String, Type::String, Type::Bool],
+        result: Type::String,
+        description: "HTML document with local CSS and optional trusted local script; CSP meta.",
+        run: |a| {
+            string(crate::web::document(
+                text(a, 0)?,
+                text(a, 1)?,
+                boolean(a, 2)?,
             )?)
         },
     },

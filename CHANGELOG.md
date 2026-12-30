@@ -53,3 +53,30 @@
 
 - Add explicit generic function declarations and calls, deterministic bounded monomorphization, flat typed arrays and 21 generic collection operations. Preserve existing float-vector syntax and static 390-function registry.
 - Dedicated checked IR array operation, shared execution across three interpreter modes/native, linked library specialization, and bounded output formatter. Add 24 integration tests (525 total), extend native fixture, documentation and CI smoke example. Strict CI at 4d9a806 (push 52714996674) passed all three OS: 525 tests per OS, native all-builtin/array and package generic conformance, examples and optimized builds.
+
+## Unreleased — general differential systems and application foundation
+
+- General coupled explicit ODE systems with fixed Euler/midpoint/Heun/RK4, adaptive RK4, implicit backward Euler with Newton, linear second-order BVP and stable 1D heat stencil.
+- 11 additional fixed-signature built-ins (401 total, plus 21 generic collection intrinsics): 5 differential equation operations and 6 context-specific web/UI operations.
+- Typed allowlisted VM embedding for trusted application backends; fresh invocation frames and checked bounded host input.
+- Static .inf or HTML/CSS UI packaging, optional trusted JS and explicitly installed Sass compiler, no overwrite. Bounded single-file CLI source read.
+- Aggregate heavy builtin work quota across AST, VM and native. New regression, numerical, injection/encoding, native and CLI tests; awaiting CI verification.
+
+- Ubuntu verification: final formatted code b59c6c6 passed strict CI run 52719706909 (job 163162112909); independent preview run 52719706831 (job 163162112217) passed 542 tests plus real general ODE and static CSS web-build examples. Windows job 163162113217 also passed 542 tests and strict CI; macOS pending. Standalone Sass compiler not tested.
+
+- Phase 2 base code b59c6c6 passed Linux, Windows and macOS strict CI run 52719706909, 542 tests per platform.
+- Add experimental loopback-only HTTP adapter with explicit typed routes, bearer policy, bounded input and framing/host/origin checks, fixed response headers, and real TCP integration tests.
+- Add bracketed two-state nonlinear BVP shooting, 1D wave and rectangular 2D heat numerical solvers (404 fixed built-ins + 21 generic intrinsics). Tests and native fixture expanded; new code awaits CI.
+
+- Continuation code 46fa3a8 passed strict Ubuntu CI run 52723145855 (551 tests, zero failures/ignored), including real TCP and additional native ODE executable. Preserved aggregate work guard by splitting full library conformance across two separate programs. Windows job 163173714866 passed the same 551 tests and optimized build; macOS pending.
+
+## Unreleased — host engine build artifacts
+
+- Strict push CI 52723637547 passed all three operating systems at bf3290e (551 tests each).
+- Package release-mode CLI and separately compiled native examples only after strict CI, with four-path output comparison, static web demo, MIT license, documentation, catalog and SHA-256 reports. Windows ZIP; Linux/macOS tar.gz; CI archives, not a tagged release. Packaging verification pending.
+
+## 0.1.0-alpha.1 — experimental prerelease candidate
+
+- Previous push run 52725584522 passed all three host builds and uploaded checked engine archives; 551 tests on each platform.
+- Add a complete generated 425-operation API reference with correct and invalid expressions for every named operation; extensive Uzbek programming guide and 41 error/fix example pairs. Test documentation against the runtime catalog and all three interpreter/VM modes.
+- Set Cargo prerelease version and tracked lockfile. Gate publication on explicit main merge commit matching the Cargo version, strict cross-platform CI, independent exact-commit/arch/hash package validation, and verified draft asset upload. No stable release; publication awaits CI.

@@ -82,6 +82,20 @@ fn native_all_builtins_and_control_flow() {
 }
 
 #[test]
+fn native_additional_ode_conformance() {
+    let source = include_str!("fixtures/native_additional_ode.inf");
+    let expected = run(source).unwrap();
+    assert_eq!(run_ir(source).unwrap(), expected);
+    assert_eq!(run_optimized(source).unwrap(), expected);
+    let dir = TestDir::new();
+    native::build(source, &dir.exe()).unwrap();
+    let result = exec(&dir.exe());
+    assert!(result.status.success());
+    assert_eq!(String::from_utf8(result.stdout).unwrap(), expected);
+    assert!(result.stderr.is_empty());
+}
+
+#[test]
 fn native_runtime_error_span_and_no_partial_stdout() {
     let source = "fn main(){print(\"uncommitted output\");print(1/0);}";
     let expected = run_optimized(source).unwrap_err();
@@ -148,6 +162,21 @@ fn native_instruction_limit() {
     native::build(source, &dir.exe()).unwrap();
     let output = exec(&dir.exe());
     assert!(!output.status.success());
+    assert!(String::from_utf8(output.stderr)
+        .unwrap()
+        .contains(&expected.message));
+}
+
+#[test]
+fn native_aggregate_builtin_budget() {
+    let source =
+        r#"fn main(){let mut i=0;while i<100{ode.solve("0",[1.0],0.0,1.0,1,"rk4");i=i+1;}}"#;
+    let expected = run_optimized(source).unwrap_err();
+    let dir = TestDir::new();
+    native::build(source, &dir.exe()).unwrap();
+    let output = exec(&dir.exe());
+    assert!(!output.status.success());
+    assert!(output.stdout.is_empty());
     assert!(String::from_utf8(output.stderr)
         .unwrap()
         .contains(&expected.message));
