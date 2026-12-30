@@ -23,12 +23,24 @@ fn snapshot(view: &vm::DebugView<'_>) -> String {
         let mut locals = Vec::new();
         for (slot, (name, value)) in frame.names.iter().zip(frame.locals).enumerate() {
             let (ty, value) = value.as_ref().map_or_else(
-                || ("unavailable".to_owned(), "<uninitialized or moved>".to_owned()),
-                |value| (value.ty().to_string(), value.render(256).unwrap_or_else(|_| "<large value>".into())),
+                || {
+                    (
+                        "unavailable".to_owned(),
+                        "<uninitialized or moved>".to_owned(),
+                    )
+                },
+                |value| {
+                    (
+                        value.ty().to_string(),
+                        value.render(256).unwrap_or_else(|_| "<large value>".into()),
+                    )
+                },
             );
             locals.push(format!(
                 "{{\"slot\":{slot},\"name\":{},\"type\":{},\"value\":{}}}",
-                quote(name), quote(&ty), quote(&value)
+                quote(name),
+                quote(&ty),
+                quote(&value)
             ));
             if locals.len() == 128 {
                 break;
@@ -36,12 +48,18 @@ fn snapshot(view: &vm::DebugView<'_>) -> String {
         }
         frames.push(format!(
             "{{\"function\":{},\"line\":{},\"column\":{},\"locals\":[{}]}}",
-            quote(frame.function), frame.span.line, frame.span.column, locals.join(",")
+            quote(frame.function),
+            frame.span.line,
+            frame.span.column,
+            locals.join(",")
         ));
     }
     format!(
         "{{\"event\":\"stopped\",\"line\":{},\"column\":{},\"pc\":{},\"frames\":[{}]}}",
-        view.span.line, view.span.column, view.pc, frames.join(",")
+        view.span.line,
+        view.span.column,
+        view.pc,
+        frames.join(",")
     )
 }
 
@@ -65,12 +83,13 @@ pub fn session(
         let location = (function.to_owned(), view.span.line, depth);
         let changed = last.as_ref() != Some(&location);
         let hit = changed && breaks.contains(&view.span.line);
-        let pause = hit || match mode {
-            Mode::Step => changed,
-            Mode::Next => changed && depth <= stop_depth,
-            Mode::Instruction => true,
-            Mode::Continue => false,
-        };
+        let pause = hit
+            || match mode {
+                Mode::Step => changed,
+                Mode::Next => changed && depth <= stop_depth,
+                Mode::Instruction => true,
+                Mode::Continue => false,
+            };
         last = Some(location);
         if !pause {
             return Ok(());
@@ -79,30 +98,55 @@ pub fn session(
             writeln!(output, "{}", snapshot(&view))
                 .map_err(|e| Diagnostic::new(view.span, e.to_string()))?;
         } else {
-            writeln!(output, "Stopped {function}:{}:{} (instruction {}, depth {depth})", view.span.line, view.span.column, view.pc)
-                .map_err(|e| Diagnostic::new(view.span, e.to_string()))?;
+            writeln!(
+                output,
+                "Stopped {function}:{}:{} (instruction {}, depth {depth})",
+                view.span.line, view.span.column, view.pc
+            )
+            .map_err(|e| Diagnostic::new(view.span, e.to_string()))?;
         }
         loop {
             if !machine {
                 write!(output, "debug> ").map_err(|e| Diagnostic::new(view.span, e.to_string()))?;
             }
-            output.flush().map_err(|e| Diagnostic::new(view.span, e.to_string()))?;
+            output
+                .flush()
+                .map_err(|e| Diagnostic::new(view.span, e.to_string()))?;
             let mut command = String::new();
-            if input.read_line(&mut command).map_err(|e| Diagnostic::new(view.span, e.to_string()))? == 0 {
+            if input
+                .read_line(&mut command)
+                .map_err(|e| Diagnostic::new(view.span, e.to_string()))?
+                == 0
+            {
                 stopped = true;
                 return Err(Diagnostic::new(view.span, "debug session ended"));
             }
             let parts: Vec<_> = command.split_whitespace().collect();
             match parts.as_slice() {
-                ["step"] | ["s"] => { mode = Mode::Step; break; }
-                ["next"] | ["n"] => { mode = Mode::Next; stop_depth = depth; break; }
-                ["stepi"] => { mode = Mode::Instruction; break; }
-                ["continue"] | ["c"] => { mode = Mode::Continue; break; }
+                ["step"] | ["s"] => {
+                    mode = Mode::Step;
+                    break;
+                }
+                ["next"] | ["n"] => {
+                    mode = Mode::Next;
+                    stop_depth = depth;
+                    break;
+                }
+                ["stepi"] => {
+                    mode = Mode::Instruction;
+                    break;
+                }
+                ["continue"] | ["c"] => {
+                    mode = Mode::Continue;
+                    break;
+                }
                 ["quit"] | ["q"] => {
                     stopped = true;
                     return Err(Diagnostic::new(view.span, "debug session ended"));
                 }
-                ["clear-all"] => { breaks.clear(); }
+                ["clear-all"] => {
+                    breaks.clear();
+                }
                 ["break", line] | ["clear", line] => {
                     if let Ok(line) = line.parse::<usize>() {
                         if line > 0 && parts[0] == "break" {
@@ -119,13 +163,18 @@ pub fn session(
                             || "<uninitialized or moved>".to_owned(),
                             |value| value.render(256).unwrap_or_else(|_| "<large value>".into()),
                         );
-                        writeln!(output, "{name} [slot {slot}] = {rendered}").map_err(|e| Diagnostic::new(view.span, e.to_string()))?;
+                        writeln!(output, "{name} [slot {slot}] = {rendered}")
+                            .map_err(|e| Diagnostic::new(view.span, e.to_string()))?;
                     }
                 }
                 ["stack"] => {
                     for frame in &view.frames {
-                        writeln!(output, "{} @ {}:{}", frame.function, frame.span.line, frame.span.column)
-                            .map_err(|e| Diagnostic::new(view.span, e.to_string()))?;
+                        writeln!(
+                            output,
+                            "{} @ {}:{}",
+                            frame.function, frame.span.line, frame.span.column
+                        )
+                        .map_err(|e| Diagnostic::new(view.span, e.to_string()))?;
                     }
                 }
                 _ if !machine => {
@@ -144,12 +193,14 @@ pub fn session(
                 for ch in program_output.chars() {
                     chunk.push(ch);
                     if chunk.len() >= 8192 {
-                        writeln!(output, r#"{{"event":"output","text":{}}}"#, quote(&chunk)).map_err(|e| e.to_string())?;
+                        writeln!(output, r#"{{"event":"output","text":{}}}"#, quote(&chunk))
+                            .map_err(|e| e.to_string())?;
                         chunk.clear();
                     }
                 }
                 if !chunk.is_empty() {
-                    writeln!(output, r#"{{"event":"output","text":{}}}"#, quote(&chunk)).map_err(|e| e.to_string())?;
+                    writeln!(output, r#"{{"event":"output","text":{}}}"#, quote(&chunk))
+                        .map_err(|e| e.to_string())?;
                 }
             } else {
                 write!(output, "{program_output}").map_err(|e| e.to_string())?;

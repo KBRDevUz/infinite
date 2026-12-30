@@ -205,7 +205,10 @@ pub fn emit(module_ir: &Module) -> Result<String> {
                 Kind::Call(name, params, result) => {
                     writeln!(out, "let a=args(&mut stack,{},s)?;", types(params)).unwrap();
                     if let Some((entry, recovering)) = stdlib::resolve(name) {
-                        let index = stdlib::BUILTINS.iter().position(|b| b.name == entry.name).expect("resolved builtin");
+                        let index = stdlib::BUILTINS
+                            .iter()
+                            .position(|b| b.name == entry.name)
+                            .expect("resolved builtin");
                         writeln!(
                             out,
                             "let v=builtin(ctx,{index},a,{},s,{recovering})?;stack.push(v);",

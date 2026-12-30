@@ -266,10 +266,22 @@ impl Parser {
                         let name = name.clone();
                         let rhs = self.expr(0)?;
                         self.expect(Token::Semi, "expected ';'")?;
-                        return Ok(Stmt { span, kind: StmtKind::Assign(name, Expr { span, kind: ExprKind::IndexSet(base, index, Box::new(rhs)) }) });
+                        return Ok(Stmt {
+                            span,
+                            kind: StmtKind::Assign(
+                                name,
+                                Expr {
+                                    span,
+                                    kind: ExprKind::IndexSet(base, index, Box::new(rhs)),
+                                },
+                            ),
+                        });
                     }
                 }
-                return Err(Diagnostic::new(span, "index assignment requires a mutable named array"));
+                return Err(Diagnostic::new(
+                    span,
+                    "index assignment requires a mutable named array",
+                ));
             }
             self.expect(Token::Semi, "expected ';'")?;
             StmtKind::Expr(value)
@@ -339,7 +351,10 @@ impl Parser {
             }
             let index = self.expr(0)?;
             self.expect(Token::RBracket, "expected ']'")?;
-            left = Expr { span, kind: ExprKind::Index(Box::new(left), Box::new(index)) };
+            left = Expr {
+                span,
+                kind: ExprKind::Index(Box::new(left), Box::new(index)),
+            };
         }
         while let Some((op, l, r)) = binding(&self.here().token) {
             if l < min {

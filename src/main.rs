@@ -146,9 +146,16 @@ fn package_cli(args: &[String]) -> Result<String, String> {
 }
 
 fn bridge(source: &str, name: &str, value: infinite::value::Value) -> Result<String, String> {
-    let backend = infinite::backend::Backend::compile(source, &[name]).map_err(|e| e.to_string())?;
-    let result = backend.invoke(name, vec![value]).map_err(|e| e.to_string())?;
-    Ok(format!("{}{}\n", result.output, result.value.render(1_048_576)?))
+    let backend =
+        infinite::backend::Backend::compile(source, &[name]).map_err(|e| e.to_string())?;
+    let result = backend
+        .invoke(name, vec![value])
+        .map_err(|e| e.to_string())?;
+    Ok(format!(
+        "{}{}\n",
+        result.output,
+        result.value.render(1_048_576)?
+    ))
 }
 
 fn cli(args: &[String]) -> Result<String, String> {

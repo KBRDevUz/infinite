@@ -93,7 +93,9 @@ pub fn invoke(
     match (entry.run)(&args) {
         Ok(value) if value.ty() == entry.result => Ok(value),
         Ok(_) => Err("built-in result type mismatch".into()),
-        Err(error) => fallback.ok_or(error).map_err(|e| format!("{}: {e}", entry.name)),
+        Err(error) => fallback
+            .ok_or(error)
+            .map_err(|e| format!("{}: {e}", entry.name)),
     }
 }
 

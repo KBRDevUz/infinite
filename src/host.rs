@@ -24,11 +24,17 @@ impl Files {
 
     fn resolve(&self, relative: &Path) -> Result<PathBuf, String> {
         if relative.as_os_str().is_empty()
-            || !relative.components().all(|c| matches!(c, Component::Normal(_) | Component::CurDir))
+            || !relative
+                .components()
+                .all(|c| matches!(c, Component::Normal(_) | Component::CurDir))
         {
             return Err("only relative paths without parent traversal are allowed".into());
         }
-        let path = self.root.join(relative).canonicalize().map_err(|e| e.to_string())?;
+        let path = self
+            .root
+            .join(relative)
+            .canonicalize()
+            .map_err(|e| e.to_string())?;
         if !path.starts_with(&self.root) {
             return Err("path escapes file capability root".into());
         }
@@ -44,11 +50,17 @@ impl Files {
                     return Err("directory entry limit exceeded".into());
                 }
                 let entry = entry.map_err(|e| e.to_string())?;
-                let name = entry.file_name().into_string().map_err(|_| "non-UTF8 file name")?;
+                let name = entry
+                    .file_name()
+                    .into_string()
+                    .map_err(|_| "non-UTF8 file name")?;
                 names.push(name);
             }
             names.sort();
-            let names = names.iter().map(|name| crate::web::json_quote(name)).collect::<Result<Vec<_>, _>>()?;
+            let names = names
+                .iter()
+                .map(|name| crate::web::json_quote(name))
+                .collect::<Result<Vec<_>, _>>()?;
             let json = format!("[{}]", names.join(","));
             if json.len() > MAX_TEXT {
                 return Err("directory output limit exceeded".into());
@@ -64,8 +76,11 @@ impl Files {
             return Err("only regular files may be read".into());
         }
         let mut bytes = Vec::new();
-        File::open(path).map_err(|e| e.to_string())?.take((limit + 1) as u64)
-            .read_to_end(&mut bytes).map_err(|e| e.to_string())?;
+        File::open(path)
+            .map_err(|e| e.to_string())?
+            .take((limit + 1) as u64)
+            .read_to_end(&mut bytes)
+            .map_err(|e| e.to_string())?;
         if bytes.len() > limit {
             return Err("file input limit exceeded".into());
         }

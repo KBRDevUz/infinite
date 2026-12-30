@@ -152,19 +152,25 @@ impl Matrix {
         let rows_per_worker = self.rows.div_ceil(workers);
         std::thread::scope(|scope| -> NumericResult<()> {
             let mut handles = Vec::new();
-            for (chunk_index, chunk) in result.data.chunks_mut(rows_per_worker * rhs.cols).enumerate() {
+            for (chunk_index, chunk) in result
+                .data
+                .chunks_mut(rows_per_worker * rhs.cols)
+                .enumerate()
+            {
                 let start = chunk_index * rows_per_worker;
-                let handle = std::thread::Builder::new().spawn_scoped(scope, move || -> NumericResult<()> {
-                    for (row, output) in chunk.chunks_mut(rhs.cols).enumerate() {
-                        for k in 0..self.cols {
-                            let a = self.data[(start + row) * self.cols + k];
-                            for (j, cell) in output.iter_mut().enumerate() {
-                                *cell = finite(a.mul_add(rhs.data[k * rhs.cols + j], *cell))?;
+                let handle = std::thread::Builder::new()
+                    .spawn_scoped(scope, move || -> NumericResult<()> {
+                        for (row, output) in chunk.chunks_mut(rhs.cols).enumerate() {
+                            for k in 0..self.cols {
+                                let a = self.data[(start + row) * self.cols + k];
+                                for (j, cell) in output.iter_mut().enumerate() {
+                                    *cell = finite(a.mul_add(rhs.data[k * rhs.cols + j], *cell))?;
+                                }
                             }
                         }
-                    }
-                    Ok(())
-                }).map_err(|e| format!("start matrix worker: {e}"))?;
+                        Ok(())
+                    })
+                    .map_err(|e| format!("start matrix worker: {e}"))?;
                 handles.push(handle);
             }
             for handle in handles {

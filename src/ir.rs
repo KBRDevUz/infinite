@@ -219,7 +219,9 @@ impl Lower<'_> {
                 (Kind::Vector(items.len()), Type::Floats)
             }
             ExprKind::Index(array, index) | ExprKind::IndexSet(array, index, _) => {
-                let Type::Array(element) = self.expr(array) else { unreachable!("checked array") };
+                let Type::Array(element) = self.expr(array) else {
+                    unreachable!("checked array")
+                };
                 self.expr(index);
                 if let ExprKind::IndexSet(_, _, value) = &expr.kind {
                     self.expr(value);

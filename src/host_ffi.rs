@@ -14,15 +14,25 @@ mod platform {
     pub unsafe fn open(path: &Path) -> Result<*mut c_void, String> {
         let path = CString::new(path.as_os_str().as_bytes()).map_err(|_| "invalid library path")?;
         let handle = unsafe { dlopen(path.as_ptr(), 2) };
-        if handle.is_null() { Err("could not load native library".into()) } else { Ok(handle) }
+        if handle.is_null() {
+            Err("could not load native library".into())
+        } else {
+            Ok(handle)
+        }
     }
     pub unsafe fn symbol(handle: *mut c_void, name: &str) -> Result<*mut c_void, String> {
         let name = CString::new(name).map_err(|_| "invalid symbol")?;
         let address = unsafe { dlsym(handle, name.as_ptr()) };
-        if address.is_null() { Err("native symbol not found".into()) } else { Ok(address) }
+        if address.is_null() {
+            Err("native symbol not found".into())
+        } else {
+            Ok(address)
+        }
     }
     pub unsafe fn close(handle: *mut c_void) {
-        unsafe { dlclose(handle); }
+        unsafe {
+            dlclose(handle);
+        }
     }
 }
 
@@ -39,30 +49,46 @@ mod platform {
     pub unsafe fn open(path: &Path) -> Result<*mut c_void, String> {
         let path: Vec<u16> = path.as_os_str().encode_wide().chain(Some(0)).collect();
         let handle = unsafe { LoadLibraryExW(path.as_ptr(), std::ptr::null_mut(), 0x100 | 0x1000) };
-        if handle.is_null() { Err("could not load native library".into()) } else { Ok(handle) }
+        if handle.is_null() {
+            Err("could not load native library".into())
+        } else {
+            Ok(handle)
+        }
     }
     pub unsafe fn symbol(handle: *mut c_void, name: &str) -> Result<*mut c_void, String> {
         let name = CString::new(name).map_err(|_| "invalid symbol")?;
         let address = unsafe { GetProcAddress(handle, name.as_ptr()) };
-        if address.is_null() { Err("native symbol not found".into()) } else { Ok(address) }
+        if address.is_null() {
+            Err("native symbol not found".into())
+        } else {
+            Ok(address)
+        }
     }
     pub unsafe fn close(handle: *mut c_void) {
-        unsafe { FreeLibrary(handle); }
+        unsafe {
+            FreeLibrary(handle);
+        }
     }
 }
 
 #[cfg(not(any(unix, windows)))]
 mod platform {
     use super::*;
-    pub unsafe fn open(_: &Path) -> Result<*mut c_void, String> { Err("native library bridge unavailable on this OS".into()) }
-    pub unsafe fn symbol(_: *mut c_void, _: &str) -> Result<*mut c_void, String> { Err("unsupported OS".into()) }
+    pub unsafe fn open(_: &Path) -> Result<*mut c_void, String> {
+        Err("native library bridge unavailable on this OS".into())
+    }
+    pub unsafe fn symbol(_: *mut c_void, _: &str) -> Result<*mut c_void, String> {
+        Err("unsupported OS".into())
+    }
     pub unsafe fn close(_: *mut c_void) {}
 }
 
 struct Library(*mut c_void);
 impl Drop for Library {
     fn drop(&mut self) {
-        unsafe { platform::close(self.0); }
+        unsafe {
+            platform::close(self.0);
+        }
     }
 }
 impl Library {
@@ -70,15 +96,30 @@ impl Library {
         if !path.is_absolute() {
             return Err("native library path must be absolute".into());
         }
-        if symbol.is_empty() || symbol.len() > 128 || !symbol.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_') {
+        if symbol.is_empty()
+            || symbol.len() > 128
+            || !symbol
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b == b'_')
+        {
             return Err("invalid C symbol".into());
         }
         let path = path.canonicalize().map_err(|e| e.to_string())?;
         if !path.is_file() {
             return Err("native library must be a regular file".into());
         }
-        let expected = if cfg!(windows) { "dll" } else if cfg!(target_os = "macos") { "dylib" } else { "so" };
-        if !path.extension().and_then(|e| e.to_str()).is_some_and(|e| e.eq_ignore_ascii_case(expected)) {
+        let expected = if cfg!(windows) {
+            "dll"
+        } else if cfg!(target_os = "macos") {
+            "dylib"
+        } else {
+            "so"
+        };
+        if !path
+            .extension()
+            .and_then(|e| e.to_str())
+            .is_some_and(|e| e.eq_ignore_ascii_case(expected))
+        {
             return Err(format!("expected .{expected} native library"));
         }
         Ok(Self(unsafe { platform::open(&path)? }))
@@ -94,7 +135,8 @@ impl Library {
 pub unsafe fn call_i64(path: &Path, symbol: &str, value: i64) -> Result<i64, String> {
     let library = unsafe { Library::open(path, symbol)? };
     let address = unsafe { platform::symbol(library.0, symbol)? };
-    let function = unsafe { std::mem::transmute::<*mut c_void, unsafe extern "C" fn(i64) -> i64>(address) };
+    let function =
+        unsafe { std::mem::transmute::<*mut c_void, unsafe extern "C" fn(i64) -> i64>(address) };
     Ok(unsafe { function(value) })
 }
 
@@ -110,7 +152,12 @@ pub unsafe fn call_f64(path: &Path, symbol: &str, value: f64) -> Result<f64, Str
     }
     let library = unsafe { Library::open(path, symbol)? };
     let address = unsafe { platform::symbol(library.0, symbol)? };
-    let function = unsafe { std::mem::transmute::<*mut c_void, unsafe extern "C" fn(f64) -> f64>(address) };
+    let function =
+        unsafe { std::mem::transmute::<*mut c_void, unsafe extern "C" fn(f64) -> f64>(address) };
     let result = unsafe { function(value) };
-    if result.is_finite() { Ok(result) } else { Err("FFI result must be finite".into()) }
+    if result.is_finite() {
+        Ok(result)
+    } else {
+        Err("FFI result must be finite".into())
+    }
 }

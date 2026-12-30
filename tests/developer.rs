@@ -13,7 +13,17 @@ fn recovery_is_typed_and_continues_in_all_engines() {
 #[test]
 fn parallel_exports_preserve_order_and_independent_errors() {
     let b = Backend::compile("fn main(){} fn work(x:int)->int{return 10/x;}", &["work"]).unwrap();
-    let results = b.invoke_parallel("work", vec![vec![Value::Int(2)],vec![Value::Int(0)],vec![Value::Int(5)]], 2).unwrap();
+    let results = b
+        .invoke_parallel(
+            "work",
+            vec![
+                vec![Value::Int(2)],
+                vec![Value::Int(0)],
+                vec![Value::Int(5)],
+            ],
+            2,
+        )
+        .unwrap();
     assert_eq!(results[0].as_ref().unwrap().value, Value::Int(5));
     assert!(results[1].is_err());
     assert_eq!(results[2].as_ref().unwrap().value, Value::Int(2));
@@ -26,7 +36,9 @@ fn parallel_matrix_matches_sequential() {
     for actual in [run(source), run_ir(source), run_optimized(source)] {
         assert_eq!(actual.unwrap(), "true\n");
     }
-    assert!(run("fn main(){parallel.matrix_mul(matrix.identity(2),matrix.identity(2),0);}").is_err());
+    assert!(
+        run("fn main(){parallel.matrix_mul(matrix.identity(2),matrix.identity(2),0);}").is_err()
+    );
 }
 
 #[test]
@@ -54,7 +66,8 @@ fn debugger_machine_events_and_exit() {
 
 #[test]
 fn mutable_index_assignment_preserves_value_semantics() {
-    let source = "fn main(){let mut a=array.new::<int>(1,2,3);let b=a;a[1]=a[0]+9;print(a[1]);print(b[1]);}";
+    let source =
+        "fn main(){let mut a=array.new::<int>(1,2,3);let b=a;a[1]=a[0]+9;print(a[1]);print(b[1]);}";
     for actual in [run(source), run_ir(source), run_optimized(source)] {
         assert_eq!(actual.unwrap(), "10\n2\n");
     }
@@ -70,12 +83,27 @@ fn file_capability_is_read_only_and_confined() {
     std::fs::write(root.join("text.txt"), "hello").unwrap();
     std::fs::write(root.join("binary.dat"), [0, 255, 16]).unwrap();
     let files = infinite::host::Files::new(&root).unwrap();
-    assert_eq!(files.read(std::path::Path::new("text.txt"), "text").unwrap(), "hello");
-    assert_eq!(files.read(std::path::Path::new("binary.dat"), "hex").unwrap(), "00ff10");
-    assert_eq!(files.read(std::path::Path::new("."), "list").unwrap(), r#"["binary.dat","text.txt"]"#);
+    assert_eq!(
+        files
+            .read(std::path::Path::new("text.txt"), "text")
+            .unwrap(),
+        "hello"
+    );
+    assert_eq!(
+        files
+            .read(std::path::Path::new("binary.dat"), "hex")
+            .unwrap(),
+        "00ff10"
+    );
+    assert_eq!(
+        files.read(std::path::Path::new("."), "list").unwrap(),
+        r#"["binary.dat","text.txt"]"#
+    );
     assert!(files.read(std::path::Path::new("../bad"), "text").is_err());
     assert!(files.read(&root.join("text.txt"), "text").is_err());
-    assert!(files.read(std::path::Path::new("binary.dat"), "text").is_err());
+    assert!(files
+        .read(std::path::Path::new("binary.dat"), "text")
+        .is_err());
     #[cfg(unix)]
     {
         std::os::unix::fs::symlink(root.parent().unwrap(), root.join("escape")).unwrap();
@@ -91,24 +119,54 @@ fn trusted_native_bridge_calls_real_c_abi_library() {
     let root = std::env::temp_dir().join(format!("inf-ffi-{}", std::process::id()));
     std::fs::create_dir(&root).unwrap();
     let fixture = root.join("bridge.rs");
-    let extension = if cfg!(windows) { "dll" } else if cfg!(target_os="macos") { "dylib" } else { "so" };
+    let extension = if cfg!(windows) {
+        "dll"
+    } else if cfg!(target_os = "macos") {
+        "dylib"
+    } else {
+        "so"
+    };
     let lib = root.join(format!("bridge.{extension}"));
     std::fs::write(&fixture, "#[no_mangle] pub extern \"C\" fn twice(x:i64)->i64{x*2}\n#[no_mangle] pub extern \"C\" fn half(x:f64)->f64{x/2.0}").unwrap();
     let compile = std::process::Command::new(infinite::native::compiler().unwrap())
-        .args(["--edition=2021", "--crate-type=cdylib"]).arg(&fixture).arg("-o").arg(&lib).output().unwrap();
-    assert!(compile.status.success(), "{}", String::from_utf8_lossy(&compile.stderr));
+        .args(["--edition=2021", "--crate-type=cdylib"])
+        .arg(&fixture)
+        .arg("-o")
+        .arg(&lib)
+        .output()
+        .unwrap();
+    assert!(
+        compile.status.success(),
+        "{}",
+        String::from_utf8_lossy(&compile.stderr)
+    );
     // Fixture was just compiled from our trusted source and signatures are exact.
     unsafe {
         assert_eq!(infinite::host_ffi::call_i64(&lib, "twice", 21).unwrap(), 42);
-        assert_eq!(infinite::host_ffi::call_f64(&lib, "half", 5.0).unwrap(), 2.5);
+        assert_eq!(
+            infinite::host_ffi::call_f64(&lib, "half", 5.0).unwrap(),
+            2.5
+        );
         assert!(infinite::host_ffi::call_i64(&lib, "missing", 0).is_err());
-        assert!(infinite::host_ffi::call_i64(std::path::Path::new("relative.so"), "twice", 1).is_err());
+        assert!(
+            infinite::host_ffi::call_i64(std::path::Path::new("relative.so"), "twice", 1).is_err()
+        );
     }
     let source = root.join("bridge.inf");
     std::fs::write(&source, "fn main(){} fn answer(x:int)->int{return x+1;}").unwrap();
-    let out = std::process::Command::new(env!("CARGO_BIN_EXE_inf")).arg("ffi-run").arg(&source)
-        .args(["answer", "--trust-native"]).arg(&lib).args(["twice", "i64", "21"]).output().unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_inf"))
+        .arg("ffi-run")
+        .arg(&source)
+        .args(["answer", "--trust-native"])
+        .arg(&lib)
+        .args(["twice", "i64", "21"])
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     assert_eq!(String::from_utf8(out.stdout).unwrap(), "43\n");
     std::fs::remove_dir_all(root).unwrap();
 }

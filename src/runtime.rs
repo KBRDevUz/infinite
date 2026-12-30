@@ -180,7 +180,9 @@ impl Runtime<'_> {
             }
             ExprKind::Index(array, index) | ExprKind::IndexSet(array, index, _) => {
                 let array = self.expr(array, scopes)?;
-                let Type::Array(element) = array.ty() else { return Err(Diagnostic::new(span, "expected array")); };
+                let Type::Array(element) = array.ty() else {
+                    return Err(Diagnostic::new(span, "expected array"));
+                };
                 let index = self.expr(index, scopes)?;
                 if let ExprKind::IndexSet(_, _, value) = &expr.kind {
                     let value = self.expr(value, scopes)?;

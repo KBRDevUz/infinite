@@ -125,19 +125,35 @@ fn invoke_observed(
         if let Some(callback) = observer.as_mut() {
             let active = frames.last().expect("active frame");
             let current = &module.functions[active.function];
-            let span = current.code.get(active.pc)
-                .ok_or_else(|| Diagnostic::new(source, "IR program counter out of bounds"))?.span;
-            let views = frames.iter().enumerate().rev().map(|(index, frame)| {
-                let function = &module.functions[frame.function];
-                let pc = if index + 1 == frames.len() { frame.pc } else { frame.pc.saturating_sub(1) };
-                DebugFrame {
-                    function: &function.name,
-                    span: function.code.get(pc).map_or(source, |inst| inst.span),
-                    names: &function.local_names,
-                    locals: &frame.locals,
-                }
-            }).collect();
-            callback(DebugView { span, pc: active.pc, frames: views })?;
+            let span = current
+                .code
+                .get(active.pc)
+                .ok_or_else(|| Diagnostic::new(source, "IR program counter out of bounds"))?
+                .span;
+            let views = frames
+                .iter()
+                .enumerate()
+                .rev()
+                .map(|(index, frame)| {
+                    let function = &module.functions[frame.function];
+                    let pc = if index + 1 == frames.len() {
+                        frame.pc
+                    } else {
+                        frame.pc.saturating_sub(1)
+                    };
+                    DebugFrame {
+                        function: &function.name,
+                        span: function.code.get(pc).map_or(source, |inst| inst.span),
+                        names: &function.local_names,
+                        locals: &frame.locals,
+                    }
+                })
+                .collect();
+            callback(DebugView {
+                span,
+                pc: active.pc,
+                frames: views,
+            })?;
         }
         let frame = frames.last_mut().expect("active frame");
         let function = &module.functions[frame.function];
