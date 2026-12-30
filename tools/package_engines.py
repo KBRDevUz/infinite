@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 from test_editor import check as check_editor
+from test_registry_https import check as check_https
 
 ROOT = Path(__file__).resolve().parents[1]
 SUFFIX = ".exe" if os.name == "nt" else ""
@@ -138,6 +139,11 @@ def main():
         if len(listed) != 7 or "geomx\t1.0.0" not in listed:
             raise RuntimeError("Registry catalog does not match bundled libraries")
         report["package_manager_smoke_test"] = "passed"
+        if platform.system() == "Linux":
+            check_https(cli)
+            report["https_registry_smoke_test"] = "passed"
+        else:
+            report["https_registry_smoke_test"] = "linux-only"
         report["sha256"] = {
             path.relative_to(stage).as_posix(): sha256(path)
             for path in (cli, *(stage / name for name in scripts), *(p for p in (stage / "packages").rglob("*") if p.is_file()), stage / "tools" / "generate_registry.py")

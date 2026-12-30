@@ -131,3 +131,6 @@ generator and four optional library packages (16 exports; seven libraries,
 28 optional exports total). Packaged CLI smoke and source/hash verification
 extended. Python generator executed locally; Rust and three-host CI pending.
 No central hosted registry, remote transitive resolution or signature verification.
+
+A controlled real TLS registry install, SHA-pin mismatch, tampered source
+rejection and update test is included in Linux packaging; awaits CI.

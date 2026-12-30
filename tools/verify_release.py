@@ -68,6 +68,8 @@ def verify_assets(directory, version, commit):
             require(report["installer_smoke_test"] == "passed", f"Installer smoke missing: {name}")
             require(report["editor_smoke_test"] == "passed", f"LSP smoke missing: {name}")
             require(report["package_manager_smoke_test"] == "passed", f"Package manager smoke missing: {name}")
+            require(report["https_registry_smoke_test"] == ("passed" if system == "Linux" else "linux-only"),
+                    f"HTTPS registry smoke missing: {name}")
             scripts = {"setup.cmd", "uninstall.cmd", "setup.ps1", "uninstall.ps1"} if suffix else {"setup.sh", "uninstall.sh"}
             required = {f"payload/inf{suffix}", "tools/generate_registry.py"} | scripts
             required |= {f"packages/{package}/{file}" for package in

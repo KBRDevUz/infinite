@@ -105,3 +105,7 @@ New optional library exports:
 - decimalx: ratio_percent, percent_of, average, minor_units;
 - vectorx: squared_norm, euclidean_distance, unit_vector, projection_length.
 All are ordinary INFINITE source, with existing numeric limits and recovery.
+
+Linux package CI includes a loopback TLS registry with an ephemeral test CA,
+exact-version installation, tampered package rejection and a successful update.
+This is not a public registry deployment.
