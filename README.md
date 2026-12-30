@@ -80,3 +80,7 @@ inf serve examples/backend/main.inf 8080 --route GET /health health text --max-r
 ```
 
 Loopback only, explicit typed routes, POST requires an environment-supplied bearer token. See [application guide](docs/APPLICATIONS.md). This is not a production server. The science library adds nonlinear two-state shooting, a 1D wave stencil and rectangular 2D heat (404 fixed built-ins + 21 generic operations in the continuation; 551 tests passed each on Ubuntu and Windows); see [scientific guide](docs/SCIENCE.md).
+
+## Download experimental host engine builds
+
+Successful push runs in [GitHub Actions](https://github.com/KBRDevUz/infinite/actions) publish platform/architecture-specific engine artifacts for Windows, Linux and macOS after strict checks. Download the artifact, extract the contained ZIP or tar.gz, and use `inf.exe` (Windows) or `./inf` (Unix). Each package includes the unified AST interpreter, verified IR VM, optimized IR VM and experimental host-native compiler; the `native/` folder contains compiled examples. Read `START-HERE.txt` and `ENGINE-REPORT.json` for the included checks and hashes. Rust remains necessary to compile your own native programs. These are experimental CI builds, not stable releases.

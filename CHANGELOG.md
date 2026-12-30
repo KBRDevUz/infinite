@@ -69,3 +69,8 @@
 - Add bracketed two-state nonlinear BVP shooting, 1D wave and rectangular 2D heat numerical solvers (404 fixed built-ins + 21 generic intrinsics). Tests and native fixture expanded; new code awaits CI.
 
 - Continuation code 46fa3a8 passed strict Ubuntu CI run 52723145855 (551 tests, zero failures/ignored), including real TCP and additional native ODE executable. Preserved aggregate work guard by splitting full library conformance across two separate programs. Windows job 163173714866 passed the same 551 tests and optimized build; macOS pending.
+
+## Unreleased — host engine build artifacts
+
+- Strict push CI 52723637547 passed all three operating systems at bf3290e (551 tests each).
+- Package release-mode CLI and separately compiled native examples only after strict CI, with four-path output comparison, static web demo, MIT license, documentation, catalog and SHA-256 reports. Windows ZIP; Linux/macOS tar.gz; CI archives, not a tagged release. Packaging verification pending.

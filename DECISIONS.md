@@ -68,3 +68,7 @@ An opt-in, explicitly loopback-bound, sequential development adapter dispatches 
 ## ADR-022 — Bounded additional numerical solvers
 
 Two-state shooting shares a single postfix evaluation budget across bracketed RK4 trials; reject nonbracketing residuals and nonconvergence. Centered wave and rectangular heat stencils enforce explicit stability restrictions, fixed boundaries and a capped flattened output. Numerical tolerances/finite-difference approximations are not validated continuum bounds.
+
+## ADR-023 — Verified host engine packages
+
+Package the existing unified host CLI only after strict CI passes; do not split shared runtimes into misleading standalone engine executables. Compile and execute trusted native example binaries and compare against reference AST, IR and optimized IR output. Include source examples, static web demo, docs, MIT license and SHA-256 report. Use ZIP on Windows and tar.gz on Unix to preserve executable modes. Keep CI artifacts separate from stable releases; no cross-compilation claim.

@@ -31,3 +31,6 @@
 - [ ] Verify trusted local HTTP adapter and additional numerical methods in strict CI (malformed request, real TCP, route policies, shooting/stencil stability, native conformance).
 - [ ] Extend host adapters with audited HTTP library/TLS, typed request/response schema, resource capabilities, storage/auth, native events/UI and process isolation before considering public hosting.
 - [x] New continuation Ubuntu/Windows verification at 46fa3a8 (551 tests, full registry coverage across two native fixtures, real TCP, numerical tests and strict checks). macOS pending.
+
+- [x] Continuation verification on Linux, Windows and macOS at bf3290e (551 tests per OS, strict CI 52723637547).
+- [ ] Verify downloadable host-engine archives in push CI: build release-mode CLI, compare three fixtures across all four engine paths, build static web demo, publish checksummed artifacts.
