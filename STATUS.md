@@ -10,16 +10,16 @@ Date: 2026-12-30. Experimental 0.1.0; no stable release.
 
 ## Current capabilities
 
-Modular frontend, static type checking (does not evaluate), typed functions/control flow, finite binary64 floats and float vectors, checked integers, 222 typed built-ins in thirteen namespaces (current iteration), source/runtime diagnostics and bounded execution. Typed stack IR lowering and verifier with source positions, explicit branch targets, locals, call signatures, stack joins and definite initialization. `inf ir` prints checked IR; `inf run` runs the AST reference interpreter; `inf run-ir` executes verified IR independently. Current iteration validation is tracked below.
+Modular frontend, static type checking (does not evaluate), typed functions/control flow, finite binary64 floats and float vectors, checked integers, 222 tested typed built-ins in thirteen namespaces, source/runtime diagnostics and bounded execution. Typed stack IR lowering and verifier with source positions, explicit branch targets, locals, call signatures, stack joins and definite initialization. `inf ir` prints checked IR; `inf run` runs the AST reference interpreter; `inf run-ir` executes verified IR independently. Cross-platform validation is recorded below.
 
 ## Limitations and next steps
 
 Local Rust compiler unavailable; validation runs in GitHub Actions. Float arithmetic and matrix operations are approximate binary64; separate bigint and decimal types provide bounded exact arithmetic. Native codegen, true ownership and borrowing, packages, PHP/Python runtimes, generic collections and mobile SDKs not complete. Interpreter limits are not a security sandbox. No stable release or overall completion percentage claimed.
 
-Next: complete strict cross-platform validation of the new VM and numeric library, then optimize IR with differential conformance and evaluate native backend/ownership design.
+Next: optimize IR with differential conformance and evaluate native backend/ownership design.
 
-## Current iteration — awaiting CI
+## Verified — independent IR execution and numeric library
 
-Independent iterative IR VM, bigint/decimal/matrix types and 68 library additions, 222 total functions and 268 authored tests. Retain AST engine, compare outputs across both. BigInt: max 4096 decimal digits; Decimal: canonical fractional scale up to 1024 with explicit half-even division; Matrix: finite f64 up to 64×64, partial pivoting. Bootstrap CI 52702672649 (commit 1eaaa92) passed Linux job 163105608098: 268 tests, Clippy, both engines and release build. Final strict formatting and cross-platform verification pending.
+Independent iterative IR VM, bigint/decimal/matrix types and 68 library additions, 222 total functions and 268 tests. Retain AST engine, compare outputs across both. BigInt: max 4096 decimal digits; Decimal: canonical fractional scale up to 1024 with explicit half-even division; Matrix: finite f64 up to 64×64, partial pivoting. Bootstrap push CI 52702672649 (commit 1eaaa92) passed all three OS jobs (Linux 163105608098, Windows 163105608463, macOS 163105608494). Final formatted code commit 2b9c3644eeb5625b35b7e78e05d351faf9cf3ab6: PR CI 52702822455 passed all three OS jobs (Linux 163106087143, Windows 163106087377, macOS 163106087358), strict rustfmt check, Clippy with denied warnings, 268 tests on each platform, AST/IR smoke examples and optimized builds. Evidence applies to the exact tested code head; this documentation-only update does not modify it.
 
-Next: verify Linux/Windows/macOS, enforce strict formatting, optimize IR with conformance, then evaluate native backend and ownership model.
+Next: implement semantics-preserving IR optimization, check optimized/unoptimized/AST equivalence and investigate native backend and ownership model.

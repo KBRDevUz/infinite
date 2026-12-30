@@ -23,4 +23,4 @@
 - Add explicit-frame verified IR VM with `inf run-ir`, shared checked operand rules, differential tests against AST reference execution.
 - First-class bigint, exact bounded decimal and dense binary64 matrix types and operators; 68 new documented built-ins (222 total).
 - Add per-function dual-engine tests, i128 oracle, long-division invariants, decimal scaled-integer oracle, numerical matrix residual tests and domain limits.
-- Add precision example and extended CI smoke tests. CI verification pending.
+- Add precision example and extended CI smoke tests. Final formatted code commit 2b9c364 verified in PR run 52702822455: Linux, Windows and macOS passed strict rustfmt, Clippy, 268 tests per OS, smoke examples and optimized builds.

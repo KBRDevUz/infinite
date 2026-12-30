@@ -6,10 +6,10 @@
 - [x] Typed stack IR lowering and verifier with source spans, branches, calls, stack joins, initialization; seven IR tests passed on Ubuntu at a855cef (run 52700975708, job 163100037045).
 - [x] Verified final formatted IR code at afb6eae on Linux, Windows and macOS (run 52701119083): strict rustfmt, Clippy, 182 tests, examples and optimized builds.
 - [!] Local Rust toolchain unavailable; use GitHub-hosted CI.
-- [~] Implemented independent IR executor and AST/IR differential tests; current CI pending.
+- [x] Independent IR executor and AST/IR differential tests; verified on all three OS in PR run 52702822455 at 2b9c364.
 - [ ] Investigate native backend, ownership/borrowing and generic data structures.
-- [~] Added bounded bigint, exact decimal and finite dense matrices; 68 new built-ins, 222 total; current CI pending.
-- [ ] Semantics-preserving IR optimizer with differential conformance.
+- [x] Bounded bigint, exact decimal and finite dense matrices; 68 new built-ins, 222 total; all 268 tests and strict CI passed on each OS in PR run 52702822455.
+- [ ] Next: semantics-preserving IR optimizer with differential conformance.
 - [ ] Explicit-permission IO and packages.
 - [ ] Implement project manifest, lockfile and CLI doctor.
 - [ ] Native/PHP/Python conformance, target SDKs, developer tools and release engineering.
