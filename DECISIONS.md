@@ -111,3 +111,14 @@ distinguished from fatal execution quotas and invariant violations. Protected
 expressions forbid explicit moves; fallback is lazy and joins move state.
 Host writes are explicit exclusive creation in a trusted canonical root,
 never guest ambient authority or a sandbox claim.
+
+## ADR-028 — Non-destructive package lifecycle and pinned catalog
+Use explicit versions and content-distinguished new vendor directories on
+update; never overwrite or delete previous source trees. Verify the old
+locked graph before update/remove and check the resulting graph before lock
+publication; on failure restore the previous manifest. This is not a
+crash-atomic or concurrent transaction. The catalog is a bounded strict
+tab-separated snapshot; clients require an independent SHA-256 pin for the
+index and both package files and verify the indexed identity. No automatic
+selection, publisher authentication or dependency resolution. Support
+static hosting and offline browsing; no official service is deployed.

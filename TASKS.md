@@ -59,3 +59,10 @@
 - [ ] Add interface/trait contracts, instance method syntax, nested records,
   general Result<T,E>, full borrow/lifetimes, async scheduler and audited
   OS capability implementations.
+
+- [x] Previous nominal-type checkpoint passed CI 52755795009 on all three
+  systems (579 tests each, archive verification); PR #3 merged into main.
+- [ ] Verify explicit package update/remove, locked listing, exact-version
+  hash-pinned registry and four new bundled libraries on all three hosts.
+- [ ] Service-hosted registry, publisher signatures and remote transitive
+  dependency resolution; controlled HTTPS integration test.

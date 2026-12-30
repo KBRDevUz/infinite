@@ -1,0 +1,10 @@
+fn ratio_percent(part: decimal, whole: decimal, scale: int) -> decimal {
+    return decimal.div(part * decimal.from_int(100), whole, scale);
+}
+fn percent_of(value: decimal, percent: decimal, scale: int) -> decimal {
+    return decimal.div(value * percent, decimal.from_int(100), scale);
+}
+fn average(a: decimal, b: decimal, scale: int) -> decimal {
+    return decimal.div(a + b, decimal.from_int(2), scale);
+}
+fn minor_units(value: decimal, scale: int) -> decimal { return decimal.round(value, scale); }

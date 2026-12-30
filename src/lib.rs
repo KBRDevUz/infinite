@@ -3,7 +3,7 @@ pub mod backend;
 mod checker;
 mod collections;
 pub mod debugger;
-mod digest;
+pub mod digest;
 pub mod host;
 pub mod host_ffi;
 pub mod http;

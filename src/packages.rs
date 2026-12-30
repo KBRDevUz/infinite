@@ -1,13 +1,32 @@
 //! Explicit, hash-pinned HTTPS installation of source-only leaf packages.
 use crate::{digest::sha256, project};
 use std::{
+    collections::BTreeMap,
+    fs::File,
     io::Read,
     path::Path,
     process::{Command, Stdio},
 };
 
+fn valid_hash(expected: &str) -> bool {
+    expected.len() == 64 && expected.bytes().all(|b| b.is_ascii_hexdigit())
+}
+
+fn https_url(url: &str) -> bool {
+    url.starts_with("https://")
+        && url.len() <= 2048
+        && url[8..]
+            .split('/')
+            .next()
+            .is_some_and(|host| !host.is_empty() && !host.contains('@'))
+        && !url
+            .bytes()
+            .any(|b| b.is_ascii_whitespace() || b.is_ascii_control())
+        && !url.contains(['?', '#', '\\'])
+}
+
 pub fn verify_hash(bytes: &[u8], expected: &str) -> Result<(), String> {
-    if expected.len() != 64 || !expected.bytes().all(|b| b.is_ascii_hexdigit()) {
+    if !valid_hash(expected) {
         return Err("expected a 64-character SHA-256 digest".into());
     }
     if !sha256(bytes).eq_ignore_ascii_case(expected) {
@@ -17,14 +36,10 @@ pub fn verify_hash(bytes: &[u8], expected: &str) -> Result<(), String> {
 }
 
 fn download(url: &str, max: usize, expected: &str) -> Result<String, String> {
-    if !url.starts_with("https://")
-        || url
-            .bytes()
-            .any(|b| b.is_ascii_whitespace() || b.is_ascii_control())
-    {
+    if !https_url(url) {
         return Err("package download requires an HTTPS URL".into());
     }
-    if expected.len() != 64 || !expected.bytes().all(|b| b.is_ascii_hexdigit()) {
+    if !valid_hash(expected) {
         return Err("expected a 64-character SHA-256 digest".into());
     }
     // No shell, curl config, redirects, protocol fallback, archive extraction,
@@ -69,15 +84,14 @@ fn download(url: &str, max: usize, expected: &str) -> Result<String, String> {
     String::from_utf8(bytes).map_err(|_| "package is not UTF-8".into())
 }
 
-pub fn install(
-    root: &Path,
-    alias: &str,
+fn download_leaf(
     base_url: &str,
     manifest_hash: &str,
     source_hash: &str,
-) -> Result<(), String> {
-    if base_url.contains(['?', '#']) {
-        return Err("package base URL cannot contain a query or fragment".into());
+    identity: Option<(&str, &str)>,
+) -> Result<(String, String), String> {
+    if !https_url(base_url) || !valid_hash(manifest_hash) || !valid_hash(source_hash) {
+        return Err("package requires a clean HTTPS base URL and two SHA-256 digests".into());
     }
     let base = base_url.trim_end_matches('/');
     let manifest = download(&format!("{base}/inf.toml"), 64 * 1024, manifest_hash)?;
@@ -85,11 +99,158 @@ pub fn install(
     if !parsed.library || !parsed.dependencies.is_empty() {
         return Err("remote package must be a source-only leaf library".into());
     }
+    if identity.is_some_and(|(name, version)| parsed.name != name || parsed.version != version) {
+        return Err("registry package identity does not match manifest".into());
+    }
     let source = download(&format!("{base}/{}", parsed.entry), 1_048_576, source_hash)?;
+    Ok((manifest, source))
+}
+
+pub fn install(
+    root: &Path,
+    alias: &str,
+    base_url: &str,
+    manifest_hash: &str,
+    source_hash: &str,
+) -> Result<(), String> {
+    let (manifest, source) = download_leaf(base_url, manifest_hash, source_hash, None)?;
     project::install_library(root, alias, &manifest, &source)
 }
 
-pub const BUNDLED: &[&str] = &["mathx", "statsx", "textx"];
+pub fn update(
+    root: &Path,
+    alias: &str,
+    base_url: &str,
+    manifest_hash: &str,
+    source_hash: &str,
+) -> Result<(), String> {
+    let (manifest, source) = download_leaf(base_url, manifest_hash, source_hash, None)?;
+    project::update_library(root, alias, &manifest, &source)
+}
+
+const MAX_INDEX: usize = 256 * 1024;
+const INDEX_HEADER: &str = "INFINITE-REGISTRY 1";
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RegistryEntry {
+    pub name: String,
+    pub version: String,
+    pub url: String,
+    pub manifest_hash: String,
+    pub source_hash: String,
+}
+
+pub struct Registry {
+    entries: BTreeMap<(String, String), RegistryEntry>,
+}
+
+impl Registry {
+    /// Parse a small, immutable exact-version registry. No implicit trust or
+    /// automatic selection of a newer version from an untrusted catalog.
+    pub fn parse(text: &str, digest: &str) -> Result<Self, String> {
+        if text.len() > MAX_INDEX {
+            return Err("registry size limit exceeded".into());
+        }
+        verify_hash(text.as_bytes(), digest)?;
+        let mut lines = text.lines();
+        if lines.next() != Some(INDEX_HEADER) {
+            return Err("unsupported registry header".into());
+        }
+        let mut entries = BTreeMap::new();
+        for line in lines {
+            if line.is_empty() || line.starts_with('#') {
+                continue;
+            }
+            let fields: Vec<_> = line.split('\t').collect();
+            let [name, version, url, manifest_hash, source_hash] = fields.as_slice() else {
+                return Err("registry rows require five tab-separated fields".into());
+            };
+            if entries.len() >= 512
+                || !project::ident(name)
+                || project::reserved_alias(name)
+                || !project::semver(version)
+                || !https_url(url)
+                || !valid_hash(manifest_hash)
+                || !valid_hash(source_hash)
+            {
+                return Err("invalid registry entry or entry limit exceeded".into());
+            }
+            let entry = RegistryEntry {
+                name: (*name).into(),
+                version: (*version).into(),
+                url: (*url).into(),
+                manifest_hash: (*manifest_hash).into(),
+                source_hash: (*source_hash).into(),
+            };
+            if entries
+                .insert((entry.name.clone(), entry.version.clone()), entry)
+                .is_some()
+            {
+                return Err("duplicate registry package version".into());
+            }
+        }
+        Ok(Self { entries })
+    }
+
+    /// The caller must explicitly supply the registry SHA-256, even for a
+    /// local snapshot. The remote path uses the same bounded HTTPS transport.
+    pub fn load(location: &str, digest: &str) -> Result<Self, String> {
+        let text = if location.starts_with("https://") {
+            download(location, MAX_INDEX, digest)?
+        } else {
+            let path = Path::new(location);
+            if !path.is_file() {
+                return Err("registry must be an HTTPS URL or local regular file".into());
+            }
+            let mut bytes = Vec::new();
+            File::open(path)
+                .and_then(|file| file.take(MAX_INDEX as u64 + 1).read_to_end(&mut bytes))
+                .map_err(|e| e.to_string())?;
+            String::from_utf8(bytes).map_err(|_| "registry is not UTF-8")?
+        };
+        Self::parse(&text, digest)
+    }
+
+    pub fn get(&self, name: &str, version: &str) -> Option<&RegistryEntry> {
+        self.entries.get(&(name.into(), version.into()))
+    }
+
+    /// Stable, machine-readable package/version listing.
+    pub fn list(&self) -> String {
+        self.entries
+            .values()
+            .map(|entry| format!("{}\t{}\n", entry.name, entry.version))
+            .collect()
+    }
+
+    pub fn install(
+        &self,
+        root: &Path,
+        alias: &str,
+        name: &str,
+        version: &str,
+        update: bool,
+    ) -> Result<(), String> {
+        let entry = self
+            .get(name, version)
+            .ok_or("package/version not found in registry")?;
+        let (manifest, source) = download_leaf(
+            &entry.url,
+            &entry.manifest_hash,
+            &entry.source_hash,
+            Some((name, version)),
+        )?;
+        if update {
+            project::update_library(root, alias, &manifest, &source)
+        } else {
+            project::install_library(root, alias, &manifest, &source)
+        }
+    }
+}
+
+pub const BUNDLED: &[&str] = &[
+    "decimalx", "geomx", "mathx", "statsx", "textx", "unitsx", "vectorx",
+];
 
 pub fn builtin(root: &Path, name: &str) -> Result<(), String> {
     let (manifest, source) = match name {
@@ -104,6 +265,22 @@ pub fn builtin(root: &Path, name: &str) -> Result<(), String> {
         "statsx" => (
             include_str!("../packages/statsx/inf.toml"),
             include_str!("../packages/statsx/src/lib.inf"),
+        ),
+        "geomx" => (
+            include_str!("../packages/geomx/inf.toml"),
+            include_str!("../packages/geomx/src/lib.inf"),
+        ),
+        "unitsx" => (
+            include_str!("../packages/unitsx/inf.toml"),
+            include_str!("../packages/unitsx/src/lib.inf"),
+        ),
+        "decimalx" => (
+            include_str!("../packages/decimalx/inf.toml"),
+            include_str!("../packages/decimalx/src/lib.inf"),
+        ),
+        "vectorx" => (
+            include_str!("../packages/vectorx/inf.toml"),
+            include_str!("../packages/vectorx/src/lib.inf"),
         ),
         _ => return Err("unknown bundled package; use inf pkg list".into()),
     };

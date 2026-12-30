@@ -67,8 +67,14 @@ def verify_assets(directory, version, commit):
             }, f"Missing application smoke tests: {name}")
             require(report["installer_smoke_test"] == "passed", f"Installer smoke missing: {name}")
             require(report["editor_smoke_test"] == "passed", f"LSP smoke missing: {name}")
+            require(report["package_manager_smoke_test"] == "passed", f"Package manager smoke missing: {name}")
+            require(report["https_registry_smoke_test"] == ("passed" if system == "Linux" else "linux-only"),
+                    f"HTTPS registry smoke missing: {name}")
             scripts = {"setup.cmd", "uninstall.cmd", "setup.ps1", "uninstall.ps1"} if suffix else {"setup.sh", "uninstall.sh"}
-            required = {f"payload/inf{suffix}"} | scripts
+            required = {f"payload/inf{suffix}", "tools/generate_registry.py"} | scripts
+            required |= {f"packages/{package}/{file}" for package in
+                         ("decimalx", "geomx", "mathx", "statsx", "textx", "unitsx", "vectorx")
+                         for file in ("inf.toml", "src/lib.inf")}
             binaries = {path for path in files if path.lower().endswith(".exe")}
             require(binaries == ({f"{root}/payload/inf.exe"} if suffix else set()), f"Unexpected executable: {name}")
             require(not any(path.startswith(f"{root}/native/") or path.startswith(f"{root}/web-demo/") for path in files), f"Unexpected smoke build: {name}")

@@ -17,7 +17,7 @@ calc = "vendor/calc"
 
 Two tables only, bare ASCII identifier keys, plain quoted ASCII values, whole-line # comments and blank lines. Duplicate tables, duplicate keys, unknown package fields, escaped strings and inline comments are errors. Name and alias must be valid unreserved ASCII identifiers (up to 64 bytes); aliases cannot shadow built-in namespaces. Version is exactly three unsigned decimal u32 components without leading zeros; prerelease and range syntax are not implemented. Default kind is bin; default entry is src/main.inf for bin, src/lib.inf for lib.
 
-Each path is portable slash-separated and strictly relative. No absolute, parent or dot components, backslashes, Windows device names, streams or whitespace. The resolved file must remain within its package directory. A dependency must be a child directory containing its own inf.toml with kind lib. Libraries have no main; root package must be bin. Dependency functions are available to a caller only as direct alias.function; all library functions are exported, library internal calls use unqualified names, transitive aliases are private to the declaring package. Nested vendored packages, recursion and type checking work across package boundaries. No remote downloads, build scripts, dynamic linking, arbitrary module imports or version selection.
+Each path is portable slash-separated and strictly relative. No absolute, parent or dot components, backslashes, Windows device names, streams or whitespace. The resolved file must remain within its package directory. A dependency must be a child directory containing its own inf.toml with kind lib. Libraries have no main; root package must be bin. Dependency functions are available to a caller only as direct alias.function; all library functions are exported, library internal calls use unqualified names, transitive aliases are private to the declaring package. Nested vendored packages, recursion and type checking work across package boundaries. The loader itself remains offline; explicit leaf downloads are provided by the package commands below. No build scripts, dynamic linking, arbitrary module imports or automatic version selection.
 
 ## Lockfile
 
@@ -31,8 +31,8 @@ Explicit generic calls can cross direct dependency aliases, e.g. `calc.first::<i
 
 ## Package installation
 
-`inf pkg list` lists the three optional bundled source libraries (mathx,
-statsx, textx). Install one with `inf pkg builtin path/to/project mathx`.
+`inf pkg list` lists seven optional bundled source libraries (decimalx, geomx, mathx,
+statsx, textx, unitsx, vectorx). Install one with `inf pkg builtin path/to/project mathx`.
 The library can then be called using its namespace, e.g.
 `mathx.distance2(0.0,0.0,3.0,4.0)`.
 
@@ -53,11 +53,59 @@ integrity, not publisher identity. The root manifest is rewritten canonically
 (comments/formatting are not retained); existing aliases are not overwritten.
 The installation vendors a leaf library and refreshes the deterministic lock
 after checking the graph. A failed graph check restores the old manifest.
-Do not concurrently modify the project while installing. Nested local package
-graphs remain supported; remote transitive dependency resolution, registry,
-semver ranges, update/remove and signature verification are future work.
+Do not concurrently modify the project while installing. Nested local package graphs remain supported. Remote transitive dependency
+resolution, semver ranges and publisher signature verification are future work.
 
 Bundled library functions:
 - mathx: distance2, sigmoid, midpoint, celsius_to_kelvin;
 - statsx: standard_error, zscore, cosine_similarity, rmse;
 - textx: normalize, surround, is_blank, ends_and_starts.
+
+### Installed packages and explicit updates
+
+`inf pkg installed myapp` outputs tab-separated alias, package name, exact
+version and location for the direct dependencies in a validated locked project.
+`inf pkg update-local myapp calc path/to/library` and
+`inf pkg update myapp calc HTTPS_BASE MANIFEST_SHA SOURCE_SHA` replace a direct
+dependency reference with a freshly checked leaf of the same package name.
+An update requires the current locked graph to be valid, checks the resulting
+graph and changes the manifest/lock only on success. Exact versions are chosen
+by the maintainer; downgrades are allowed. Updates preserve old vendor files;
+reinstalling is allowed without deleting them. `inf pkg remove myapp calc`
+detaches the alias and regenerates the lock; it refuses a removal that breaks
+the program. Old files remain for manual review or cleanup. These operations
+are not crash-atomic across two files and do not support concurrent editors.
+
+### Hash-pinned package catalog
+
+A static HTTPS registry (or a local snapshot) can list up to 512 exact package
+versions. Its format is UTF-8, header `INFINITE-REGISTRY 1`, then one row per
+version: name, version, HTTPS base URL, manifest SHA-256, source SHA-256,
+separated by tabs. Duplicate name/version, invalid URLs, malformed versions and
+digest mismatches are rejected. The registry itself must be independently
+SHA-256 pinned. The downloaded manifest must match the indexed name/version.
+No redirects, no remote executable scripts or implicit update decisions.
+
+```sh
+python tools/generate_registry.py https://your-host.example/packages registry.tsv
+inf pkg registry registry.tsv INDEX_SHA256
+inf pkg fetch myapp geometry registry.tsv INDEX_SHA256 geomx 1.0.0
+inf pkg fetch-update myapp geometry registry.tsv INDEX_SHA256 geomx 1.0.0
+```
+
+Generate a snapshot for your own static host; publish the exact package
+directories and the index and distribute the index hash through a trusted
+channel. The index location may instead be its HTTPS URL. The example domain
+is a placeholder, not an available server. No official hosted registry or
+publisher authentication is provided yet.
+
+New optional library exports:
+- geomx: rectangle_area, circle_area, triangle_area, distance3;
+- unitsx: km_to_m, m_to_km, celsius_to_fahrenheit, fahrenheit_to_celsius;
+- decimalx: ratio_percent, percent_of, average, minor_units;
+- vectorx: squared_norm, euclidean_distance, unit_vector, projection_length.
+All are ordinary INFINITE source, with existing numeric limits and recovery.
+
+Linux package CI includes a loopback TLS registry with an ephemeral test CA,
+exact-version installation, tampered package rejection and a successful update.
+This is not a public registry deployment.

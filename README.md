@@ -101,3 +101,5 @@ See [Developer tools](docs/DEVELOPER_TOOLS.md) for terminal breakpoints,
 VS Code extension and LSP, typed recovery, parallel execution, mutable
 array syntax, nominal classes/records, explicit file capabilities and trusted scalar C ABI integration.
 See [class and recovery example](examples/classes.inf).
+
+Package management: seven optional source libraries, explicit locked update/remove and hash-pinned static registries. See [projects](docs/PROJECTS.md).

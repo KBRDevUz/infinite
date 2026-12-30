@@ -29,14 +29,14 @@ pub struct Manifest {
     pub library: bool,
     pub dependencies: BTreeMap<String, String>,
 }
-fn ident(s: &str) -> bool {
+pub(crate) fn ident(s: &str) -> bool {
     let mut chars = s.bytes();
     let first = chars.next();
     s.len() <= 64
         && first.is_some_and(|c| c.is_ascii_alphabetic() || c == b'_')
         && chars.all(|c| c.is_ascii_alphanumeric() || c == b'_')
 }
-fn semver(s: &str) -> bool {
+pub(crate) fn semver(s: &str) -> bool {
     let parts: Vec<_> = s.split('.').collect();
     parts.len() == 3
         && parts.iter().all(|p| {
@@ -85,7 +85,7 @@ fn portable_path(s: &str) -> bool {
                 )
         })
 }
-fn reserved_alias(s: &str) -> bool {
+pub(crate) fn reserved_alias(s: &str) -> bool {
     matches!(
         s,
         "fn" | "let"
@@ -101,6 +101,10 @@ fn reserved_alias(s: &str) -> bool {
             | "main"
             | "array"
             | "try"
+            | "catch"
+            | "throw"
+            | "class"
+            | "record"
     ) || stdlib::BUILTINS
         .iter()
         .any(|b| b.name.split('.').next() == Some(s))
@@ -597,6 +601,20 @@ pub fn new_project(path: &Path) -> PResult<()> {
 /// and directories are never replaced. The root manifest and lock are updated
 /// only for a checked graph; an invalid library is rolled back.
 pub fn install_library(path: &Path, alias: &str, manifest_text: &str, source: &str) -> PResult<()> {
+    write_library(path, alias, manifest_text, source, false)
+}
+
+pub fn update_library(path: &Path, alias: &str, manifest_text: &str, source: &str) -> PResult<()> {
+    write_library(path, alias, manifest_text, source, true)
+}
+
+fn write_library(
+    path: &Path,
+    alias: &str,
+    manifest_text: &str,
+    source: &str,
+    update: bool,
+) -> PResult<()> {
     if !ident(alias) || reserved_alias(alias) {
         return Err("invalid or reserved dependency alias".into());
     }
@@ -619,7 +637,18 @@ pub fn install_library(path: &Path, alias: &str, manifest_text: &str, source: &s
     }
     let original = read_bounded(&manifest_path, MAX_MANIFEST)?;
     let mut root_manifest = parse_manifest(&original)?;
-    if root_manifest.dependencies.contains_key(alias) {
+    if update {
+        let checked = Project::load(&root)?;
+        let location = checked
+            .manifest
+            .dependencies
+            .get(alias)
+            .ok_or("unknown dependency alias")?;
+        let old = dependency_manifest(&root, location)?;
+        if old.name != library.name {
+            return Err("package update cannot change package identity".into());
+        }
+    } else if root_manifest.dependencies.contains_key(alias) {
         return Err("dependency alias already exists".into());
     }
     let vendor = root.join("vendor");
@@ -635,8 +664,28 @@ pub fn install_library(path: &Path, alias: &str, manifest_text: &str, source: &s
     {
         return Err("vendor must be a real directory".into());
     }
-    let dest = vendor.join(alias);
-    fs::create_dir(&dest).map_err(|e| format!("create dependency directory: {e}"))?;
+    // Updates never overwrite previous package contents. A removed package
+    // can be reinstalled without deleting or taking ownership of old files.
+    let content_id = sha256(
+        format!(
+            "{}:{}",
+            sha256(manifest_text.as_bytes()),
+            sha256(source.as_bytes())
+        )
+        .as_bytes(),
+    );
+    let mut candidates = std::iter::once(alias.to_owned())
+        .filter(|_| !update)
+        .chain((0..32).map(|n| format!("{alias}-{}-{n}", &content_id[..16])));
+    let (directory, dest) = loop {
+        let directory = candidates.next().ok_or("no free dependency directory")?;
+        let dest = vendor.join(&directory);
+        match fs::create_dir(&dest) {
+            Ok(()) => break (directory, dest),
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(e) => return Err(format!("create dependency directory: {e}")),
+        }
+    };
     let mut changed = false;
     let result = (|| -> PResult<()> {
         let entry = dest.join(&library.entry);
@@ -652,18 +701,8 @@ pub fn install_library(path: &Path, alias: &str, manifest_text: &str, source: &s
         }
         root_manifest
             .dependencies
-            .insert(alias.into(), format!("vendor/{alias}"));
-        let mut updated = format!(
-            "[package]\nname = \"{}\"\nversion = \"{}\"\nkind = \"{}\"\nentry = \"{}\"\n\n[dependencies]\n",
-            root_manifest.name,
-            root_manifest.version,
-            if root_manifest.library { "lib" } else { "bin" },
-            root_manifest.entry
-        );
-        use std::fmt::Write as _;
-        for (name, location) in root_manifest.dependencies {
-            writeln!(updated, "{name} = \"{location}\"").unwrap();
-        }
+            .insert(alias.into(), format!("vendor/{directory}"));
+        let updated = format_manifest(&root_manifest);
         if read_bounded(&manifest_path, MAX_MANIFEST)? != original {
             return Err("project manifest changed during installation".into());
         }
@@ -679,6 +718,71 @@ pub fn install_library(path: &Path, alias: &str, manifest_text: &str, source: &s
         fs::remove_dir_all(&dest).map_err(|e| format!("remove failed installation: {e}"))?;
     }
     result
+}
+
+fn format_manifest(manifest: &Manifest) -> String {
+    let mut text = format!(
+        "[package]\nname = \"{}\"\nversion = \"{}\"\nkind = \"{}\"\nentry = \"{}\"\n\n[dependencies]\n",
+        manifest.name,
+        manifest.version,
+        if manifest.library { "lib" } else { "bin" },
+        manifest.entry
+    );
+    use std::fmt::Write as _;
+    for (name, location) in &manifest.dependencies {
+        writeln!(text, "{name} = \"{location}\"").unwrap();
+    }
+    text
+}
+
+fn dependency_manifest(root: &Path, location: &str) -> PResult<Manifest> {
+    let child = inside(root, &root.join(location))?;
+    parse_manifest(&read_bounded(
+        &inside(&child, &child.join("inf.toml"))?,
+        MAX_MANIFEST,
+    )?)
+}
+
+/// Show direct dependencies in a checked, locked project.
+pub fn installed_libraries(path: &Path) -> PResult<String> {
+    let project = Project::load(path)?;
+    let mut output = String::new();
+    use std::fmt::Write as _;
+    for (alias, location) in &project.manifest.dependencies {
+        let library = dependency_manifest(&project.root, location)?;
+        writeln!(
+            output,
+            "{alias}\t{}\t{}\t{location}",
+            library.name, library.version
+        )
+        .unwrap();
+    }
+    Ok(output)
+}
+
+/// Detach a direct dependency without deleting any source files.
+pub fn remove_library(path: &Path, alias: &str) -> PResult<()> {
+    let project = Project::load(path)?;
+    let dest = project.root.join("inf.toml");
+    if !fs::symlink_metadata(&dest)
+        .map_err(|e| e.to_string())?
+        .file_type()
+        .is_file()
+    {
+        return Err("project manifest must be a regular file".into());
+    }
+    let original = read_bounded(&dest, MAX_MANIFEST)?;
+    let mut manifest = parse_manifest(&original)?;
+    manifest
+        .dependencies
+        .remove(alias)
+        .ok_or("unknown dependency alias")?;
+    replace_manifest(&dest, &format_manifest(&manifest))?;
+    if let Err(error) = lock(&project.root) {
+        replace_manifest(&dest, &original)?;
+        return Err(error);
+    }
+    Ok(())
 }
 
 fn replace_manifest(path: &Path, text: &str) -> PResult<()> {
@@ -705,4 +809,12 @@ pub fn add_local_library(path: &Path, alias: &str, library: &Path) -> PResult<()
     let entry = parse_manifest(&manifest)?.entry;
     let source = read_bounded(&inside(&root, &root.join(entry))?, MAX_SOURCE)?;
     install_library(path, alias, &manifest, &source)
+}
+
+pub fn update_local_library(path: &Path, alias: &str, library: &Path) -> PResult<()> {
+    let root = library.canonicalize().map_err(|e| e.to_string())?;
+    let manifest = read_bounded(&inside(&root, &root.join("inf.toml"))?, MAX_MANIFEST)?;
+    let entry = parse_manifest(&manifest)?.entry;
+    let source = read_bounded(&inside(&root, &root.join(entry))?, MAX_SOURCE)?;
+    update_library(path, alias, &manifest, &source)
 }

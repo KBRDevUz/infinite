@@ -117,3 +117,20 @@ user throw, handler verification, linked-package type IDs, and rooted
 exclusive new file/directory creation authored. Tests and native example
 await CI; local Rust toolchain unavailable. No dynamic dispatch, inheritance,
 interfaces, async/await, full ownership, or audited OS isolation.
+
+Verified nominal types checkpoint `92f7758c6bda9aa018620f4c4cb5d03e2da2930b`:
+push CI [52755795009](https://github.com/KBRDevUz/infinite/actions/runs/52755795009)
+passed 579 tests per host (Linux, Windows, macOS), strict format/Clippy,
+native conformance and independent package verification (163286303972).
+PR #3 merged into main at `2839e321ff8fa2955457ffbeab6f246bb07453f4`.
+
+## Current iteration — package lifecycle and exact-version catalog
+Implement listed direct dependencies, explicit local/HTTPS updates and removal
+without deleting existing sources, bounded pinned registry snapshots,
+generator and four optional library packages (16 exports; seven libraries,
+28 optional exports total). Packaged CLI smoke and source/hash verification
+extended. Python generator executed locally; Rust and three-host CI pending.
+No central hosted registry, remote transitive resolution or signature verification.
+
+A controlled real TLS registry install, SHA-pin mismatch, tampered source
+rejection and update test is included in Linux packaging; awaits CI.
