@@ -406,6 +406,25 @@ pub fn serve_ui(
     token: &str,
     max_connections: usize,
 ) -> Result<(), String> {
+    serve_ui_assets(listener, session, token, max_connections, &UiAssets::default())
+}
+
+#[derive(Default)]
+pub struct UiAssets {
+    pub html: Option<String>,
+    pub style: Option<String>,
+    pub script: Option<String>,
+}
+
+/// Custom assets are explicit trusted local files, snapshotted by the caller.
+/// The server never resolves arbitrary request paths to the filesystem.
+pub fn serve_ui_assets(
+    listener: TcpListener,
+    session: &mut crate::ui_session::Session,
+    token: &str,
+    max_connections: usize,
+    assets: &UiAssets,
+) -> Result<(), String> {
     if !(32..=128).contains(&token.len())
         || !token
             .bytes()
@@ -419,14 +438,23 @@ pub fn serve_ui(
     {
         return Err("UI requires 127.0.0.1 and bounded connection count".into());
     }
-    let page = session.page();
+    if [&assets.html, &assets.style, &assets.script].into_iter().flatten().any(|asset| asset.len() > 1_048_576)
+        || assets.html.as_ref().is_some_and(|html| !html.trim_start().to_ascii_lowercase().starts_with("<!doctype html>"))
+    {
+        return Err("invalid or oversized trusted UI assets".into());
+    }
+    let mut page = assets.html.clone().unwrap_or_else(|| session.page());
+    if assets.html.is_none() && assets.script.is_some() {
+        page = page.replace("</head>", "<script src=\"/custom.js\" defer></script></head>");
+    }
+    let style = format!("{}\n{}", crate::ui_session::CSS, assets.style.as_deref().unwrap_or(""));
     for _ in 0..max_connections {
         let (mut stream, peer) = listener.accept().map_err(|e| e.to_string())?;
         if !peer.ip().is_loopback() {
             continue;
         }
         let response = match read_request(&mut stream, address) {
-            Ok(request) => ui_dispatch(session, token, &page, request),
+            Ok(request) => ui_dispatch(session, token, &page, &style, assets.script.as_deref(), request),
             Err(status) => Response::error(status),
         };
         let _ = response.write_policy(&mut stream, true);
@@ -454,6 +482,8 @@ fn ui_dispatch(
     session: &mut crate::ui_session::Session,
     token: &str,
     page: &str,
+    style: &str,
+    script: Option<&str>,
     request: Request,
 ) -> Response {
     let text = |mime, body: &str| Response {
@@ -468,7 +498,8 @@ fn ui_dispatch(
         match request.path.as_str() {
             "/" => return text("text/html; charset=utf-8", page),
             "/app.js" => return text("text/javascript; charset=utf-8", crate::ui_session::JS),
-            "/app.css" => return text("text/css; charset=utf-8", crate::ui_session::CSS),
+            "/app.css" => return text("text/css; charset=utf-8", style),
+            "/custom.js" if script.is_some() => return text("text/javascript; charset=utf-8", script.unwrap_or("")),
             _ => {}
         }
     }
@@ -477,14 +508,15 @@ fn ui_dispatch(
         return Response::error(401);
     }
     match (request.method.as_str(), request.path.as_str()) {
-        ("GET", "/state") => text("text/plain; charset=utf-8", session.text()),
+        ("GET", "/state") => text(session.content_type(), session.text()),
         ("POST", path) if path.starts_with("/event/") => {
             let event = &path[7..];
             if !session.events().iter().any(|e| e.id == event) {
                 return Response::error(404);
             }
+            let mime = session.content_type();
             match session.dispatch(event, &request.body) {
-                Ok(value) => text("text/plain; charset=utf-8", value),
+                Ok(value) => text(mime, value),
                 Err(_) => Response::error(400),
             }
         }

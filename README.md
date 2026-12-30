@@ -116,3 +116,7 @@ Build bounded, launchable app directories with the shipped VM runtime, a custom 
 ## Experimental direct native compiler and reactive UI
 
 `inf build-direct examples/direct_scalar.inf -o scalar` emits an independent Linux x86-64 ELF for the supported scalar subset, without rustc. `inf ui-serve` starts a trusted local bearer-authenticated typed reactive UI. See [direct compiler and UI](docs/lang/DIRECT_UI.md); other native targets and native widgets are not yet supported.
+
+## Cross-platform machine code and declarative UI checkpoint
+
+Authored direct Windows x86-64 PE32+ and Apple Silicon AArch64 Mach-O object emitters; macOS executable linking uses platform SDK/linker, never rustc. Linux ELF retained. Added target selection, portable machine-image checks and host-execution conformance/error tests. Expanded transactional UI with bounded component tree, responsive browser widgets and explicit trusted HTML/CSS/SCSS/JS; optional tkinter/ttk and pywebview adapters use loopback only. See [Direct native and UI reference](docs/lang/DIRECT_UI.md). This checkpoint is experimental: strict CI and actual desktop interaction still need verification. Advanced allocation, wider typed machine-code IR, additional architectures, full native widget/accessibility implementation and production isolation are not represented as complete. Keep release gates unchanged.

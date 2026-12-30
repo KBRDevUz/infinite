@@ -61,7 +61,11 @@ fn unsupported_source_is_rejected_before_output() {
     }
 }
 
-#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+#[cfg(any(
+    all(target_os = "linux", target_arch = "x86_64"),
+    all(target_os = "windows", target_arch = "x86_64"),
+    all(target_os = "macos", target_arch = "aarch64")
+))]
 #[test]
 fn direct_execution_matches_reference_and_vm() {
     let temp = Temp::new();
@@ -91,8 +95,8 @@ fn direct_execution_matches_reference_and_vm() {
             print(n < 0 || !true);
         }
     "#;
-    let output = temp.0.join("app");
-    direct::build(&module(source), &output).unwrap();
+    let output = temp.0.join("app.exe");
+    direct::build_target(&module(source), &output, direct::Target::host().unwrap()).unwrap();
     let result = std::process::Command::new(output).output().unwrap();
     assert!(result.status.success(), "{:?}", result);
     let expected = infinite::run(source).unwrap();
@@ -101,7 +105,11 @@ fn direct_execution_matches_reference_and_vm() {
     assert_eq!(expected.as_bytes(), result.stdout);
 }
 
-#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+#[cfg(any(
+    all(target_os = "linux", target_arch = "x86_64"),
+    all(target_os = "windows", target_arch = "x86_64"),
+    all(target_os = "macos", target_arch = "aarch64")
+))]
 #[test]
 fn direct_runtime_checks_arithmetic_and_quota_without_partial_output() {
     let temp = Temp::new();
@@ -115,11 +123,31 @@ fn direct_runtime_checks_arithmetic_and_quota_without_partial_output() {
     .iter()
     .enumerate()
     {
-        let output = temp.0.join(format!("app{index}"));
-        direct::build(&module(src), &output).unwrap();
+        let output = temp.0.join(format!("app{index}.exe"));
+        direct::build_target(&module(src), &output, direct::Target::host().unwrap()).unwrap();
         let result = std::process::Command::new(output).output().unwrap();
         assert!(!result.status.success(), "{src}");
         assert!(result.stdout.is_empty(), "{src}");
         assert!(String::from_utf8_lossy(&result.stderr).contains("native execution failed"));
     }
+}
+
+#[test]
+fn cross_target_machine_images_and_fail_closed() {
+    let ir = module("fn main() { print(42); }");
+    let pe = direct::emit_windows_x64(&ir).unwrap();
+    assert_eq!(&pe[..2], b"MZ");
+    let header = u32::from_le_bytes(pe[60..64].try_into().unwrap()) as usize;
+    assert_eq!(&pe[header..header + 4], b"PE\0\0");
+    assert_eq!(u16::from_le_bytes(pe[header + 4..header + 6].try_into().unwrap()), 0x8664);
+    assert_eq!(u16::from_le_bytes(pe[header + 24..header + 26].try_into().unwrap()), 0x20b);
+    assert!(pe.windows(12).any(|bytes| bytes == b"GetStdHandle"));
+    let apple = infinite::direct_arm::emit_macos_object(&ir).unwrap();
+    assert_eq!(&apple[..4], &0xfeedfacfu32.to_le_bytes());
+    assert_eq!(&apple[4..8], &0x0100000cu32.to_le_bytes());
+    assert_eq!(&apple[12..16], &1u32.to_le_bytes());
+    assert!(apple.windows(6).any(|bytes| bytes == b"_write"));
+    let unsupported = module("fn main() { print(1.5); }");
+    assert!(direct::emit_windows_x64(&unsupported).is_err());
+    assert!(infinite::direct_arm::emit_macos_object(&unsupported).is_err());
 }

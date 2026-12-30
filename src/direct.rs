@@ -1,4 +1,4 @@
-//! Direct Linux x86-64 executable generation. No assembler, linker, or
+//! Direct x86-64 executable generation for ELF64 and PE32+. No assembler, linker, or
 //! rustc is invoked by this backend. Only the explicitly supported scalar IR
 //! subset is accepted; every other operation fails before creating a file.
 use crate::{
@@ -10,6 +10,10 @@ use std::{fs::OpenOptions, io::Write, path::Path};
 
 #[path = "direct_runtime.rs"]
 mod runtime;
+#[path = "direct_runtime_windows.rs"]
+mod windows_runtime;
+#[path = "direct_pe.rs"]
+mod pe;
 
 const BASE: u64 = 0x400000;
 const CODE_OFFSET: usize = 4096;
@@ -61,8 +65,33 @@ fn allocate(function: &FunctionIr) -> (Vec<Location>, usize) {
     (locations, spills)
 }
 
+struct Runtime {
+    code: &'static [u8],
+    fail: usize,
+    flush: usize,
+    print_int: usize,
+    print_bool: usize,
+}
+
+const LINUX: Runtime = Runtime {
+    code: runtime::CODE,
+    fail: runtime::FAIL,
+    flush: runtime::FLUSH,
+    print_int: runtime::PRINT_INT,
+    print_bool: runtime::PRINT_BOOL,
+};
+
+const WINDOWS: Runtime = Runtime {
+    code: windows_runtime::CODE,
+    fail: windows_runtime::FAIL,
+    flush: windows_runtime::FLUSH,
+    print_int: windows_runtime::PRINT_INT,
+    print_bool: windows_runtime::PRINT_BOOL,
+};
+
 struct Code {
     bytes: Vec<u8>,
+    fail: usize,
 }
 
 impl Code {
@@ -102,7 +131,7 @@ impl Code {
     }
 
     fn fail_if(&mut self, opcode: &[u8]) -> Result<()> {
-        self.transfer(opcode, runtime::FAIL)
+        self.transfer(opcode, self.fail)
     }
 
     fn stack_adjust(&mut self, subtract: bool, count: usize) {
@@ -205,6 +234,45 @@ fn scalar(ty: Type) -> bool {
 /// R12..R15 for buffer, length, depth, steps.
 /// It is intentionally not the public System V C ABI.
 pub fn emit_linux_x64(module: &Module) -> Result<Vec<u8>> {
+    emit_x64(module, Target::LinuxX64)
+}
+
+/// Emit a console PE32+ executable using Kernel32 imports, without a linker.
+pub fn emit_windows_x64(module: &Module) -> Result<Vec<u8>> {
+    emit_x64(module, Target::WindowsX64)
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Target {
+    LinuxX64,
+    WindowsX64,
+    MacArm64,
+}
+
+impl Target {
+    pub fn parse(name: &str) -> Result<Self> {
+        match name {
+            "linux-x86_64" => Ok(Self::LinuxX64),
+            "windows-x86_64" => Ok(Self::WindowsX64),
+            "macos-aarch64" => Ok(Self::MacArm64),
+            _ => Err("target must be linux-x86_64, windows-x86_64 or macos-aarch64".into()),
+        }
+    }
+
+    pub fn host() -> Result<Self> {
+        if cfg!(all(target_os = "linux", target_arch = "x86_64")) {
+            Ok(Self::LinuxX64)
+        } else if cfg!(all(target_os = "windows", target_arch = "x86_64")) {
+            Ok(Self::WindowsX64)
+        } else if cfg!(all(target_os = "macos", target_arch = "aarch64")) {
+            Ok(Self::MacArm64)
+        } else {
+            Err("host unsupported; choose an explicit direct target".into())
+        }
+    }
+}
+
+fn emit_x64(module: &Module, target: Target) -> Result<Vec<u8>> {
     module.verify().map_err(|e| e.to_string())?;
     if !module.records.is_empty()
         || module.functions.len() > 512
@@ -218,14 +286,26 @@ pub fn emit_linux_x64(module: &Module) -> Result<Vec<u8>> {
     {
         return Err("direct backend supports only bounded int/bool/unit functions".into());
     }
+    let layout = if target == Target::WindowsX64 { WINDOWS } else { LINUX };
     let mut code = Code {
-        bytes: runtime::CODE.to_vec(),
+        bytes: layout.code.to_vec(),
+        fail: layout.fail,
     };
     let entry = code.position();
-    // Reserve output buffer above the operand stack; no output until success.
-    code.emit(&[0x48, 0x81, 0xec]);
-    code.i32(1_048_576);
-    code.emit(&[0x49, 0x89, 0xe4, 0x45, 0x31, 0xed]);
+    // Windows uses a zero-filled writable section rather than jumping
+    // over the Windows stack guard page. Linux keeps the buffer on stack.
+    let buffer_patch = if target == Target::WindowsX64 {
+        code.emit(&[0x4c, 0x8d, 0x25]); // lea r12,[rip+disp32]
+        let at = code.position();
+        code.i32(0);
+        Some(at)
+    } else {
+        code.emit(&[0x48, 0x81, 0xec]);
+        code.i32(1_048_576);
+        code.emit(&[0x49, 0x89, 0xe4]);
+        None
+    };
+    code.emit(&[0x45, 0x31, 0xed]);
     code.emit(&[0x41, 0xbe]);
     code.i32(64);
     code.emit(&[0x41, 0xbf]);
@@ -237,7 +317,7 @@ pub fn emit_linux_x64(module: &Module) -> Result<Vec<u8>> {
         .ok_or("missing main")?;
     let entry_call = code.jump(&[0xe8]);
     let mut calls = vec![(entry_call, main)];
-    code.transfer(&[0xe9], runtime::FLUSH)?;
+    code.transfer(&[0xe9], layout.flush)?;
     let mut functions = Vec::new();
     for f in &module.functions {
         functions.push(code.position());
@@ -306,9 +386,9 @@ pub fn emit_linux_x64(module: &Module) -> Result<Vec<u8>> {
                     code.transfer(
                         &[0xe8],
                         if *ty == Type::Bool {
-                            runtime::PRINT_BOOL
+                            layout.print_bool
                         } else {
-                            runtime::PRINT_INT
+                            layout.print_int
                         },
                     )?;
                 }
@@ -320,11 +400,11 @@ pub fn emit_linux_x64(module: &Module) -> Result<Vec<u8>> {
                         0x48, 0x8d, 0x65, 0xe8, 0x41, 0x5b, 0x41, 0x5a, 0x5b, 0xc9, 0xc3,
                     ]);
                 }
-                Kind::Unreachable => code.transfer(&[0xe9], runtime::FAIL)?,
+                Kind::Unreachable => code.transfer(&[0xe9], layout.fail)?,
                 _ => return Err(unsupported()),
             }
         }
-        code.transfer(&[0xe9], runtime::FAIL)?;
+        code.transfer(&[0xe9], layout.fail)?;
         for (at, target) in branches {
             code.patch(at, *labels.get(target).ok_or("invalid branch target")?)?;
         }
@@ -332,7 +412,11 @@ pub fn emit_linux_x64(module: &Module) -> Result<Vec<u8>> {
     for (at, target) in calls {
         code.patch(at, functions[target])?;
     }
-    elf(code.bytes, entry)
+    if let Some(at) = buffer_patch {
+        pe::image(code.bytes, entry, at, layout.code.len())
+    } else {
+        elf(code.bytes, entry)
+    }
 }
 
 fn word(image: &mut [u8], offset: usize, value: u16) {
@@ -379,7 +463,19 @@ fn elf(code: Vec<u8>, entry: usize) -> Result<Vec<u8>> {
 
 /// Write only a complete supported image. Refuse existing output.
 pub fn build(module: &Module, output: &Path) -> Result<()> {
-    let image = emit_linux_x64(module)?;
+    build_target(module, output, Target::LinuxX64)
+}
+
+pub fn build_target(module: &Module, output: &Path, target: Target) -> Result<()> {
+    let image = match target {
+        Target::LinuxX64 => emit_linux_x64(module)?,
+        Target::WindowsX64 => emit_windows_x64(module)?,
+        Target::MacArm64 => return crate::direct_arm::build_macos(module, output),
+    };
+    write_image(&image, output)
+}
+
+pub(crate) fn write_image(image: &[u8], output: &Path) -> Result<()> {
     let mut options = OpenOptions::new();
     options.write(true).create_new(true);
     #[cfg(unix)]
@@ -388,7 +484,7 @@ pub fn build(module: &Module, output: &Path) -> Result<()> {
         options.mode(0o755);
     }
     let mut file = options.open(output).map_err(|e| e.to_string())?;
-    if let Err(e) = file.write_all(&image).and_then(|()| file.sync_all()) {
+    if let Err(e) = file.write_all(image).and_then(|()| file.sync_all()) {
         drop(file);
         let _ = std::fs::remove_file(output);
         return Err(e.to_string());

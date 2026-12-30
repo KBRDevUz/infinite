@@ -95,3 +95,61 @@ fn real_loopback_ui_serves_assets_and_authenticates_state_events() {
     assert!(request(address, "GET /state", &auth, "").ends_with("\r\n\r\n4"));
     worker.join().unwrap();
 }
+
+const TREE: &str = r#"
+fn view(state: int) -> string {
+    if state == 9 { return "INFINITE-UI 1\nrow"; }
+    return "INFINITE-UI 1\ncard\nheading\tCounter\ntext\t" + convert.int_string(state) + "\naction\tincrement\nend";
+}
+fn add(state: int, amount: int) -> int { return state + amount; }
+fn main() {}
+"#;
+
+fn tree_session() -> Session {
+    Session::with_layout(TREE, Value::Int(0), "view", vec![Event {
+        id: "increment".into(), handler: "add".into(), input: Type::Int, label: "Add".into(),
+    }], true).unwrap()
+}
+
+#[test]
+fn tree_components_are_bounded_and_transactional() {
+    let mut ui = tree_session();
+    assert!(ui.text().contains("\"kind\":\"card\""));
+    assert!(ui.text().contains("\"input\":\"increment:int\""));
+    assert!(ui.dispatch("increment", "4").unwrap().contains("\"text\":\"4\""));
+    assert!(ui.dispatch("increment", "5").is_err());
+    assert_eq!(ui.state(), &Value::Int(4));
+    assert!(ui.text().contains("\"text\":\"4\""));
+    for invalid in ["INFINITE-UI 1\nend", "INFINITE-UI 1\nprogress\t101", "INFINITE-UI 1\naction\treveal", "INFINITE-UI 1\nhtml\t<script>"] {
+        assert!(infinite::ui_layout::render(invalid, ui.events()).is_err());
+    }
+    let text = infinite::ui_layout::render("INFINITE-UI 1\ntext\t<script>\\\"", ui.events()).unwrap();
+    assert!(text.contains("<script>"));
+    assert!(text.contains(r#"\\\""#));
+    assert!(infinite::ui_layout::render(&format!("INFINITE-UI 1\n{}", "row\n".repeat(10)), ui.events()).is_err());
+}
+
+#[test]
+fn real_tree_and_trusted_assets_use_fixed_authenticated_routes() {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let address = listener.local_addr().unwrap();
+    let token = "abcdefghijklmnopqrstuvwxyz0123456789";
+    let worker = std::thread::spawn(move || {
+        http::serve_ui_assets(listener, &mut tree_session(), token, 7, &http::UiAssets {
+            html: Some("<!doctype html><title>Trusted local UI</title>".into()),
+            style: Some(".trusted {color:red}".into()),
+            script: Some("document.title = 'trusted';".into()),
+        }).unwrap();
+    });
+    let auth = format!("Authorization: Bearer {token}\r\n");
+    assert!(request(address, "GET /", "", "").contains("Trusted local UI"));
+    assert!(request(address, "GET /app.css", "", "").contains(".trusted"));
+    assert!(request(address, "GET /custom.js", "", "").contains("document.title"));
+    assert!(request(address, "GET /state", "", "").starts_with("HTTP/1.1 401"));
+    let state = request(address, "GET /state", &auth, "");
+    assert!(state.contains("application/json; charset=utf-8"));
+    assert!(state.contains("\"kind\":\"card\""));
+    assert!(request(address, "POST /event/increment", &auth, "7").contains("\"text\":\"7\""));
+    assert!(request(address, "GET /Cargo.toml", &auth, "").starts_with("HTTP/1.1 404"));
+    worker.join().unwrap();
+}

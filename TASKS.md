@@ -76,3 +76,7 @@
 - [ ] Verify direct Linux x86-64 ELF generation and successful/error conformance, UI typed rollback and real loopback auth in strict CI.
 - [ ] Extend native codegen to PE/COFF, Mach-O and ARM64, richer types/built-ins, register allocation, public ABI and debug information.
 - [ ] Extend reactive UI with declarative component/layout tree, full events, custom trusted CSS/SCSS/JS, controlled native toolkit and WebView adapters.
+
+## Cross-platform machine code and declarative UI checkpoint
+
+Authored direct Windows x86-64 PE32+ and Apple Silicon AArch64 Mach-O object emitters; macOS executable linking uses platform SDK/linker, never rustc. Linux ELF retained. Added target selection, portable machine-image checks and host-execution conformance/error tests. Expanded transactional UI with bounded component tree, responsive browser widgets and explicit trusted HTML/CSS/SCSS/JS; optional tkinter/ttk and pywebview adapters use loopback only. See [Direct native and UI reference](docs/lang/DIRECT_UI.md). This checkpoint is experimental: strict CI and actual desktop interaction still need verification. Advanced allocation, wider typed machine-code IR, additional architectures, full native widget/accessibility implementation and production isolation are not represented as complete. Keep release gates unchanged.

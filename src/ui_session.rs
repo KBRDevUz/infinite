@@ -20,6 +20,7 @@ pub struct Session {
     events: Vec<Event>,
     view: String,
     text: String,
+    tree: bool,
 }
 
 fn valid_id(id: &str) -> bool {
@@ -88,6 +89,16 @@ fn render(backend: &Backend, view: &str, state: &Value) -> Result<String, String
 
 impl Session {
     pub fn new(source: &str, state: Value, view: &str, events: Vec<Event>) -> Result<Self, String> {
+        Self::with_layout(source, state, view, events, false)
+    }
+
+    pub fn with_layout(
+        source: &str,
+        state: Value,
+        view: &str,
+        events: Vec<Event>,
+        tree: bool,
+    ) -> Result<Self, String> {
         if !bounded_state(&state) || !valid_id(view) || !(1..=32).contains(&events.len()) {
             return Err("invalid UI state, view, or event count".into());
         }
@@ -119,17 +130,23 @@ impl Session {
             }
         }
         let text = render(&backend, view, &state)?;
+        let text = if tree { crate::ui_layout::render(&text, &events)? } else { text };
         Ok(Self {
             backend,
             state,
             events,
             view: view.into(),
             text,
+            tree,
         })
     }
 
     pub fn text(&self) -> &str {
         &self.text
+    }
+
+    pub fn content_type(&self) -> &'static str {
+        if self.tree { "application/json; charset=utf-8" } else { "text/plain; charset=utf-8" }
     }
 
     pub fn state(&self) -> &Value {
@@ -158,6 +175,7 @@ impl Session {
             return Err("UI handler returned invalid state".into());
         }
         let text = render(&self.backend, &self.view, &next)?;
+        let text = if self.tree { crate::ui_layout::render(&text, &self.events)? } else { text };
         self.state = next;
         self.text = text;
         Ok(&self.text)
@@ -167,10 +185,10 @@ impl Session {
     /// as text after bearer authorization. Labels are escaped.
     pub fn page(&self) -> String {
         let mut page = String::from(
-            "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>INFINITE UI</title><link rel=\"stylesheet\" href=\"/app.css\"><script src=\"/app.js\" defer></script></head><body><main><h1>INFINITE UI</h1><section><label for=\"token\">Local access token</label><div class=\"row\"><input id=\"token\" type=\"password\" autocomplete=\"off\" spellcheck=\"false\"><button type=\"button\" id=\"connect\">Connect</button></div></section><section><h2>Application state</h2><output id=\"state\" aria-live=\"polite\"></output></section><section id=\"events\" aria-label=\"Application actions\">",
+            "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>INFINITE UI</title><link rel=\"stylesheet\" href=\"/app.css\"><script src=\"/app.js\" defer></script></head><body><main><h1>INFINITE UI</h1><section><label for=\"token\">Local access token</label><div class=\"row\"><input id=\"token\" type=\"password\" autocomplete=\"off\" spellcheck=\"false\"><button type=\"button\" id=\"connect\">Connect</button></div></section><section><h2>Application state</h2><div id=\"state\" aria-live=\"polite\"></div></section><section id=\"events\" aria-label=\"Application actions\">",
         );
         use std::fmt::Write;
-        for event in &self.events {
+        for event in self.events.iter().filter(|_| !self.tree) {
             let label = escape(&event.label);
             let id = &event.id;
             let kind = match event.input {

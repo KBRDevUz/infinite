@@ -128,7 +128,7 @@ fn serve_cli(args: &[String]) -> Result<String, String> {
 
 fn ui_serve_cli(args: &[String]) -> Result<String, String> {
     use infinite::ui_session::{parse_type, parse_value, Event, Session};
-    let usage = "usage: inf ui-serve <source.inf> <port> <state-type> <initial> <view> --token-env NAME --event ID HANDLER TYPE LABEL [--event ...] [--max-requests N]";
+    let usage = "usage: inf ui-serve <source.inf> <port> <state-type> <initial> <view> --token-env NAME --event ID HANDLER TYPE LABEL [--event ...] [--max-requests N] [--layout tree] [--html FILE] [--style CSS|SCSS] [--sass EXE] [--script JS]";
     if args.len() < 12 || args[5] != "--token-env" {
         return Err(usage.into());
     }
@@ -144,6 +144,10 @@ fn ui_serve_cli(args: &[String]) -> Result<String, String> {
     let mut events = Vec::new();
     let mut cursor = 7;
     let mut limit = None;
+    let mut tree = false;
+    let mut assets = infinite::http::UiAssets::default();
+    let mut style = None;
+    let mut sass = None;
     while cursor < args.len() {
         match args[cursor].as_str() {
             "--event" if cursor + 4 < args.len() && events.len() < 32 => {
@@ -163,18 +167,65 @@ fn ui_serve_cli(args: &[String]) -> Result<String, String> {
                 );
                 cursor += 2;
             }
+            "--layout" if cursor + 1 < args.len() && args[cursor + 1] == "tree" && !tree => {
+                tree = true;
+                cursor += 2;
+            }
+            "--html" if cursor + 1 < args.len() && assets.html.is_none() => {
+                assets.html = Some(infinite::web_build::read_bounded(Path::new(&args[cursor + 1]))?);
+                cursor += 2;
+            }
+            "--style" if cursor + 1 < args.len() && style.is_none() => {
+                style = Some(Path::new(&args[cursor + 1]));
+                cursor += 2;
+            }
+            "--sass" if cursor + 1 < args.len() && sass.is_none() => {
+                sass = Some(Path::new(&args[cursor + 1]));
+                cursor += 2;
+            }
+            "--script" if cursor + 1 < args.len() && assets.script.is_none() => {
+                assets.script = Some(infinite::web_build::read_bounded(Path::new(&args[cursor + 1]))?);
+                cursor += 2;
+            }
             _ => return Err(usage.into()),
         }
     }
-    let mut session = Session::new(&source, state, view, events)?;
+    if let Some(path) = style {
+        assets.style = Some(infinite::web_build::stylesheet(path, sass)?);
+    } else if sass.is_some() {
+        return Err("--sass requires --style".into());
+    }
+    let mut session = Session::with_layout(&source, state, view, events, tree)?;
     let listener = std::net::TcpListener::bind((std::net::Ipv4Addr::LOCALHOST, port))
         .map_err(|e| e.to_string())?;
     eprintln!(
         "INFINITE UI at http://{}",
         listener.local_addr().map_err(|e| e.to_string())?
     );
-    infinite::http::serve_ui(listener, &mut session, &token, limit.unwrap_or(10_000))?;
+    infinite::http::serve_ui_assets(listener, &mut session, &token, limit.unwrap_or(10_000), &assets)?;
     Ok("UI connection limit reached\n".into())
+}
+
+fn ui_window_cli(args: &[String]) -> Result<String, String> {
+    let usage = "usage: inf ui-window <port> --mode tk|webview --python PATH --token-env NAME";
+    if args.len() != 7 || args[1] != "--mode" || args[3] != "--python" || args[5] != "--token-env" {
+        return Err(usage.into());
+    }
+    let port = args[0].parse::<u16>().map_err(|_| "invalid UI port")?;
+    if port == 0 || !matches!(args[2].as_str(), "tk" | "webview") {
+        return Err(usage.into());
+    }
+    let token = env::var(&args[6]).map_err(|_| "UI token environment variable is not set")?;
+    if !(32..=128).contains(&token.len()) || !token.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_')) {
+        return Err("invalid UI bearer token".into());
+    }
+    // Explicit trusted Python interpreter; no shell, package install or URL.
+    let status = Command::new(&args[4])
+        .args(["-I", "-c", include_str!("../assets/ui/desktop.py"), &args[2], &args[0]])
+        .env("INFINITE_UI_ACCESS_TOKEN", token)
+        .status().map_err(|e| format!("cannot launch selected desktop adapter: {e}"))?;
+    if !status.success() { return Err(format!("desktop adapter exited with {status}")); }
+    Ok("Desktop window closed\n".into())
 }
 
 fn package_cli(args: &[String]) -> Result<String, String> {
@@ -234,8 +285,11 @@ fn bridge(source: &str, name: &str, value: infinite::value::Value) -> Result<Str
 
 fn cli(args: &[String]) -> Result<String, String> {
     match args.get(1).map(String::as_str){
-        None|Some("help"|"--help")=>Ok("INFINITE experimental toolchain\nUsage:\n  inf <run|run-ir|run-opt|check|ir|ir-opt|emit-rust> [file.inf|project]\n  inf build [file.inf|project] -o <output.infapp> [--engine auto|infinite|rust] [--ui auto|monochrome|none] [--kind app|game|large]\n  inf build [file.inf|project] -o <native-executable> (legacy Rust AOT)\n  inf app-run <app-directory> [--no-open]\n  inf build-direct <file.inf|project> -o <linux-x86_64-executable>\n  inf ui-serve <source.inf> <port> <state-type> <initial> <view> --token-env NAME --event ID HANDLER TYPE LABEL [--max-requests N]\n  inf web-build <entry.inf|entry.html> <style.css|style.scss> -o <directory> [--script app.js] [--sass executable]\n  inf serve <source.inf> <port> --route GET /path handler text [--route ...] [--token-env NAME] [--max-requests N]\n  inf new <directory>\n  inf lock [project]\n  inf source-map [project]\n  inf check-native [file.inf|project]\n  inf sandbox <file.inf> (Linux)\n  inf pkg list | installed <project> | builtin <project> <name> | add <project> <alias> <library-dir> | update-local <project> <alias> <library-dir> | remove <project> <alias> | install|update <project> <alias> <https-base-url> <manifest-sha256> <source-sha256> | registry <index> <index-sha256> | fetch|fetch-update <project> <alias> <index> <index-sha256> <name> <version>\n  inf debug <file.inf> [--machine]\n  inf check-stdin\n  inf parallel <file.inf> <export> <workers> <int>...\n  inf fs <root> <list|text|hex|stat|mkdir> <relative>\n  inf file-write <file.inf> <export> <root> <new-relative>\n  inf file-run <file.inf> <export> <root> <list|text|hex> <relative>\n  inf ffi-run <file.inf> <export> --trust-native <absolute-library> <symbol> <i64|f64> <value>\n  inf doctor | inf builtins | inf version\n".into()),
-        Some("build-direct") if args.len() == 5 && args[3] == "-o" => {
+        None|Some("help"|"--help")=>Ok("INFINITE experimental toolchain\nUsage:\n  inf <run|run-ir|run-opt|check|ir|ir-opt|emit-rust> [file.inf|project]\n  inf build [file.inf|project] -o <output.infapp> [--engine auto|infinite|rust] [--ui auto|monochrome|none] [--kind app|game|large]\n  inf build [file.inf|project] -o <native-executable> (legacy Rust AOT)\n  inf app-run <app-directory> [--no-open]\n  inf build-direct <file.inf|project> -o <executable> [--target linux-x86_64|windows-x86_64|macos-aarch64]\n  inf emit-direct-object <file.inf|project> -o <file.o> [--target macos-aarch64]\n  inf ui-serve <source.inf> <port> <state-type> <initial> <view> --token-env NAME --event ID HANDLER TYPE LABEL [--max-requests N]\n  inf web-build <entry.inf|entry.html> <style.css|style.scss> -o <directory> [--script app.js] [--sass executable]\n  inf serve <source.inf> <port> --route GET /path handler text [--route ...] [--token-env NAME] [--max-requests N]\n  inf ui-window <port> --mode tk|webview --python PATH --token-env NAME\n  inf new <directory>\n  inf lock [project]\n  inf source-map [project]\n  inf check-native [file.inf|project]\n  inf sandbox <file.inf> (Linux)\n  inf pkg list | installed <project> | builtin <project> <name> | add <project> <alias> <library-dir> | update-local <project> <alias> <library-dir> | remove <project> <alias> | install|update <project> <alias> <https-base-url> <manifest-sha256> <source-sha256> | registry <index> <index-sha256> | fetch|fetch-update <project> <alias> <index> <index-sha256> <name> <version>\n  inf debug <file.inf> [--machine]\n  inf check-stdin\n  inf parallel <file.inf> <export> <workers> <int>...\n  inf fs <root> <list|text|hex|stat|mkdir> <relative>\n  inf file-write <file.inf> <export> <root> <new-relative>\n  inf file-run <file.inf> <export> <root> <list|text|hex> <relative>\n  inf ffi-run <file.inf> <export> --trust-native <absolute-library> <symbol> <i64|f64> <value>\n  inf doctor | inf builtins | inf version\n".into()),
+        Some("build-direct" | "emit-direct-object") if args.len() == 5 || args.len() == 7 => {
+            if args[3] != "-o" || (args.len() == 7 && args[5] != "--target") {
+                return Err("usage: inf build-direct INPUT -o OUTPUT [--target linux-x86_64|windows-x86_64|macos-aarch64]".into());
+            }
             let path = Path::new(&args[2]);
             let module = if project_target(path) {
                 Project::load(path)?.ir()?
@@ -243,10 +297,27 @@ fn cli(args: &[String]) -> Result<String, String> {
                 infinite::ir::compile(&read_source(path)?).map_err(|e| e.to_string())?
             };
             let (module, _) = infinite::optimizer::optimize(&module).map_err(|e| e.to_string())?;
-            infinite::direct::build(&module, Path::new(&args[4]))?;
-            Ok("Built Linux x86-64 executable directly (no rustc)\n".into())
+            if args[1] == "emit-direct-object" {
+                if args.len() == 7 && args[6] != "macos-aarch64" {
+                    return Err("emit-direct-object supports macos-aarch64".into());
+                }
+                let object = infinite::direct_arm::emit_macos_object(&module)?;
+                use std::io::Write;
+                let mut file = std::fs::OpenOptions::new().write(true).create_new(true).open(&args[4]).map_err(|e| e.to_string())?;
+                file.write_all(&object).map_err(|e| e.to_string())?;
+                Ok("Emitted Mach-O ARM64 machine-code object\n".into())
+            } else {
+                let target = if args.len() == 7 {
+                    infinite::direct::Target::parse(&args[6])?
+                } else {
+                    infinite::direct::Target::host()?
+                };
+                infinite::direct::build_target(&module, Path::new(&args[4]), target)?;
+                Ok(format!("Built direct executable for {target:?} (no rustc)\n"))
+            }
         }
         Some("ui-serve") => ui_serve_cli(&args[2..]),
+        Some("ui-window") => ui_window_cli(&args[2..]),
         Some("version"|"--version")=>Ok(format!("inf {}\n",env!("CARGO_PKG_VERSION"))),
         Some("builtins")=>Ok(infinite::stdlib::catalog()),
         Some("doctor") if args.len()==2=>Ok(doctor()),

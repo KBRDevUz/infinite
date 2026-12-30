@@ -1,0 +1,5 @@
+fn view(state: int) -> string {
+    return "INFINITE-UI 1\ncard\nheading\tCounter\ntext\t" + convert.int_string(state) + "\naction\tincrement\nend";
+}
+fn add(state: int, delta: int) -> int { return state + delta; }
+fn main() {}

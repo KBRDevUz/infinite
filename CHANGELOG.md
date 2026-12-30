@@ -131,3 +131,7 @@
 - Add `inf ui-serve` for explicit typed state transitions, transactional view updates, fixed accessible browser controls and bearer-authenticated loopback events. Preserve legacy native AOT, static web and VM modes. Tests authored; CI pending.
 
 - Allocate hot scalar local slots to three callee-preserved machine registers, compact spill slots and test nested calls with more arguments than allocated registers.
+
+## Cross-platform machine code and declarative UI checkpoint
+
+Authored direct Windows x86-64 PE32+ and Apple Silicon AArch64 Mach-O object emitters; macOS executable linking uses platform SDK/linker, never rustc. Linux ELF retained. Added target selection, portable machine-image checks and host-execution conformance/error tests. Expanded transactional UI with bounded component tree, responsive browser widgets and explicit trusted HTML/CSS/SCSS/JS; optional tkinter/ttk and pywebview adapters use loopback only. See [Direct native and UI reference](docs/lang/DIRECT_UI.md). This checkpoint is experimental: strict CI and actual desktop interaction still need verification. Advanced allocation, wider typed machine-code IR, additional architectures, full native widget/accessibility implementation and production isolation are not represented as complete. Keep release gates unchanged.

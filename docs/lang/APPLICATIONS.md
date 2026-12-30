@@ -78,3 +78,5 @@ Use [INFINITE build](BUILD.md) to package a checked program or locked source pro
 ## Live typed reactive UI (experimental)
 
 `inf ui-serve` hosts explicit typed state transitions and fixed responsive browser controls using an authenticated loopback bridge. See [DIRECT_UI](DIRECT_UI.md) for usage and restrictions. It does not expose arbitrary untrusted source or native widgets.
+
+See [direct native targets and declarative UI](DIRECT_UI.md) for the experimental machine-code, component, asset, and desktop adapter commands.

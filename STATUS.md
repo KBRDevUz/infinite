@@ -158,3 +158,7 @@ Author direct verified scalar IR to Linux x86-64 ELF emitter, fixed internal cal
 Add deterministic whole-function hot-local allocation to three private callee-saved registers with compact spills, preserving caller state across recursion/calls; extend native fixture with five-argument nested call. Advanced liveness-based allocator remains future work.
 
 Initial Linux strict run 52771019061 at 7877004: format/Clippy and four direct compiler tests (including real ELF execution), typed rollback and validation passed; real TCP UI test exposed connection reset on early rejection. Correct bounded graceful connection close/drain and re-test, do not count the whole run as passing.
+
+## Cross-platform machine code and declarative UI checkpoint
+
+Authored direct Windows x86-64 PE32+ and Apple Silicon AArch64 Mach-O object emitters; macOS executable linking uses platform SDK/linker, never rustc. Linux ELF retained. Added target selection, portable machine-image checks and host-execution conformance/error tests. Expanded transactional UI with bounded component tree, responsive browser widgets and explicit trusted HTML/CSS/SCSS/JS; optional tkinter/ttk and pywebview adapters use loopback only. See [Direct native and UI reference](docs/lang/DIRECT_UI.md). This checkpoint is experimental: strict CI and actual desktop interaction still need verification. Advanced allocation, wider typed machine-code IR, additional architectures, full native widget/accessibility implementation and production isolation are not represented as complete. Keep release gates unchanged.

@@ -62,3 +62,5 @@ network service is started. Do not open bundles from untrusted parties.
 ## Direct native experimental subset
 
 Separate `inf build-direct INPUT -o OUTPUT` emits Linux x86-64 ELF without rustc. See [DIRECT_UI](DIRECT_UI.md). Legacy Rust AOT and VM bundle modes are unchanged.
+
+See [direct native targets and declarative UI](DIRECT_UI.md) for the experimental machine-code, component, asset, and desktop adapter commands.
