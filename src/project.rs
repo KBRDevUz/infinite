@@ -99,6 +99,7 @@ fn reserved_alias(s: &str) -> bool {
             | "true"
             | "false"
             | "main"
+            | "array"
     ) || stdlib::BUILTINS
         .iter()
         .any(|b| b.name.split('.').next() == Some(s))
@@ -242,12 +243,12 @@ fn shift_expr(
 ) -> PResult<()> {
     expr.span.line += offset;
     match &mut expr.kind {
-        ExprKind::Call(name, args) => {
+        ExprKind::Call(name, args) | ExprKind::GenericCall(name, _, args) => {
             for arg in args {
                 shift_expr(arg, offset, prefix, aliases)?;
             }
             if let Some((alias, fun)) = name.split_once('.') {
-                if stdlib::lookup(name).is_none() {
+                if stdlib::lookup(name).is_none() && crate::ast::ArrayOp::lookup(name).is_none() {
                     if !aliases.contains_key(alias) || !ident(fun) {
                         return Err(format!("unresolved dependency call '{name}'"));
                     }
@@ -416,13 +417,14 @@ impl Project {
             seen: HashSet::new(),
         };
         let manifest = graph.visit(&root, "", 0)?;
-        let project = Self {
+        let mut project = Self {
             manifest,
             root,
             program: graph.program,
             maps: graph.maps,
             lock: graph.lock,
         };
+        project.program = crate::monomorphize::expand(&project.program).map_err(|e|project.diagnostic(e))?;
         project.check()?;
         Ok(project)
     }

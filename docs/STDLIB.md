@@ -511,3 +511,7 @@ Rational values are canonical exact fractions bounded by bigint limits. Complex 
 | `ode.euler_poly(floats, float, float, int) -> floats` | Euler trajectory for y prime = polynomial(y), including initial value. | `ode.euler_poly([0.0,1.0],1.0,0.25,4)` |
 | `ode.rk4_poly(floats, float, float, int) -> floats` | Fixed-step RK4 trajectory for autonomous polynomial ODE. | `ode.rk4_poly([0.0,1.0],1.0,0.25,4)` |
 | `ode.rk4_harmonic(float, float, float, float, int) -> floats` | RK4 harmonic oscillator y double-prime=-omega squared*y; interleaved y,v. | `ode.rk4_harmonic(1.0,0.0,2.0,0.1,2)` |
+
+### Generic collection operations
+
+The 21 `array.*::<T>(...)` intrinsics operate on homogeneous `array<T>` types; see [GENERICS](GENERICS.md) for every signature, limits and examples. The fixed registry remains 390 functions; generic collection signatures are listed separately by `inf builtins`.

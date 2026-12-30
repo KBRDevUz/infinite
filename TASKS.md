@@ -18,3 +18,5 @@
 - [ ] Restricted PHP/Python runtime conformance, target SDKs, developer tools and release engineering.
 
 - [x] 87 scientific functions (390 total), 101 additional tests (501 passed per OS), cross-engine native fixture and scientific documentation; push CI 52713228323 at bdc38de passed Linux, Windows and macOS.
+
+- [~] Explicit generic monomorphization, 21 array intrinsics, bounded output and linked generic libraries; 525 tests authored, CI pending. Nested arrays, map/record and borrowing remain.

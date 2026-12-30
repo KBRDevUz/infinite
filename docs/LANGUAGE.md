@@ -25,7 +25,7 @@ No implicit int/float conversions. Equality accepts same non-unit type; ordering
 
 `inf check` performs static checking only: even `1/0` type-checks, but running it fails. Error messages include source line/column. Runtime is bounded by source/token/nesting limits, 200,000 expression/statement/call steps, call depth 64, vector length 4096 and string/output size limits. These are reliability guards, not a security sandbox or complete resource accounting. Built-ins have their own domain and size limits.
 
-Direct LLVM/Cranelift backend, generic arrays, general imports, full ownership, references, async, and PHP/Python parity remain unsupported.
+Direct LLVM/Cranelift backend, nested generic arrays, general imports, full ownership, references, async, and PHP/Python parity remain unsupported.
 
 
 `inf ir file.inf` parses/checks and lowers the program into verified typed stack instructions including source positions. `inf run-ir file.inf` executes verified IR using explicit call frames and operand stacks. `inf run file.inf` remains the reference AST interpreter. Both engines have bounded call depth 64 and 200,000 execution steps (steps are counted differently, so limits may be reached at different points). They share primitive arithmetic and standard-library semantics. These interpreter modes are not native code or a security sandbox.
@@ -57,3 +57,7 @@ See [PROJECTS](PROJECTS.md) for local package manifests and lockfile behavior.
 ## Scientific computing extensions
 
 Special functions, probability distributions, radix-2 FFT, bounded signal processing, robust statistics and fixed-step differential equation solvers are available on existing finite float/vector types. See [SCIENCE](SCIENCE.md) for parameters, work bounds, error behavior and accuracy limitations. No new type or syntax; these are approximate binary64 algorithms, not general callbacks, adaptive integration, exact special functions or tensor types.
+
+## Generic functions and arrays
+
+Explicit generic functions and flat homogeneous `array<T>` values are supported with concrete specialization and 21 typed collection operations. See [GENERICS](GENERICS.md) for syntax, limits, mutation semantics and current restrictions. No automatic type inference, traits, nested arrays or full borrowing/lifetimes yet.

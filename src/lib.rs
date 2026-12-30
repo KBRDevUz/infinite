@@ -4,6 +4,8 @@ mod digest;
 pub mod ir;
 pub mod lexer;
 pub mod native;
+mod monomorphize;
+mod collections;
 pub mod numeric;
 pub mod optimizer;
 pub mod parser;
@@ -15,11 +17,11 @@ pub mod value;
 pub mod vm;
 
 pub fn check(source: &str) -> ast::Result<()> {
-    checker::check(&parser::parse(source)?)
+    checker::check(&monomorphize::expand(&parser::parse(source)?)?)
 }
 
 pub fn run(source: &str) -> ast::Result<String> {
-    let program = parser::parse(source)?;
+    let program = monomorphize::expand(&parser::parse(source)?)?;
     checker::check(&program)?;
     runtime::execute(&program)
 }

@@ -6,6 +6,7 @@ pub fn parse(source: &str) -> Result<Program> {
         tokens: lex(source)?,
         index: 0,
         depth: 0,
+        type_params: Vec::new(),
     }
     .program()
 }
@@ -14,6 +15,7 @@ struct Parser {
     tokens: Vec<Located>,
     index: usize,
     depth: usize,
+    type_params: Vec<String>,
 }
 
 impl Parser {
@@ -58,22 +60,72 @@ impl Parser {
         }
     }
 
+    // A closing generic bracket immediately before assignment may be lexed
+    // as >=. Split it here, without changing comparison lexing.
+    fn close_angle(&mut self) -> Result<()> {
+        if self.eat(Token::Gt) {
+            Ok(())
+        } else if self.here().token == Token::Ge {
+            self.tokens[self.index].token = Token::Eq;
+            self.tokens[self.index].span.column += 1;
+            Ok(())
+        } else {
+            Err(self.fail("expected '>'"))
+        }
+    }
+
+    fn named_type(&self, name: &str) -> Option<Type> {
+        concrete_type(name).or_else(|| self.type_params.iter().position(|p| p == name).map(|i|Type::Parameter(i as u8)))
+    }
+
     fn ty(&mut self) -> Result<Type> {
         let span = self.here().span;
-        match self.name()?.as_str() {
-            "int" => Ok(Type::Int),
-            "float" => Ok(Type::Float),
-            "bool" => Ok(Type::Bool),
-            "string" => Ok(Type::String),
-            "floats" => Ok(Type::Floats),
-            "bigint" => Ok(Type::BigInt),
-            "decimal" => Ok(Type::Decimal),
-            "matrix" => Ok(Type::Matrix),
-            "rational" => Ok(Type::Rational),
-            "complex" => Ok(Type::Complex),
-            "unit" => Ok(Type::Unit),
-            _ => Err(Diagnostic::new(span, "unknown type")),
+        let name = self.name()?;
+        if name == "array" {
+            self.expect(Token::Lt, "expected '<' after array")?;
+            let element = self.name()?;
+            let ty = self.named_type(&element).ok_or_else(||Diagnostic::new(span,"array element must be a non-array type or type parameter"))?;
+            let result = match ty {
+                Type::Parameter(i) => Type::ArrayParameter(i),
+                _ => Type::Array(ty.scalar().ok_or_else(||Diagnostic::new(span,"array element must be a non-unit scalar type"))?),
+            };
+            self.close_angle()?;
+            Ok(result)
+        } else {
+            self.named_type(&name).ok_or_else(|| Diagnostic::new(span, "unknown type"))
         }
+    }
+
+    fn generic_params(&mut self) -> Result<Vec<String>> {
+        let mut params = Vec::new();
+        if self.eat(Token::Lt) {
+            loop {
+                let span=self.here().span;
+                let name=self.name()?;
+                if concrete_type(&name).is_some()||name=="array" {
+                    return Err(Diagnostic::new(span,"type parameter cannot shadow a built-in type"));
+                }
+                if params.contains(&name) {
+                    return Err(Diagnostic::new(span,"duplicate type parameter"));
+                }
+                params.push(name);
+                if params.len()>4 {
+                    return Err(Diagnostic::new(span,"at most four type parameters"));
+                }
+                if !self.eat(Token::Comma) {self.close_angle()?;break;}
+            }
+        }
+        Ok(params)
+    }
+    fn type_args(&mut self) -> Result<Vec<Type>> {
+        self.expect(Token::Lt,"expected '<' after '::'")?;
+        let mut args=Vec::new();
+        loop {
+            args.push(self.ty()?);
+            if args.len()>4 {return Err(self.fail("at most four type arguments"));}
+            if !self.eat(Token::Comma){self.close_angle()?;break;}
+        }
+        Ok(args)
     }
 
     fn program(&mut self) -> Result<Program> {
@@ -82,6 +134,7 @@ impl Parser {
             let span = self.here().span;
             self.expect(Token::Fn, "expected fn")?;
             let name = self.name()?;
+            self.type_params = self.generic_params()?;
             self.expect(Token::LParen, "expected '('")?;
             let mut params = Vec::new();
             if !self.eat(Token::RParen) {
@@ -104,6 +157,7 @@ impl Parser {
             functions.push(Function {
                 span,
                 name,
+                type_params: std::mem::take(&mut self.type_params),
                 params,
                 result,
                 body,
@@ -223,7 +277,11 @@ impl Parser {
                     name.push('.');
                     name.push_str(&self.name()?);
                 }
-                if self.eat(Token::LParen) {
+                if self.eat(Token::DoubleColon) {
+                    let types=self.type_args()?;
+                    self.expect(Token::LParen,"expected '(' after type arguments")?;
+                    ExprKind::GenericCall(name,types,self.args(Token::RParen)?)
+                } else if self.eat(Token::LParen) {
                     ExprKind::Call(name, self.args(Token::RParen)?)
                 } else {
                     ExprKind::Name(name)
@@ -277,4 +335,12 @@ fn binding(token: &Token) -> Option<(Op, u8, u8)> {
         _ => return None,
     };
     Some((op, priority, priority + 1))
+}
+
+fn concrete_type(name:&str)->Option<Type>{
+    Some(match name {
+        "int"=>Type::Int,"float"=>Type::Float,"bool"=>Type::Bool,"string"=>Type::String,
+        "floats"=>Type::Floats,"bigint"=>Type::BigInt,"decimal"=>Type::Decimal,"matrix"=>Type::Matrix,
+        "rational"=>Type::Rational,"complex"=>Type::Complex,"unit"=>Type::Unit,_=>return None,
+    })
 }

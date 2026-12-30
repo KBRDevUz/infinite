@@ -1,6 +1,6 @@
 // Shared native program glue. Generated functions are native Rust functions;
 // a block selector implements irreducible control flow without interpreting opcodes.
-use ast::{Diagnostic, Op, Result, Span, Type};
+use ast::{ArrayOp, Diagnostic, Op, Result, Scalar, Span, Type};
 use value::Value;
 
 struct Context {
@@ -21,10 +21,8 @@ impl Context {
         Ok(())
     }
     fn print(&mut self, value: Value, span: Span) -> Result<()> {
-        let text = value.to_string();
-        if self.output.len().saturating_add(text.len()).saturating_add(1) > 1_048_576 {
-            return Err(Diagnostic::new(span, "output limit exceeded"));
-        }
+        let limit=1_048_576usize.checked_sub(self.output.len()+1).ok_or_else(||Diagnostic::new(span,"output limit exceeded"))?;
+        let text=value.render(limit).map_err(|e|Diagnostic::new(span,e))?;
         self.output.push_str(&text);
         self.output.push('\n');
         Ok(())

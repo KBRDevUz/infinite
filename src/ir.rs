@@ -33,6 +33,7 @@ pub enum Kind {
     Not,
     Binary(Op, Type, Type),
     Vector(usize),
+    Array(ArrayOp, Scalar, usize),
     Call(String, Vec<Type>, Type),
     Jump(usize),
     BranchFalse(usize),
@@ -48,7 +49,8 @@ pub fn compile(source: &str) -> Result<Module> {
 }
 
 pub fn compile_program(program: &Program) -> Result<Module> {
-    crate::checker::check(program)?;
+    let program=crate::monomorphize::expand(program)?;
+    crate::checker::check(&program)?;
     let signatures: HashMap<_, _> = program
         .iter()
         .map(|f| {
@@ -62,7 +64,7 @@ pub fn compile_program(program: &Program) -> Result<Module> {
         })
         .collect();
     let mut functions = Vec::new();
-    for function in program {
+    for function in &program {
         let mut lower = Lower {
             signatures: &signatures,
             scopes: vec![HashMap::new()],
@@ -247,6 +249,12 @@ impl Lower<'_> {
                 };
                 (Kind::Binary(*op, input, result), result)
             }
+            ExprKind::GenericCall(..)=>unreachable!("generic call must be expanded"),
+            ExprKind::Array(op,element,args)=>{
+                for arg in args {self.expr(arg);}
+                let (_,result)=op.signature(*element,args.len()).expect("checked array signature");
+                (Kind::Array(*op,*element,args.len()),result)
+            }
             ExprKind::Call(name, args) => {
                 for arg in args {
                     self.expr(arg);
@@ -340,6 +348,8 @@ impl FunctionIr {
         if self.code.is_empty()
             || self.locals.get(..self.params.len()) != Some(self.params.as_slice())
             || self.locals.contains(&Type::Unit)
+            || self.locals.iter().any(|ty|!ty.is_concrete())
+            || !self.result.is_concrete()
         {
             return Err(Diagnostic::new(span, "invalid IR local layout"));
         }
@@ -363,6 +373,7 @@ impl FunctionIr {
                         Value::Float(v) => v.is_finite(),
                         Value::Floats(v) => v.len() <= 4096 && v.iter().all(|x| x.is_finite()),
                         Value::String(v) => v.len() <= 1_048_576,
+                        Value::Array(_) => false, // arrays are constructed by checked instructions
                         _ => true,
                     };
                     if !valid {
@@ -418,6 +429,11 @@ impl FunctionIr {
                         pop(&mut state.stack, Type::Float, span)?;
                     }
                     state.stack.push(Type::Floats);
+                }
+                Kind::Array(op,element,count)=>{
+                    let (params,result)=op.signature(*element,*count).ok_or_else(||fail("invalid IR array operation"))?;
+                    for ty in params.iter().rev(){pop(&mut state.stack,*ty,span)?;}
+                    state.stack.push(result);
                 }
                 Kind::Call(name, params, result) => {
                     let signature = if let Some(b) = stdlib::lookup(name) {

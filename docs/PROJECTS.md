@@ -26,3 +26,5 @@ Run `inf lock [project]` to type-check the graph and create/refresh inf.lock. Ro
 Limits: 64 KiB per manifest, 1 MiB per entry, 4 MiB aggregate source/manifest bytes, 64 packages, depth at most 8, 512 functions. Symlink resolution cannot escape its declaring package; repeated canonical package roots are rejected. The project loader reads only declared entry and manifest files (and lockfile), but it is not a sandbox.
 
 Project source positions are linked disjointly; interpreter diagnostics map back to original paths/lines. `inf source-map [project]` lists linked line ranges for IR/native diagnostics. The emitted executable reports linked positions, not embedded absolute file paths.
+
+Explicit generic calls can cross direct dependency aliases, e.g. `calc.first::<int>(xs)`. The linker resolves package names before concrete specialization; `array` is reserved as a dependency alias. Expanded diagnostics retain linked source positions.

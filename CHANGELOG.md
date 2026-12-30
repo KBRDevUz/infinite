@@ -48,3 +48,8 @@
 
 - Add 87 typed scientific functions in 5 namespaces: special functions, distributions and quantiles, radix-2 FFT/signal transforms, robust descriptive statistics/regression, and fixed-step Euler/RK4 ODE families (390 total).
 - 101 additional tests (501 total authored), independent numerical oracle values and all-builtin native fixture. Explicit shape, size and convergence caps. Strict CI at bdc38de (push 52713228323) passed all three OS with 501 tests per OS, all 390 functions in native execution, examples and optimized builds. Fixed degenerate binomial/Poisson masses and exact gamma boundary identities after regression feedback.
+
+## Unreleased — explicit generics and homogeneous collections
+
+- Add explicit generic function declarations and calls, deterministic bounded monomorphization, flat typed arrays and 21 generic collection operations. Preserve existing float-vector syntax and static 390-function registry.
+- Dedicated checked IR array operation, shared execution across three interpreter modes/native, linked library specialization, and bounded output formatter. Add 24 integration tests (525 total authored), extend native fixture, documentation and CI smoke example. CI pending.

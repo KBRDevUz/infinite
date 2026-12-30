@@ -47,3 +47,9 @@ Next: verify all three OS, then continue on borrowing/lifetimes and generic coll
 87 new built-ins across special (14), dist (41), signal (14), robust (15), ode (3): 390 total in 22 namespaces. 101 extra tests (501 total authored), with independent SciPy/NumPy reference values, tail, domain, convergence, transform and statistical invariants. Native fixture extends to all 390 functions. New scientific example and detailed parameter/accuracy documentation. Final formatted code commit bdc38de1918beef5f8e66cae2accb43dffbf308d: push CI 52713228323 passed Linux (163140353971), Windows (163140353967) and macOS (163140353673), strict rustfmt, Clippy with warnings denied, 501 tests per OS (zero failures, including 101 new science tests and native executable exercising all 390 built-ins), smoke examples and release-mode builds. PR run 52713235689 also passed Linux and Windows; its macOS job was queued when recorded. The initial CI round caught a degenerate binomial probability slightly above one; exact boundary cases and bounded mass outputs were fixed without weakening the test.
 
 Next: implement generic collections and restricted borrowing/lifetimes with separate acceptance tests; evaluate direct native lowering and additional numerical solver families.
+
+## Current iteration — explicit generics and arrays
+
+Explicit generic function specialization (up to four type arguments), bounded flat homogeneous arrays of ten existing non-unit types, 21 generic collection intrinsics, bounded output formatter, direct dependency generic calls and shared AST/IR/native semantics. 24 additional tests (525 total authored), including real native library specialization and malformed IR. Existing 390 fixed built-ins and numeric types preserved. CI pending.
+
+Next: verify three-platform CI; implement restricted borrowing and lifetime checking, map/record/nested collection design.

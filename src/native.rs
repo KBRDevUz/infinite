@@ -23,7 +23,10 @@ fn span(s: Span) -> String {
     format!("Span{{line:{},column:{}}}", s.line, s.column)
 }
 fn ty(t: Type) -> String {
-    format!("Type::{t:?}")
+    match t {
+        Type::Array(element)=>format!("Type::Array(Scalar::{element:?})"),
+        _=>format!("Type::{t:?}"),
+    }
 }
 fn types(ts: &[Type]) -> String {
     format!(
@@ -56,6 +59,7 @@ fn literal(value: &Value) -> String {
         Value::Rational(x)=>format!("Value::Rational(numeric::rational::Rational::parse({:?}).expect(\"verified literal\").into())",x.to_string()),
         Value::Complex(x)=>format!("Value::Complex(numeric::complex::Complex::new({},{}).expect(\"verified literal\"))",rust_float(x.real()),rust_float(x.imag())),
         Value::Matrix(x)=>format!("Value::Matrix(numeric::matrix::Matrix::new({},{},{}).expect(\"verified literal\").into())",x.rows(),x.cols(),floats(x.data())),
+        Value::Array(_)=>unreachable!("IR array constants are rejected"),
         Value::Unit=>"Value::Unit".into(),
     }
 }
@@ -88,6 +92,7 @@ fn prelude(out: &mut String) {
     out.push_str("}\n");
     module(out, "value", include_str!("value.rs"));
     module(out, "stdlib", include_str!("stdlib.rs"));
+    module(out, "collections", include_str!("collections.rs"));
     module(out, "primitives", include_str!("primitives.rs"));
     out.push_str(include_str!("native_support.rs.txt"));
 }
@@ -186,6 +191,11 @@ pub fn emit(module_ir: &Module) -> Result<String> {
                 }
                 Kind::Vector(count) => {
                     writeln!(out, "let v=vector(&mut stack,{count},s)?;stack.push(v);").unwrap();
+                    false
+                }
+                Kind::Array(op,element,count)=>{
+                    let (params,result)=op.signature(*element,*count).expect("verified array instruction");
+                    writeln!(out,"let a=args(&mut stack,{},s)?;let v=collections::call(ArrayOp::{op:?},Scalar::{element:?},a,s)?;if v.ty()!={}{{return Err(Diagnostic::new(s,\"IR array result mismatch\"));}}stack.push(v);",types(&params),ty(result)).unwrap();
                     false
                 }
                 Kind::Call(name, params, result) => {
