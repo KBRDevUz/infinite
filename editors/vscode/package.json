@@ -6,6 +6,7 @@
   "engines": { "vscode": "^1.85.0" },
   "categories": ["Programming Languages", "Debuggers"],
   "main": "./extension.js",
+  "capabilities": {"untrustedWorkspaces": {"supported": false}},
   "activationEvents": ["onLanguage:infinite", "onDebug:infinite"],
   "contributes": {
     "languages": [{"id":"infinite","aliases":["INFINITE"],"extensions":[".inf"],"configuration":"./language-configuration.json"}],

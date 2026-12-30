@@ -100,11 +100,13 @@ pub(crate) fn invoke(module: &Module, entry: &str, args: Vec<Value>) -> Result<(
     invoke_observed(module, entry, args, None)
 }
 
+type DebugObserver<'a> = &'a mut dyn for<'view> FnMut(DebugView<'view>) -> Result<()>;
+
 fn invoke_observed(
     module: &Module,
     entry: &str,
     args: Vec<Value>,
-    mut observer: Option<&mut dyn FnMut(DebugView<'_>) -> Result<()>>,
+    mut observer: Option<DebugObserver<'_>>,
 ) -> Result<(Value, String)> {
     module.verify()?;
     let source = Span { line: 1, column: 1 };
