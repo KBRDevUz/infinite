@@ -6,12 +6,12 @@ const MAX_NODES: usize = 128;
 const MAX_DEPTH: usize = 8;
 const MAX_FIELD: usize = 2048;
 
-#[derive(Debug)]
-struct Node {
-    kind: &'static str,
-    text: String,
-    input: String,
-    children: Vec<Node>,
+#[derive(Clone, Debug)]
+pub struct Node {
+    pub kind: &'static str,
+    pub text: String,
+    pub input: String,
+    pub children: Vec<Node>,
 }
 
 fn string(out: &mut String, value: &str) {
@@ -58,7 +58,7 @@ fn layout(kind: &'static str) -> Node {
 
 /// Grammar: INFINITE-UI 1, tab-separated leaf data, row/column/grid/card/end.
 /// Only configured event identifiers can become interactive actions.
-pub fn render(source: &str, events: &[Event]) -> Result<String, String> {
+pub fn parse(source: &str, events: &[Event]) -> Result<Node, String> {
     if source.len() > 65_536 {
         return Err("UI tree input limit exceeded".into());
     }
@@ -127,10 +127,18 @@ pub fn render(source: &str, events: &[Event]) -> Result<String, String> {
     if stack.len() != 1 || count == 0 {
         return Err("unclosed or empty UI tree".into());
     }
+    Ok(stack.pop().expect("root"))
+}
+
+pub fn serialize(node: &Node) -> Result<String, String> {
     let mut output = String::new();
-    json(&stack[0], &mut output);
+    json(node, &mut output);
     if output.len() > 262_144 {
         return Err("UI tree serialization limit exceeded".into());
     }
     Ok(output)
+}
+
+pub fn render(source: &str, events: &[Event]) -> Result<String, String> {
+    serialize(&parse(source, events)?)
 }

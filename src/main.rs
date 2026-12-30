@@ -216,6 +216,40 @@ fn ui_serve_cli(args: &[String]) -> Result<String, String> {
     Ok("UI connection limit reached\n".into())
 }
 
+
+fn ui_native_cli(args: &[String]) -> Result<String, String> {
+    use infinite::ui_session::{parse_type, parse_value, Event, Session};
+    let usage = "usage: inf ui-native <source.inf> <state-type> <initial> <view> --event ID HANDLER TYPE LABEL [--event ...] [--width N] [--describe|--smoke]";
+    if args.len() < 9 { return Err(usage.into()); }
+    let source = read_source(Path::new(&args[0]))?;
+    let state = parse_value(parse_type(&args[1])?, &args[2])?;
+    let mut events = Vec::new();
+    let mut width = None;
+    let mut describe = false;
+    let mut smoke = false;
+    let mut i = 4;
+    while i < args.len() {
+        match args[i].as_str() {
+            "--event" if i+4<args.len() && events.len()<32 => {
+                events.push(Event { id: args[i+1].clone(), handler: args[i+2].clone(), input: parse_type(&args[i+3])?, label: args[i+4].clone() });
+                i+=5;
+            }
+            "--width" if i+1<args.len() && width.is_none() => {
+                width=Some(args[i+1].parse::<i32>().map_err(|_| "invalid native width")?);
+                i+=2;
+            }
+            "--describe" if !describe && !smoke => { describe=true; i+=1; }
+            "--smoke" if !describe && !smoke => { smoke=true; i+=1; }
+            _=>return Err(usage.into()),
+        }
+    }
+    let width=width.unwrap_or(640);
+    let mut session=Session::with_layout(&source,state,&args[3],events,true)?;
+    if describe { return Ok(infinite::native_ui::Form::from_session(&session,width,"")?.describe()); }
+    infinite::native_ui::run(&mut session,width,smoke)?;
+    Ok(if smoke { "Native widget smoke passed\n".into() } else { "Native window closed\n".into() })
+}
+
 fn ui_window_cli(args: &[String]) -> Result<String, String> {
     let usage = "usage: inf ui-window <port> --mode tk|webview --python PATH --token-env NAME";
     if args.len() != 7 || args[1] != "--mode" || args[3] != "--python" || args[5] != "--token-env" {
@@ -308,7 +342,7 @@ fn bridge(source: &str, name: &str, value: infinite::value::Value) -> Result<Str
 
 fn cli(args: &[String]) -> Result<String, String> {
     match args.get(1).map(String::as_str){
-        None|Some("help"|"--help")=>Ok("INFINITE experimental toolchain\nUsage:\n  inf <run|run-ir|run-opt|check|ir|ir-opt|emit-rust> [file.inf|project]\n  inf build [file.inf|project] -o <output.infapp> [--engine auto|infinite|rust] [--ui auto|monochrome|none] [--kind app|game|large]\n  inf build [file.inf|project] -o <native-executable> (legacy Rust AOT)\n  inf app-run <app-directory> [--no-open]\n  inf build-native <file.inf|project> -o <host-executable> (all concrete types; no rustc)\n  inf build-direct <file.inf|project> -o <executable> [--target linux-x86_64|windows-x86_64|macos-aarch64]\n  inf emit-direct-object <file.inf|project> -o <file.o> [--target macos-aarch64]\n  inf ui-serve <source.inf> <port> <state-type> <initial> <view> --token-env NAME --event ID HANDLER TYPE LABEL [--max-requests N] [--layout tree] [--html FILE] [--style CSS|SCSS] [--sass EXE] [--script JS]\n  inf web-build <entry.inf|entry.html> <style.css|style.scss> -o <directory> [--script app.js] [--sass executable]\n  inf serve <source.inf> <port> --route GET /path handler text [--route ...] [--token-env NAME] [--max-requests N]\n  inf ui-window <port> --mode tk|webview --python PATH --token-env NAME\n  inf new <directory>\n  inf lock [project]\n  inf source-map [project]\n  inf check-native [file.inf|project]\n  inf sandbox <file.inf> (Linux)\n  inf pkg list | installed <project> | builtin <project> <name> | add <project> <alias> <library-dir> | update-local <project> <alias> <library-dir> | remove <project> <alias> | install|update <project> <alias> <https-base-url> <manifest-sha256> <source-sha256> | registry <index> <index-sha256> | fetch|fetch-update <project> <alias> <index> <index-sha256> <name> <version>\n  inf debug <file.inf> [--machine]\n  inf check-stdin\n  inf parallel <file.inf> <export> <workers> <int>...\n  inf fs <root> <list|text|hex|stat|mkdir> <relative>\n  inf file-write <file.inf> <export> <root> <new-relative>\n  inf file-run <file.inf> <export> <root> <list|text|hex> <relative>\n  inf ffi-run <file.inf> <export> --trust-native <absolute-library> <symbol> <i64|f64> <value>\n  inf doctor | inf builtins | inf version\n".into()),
+        None|Some("help"|"--help")=>Ok("INFINITE experimental toolchain\nUsage:\n  inf <run|run-ir|run-opt|check|ir|ir-opt|emit-rust> [file.inf|project]\n  inf build [file.inf|project] -o <output.infapp> [--engine auto|infinite|rust] [--ui auto|monochrome|none] [--kind app|game|large]\n  inf build [file.inf|project] -o <native-executable> (legacy Rust AOT)\n  inf app-run <app-directory> [--no-open]\n  inf build-native <file.inf|project> -o <host-executable> (all concrete types; no rustc)\n  inf build-direct <file.inf|project> -o <executable> [--target linux-x86_64|windows-x86_64|macos-aarch64]\n  inf emit-direct-object <file.inf|project> -o <file.o> [--target macos-aarch64]\n  inf ui-serve <source.inf> <port> <state-type> <initial> <view> --token-env NAME --event ID HANDLER TYPE LABEL [--max-requests N] [--layout tree] [--html FILE] [--style CSS|SCSS] [--sass EXE] [--script JS]\n  inf web-build <entry.inf|entry.html> <style.css|style.scss> -o <directory> [--script app.js] [--sass executable]\n  inf serve <source.inf> <port> --route GET /path handler text [--route ...] [--token-env NAME] [--max-requests N]\n  inf ui-native <source.inf> <state-type> <initial> <view> --event ID HANDLER TYPE LABEL [--width N] [--describe|--smoke]\n  inf ui-window <port> --mode tk|webview --python PATH --token-env NAME\n  inf new <directory>\n  inf lock [project]\n  inf source-map [project]\n  inf check-native [file.inf|project]\n  inf sandbox <file.inf> (Linux)\n  inf pkg list | installed <project> | builtin <project> <name> | add <project> <alias> <library-dir> | update-local <project> <alias> <library-dir> | remove <project> <alias> | install|update <project> <alias> <https-base-url> <manifest-sha256> <source-sha256> | registry <index> <index-sha256> | fetch|fetch-update <project> <alias> <index> <index-sha256> <name> <version>\n  inf debug <file.inf> [--machine]\n  inf check-stdin\n  inf parallel <file.inf> <export> <workers> <int>...\n  inf fs <root> <list|text|hex|stat|mkdir> <relative>\n  inf file-write <file.inf> <export> <root> <new-relative>\n  inf file-run <file.inf> <export> <root> <list|text|hex> <relative>\n  inf ffi-run <file.inf> <export> --trust-native <absolute-library> <symbol> <i64|f64> <value>\n  inf doctor | inf builtins | inf version\n".into()),
         Some("build-native") if args.len() == 5 && args[3] == "-o" => {
             let path = Path::new(&args[2]);
             let module = if project_target(path) { Project::load(path)?.ir()? } else { infinite::ir::compile(&read_source(path)?).map_err(|e| e.to_string())? };
@@ -348,6 +382,7 @@ fn cli(args: &[String]) -> Result<String, String> {
         }
         Some("ui-serve") => ui_serve_cli(&args[2..]),
         Some("ui-window") => ui_window_cli(&args[2..]),
+        Some("ui-native") => ui_native_cli(&args[2..]),
         Some("version"|"--version")=>Ok(format!("inf {}\n",env!("CARGO_PKG_VERSION"))),
         Some("builtins")=>Ok(infinite::stdlib::catalog()),
         Some("doctor") if args.len()==2=>Ok(doctor()),

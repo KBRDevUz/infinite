@@ -15,6 +15,7 @@ pub mod lexer;
 mod monomorphize;
 pub mod native;
 pub mod native_image;
+pub mod native_ui;
 pub mod numeric;
 pub mod optimizer;
 pub mod packages;

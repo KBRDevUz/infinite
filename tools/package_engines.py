@@ -90,6 +90,22 @@ def main():
                 {"fixture": fixture, "passed": list(outputs), "stdout_sha256": hashlib.sha256(outputs["run"]).hexdigest()}
             )
             print(f"{fixture}: AST, IR, optimized IR and standalone native outputs match")
+        full = stage / "examples" / "native_full.inf"
+        standalone = native / ("full-runtime-assisted" + SUFFIX)
+        expected = run(stage, cli, "run-opt", full)
+        run(stage, cli, "build-native", full, "-o", standalone)
+        if run(stage, standalone) != expected:
+            raise RuntimeError("Runtime-assisted native image output mismatch")
+        report["native_runtime_image_smoke_test"] = "passed"
+        ui_args = ["ui-native", stage / "examples" / "ui_tree.inf", "int", "0", "view",
+                   "--event", "increment", "add", "int", "Change counter"]
+        if b"Button(0)" not in run(stage, cli, *ui_args, "--describe"):
+            raise RuntimeError("Native UI tree layout missing action")
+        report["native_ui_layout_smoke_test"] = "passed"
+        prefix = ["xvfb-run", "-a"] if platform.system() == "Linux" else []
+        if b"Native widget smoke passed" not in run(stage, *prefix, cli, *ui_args, "--smoke"):
+            raise RuntimeError("Native UI widget smoke failed")
+        report["native_ui_widget_smoke_test"] = "passed"
         run(stage, cli, "check", stage / "examples" / "backend" / "main.inf")
         web = Path(temp) / "web-smoke"
         run(stage, cli, "web-build", stage / "examples" / "web" / "main.inf",

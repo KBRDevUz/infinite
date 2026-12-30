@@ -21,6 +21,7 @@ pub struct Session {
     view: String,
     text: String,
     tree: bool,
+    model: Option<crate::ui_layout::Node>,
 }
 
 fn valid_id(id: &str) -> bool {
@@ -130,11 +131,8 @@ impl Session {
             }
         }
         let text = render(&backend, view, &state)?;
-        let text = if tree {
-            crate::ui_layout::render(&text, &events)?
-        } else {
-            text
-        };
+        let model = if tree { Some(crate::ui_layout::parse(&text, &events)?) } else { None };
+        let text = match &model { Some(node) => crate::ui_layout::serialize(node)?, None => text };
         Ok(Self {
             backend,
             state,
@@ -142,7 +140,12 @@ impl Session {
             view: view.into(),
             text,
             tree,
+            model,
         })
+    }
+
+    pub fn model(&self) -> Option<&crate::ui_layout::Node> {
+        self.model.as_ref()
     }
 
     pub fn text(&self) -> &str {
@@ -183,13 +186,11 @@ impl Session {
             return Err("UI handler returned invalid state".into());
         }
         let text = render(&self.backend, &self.view, &next)?;
-        let text = if self.tree {
-            crate::ui_layout::render(&text, &self.events)?
-        } else {
-            text
-        };
+        let model = if self.tree { Some(crate::ui_layout::parse(&text, &self.events)?) } else { None };
+        let text = match &model { Some(node) => crate::ui_layout::serialize(node)?, None => text };
         self.state = next;
         self.text = text;
+        self.model = model;
         Ok(&self.text)
     }
 

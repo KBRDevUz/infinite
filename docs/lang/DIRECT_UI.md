@@ -75,3 +75,41 @@ no credentials in URLs/storage, fixed routes and no arbitrary remote handler
 selection. Desktop proxy/redirects are disabled for authenticated requests.
 Rich native widgets, layout accessibility audits, animation timelines and
 production sandbox isolation remain beyond this experimental checkpoint.
+
+## Runtime-assisted native executable: all concrete language types
+
+```sh
+inf build-native examples/native_full.inf -o app.exe
+```
+
+Use the appropriate file name for the host (Windows .exe, Linux/macOS without
+an extension). The installed INFINITE runtime supplies precompiled checked
+value operations. Unlike scalar `build-direct`, this host-only AOT mode
+supports concrete language types through a runtime ABI. The generated
+native blocks are embedded in a fixed executable region of a copy of the
+host CLI, and a bounded, verified IR image in a read-only data region. Launch
+checks the module and re-emits canonical machine code before branching into
+the native blocks. No rustc, source compilation or external VM process is
+needed. The helper dispatch shares checked value operations and call frames
+with the VM, not a fully unboxed optimizer or native public ABI. macOS uses
+ad-hoc signing with `/usr/bin/codesign`. This is not a sandbox, signature
+trust system, or cross-host full type emitter. The original scalar native,
+interpreter, VM and Rust AOT commands are retained.
+
+## Python-independent native desktop window
+
+```sh
+inf ui-native examples/ui_tree.inf int 0 view --event increment add int "Change counter"
+inf ui-native examples/ui_tree.inf int 0 view --event increment add int "Change counter" --width 400 --describe
+inf ui-native examples/ui_tree.inf int 0 view --event increment add int "Change counter" --smoke
+```
+
+Windows uses Win32 common controls; macOS uses AppKit; Linux uses its locally
+installed GTK 3 system library and desktop display. No Python or HTTP server
+is started. The width-dependent layout uses the same component tree and
+transactional typed handlers as the browser. The window is a native form
+that is recreated after each successful or rejected event; width is chosen
+before construction. Native inputs validate the same int/finite float/bool/string
+contract. The old optional Python adapters are not required for native widgets
+or browser UI. Full native embedded WebView, richer controls, continuous
+resize/animations, and thorough assistive-technology testing are not complete.

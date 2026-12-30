@@ -69,6 +69,9 @@ def verify_assets(directory, version, commit):
             require(report["editor_smoke_test"] == "passed", f"LSP smoke missing: {name}")
             require(report["package_manager_smoke_test"] == "passed", f"Package manager smoke missing: {name}")
             require(report["app_build_smoke_test"] == "passed", f"Application build smoke missing: {name}")
+            require(report["native_runtime_image_smoke_test"] == "passed", f"Full native image smoke missing: {name}")
+            require(report["native_ui_layout_smoke_test"] == "passed", f"Native UI layout smoke missing: {name}")
+            require(report["native_ui_widget_smoke_test"] == "passed", f"Native widget smoke missing: {name}")
             require(report["https_registry_smoke_test"] == ("passed" if system == "Linux" else "linux-only"),
                     f"HTTPS registry smoke missing: {name}")
             scripts = {"setup.cmd", "uninstall.cmd", "setup.ps1", "uninstall.ps1"} if suffix else {"setup.sh", "uninstall.sh"}
