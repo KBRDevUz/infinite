@@ -10,7 +10,7 @@ Rust lexer, Pratt parser, AST and simple evaluator with checked i64 operations, 
 
 ## Verification
 
-Local environment did **not** have `rustc` or `cargo`; outbound DNS download was unavailable. Rust compile and tests therefore were **not executed locally**. GitHub Actions results must be inspected and any failures fixed before claiming a verified working compiler.
+Local environment did **not** have `rustc` or `cargo`; outbound DNS download was unavailable. Rust compile and tests therefore were **not executed locally**. **GitHub Actions passed** for head `4f9c8e52148b1b3ff706ae41efe8444b605cc01e`: push run `52698993795` and pull-request run `52699092210` both concluded success. The CI includes Rust setup, a formatting command, Clippy, 13 unit tests and `hello.inf` run/check smoke tests. The formatting command presently modifies files instead of enforcing a clean tree.
 
 ## Limitations
 
@@ -18,6 +18,6 @@ Single main only, semicolons mandatory, no standalone static type checker, no ow
 
 ## Measured progress
 
-No completion percentage claimed without verified acceptance criteria and milestone accounting.
+Initial interpreter/CLI behavior is verified by GitHub-hosted tests. No overall completion percentage claimed without weighted milestone acceptance criteria and broader platform testing.
 
-**Next action:** inspect the first CI run; repair any Rust compilation, formatting, Clippy, test and smoke errors; update this report with exact verified results.
+**Next action:** enforce `cargo fmt --all -- --check` on committed source and refactor modules, then implement real static type checking with additional regression tests.
