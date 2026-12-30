@@ -639,7 +639,11 @@ fn write_library(
     let mut root_manifest = parse_manifest(&original)?;
     if update {
         let checked = Project::load(&root)?;
-        let location = checked.manifest.dependencies.get(alias).ok_or("unknown dependency alias")?;
+        let location = checked
+            .manifest
+            .dependencies
+            .get(alias)
+            .ok_or("unknown dependency alias")?;
         let old = dependency_manifest(&root, location)?;
         if old.name != library.name {
             return Err("package update cannot change package identity".into());
@@ -662,10 +666,17 @@ fn write_library(
     }
     // Updates never overwrite previous package contents. A removed package
     // can be reinstalled without deleting or taking ownership of old files.
-    let content_id = sha256(format!("{}:{}", sha256(manifest_text.as_bytes()), sha256(source.as_bytes())).as_bytes());
-    let mut candidates = std::iter::once(alias.to_owned()).filter(|_| !update).chain(
-        (0..32).map(|n| format!("{alias}-{}-{n}", &content_id[..16]))
+    let content_id = sha256(
+        format!(
+            "{}:{}",
+            sha256(manifest_text.as_bytes()),
+            sha256(source.as_bytes())
+        )
+        .as_bytes(),
     );
+    let mut candidates = std::iter::once(alias.to_owned())
+        .filter(|_| !update)
+        .chain((0..32).map(|n| format!("{alias}-{}-{n}", &content_id[..16])));
     let (directory, dest) = loop {
         let directory = candidates.next().ok_or("no free dependency directory")?;
         let dest = vendor.join(&directory);
@@ -726,7 +737,10 @@ fn format_manifest(manifest: &Manifest) -> String {
 
 fn dependency_manifest(root: &Path, location: &str) -> PResult<Manifest> {
     let child = inside(root, &root.join(location))?;
-    parse_manifest(&read_bounded(&inside(&child, &child.join("inf.toml"))?, MAX_MANIFEST)?)
+    parse_manifest(&read_bounded(
+        &inside(&child, &child.join("inf.toml"))?,
+        MAX_MANIFEST,
+    )?)
 }
 
 /// Show direct dependencies in a checked, locked project.
@@ -736,7 +750,12 @@ pub fn installed_libraries(path: &Path) -> PResult<String> {
     use std::fmt::Write as _;
     for (alias, location) in &project.manifest.dependencies {
         let library = dependency_manifest(&project.root, location)?;
-        writeln!(output, "{alias}\t{}\t{}\t{location}", library.name, library.version).unwrap();
+        writeln!(
+            output,
+            "{alias}\t{}\t{}\t{location}",
+            library.name, library.version
+        )
+        .unwrap();
     }
     Ok(output)
 }
@@ -745,12 +764,19 @@ pub fn installed_libraries(path: &Path) -> PResult<String> {
 pub fn remove_library(path: &Path, alias: &str) -> PResult<()> {
     let project = Project::load(path)?;
     let dest = project.root.join("inf.toml");
-    if !fs::symlink_metadata(&dest).map_err(|e| e.to_string())?.file_type().is_file() {
+    if !fs::symlink_metadata(&dest)
+        .map_err(|e| e.to_string())?
+        .file_type()
+        .is_file()
+    {
         return Err("project manifest must be a regular file".into());
     }
     let original = read_bounded(&dest, MAX_MANIFEST)?;
     let mut manifest = parse_manifest(&original)?;
-    manifest.dependencies.remove(alias).ok_or("unknown dependency alias")?;
+    manifest
+        .dependencies
+        .remove(alias)
+        .ok_or("unknown dependency alias")?;
     replace_manifest(&dest, &format_manifest(&manifest))?;
     if let Err(error) = lock(&project.root) {
         replace_manifest(&dest, &original)?;

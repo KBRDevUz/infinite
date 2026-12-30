@@ -1,10 +1,10 @@
 //! Explicit, hash-pinned HTTPS installation of source-only leaf packages.
 use crate::{digest::sha256, project};
 use std::{
+    collections::BTreeMap,
     fs::File,
     io::Read,
     path::Path,
-    collections::BTreeMap,
     process::{Command, Stdio},
 };
 
@@ -15,8 +15,13 @@ fn valid_hash(expected: &str) -> bool {
 fn https_url(url: &str) -> bool {
     url.starts_with("https://")
         && url.len() <= 2048
-        && url[8..].split('/').next().is_some_and(|host| !host.is_empty() && !host.contains('@'))
-        && !url.bytes().any(|b| b.is_ascii_whitespace() || b.is_ascii_control())
+        && url[8..]
+            .split('/')
+            .next()
+            .is_some_and(|host| !host.is_empty() && !host.contains('@'))
+        && !url
+            .bytes()
+            .any(|b| b.is_ascii_whitespace() || b.is_ascii_control())
         && !url.contains(['?', '#', '\\'])
 }
 
@@ -177,7 +182,10 @@ impl Registry {
                 manifest_hash: (*manifest_hash).into(),
                 source_hash: (*source_hash).into(),
             };
-            if entries.insert((entry.name.clone(), entry.version.clone()), entry).is_some() {
+            if entries
+                .insert((entry.name.clone(), entry.version.clone()), entry)
+                .is_some()
+            {
                 return Err("duplicate registry package version".into());
             }
         }
@@ -195,7 +203,8 @@ impl Registry {
                 return Err("registry must be an HTTPS URL or local regular file".into());
             }
             let mut bytes = Vec::new();
-            File::open(path).and_then(|file| file.take(MAX_INDEX as u64 + 1).read_to_end(&mut bytes))
+            File::open(path)
+                .and_then(|file| file.take(MAX_INDEX as u64 + 1).read_to_end(&mut bytes))
                 .map_err(|e| e.to_string())?;
             String::from_utf8(bytes).map_err(|_| "registry is not UTF-8")?
         };
@@ -208,12 +217,29 @@ impl Registry {
 
     /// Stable, machine-readable package/version listing.
     pub fn list(&self) -> String {
-        self.entries.values().map(|entry| format!("{}\t{}\n", entry.name, entry.version)).collect()
+        self.entries
+            .values()
+            .map(|entry| format!("{}\t{}\n", entry.name, entry.version))
+            .collect()
     }
 
-    pub fn install(&self, root: &Path, alias: &str, name: &str, version: &str, update: bool) -> Result<(), String> {
-        let entry = self.get(name, version).ok_or("package/version not found in registry")?;
-        let (manifest, source) = download_leaf(&entry.url, &entry.manifest_hash, &entry.source_hash, Some((name, version)))?;
+    pub fn install(
+        &self,
+        root: &Path,
+        alias: &str,
+        name: &str,
+        version: &str,
+        update: bool,
+    ) -> Result<(), String> {
+        let entry = self
+            .get(name, version)
+            .ok_or("package/version not found in registry")?;
+        let (manifest, source) = download_leaf(
+            &entry.url,
+            &entry.manifest_hash,
+            &entry.source_hash,
+            Some((name, version)),
+        )?;
         if update {
             project::update_library(root, alias, &manifest, &source)
         } else {
@@ -222,7 +248,9 @@ impl Registry {
     }
 }
 
-pub const BUNDLED: &[&str] = &["decimalx", "geomx", "mathx", "statsx", "textx", "unitsx", "vectorx"];
+pub const BUNDLED: &[&str] = &[
+    "decimalx", "geomx", "mathx", "statsx", "textx", "unitsx", "vectorx",
+];
 
 pub fn builtin(root: &Path, name: &str) -> Result<(), String> {
     let (manifest, source) = match name {
