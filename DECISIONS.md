@@ -72,3 +72,7 @@ Two-state shooting shares a single postfix evaluation budget across bracketed RK
 ## ADR-023 — Verified host engine packages
 
 Package the existing unified host CLI only after strict CI passes; do not split shared runtimes into misleading standalone engine executables. Compile and execute trusted native example binaries and compare against reference AST, IR and optimized IR output. Include source examples, static web demo, docs, MIT license and SHA-256 report. Use ZIP on Windows and tar.gz on Unix to preserve executable modes. Keep CI artifacts separate from stable releases; no cross-compilation claim.
+
+## ADR-024 — Tested documentation and explicit prerelease gate
+
+Generate the API reference from registry metadata and native fixtures, with every fixed/parametric signature verified against the real catalog. Run documented positive and negative examples with parser/checker and interpreter/VMs; existing native conformance remains independently mandatory. A prerelease is explicitly requested by a version-matched main commit; all three host packages are rebuilt from that exact SHA, verified independently and uploaded to an unpublished draft before publication. No automatic stable releases, force tag moves, or use of stale artifacts.

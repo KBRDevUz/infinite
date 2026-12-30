@@ -34,3 +34,7 @@
 
 - [x] Continuation verification on Linux, Windows and macOS at bf3290e (551 tests per OS, strict CI 52723637547).
 - [ ] Verify downloadable host-engine archives in push CI: build release-mode CLI, compare three fixtures across all four engine paths, build static web demo, publish checksummed artifacts.
+
+- [x] Verified host packages in push CI 52725584522 at 1ea69b7: Windows X64, Linux X64 and macOS ARM64, 551 tests per OS, four-path packaged execution matches.
+- [ ] Verify complete 425-operation reference and Uzbek guide/error examples in strict CI (two new integration tests; every documented expression).
+- [ ] Publish maintainer-requested 0.1.0-alpha.1 prerelease only after merged main passes strict builds and archive validation; verify tag, six assets and prerelease status.

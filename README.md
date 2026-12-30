@@ -1,6 +1,14 @@
 # INFINITE Programming Language
 
-INFINITE is an experimental, original typed programming language with a modular Rust frontend, interpreter and built-in standard library. It includes an experimental host-native compiler backend via Rust source generation and rustc. Not a stable 1.0 release.
+INFINITE 0.1.0-alpha.1 is an experimental, original typed programming language with a modular Rust frontend, interpreter and built-in standard library. It includes an experimental host-native compiler backend via Rust source generation and rustc. Not a stable 1.0 release.
+
+## Documentation and downloads
+
+- [O'zbekcha dasturlash qo'llanmasi](docs/GUIDE_UZ.md) — syntax, all types, functions, engines, packages, mathematics, UI and local backend.
+- [Complete API reference](docs/REFERENCE.md) — every one of 425 signatures, description, valid and invalid example.
+- [To'g'ri va xato kodlar](docs/ERRORS_UZ.md) — static and runtime error examples, checked by CI.
+- [Language specification](docs/LANGUAGE.md) · [Scientific library](docs/SCIENCE.md) · [Application guide](docs/APPLICATIONS.md).
+- [GitHub Releases](https://github.com/KBRDevUz/infinite/releases) — experimental host executables and SHA-256 checksums.
 
 ## Quick start
 
@@ -33,7 +41,7 @@ fn main() {
 }
 ```
 
-The standard library provides 390 fixed-signature functions in 22 namespaces, plus 21 generic array operations: math, int, bits, convert, list, stats, geometry, finance, units, text, bigint, decimal, matrix, rational, complex, poly, numeric, special, dist, signal, robust and ode. See [GENERICS](docs/GENERICS.md) for explicit generic functions and immutable arrays, [SCIENCE](docs/SCIENCE.md) for numerical domains and limitations and [STDLIB](docs/STDLIB.md) for exact signatures and tested examples. Int arithmetic is checked; floating arithmetic uses finite IEEE-754 binary64, not arbitrary-precision decimals (use decimal or bigint explicitly). No implicit numeric conversions.
+The standard library provides **404 fixed-signature functions in 24 namespaces, plus 21 generic array operations (425 named operations)**: math, int, bits, convert, list, stats, geometry, finance, units, text, bigint, decimal, matrix, rational, complex, poly, numeric, special, dist, signal, robust, ode, web and ui. See [GENERICS](docs/GENERICS.md) for explicit generic functions and immutable arrays, [SCIENCE](docs/SCIENCE.md) for numerical domains and limitations and [STDLIB](docs/STDLIB.md) for exact signatures and tested examples. Int arithmetic is checked; floating arithmetic uses finite IEEE-754 binary64, not arbitrary-precision decimals (use decimal or bigint explicitly). No implicit numeric conversions.
 
 The checker validates all function definitions, call signatures, scoped names, mutability, operators and return paths without executing programs. Runtime domain errors occur only during execution. Functions, recursion, if/else, while, mutable bindings and floating vectors are supported. Execution resources have bounds but the runtime is not a security sandbox.
 
@@ -71,7 +79,7 @@ See [SCIENCE](docs/SCIENCE.md) for arbitrary explicit formula systems, adaptive 
 inf run-opt examples/ode_general.inf
 inf web-build examples/web/main.inf examples/web/app.css -o dist
 ```
-This experimental change adds 11 fixed operations to the 390 baseline (401 fixed + 21 generic). The formatted code passed 542 tests each on Ubuntu and Windows, plus actual ODE/CSS UI examples on Ubuntu; see STATUS for exact cross-platform evidence. The backend/GUI and numerical solver limitations remain explicit.
+Phase 2 extends the science and application foundation, including tested ODE/CSS UI examples; see STATUS for exact cross-platform evidence. The backend/GUI and numerical solver limitations remain explicit.
 
 ### Local backend development
 
@@ -79,8 +87,8 @@ This experimental change adds 11 fixed operations to the 390 baseline (401 fixed
 inf serve examples/backend/main.inf 8080 --route GET /health health text --max-requests 100
 ```
 
-Loopback only, explicit typed routes, POST requires an environment-supplied bearer token. See [application guide](docs/APPLICATIONS.md). This is not a production server. The science library adds nonlinear two-state shooting, a 1D wave stencil and rectangular 2D heat (404 fixed built-ins + 21 generic operations in the continuation; 551 tests passed each on Ubuntu and Windows); see [scientific guide](docs/SCIENCE.md).
+Loopback only, explicit typed routes, POST requires an environment-supplied bearer token. See [application guide](docs/APPLICATIONS.md). This is not a production server. The science library adds nonlinear two-state shooting, a 1D wave stencil and rectangular 2D heat (404 fixed built-ins + 21 generic operations in the continuation; 551 tests passed each on Ubuntu, Windows and macOS in the pre-documentation build); see [scientific guide](docs/SCIENCE.md).
 
 ## Download experimental host engine builds
 
-Successful push runs in [GitHub Actions](https://github.com/KBRDevUz/infinite/actions) publish platform/architecture-specific engine artifacts for Windows, Linux and macOS after strict checks. Download the artifact, extract the contained ZIP or tar.gz, and use `inf.exe` (Windows) or `./inf` (Unix). Each package includes the unified AST interpreter, verified IR VM, optimized IR VM and experimental host-native compiler; the `native/` folder contains compiled examples. Read `START-HERE.txt` and `ENGINE-REPORT.json` for the included checks and hashes. Rust remains necessary to compile your own native programs. These are experimental CI builds, not stable releases.
+Successful push runs in [GitHub Actions](https://github.com/KBRDevUz/infinite/actions) publish platform/architecture-specific engine artifacts for Windows, Linux and macOS after strict checks. Download the artifact, extract the contained ZIP or tar.gz, and use `inf.exe` (Windows) or `./inf` (Unix). Each package includes the unified AST interpreter, verified IR VM, optimized IR VM and experimental host-native compiler; the `native/` folder contains compiled examples. Read `START-HERE.txt` and `ENGINE-REPORT.json` for the included checks and hashes. Rust remains necessary to compile your own native programs. CI artifacts are temporary, whereas explicit verified prereleases publish downloadable assets in [Releases](https://github.com/KBRDevUz/infinite/releases). See [release process](docs/RELEASE.md). No stable release.

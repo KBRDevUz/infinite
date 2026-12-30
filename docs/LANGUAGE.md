@@ -56,7 +56,7 @@ See [PROJECTS](PROJECTS.md) for local package manifests and lockfile behavior.
 
 ## Scientific computing extensions
 
-Special functions, probability distributions, radix-2 FFT, bounded signal processing, robust statistics and fixed-step differential equation solvers are available on existing finite float/vector types. See [SCIENCE](SCIENCE.md) for parameters, work bounds, error behavior and accuracy limitations. No new type or syntax; these are approximate binary64 algorithms, not general callbacks, adaptive integration, exact special functions or tensor types.
+Special functions, probability distributions, radix-2 FFT, bounded signal processing, robust statistics and fixed-step differential equation solvers are available on existing finite float/vector types. See [SCIENCE](SCIENCE.md) for parameters, work bounds, error behavior and accuracy limitations. No new type or syntax; these are approximate binary64 algorithms, not general callbacks, exact special functions or tensor types. Adaptive IVP methods are described below.
 
 ## Generic functions and arrays
 
@@ -64,5 +64,5 @@ Explicit generic functions and flat homogeneous `array<T>` values are supported 
 
 ## General differential equations and application embedding
 
-General explicit coupled IVP, adaptive RK4 and implicit backward Euler use validated bounded postfix equations, rather than dynamically evaluated .inf source. A linear Dirichlet BVP and 1D heat stencil are available. See [SCIENCE](SCIENCE.md).
+General explicit coupled IVP, adaptive RK4 and implicit backward Euler use validated bounded postfix equations, rather than dynamically evaluated .inf source. A linear Dirichlet BVP, bracketed two-state shooting, 1D heat/wave and rectangular 2D heat stencils are available. See [SCIENCE](SCIENCE.md).
 The application embedding API and static UI tooling are specified in [APPLICATIONS](APPLICATIONS.md). Execution across AST, VM, optimized VM and native also consumes a conservative aggregate built-in work quota. This distinct policy counter is not a time or memory sandbox.

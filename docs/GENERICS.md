@@ -56,4 +56,4 @@ All calls require an explicit element type, e.g. `array.push::<int>(a, 4)`. The 
 | clear | (array<T>) -> array<T> | Empty array of same element type |
 | dedup | (array<T>) -> array<T> | Remove consecutive equal elements |
 
-`inf builtins` lists the 390 fixed signatures plus 21 parametric collection operations; these are not 210 independently named static builtins. Existing scientific `floats` operations still accept their original specialized vectors.
+`inf builtins` lists the 404 fixed signatures plus 21 parametric collection operations; these are not 210 independently named static builtins. Existing scientific `floats` operations still accept their original specialized vectors.

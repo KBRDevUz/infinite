@@ -74,3 +74,9 @@
 
 - Strict push CI 52723637547 passed all three operating systems at bf3290e (551 tests each).
 - Package release-mode CLI and separately compiled native examples only after strict CI, with four-path output comparison, static web demo, MIT license, documentation, catalog and SHA-256 reports. Windows ZIP; Linux/macOS tar.gz; CI archives, not a tagged release. Packaging verification pending.
+
+## 0.1.0-alpha.1 — experimental prerelease candidate
+
+- Previous push run 52725584522 passed all three host builds and uploaded checked engine archives; 551 tests on each platform.
+- Add a complete generated 425-operation API reference with correct and invalid expressions for every named operation; extensive Uzbek programming guide and 41 error/fix example pairs. Test documentation against the runtime catalog and all three interpreter/VM modes.
+- Set Cargo prerelease version and tracked lockfile. Gate publication on explicit main merge commit matching the Cargo version, strict cross-platform CI, independent exact-commit/arch/hash package validation, and verified draft asset upload. No stable release; publication awaits CI.

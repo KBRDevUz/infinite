@@ -1,5 +1,7 @@
 # Standard library — experimental
 
+For every current signature with a valid and invalid executable example, see [complete API reference](REFERENCE.md) and [Uzbek guide](GUIDE_UZ.md).
+
 All functions are built in, no imports required. Use `inf builtins` for the current signatures. `int` is checked i64, `float` is finite binary64 (not exact decimal arithmetic), `floats` is an immutable vector of finite floats (max 4096). All angles are radians unless stated. Domain, bounds, overflow and non-finite outputs are runtime errors. Finance helpers are mathematical models, not currency accounting: no exact decimals, fees, taxes or financial advice. Examples are exercised in the integration suite.
 
 ## math
@@ -514,7 +516,7 @@ Rational values are canonical exact fractions bounded by bigint limits. Complex 
 
 ### Generic collection operations
 
-The 21 `array.*::<T>(...)` intrinsics operate on homogeneous `array<T>` types; see [GENERICS](GENERICS.md) for every signature, limits and examples. The fixed registry remains 390 functions; generic collection signatures are listed separately by `inf builtins`.
+The 21 `array.*::<T>(...)` intrinsics operate on homogeneous `array<T>` types; see [GENERICS](GENERICS.md) for every signature, limits and examples. The fixed registry contains 404 functions; generic collection signatures are listed separately by `inf builtins`.
 
 ### General ODE and PDE extensions
 
