@@ -1,0 +1,13 @@
+fn main() {
+    let a: bigint = bigint.parse("123456789012345678901234567890");
+    print(a * a);
+    print(bigint.factorial(50));
+    let price: decimal = decimal.parse("19.99");
+    let quantity: decimal = decimal.from_int(3);
+    print(price * quantity);
+    print(decimal.div(decimal.from_int(1), decimal.from_int(7), 30));
+    let coefficients: matrix = matrix.new(2, 2, [2.0, 1.0, 1.0, 3.0]);
+    let target: matrix = matrix.new(2, 1, [5.0, 5.0]);
+    print(matrix.solve(coefficients, target));
+    print(matrix.det(coefficients));
+}

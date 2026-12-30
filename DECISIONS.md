@@ -1,0 +1,53 @@
+# Architecture decisions
+
+## ADR-001 — Rust host (2026-12-30)
+Use stable Rust for a dependency-free first lexer/parser/interpreter. This **does not** mean INFINITE itself has a proven memory-safe ownership checker.
+
+## ADR-002 — Interpreter before native codegen
+Start with an executable subset to validate syntax and semantics before typed IR and codegen. LLVM versus Cranelift remains an open decision pending evaluation.
+
+## ADR-003 — Deliberately small syntax
+Support exactly one `fn main()`, `let` and `print` statements; require braces and semicolons; checked i64; strings and booleans with no coercions. Optional semicolons are proposed but not implemented.
+
+## ADR-004 — Honest runtime parity
+Native, PHP and Python runtime parity must be demonstrated by common conformance tests. No claim of shared-hosting support from the Rust prototype alone.
+
+## ADR-005 — Static checker and explicit numeric types
+Replace the old evaluation-based check with separate static checks. Add finite binary64 alongside checked i64; conversions are explicit. Float arithmetic is approximate and never represents exact money. Domain errors are runtime errors, not compile-time evaluations.
+
+## ADR-006 — One typed built-in registry
+A single registry stores function name, parameter types, return type, description and implementation; both checker and runtime resolve names against it. Float vectors and strings are immutable/reference-counted. Scope mutation replaces bindings, not shared values. This is not the future ownership system.
+
+## ADR-007 — Bounded interpreter
+Limit source size, token count, nesting, expression chains, calls, interpreter steps, vector length and output. Built-ins reject nonfinite values and invalid ranges. No public untrusted hosting; quotas do not fully account for memory or wall time.
+
+
+## ADR-008 — Independent IR VM
+Keep the AST evaluator as the reference engine; add an explicit-frame iterative VM that accepts verified typed IR. Both use a single operand type rule and primitive/builtin arithmetic semantics. VM and AST resource instruction counts differ; conformance tests compare successful outputs and semantic diagnostics, not exact limit timing. `run-ir` is opt-in pending wider validation.
+
+## ADR-009 — Exact bounded arithmetic and matrix types
+Use dependency-free base-10^9 signed bigint limbs, bounded at 4096 decimal digits. Decimal uses bigint coefficient and canonical base-10 scale up to 1024 fractional digits. Division requires explicit scale, half-even rounding; alignment/intermediate overflow fails. No implicit conversion from binary64. Matrix uses finite dense f64 data up to 64×64, row-major; Gaussian elimination with partial pivoting, no claim of robust SVD or exact matrix arithmetic.
+
+## ADR-010 — MIT repository license
+Add the MIT license text consistent with existing Cargo package metadata (MIT). Use KBRDevUz and INFINITE contributors as copyright notice. No additional third-party library is introduced.
+
+## ADR-011 — Verified conservative optimization
+Optimize verified stack IR only, with block-local successful scalar folding, constant branches, unreachable instructions, unused literal/drop pairs and fallthrough jumps. Preserve trapping expressions, call evaluation order, signed zero and floating-point association. Reverify after passes; opt-in execution and bounded pass count.
+
+## ADR-012 — Rational, complex and scientific algorithms
+Rational fractions use bounded canonical bigint numerator and positive denominator, partial cross-cancellation and continued-fraction comparison. Complex, polynomial and sampled algorithms are finite binary64, not arbitrary-precision numerical solvers. Polynomial coefficients are ascending degree; size bounds and invalid domains are checked.
+
+## ADR-013 — Host-native AOT via Rust source
+Start with a dependency-free verified IR-to-Rust translation and installed host rustc, not direct LLVM/Cranelift APIs. Direct generated function calls and bounded basic blocks contain emitted instructions without an IR opcode interpreter. Embed shared primitive and builtin sources with the MIT notice; retain diagnostics and resource budgets. Compiler argument arrays avoid shell evaluation; result publication refuses overwrite. This is an experimental host-native backend, not cross-compilation or static ownership proof.
+
+## ADR-014 — Offline local package graph and strict manifest
+Use a dependency-free restricted manifest grammar and bounded offline child libraries, canonical-path containment, direct dependency namespaces, linked source positions and deterministic SHA-256 fingerprints of root manifest/dependency source and manifest. Explicit lock refresh; no network registry, full TOML or version resolution. Stale dependency lock blocks execution. Root application source can change without relocking.
+
+## ADR-015 — Explicit move flow before references
+Add `move name` for explicit slot transfer with static definite availability and IR Take validation. Preserve existing implicit copy/RC reads. Branch and short-circuit joins intersect availability; loop backedges must restore previously available bindings. AST, VM and generated native code invalidate actual slots. No lifetime or unique allocation proof; conservative rejection is allowed.
+
+## ADR-016 — Bounded special functions, probability and signal/ODE algorithms
+Use positive real Lanczos gamma, bounded series/continued fractions for regularized incomplete integrals, deterministic distributions, radix-2 complex FFT over interleaved float vectors, bounded convolution, scaled statistics and fixed-step explicit ODE solvers on enumerated families. No external dependency, arbitrary callbacks, random draws, general tensor type or claim of exact transcendental functions. Per-call limits do not imply global CPU/security isolation. Test against fixed independent SciPy/NumPy reference values and independent identities; preserve shared builtin registry across engines.
+
+## ADR-017 — Explicit generic monomorphization and flat immutable arrays
+Use explicit type arguments and concrete AST specialization after package linking, with deterministic collision-proof names, caching and expansion budgets. Operators and return paths of generic templates are checked at each instantiated type, not universally. No inference/traits or dynamically typed arrays. Flat array elements use ten existing concrete types; immutable reference-counted storage with bounded logical payload, 21 typed intrinsics, dedicated IR operation and shared native/VM implementation. Existing float vectors remain separate. Output formatting uses a capped writer; full borrowing and lifetime proof remain future work.

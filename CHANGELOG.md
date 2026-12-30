@@ -1,0 +1,55 @@
+# Changelog
+
+## 0.1.0 — experimental groundwork, 2026-12-30 (not released)
+
+- Added Rust lexical scanner, parser, AST, limited evaluator and `inf run` / `inf check` CLI.
+- Added 13 unit tests, example and Rust CI pipeline.
+- Added initial technical architecture, language specification and AI agent continuation skill.
+- No previous implementation behavior was removed. Build/test results must be verified in Actions.
+
+## Unreleased — typed frontend and scientific library
+
+- Split lexer, parser, AST, checker, value, runtime and CLI; add reusable library API.
+- Add typed functions, scoped mutable variables, loops, conditionals, return statements, short-circuit operators, finite floats and immutable float vectors.
+- Replace evaluation-based check with static checking. Division by zero, overflow and domain violations now correctly fail during run, not check.
+- Add 154 built-ins across ten namespaces, scientific example, generated library documentation, builtin catalog, and per-function tests plus language and CLI regressions.
+- Add Linux, Windows and macOS CI matrix; verify outcome before claiming platform support.
+
+- Add typed stack IR lowering and verifier for scoped locals, calls, jumps, return types, stack joins and initialization; expose `inf ir` and dedicated tests.
+- Verified final formatted implementation on Windows, macOS and Linux: 182 tests per OS, strict rustfmt, Clippy, examples and optimized builds (run 52701119083).
+
+## Unreleased — independent IR execution and extended numeric library
+
+- Add explicit-frame verified IR VM with `inf run-ir`, shared checked operand rules, differential tests against AST reference execution.
+- First-class bigint, exact bounded decimal and dense binary64 matrix types and operators; 68 new documented built-ins (222 total).
+- Add per-function dual-engine tests, i128 oracle, long-division invariants, decimal scaled-integer oracle, numerical matrix residual tests and domain limits.
+- Add precision example and extended CI smoke tests. Final formatted code commit 2b9c364 verified in PR run 52702822455: Linux, Windows and macOS passed strict rustfmt, Clippy, 268 tests per OS, smoke examples and optimized builds.
+
+## Unreleased — MIT license, optimizer and advanced numerical library
+
+- Add MIT LICENSE, matching Cargo license metadata.
+- Add conservative verified stack IR optimization and `inf ir-opt` / `inf run-opt`.
+- Add first-class exact bounded rational and finite complex values, arithmetic and conversion; polynomial and sampled numerical analysis. 81 new functions (303 total), 100 additional tests (368 total authored); triple-engine builtin conformance.
+- Reject nonfinite or oversized IR literals/vector instructions in verification. Add advanced example and extended CI. Verified in final successor code CI 52705061615.
+
+## Unreleased — experimental host-native AOT
+
+- Emit standalone Rust from verified optimized IR with direct generated calls and basic-block bodies; add `inf emit-rust` and `inf build` (host rustc required).
+- Separate checked primitive implementation for reuse across all engines. Preserve bounds, output buffering and source diagnostics. Refuse overwrite and clean temporary build directories.
+- Add seven tests (375 total), including an actual host executable exercising all 303 built-ins against AST and both IR modes. Final code commit 29cb096 passed PR CI 52705061615 on Linux, Windows and macOS: strict rustfmt, Clippy, 375 tests per OS including all 303 built-ins in native execution, smoke examples and optimized builds.
+
+## Unreleased — offline projects and explicit move
+
+- Strict `inf.toml` manifests, vendored local libraries, alias-scoped calls, SHA-256 `inf.lock`, source maps and `inf new` / `inf lock` / `inf doctor`. Project execution and native build integrate checked linked AST.
+- Explicit `move name` expression invalidates a slot with flow-sensitive branch/loop/short-circuit checking and verifier, VM, native and AST transfer. Ordinary reads remain backwards-compatible.
+- 400 tests passed on Linux and Windows, including lock drift, path constraints, project native conformance and use-after-move detection. Strict CI at ee6a30f (PR run 52710142609); macOS subsequently passed all 400 tests as well.
+
+## Unreleased — scientific computing
+
+- Add 87 typed scientific functions in 5 namespaces: special functions, distributions and quantiles, radix-2 FFT/signal transforms, robust descriptive statistics/regression, and fixed-step Euler/RK4 ODE families (390 total).
+- 101 additional tests (501 total authored), independent numerical oracle values and all-builtin native fixture. Explicit shape, size and convergence caps. Strict CI at bdc38de (push 52713228323) passed all three OS with 501 tests per OS, all 390 functions in native execution, examples and optimized builds. Fixed degenerate binomial/Poisson masses and exact gamma boundary identities after regression feedback.
+
+## Unreleased — explicit generics and homogeneous collections
+
+- Add explicit generic function declarations and calls, deterministic bounded monomorphization, flat typed arrays and 21 generic collection operations. Preserve existing float-vector syntax and static 390-function registry.
+- Dedicated checked IR array operation, shared execution across three interpreter modes/native, linked library specialization, and bounded output formatter. Add 24 integration tests (525 total), extend native fixture, documentation and CI smoke example. Strict CI at 4d9a806 (push 52714996674) passed all three OS: 525 tests per OS, native all-builtin/array and package generic conformance, examples and optimized builds.

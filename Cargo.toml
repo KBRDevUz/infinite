@@ -1,0 +1,12 @@
+[package]
+name = "infinite"
+version = "0.1.0"
+edition = "2021"
+description = "INFINITE experimental interpreter"
+license = "MIT"
+
+[[bin]]
+name = "inf"
+path = "src/main.rs"
+
+[dependencies]

@@ -1,0 +1,22 @@
+# INFINITE task tracker
+
+- [x] Initial foundation, lexer/parser/interpreter and baseline CI verified in PR run 52699663706.
+- [x] Modular frontend, static checker, typed functions/control flow and source spans; cross-platform verified at 835ff42, run 52700771536.
+- [x] 154 standard library functions with per-function tests, numerical/domain checks and language/CLI regressions; cross-platform verified at 835ff42.
+- [x] Typed stack IR lowering and verifier with source spans, branches, calls, stack joins, initialization; seven IR tests passed on Ubuntu at a855cef (run 52700975708, job 163100037045).
+- [x] Verified final formatted IR code at afb6eae on Linux, Windows and macOS (run 52701119083): strict rustfmt, Clippy, 182 tests, examples and optimized builds.
+- [!] Local Rust toolchain unavailable; use GitHub-hosted CI.
+- [x] Independent IR executor and AST/IR differential tests; verified on all three OS in PR run 52702822455 at 2b9c364.
+- [x] Experimental host-native AOT via Rust source and rustc, direct calls and emitted blocks; 375 tests on Linux, Windows and macOS at 29cb096 (PR run 52705061615).
+- [ ] Investigate direct LLVM/Cranelift backend, ownership/borrowing and generic data structures.
+- [x] Bounded bigint, exact decimal and finite dense matrices; 68 new built-ins, 222 total; all 268 tests and strict CI passed on each OS in PR run 52702822455.
+- [x] Conservative IR optimizer, triple-engine conformance; all three OS at 29cb096 (PR run 52705061615).
+- [x] MIT LICENSE matching Cargo metadata and 81 more rational/complex/polynomial/numerical functions (303 total); all three OS at 29cb096, including a native executable exercising all 303.
+- [ ] Explicit-permission IO and packages.
+- [x] Implemented strict local project manifest/lockfile, nested child libraries and CLI doctor/new/lock/source-map; 400 tests passed on Linux/Windows/macOS at ee6a30f (PR 52710142609).
+- [x] Explicit move flow and IR Take; 400 tests passed on Linux/Windows/macOS at ee6a30f (PR 52710142609). Full references, borrowing and lifetimes remain.
+- [ ] Restricted PHP/Python runtime conformance, target SDKs, developer tools and release engineering.
+
+- [x] 87 scientific functions (390 total), 101 additional tests (501 passed per OS), cross-engine native fixture and scientific documentation; push CI 52713228323 at bdc38de passed Linux, Windows and macOS.
+
+- [x] Explicit generic monomorphization, 21 array intrinsics, bounded output and linked generic libraries; 525 tests passed per OS at 4d9a806 (push CI 52714996674). Nested arrays, map/record and borrowing remain.

@@ -1,0 +1,60 @@
+// Shared native program glue. Generated functions are native Rust functions;
+// a block selector implements irreducible control flow without interpreting opcodes.
+use ast::{ArrayOp, Diagnostic, Op, Result, Scalar, Span, Type};
+use value::Value;
+
+struct Context {
+    remaining: usize,
+    depth: usize,
+    output: String,
+}
+impl Context {
+    fn step(&mut self, span: Span) -> Result<()> {
+        self.remaining = self.remaining.checked_sub(1).ok_or_else(|| Diagnostic::new(span, "execution step limit exceeded"))?;
+        Ok(())
+    }
+    fn enter(&mut self, span: Span) -> Result<()> {
+        if self.depth >= 64 {
+            return Err(Diagnostic::new(span, "call depth limit exceeded"));
+        }
+        self.depth += 1;
+        Ok(())
+    }
+    fn print(&mut self, value: Value, span: Span) -> Result<()> {
+        let limit=1_048_576usize.checked_sub(self.output.len()+1).ok_or_else(||Diagnostic::new(span,"output limit exceeded"))?;
+        let text=value.render(limit).map_err(|e|Diagnostic::new(span,e))?;
+        self.output.push_str(&text);
+        self.output.push('\n');
+        Ok(())
+    }
+}
+fn pop(stack: &mut Vec<Value>, ty: Type, span: Span) -> Result<Value> {
+    let v = stack.pop().ok_or_else(|| Diagnostic::new(span, "IR stack underflow"))?;
+    if v.ty() != ty { return Err(Diagnostic::new(span, "IR runtime stack type mismatch")); }
+    Ok(v)
+}
+fn args(stack: &mut Vec<Value>, types: &[Type], span: Span) -> Result<Vec<Value>> {
+    let start = stack.len().checked_sub(types.len()).ok_or_else(|| Diagnostic::new(span, "IR stack underflow"))?;
+    if stack[start..].iter().zip(types).any(|(v,t)| v.ty() != *t) {
+        return Err(Diagnostic::new(span, "IR runtime argument type mismatch"));
+    }
+    Ok(stack.split_off(start))
+}
+fn vector(stack: &mut Vec<Value>, count: usize, span: Span) -> Result<Value> {
+    if count>4096 { return Err(Diagnostic::new(span,"list limit exceeded")); }
+    let values=args(stack, &vec![Type::Float;count],span)?;
+    let mut result=Vec::with_capacity(count);
+    for value in values {
+        match value {
+            Value::Float(n)=>result.push(n),
+            _=>return Err(Diagnostic::new(span,"IR runtime argument type mismatch")),
+        }
+    }
+    Ok(Value::Floats(result.into()))
+}
+fn builtin(index:usize, actual:Vec<Value>, result:Type, span:Span)->Result<Value>{
+    let entry=&stdlib::BUILTINS[index];
+    let value=(entry.run)(&actual).map_err(|e|Diagnostic::new(span,format!("{}: {e}",entry.name)))?;
+    if value.ty()!=result{return Err(Diagnostic::new(span,"IR built-in result mismatch"));}
+    Ok(value)
+}

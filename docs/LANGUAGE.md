@@ -1,0 +1,63 @@
+# INFINITE experimental language specification
+
+## Syntax
+A program contains one or more functions and exactly one zero-parameter, unit-returning `fn main()`. Function names are unique. User functions are declared `fn name(arg: type, ...) -> type { ... }`; omitted return annotation means unit. Declaration order is irrelevant; functions can recurse. Parameters are immutable.
+
+Statements:
+- `let name = expr;`, `let name: type = expr;`, `let mut name: type = expr;`
+- `name = expr;` modifies the nearest mutable binding.
+- `print(expr);`, `expr;`, `return expr;`, `return;`
+- `if condition { ... } else { ... }` (else optional), `while condition { ... }`.
+
+Semicolons are required after simple statements. Blocks create lexical scopes. Duplicate names in one scope are rejected; inner blocks can shadow outer names. Functions do not capture caller variables. Return paths are conservatively checked; loops are not assumed to return.
+
+ASCII identifiers contain letters, digits and underscores and start with a letter/underscore. Comments begin with `//`. String escapes: newline, carriage return, tab, quote and backslash. Float literals require leading digit and decimal point and/or exponent. Operators by ascending precedence: `||`, `&&`, `== !=`, `< <= > >=`, `+ -`, `* / %`, unary `- !`. Binary operators associate left. Boolean AND/OR short-circuit. Calls and grouping parentheses bind tightly.
+
+## Types
+- `int`: signed i64, checked arithmetic, division truncates toward zero. Literal magnitude must fit positive i64 before unary minus (minimum value can be computed as -9223372036854775807 - 1).
+- `float`: finite binary64, approximate floating arithmetic, invalid domain/non-finite result errors.
+- `bool`: true/false.
+- `string`: Unicode UTF-8, concatenation and exact equality.
+- `floats`: immutable finite float vector; literal `[1.0, 2.0]` or empty `[]`; element types are strict, no coercions. Vector equality compares values.
+- `unit`: return-only value, not storable or accepted as a parameter.
+
+No implicit int/float conversions. Equality accepts same non-unit type; ordering accepts int, float, bigint, decimal and rational (not complex or matrices). Conditions must be bool. Function calls validate arity and arguments. Use `convert.float` or `convert.int` explicitly when needed. The [standard library](STDLIB.md) is built in; dotted names refer to registered namespaces, not user modules.
+
+`inf check` performs static checking only: even `1/0` type-checks, but running it fails. Error messages include source line/column. Runtime is bounded by source/token/nesting limits, 200,000 expression/statement/call steps, call depth 64, vector length 4096 and string/output size limits. These are reliability guards, not a security sandbox or complete resource accounting. Built-ins have their own domain and size limits.
+
+Direct LLVM/Cranelift backend, nested generic arrays, general imports, full ownership, references, async, and PHP/Python parity remain unsupported.
+
+
+`inf ir file.inf` parses/checks and lowers the program into verified typed stack instructions including source positions. `inf run-ir file.inf` executes verified IR using explicit call frames and operand stacks. `inf run file.inf` remains the reference AST interpreter. Both engines have bounded call depth 64 and 200,000 execution steps (steps are counted differently, so limits may be reached at different points). They share primitive arithmetic and standard-library semantics. These interpreter modes are not native code or a security sandbox.
+
+## Extended numeric types
+- `bigint`: signed arbitrary-precision integer (bounded to 4096 decimal digits); construct from a decimal string or explicit int conversion. Operators +, -, *, /, %, unary minus, and comparisons are exact within bounds. Division truncates toward zero and remainder has dividend sign.
+- `decimal`: exact decimal coefficient and canonical scale up to 1024 fractional digits, with coefficient limited like bigint. Operators +, -, *, negation and comparisons are exact within bounds. Division and rounding require explicit `decimal.div(a,b,scale)` / `decimal.round(a,scale)`, using round-half-to-even. Intermediate coefficient or scale overflow errors; no implicit float conversion. Canonical display removes insignificant trailing zeros.
+- `matrix`: immutable dense finite binary64 matrix (1..64 rows/columns); construct with `matrix.new(rows,cols,values)` in row-major order. +, -, * perform shape-checked matrix operations; unary minus scales by -1. Equality is exact value/shape equality; ordering is unsupported. Linear algebra uses partial pivoting; ill-conditioned problems may have substantial floating-point error.
+
+- `rational`: reduced signed bigint numerator with strictly positive bigint denominator (each bounded to 4096 decimal digits). Operators +, -, *, /, unary minus, comparisons; no remainder or implicit conversions. Cross-cancellation reduces intermediate overflow; exact comparison uses continued fractions.
+- `complex`: finite binary64 real and imaginary components. Operators +, -, *, /, unary minus and equality; ordering unsupported. Elementary functions use principal branches, reject invalid domains or nonfinite components, and may reject overflow-prone intermediates.
+
+## Optimized IR
+
+`inf ir-opt file.inf` displays verified optimized IR; `inf run-opt file.inf` executes it. Opt-in block-local literal folding preserves checked operations and source diagnostics; unreachable code and unused literal drops are pruned, branch targets remapped and verifier rerun. It does not evaluate calls or rearrange arithmetic. Resource instruction counts can differ; no wall-time or security-isolation guarantees.
+
+Polynomial and sampled numerical functions use ascending coefficient float vectors (up to 256 coefficients), degree -1 for the zero polynomial, interpolation of up to 64 distinct nodes, and grids up to 4096 samples. These algorithms use approximate floating point; ill-conditioned systems and extreme inputs may lose precision or fail. See [STDLIB](STDLIB.md).
+
+## Experimental host-native build
+
+`inf emit-rust file.inf` emits standalone Rust source from verified optimized IR. `inf build file.inf -o output` compiles it with host `rustc` (Windows use .exe); requires an installed Rust toolchain and a filesystem supporting hard links. It does not run the compiled program and does not overwrite existing output paths. Native code uses direct Rust function calls, statically emitted basic blocks and shared checked values and built-ins. It retains optimized IR instruction budget, call depth, output limit and diagnostic spans; no claim of sandboxing, cross-target toolchains, direct LLVM API, ownership or guaranteed native performance.
+
+## Explicit move (experimental)
+
+`move name` is an expression transferring the current value out of the nearest binding. Its result has the same type as the binding. The source cannot be read or moved again, including through aliases of its *name*, until a mutable binding is assigned a new value. Ordinary reads retain backward-compatible copy/reference-counted behavior (not implicit move); no unique allocation or aliasing proof is claimed. The flow checker conservatively joins availability across both branches and short-circuit paths and requires previously available bindings to be restored before a loop backedge. Returning branches do not poison a continuing path. This conservative analysis may reject safe programs; full borrow references, lifetimes and automatic ownership remain future work. IR Take invalidates the slot during verification and execution; native generated code takes the local value instead of cloning.
+
+See [PROJECTS](PROJECTS.md) for local package manifests and lockfile behavior.
+
+## Scientific computing extensions
+
+Special functions, probability distributions, radix-2 FFT, bounded signal processing, robust statistics and fixed-step differential equation solvers are available on existing finite float/vector types. See [SCIENCE](SCIENCE.md) for parameters, work bounds, error behavior and accuracy limitations. No new type or syntax; these are approximate binary64 algorithms, not general callbacks, adaptive integration, exact special functions or tensor types.
+
+## Generic functions and arrays
+
+Explicit generic functions and flat homogeneous `array<T>` values are supported with concrete specialization and 21 typed collection operations. See [GENERICS](GENERICS.md) for syntax, limits, mutation semantics and current restrictions. No automatic type inference, traits, nested arrays or full borrowing/lifetimes yet.

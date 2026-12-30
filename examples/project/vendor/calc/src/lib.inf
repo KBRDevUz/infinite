@@ -1,0 +1,6 @@
+fn decorate(value: string) -> string {
+    return value + " local package";
+}
+fn area(radius: float) -> float {
+    return geometry.circle_area(radius);
+}

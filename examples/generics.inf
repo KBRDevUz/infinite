@@ -1,0 +1,15 @@
+fn first<T>(items: array<T>) -> T {
+    return array.first::<T>(items);
+}
+fn identity<T>(x: T) -> T {
+    return move x;
+}
+fn main() {
+    let initial: array<int> = array.new::<int>(2, 4, 8);
+    let updated = array.push::<int>(initial, 16);
+    print(initial);
+    print(updated);
+    print(first::<int>(updated));
+    print(identity::<string>("INFINITE"));
+    print(array.reverse::<string>(array.new::<string>("alpha", "beta")));
+}
