@@ -1,4 +1,9 @@
-use crate::{ast::*, primitives::{binary,negate}, stdlib, value::Value};
+use crate::{
+    ast::*,
+    primitives::{binary, negate},
+    stdlib,
+    value::Value,
+};
 use std::collections::HashMap;
 
 const LIMIT: usize = 200_000;

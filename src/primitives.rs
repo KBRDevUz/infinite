@@ -1,6 +1,9 @@
 //! Checked primitive rules shared by all execution backends.
-use crate::{ast::{Diagnostic, Op, Result, Span},value::Value};
-const MAX_OUTPUT:usize=1_048_576;
+use crate::{
+    ast::{Diagnostic, Op, Result, Span},
+    value::Value,
+};
+const MAX_OUTPUT: usize = 1_048_576;
 
 pub(crate) fn binary(span: Span, op: Op, left: Value, right: Value) -> Result<Value> {
     let fail = |message| Diagnostic::new(span, message);
