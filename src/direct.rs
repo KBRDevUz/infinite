@@ -480,6 +480,20 @@ pub fn build_target(module: &Module, output: &Path, target: Target) -> Result<()
 }
 
 pub(crate) fn write_image(image: &[u8], output: &Path) -> Result<()> {
+    use std::sync::atomic::{AtomicU64, Ordering};
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+    if std::fs::symlink_metadata(output).is_ok() {
+        return Err("direct output already exists".into());
+    }
+    let parent = output
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."));
+    let temporary = parent.join(format!(
+        ".inf-native-{}-{}.tmp",
+        std::process::id(),
+        NEXT.fetch_add(1, Ordering::Relaxed)
+    ));
     let mut options = OpenOptions::new();
     options.write(true).create_new(true);
     #[cfg(unix)]
@@ -487,11 +501,12 @@ pub(crate) fn write_image(image: &[u8], output: &Path) -> Result<()> {
         use std::os::unix::fs::OpenOptionsExt;
         options.mode(0o755);
     }
-    let mut file = options.open(output).map_err(|e| e.to_string())?;
-    if let Err(e) = file.write_all(image).and_then(|()| file.sync_all()) {
-        drop(file);
-        let _ = std::fs::remove_file(output);
-        return Err(e.to_string());
-    }
-    Ok(())
+    let mut file = options.open(&temporary).map_err(|e| e.to_string())?;
+    let written = file.write_all(image).and_then(|()| file.sync_all());
+    // Publish only after the complete image is synced and the writable
+    // handle closed. The exclusive hard link cannot replace an existing file.
+    drop(file);
+    let result = written.and_then(|()| std::fs::hard_link(&temporary, output));
+    let _ = std::fs::remove_file(&temporary);
+    result.map_err(|e| e.to_string())
 }

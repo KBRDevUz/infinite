@@ -11,6 +11,7 @@ mod host {
         sync::atomic::{AtomicU64, Ordering},
     };
     static NEXT: AtomicU64 = AtomicU64::new(0);
+    static PROCESS_FIXTURE: std::sync::Mutex<()> = std::sync::Mutex::new(());
     const SOURCE: &str = include_str!("../examples/native_full.inf");
     struct Temp(PathBuf);
     impl Temp {
@@ -51,6 +52,7 @@ mod host {
     }
     #[test]
     fn standalone_runtime_assisted_native_all_concrete_types() {
+        let _guard = PROCESS_FIXTURE.lock().unwrap();
         let temp = Temp::new();
         let program = build(SOURCE, &temp);
         let expected = infinite::run(SOURCE).unwrap();
@@ -91,6 +93,7 @@ mod host {
     }
     #[test]
     fn standalone_native_error_has_no_partial_output_and_no_overwrite() {
+        let _guard = PROCESS_FIXTURE.lock().unwrap();
         let temp = Temp::new();
         let program = build("fn main() { print(1); print(1/0); }", &temp);
         let result = Command::new(&program).output().unwrap();

@@ -113,3 +113,5 @@ before construction. Native inputs validate the same int/finite float/bool/strin
 contract. The old optional Python adapters are not required for native widgets
 or browser UI. Full native embedded WebView, richer controls, continuous
 resize/animations, and thorough assistive-technology testing are not complete.
+
+Native executable publication uses an exclusive hard link from a synced, closed temporary file in the destination directory. The filesystem must support hard links; existing destinations are not replaced.

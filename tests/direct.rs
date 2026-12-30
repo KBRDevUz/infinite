@@ -6,6 +6,10 @@ use std::{
 };
 
 static NEXT: AtomicU64 = AtomicU64::new(0);
+// Linux may return ETXTBSY if a sibling test forks while another test has
+// the generated image open for writing. Serialize these process fixtures;
+// all execution assertions still run unchanged.
+static PROCESS_FIXTURE: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
 struct Temp(PathBuf);
 impl Temp {
@@ -33,6 +37,7 @@ fn module(source: &str) -> ir::Module {
 
 #[test]
 fn elf_header_and_publish_without_overwrite() {
+    let _guard = PROCESS_FIXTURE.lock().unwrap();
     let ir = module("fn main() { print(42); }");
     let image = direct::emit_linux_x64(&ir).unwrap();
     assert_eq!(&image[..7], b"\x7fELF\x02\x01\x01");
@@ -49,6 +54,7 @@ fn elf_header_and_publish_without_overwrite() {
 
 #[test]
 fn unsupported_source_is_rejected_before_output() {
+    let _guard = PROCESS_FIXTURE.lock().unwrap();
     let temp = Temp::new();
     let output = temp.0.join("app");
     for src in [
@@ -68,6 +74,7 @@ fn unsupported_source_is_rejected_before_output() {
 ))]
 #[test]
 fn direct_execution_matches_reference_and_vm() {
+    let _guard = PROCESS_FIXTURE.lock().unwrap();
     let temp = Temp::new();
     let source = r#"
         fn recurse(n: int) -> int {
@@ -112,6 +119,7 @@ fn direct_execution_matches_reference_and_vm() {
 ))]
 #[test]
 fn direct_runtime_checks_arithmetic_and_quota_without_partial_output() {
+    let _guard = PROCESS_FIXTURE.lock().unwrap();
     let temp = Temp::new();
     for (index, src) in [
         "fn main() { print(1); print(1/0); }",
