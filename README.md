@@ -79,4 +79,4 @@ This experimental change adds 11 fixed operations to the 390 baseline (401 fixed
 inf serve examples/backend/main.inf 8080 --route GET /health health text --max-requests 100
 ```
 
-Loopback only, explicit typed routes, POST requires an environment-supplied bearer token. See [application guide](docs/APPLICATIONS.md). This is not a production server. The science library adds nonlinear two-state shooting, a 1D wave stencil and rectangular 2D heat (404 fixed built-ins + 21 generic operations in the continuation; 551 tests passed on Ubuntu); see [scientific guide](docs/SCIENCE.md).
+Loopback only, explicit typed routes, POST requires an environment-supplied bearer token. See [application guide](docs/APPLICATIONS.md). This is not a production server. The science library adds nonlinear two-state shooting, a 1D wave stencil and rectangular 2D heat (404 fixed built-ins + 21 generic operations in the continuation; 551 tests passed each on Ubuntu and Windows); see [scientific guide](docs/SCIENCE.md).

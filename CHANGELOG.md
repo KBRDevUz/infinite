@@ -68,4 +68,4 @@
 - Add experimental loopback-only HTTP adapter with explicit typed routes, bearer policy, bounded input and framing/host/origin checks, fixed response headers, and real TCP integration tests.
 - Add bracketed two-state nonlinear BVP shooting, 1D wave and rectangular 2D heat numerical solvers (404 fixed built-ins + 21 generic intrinsics). Tests and native fixture expanded; new code awaits CI.
 
-- Continuation code 46fa3a8 passed strict Ubuntu CI run 52723145855 (551 tests, zero failures/ignored), including real TCP and additional native ODE executable. Preserved aggregate work guard by splitting full library conformance across two separate programs. Windows/macOS pending.
+- Continuation code 46fa3a8 passed strict Ubuntu CI run 52723145855 (551 tests, zero failures/ignored), including real TCP and additional native ODE executable. Preserved aggregate work guard by splitting full library conformance across two separate programs. Windows job 163173714866 passed the same 551 tests and optimized build; macOS pending.
