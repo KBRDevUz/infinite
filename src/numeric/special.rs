@@ -41,7 +41,7 @@ pub(super) fn open_probability(x: f64) -> NumericResult<()> {
         Err("probability must be strictly between zero and one".into())
     }
 }
-fn bounded_probability(x: f64) -> NumericResult<f64> {
+pub(super) fn bounded_probability(x: f64) -> NumericResult<f64> {
     finite(x)?;
     if !(-1.0e-9..=1.0 + 1.0e-9).contains(&x) {
         return Err("probability calculation lost precision".into());
@@ -53,6 +53,9 @@ fn bounded_probability(x: f64) -> NumericResult<f64> {
 pub fn log_gamma(x: f64) -> NumericResult<f64> {
     if !(1.0e-6..=1_000_000.0).contains(&x) {
         return Err("gamma argument must be in 1e-6..1000000".into());
+    }
+    if x == 1.0 || x == 2.0 {
+        return Ok(0.0);
     }
     if x < 0.5 {
         return finite(PI.ln() - (PI * x).sin().ln() - log_gamma(1.0 - x)?);

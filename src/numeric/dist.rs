@@ -389,9 +389,18 @@ pub fn binomial_pmf(k: i64, n: i64, p: f64) -> NumericResult<f64> {
     if p == 1.0 {
         return Ok(if k == n { 1.0 } else { 0.0 });
     }
+    if n == 0 {
+        return Ok(1.0);
+    }
+    if k == 0 {
+        return Ok((n as f64 * (-p).ln_1p()).exp());
+    }
+    if k == n {
+        return Ok((n as f64 * p.ln()).exp());
+    }
     let (k, n) = (k as f64, n as f64);
     let l = s::log_gamma(n + 1.0)? - s::log_gamma(k + 1.0)? - s::log_gamma(n - k + 1.0)?;
-    s::finite((l + k * p.ln() + (n - k) * (-p).ln_1p()).exp())
+    s::bounded_probability((l + k * p.ln() + (n - k) * (-p).ln_1p()).exp())
 }
 pub fn binomial_cdf(k: i64, n: i64, p: f64) -> NumericResult<f64> {
     trials(n, p)?;
@@ -403,6 +412,12 @@ pub fn binomial_cdf(k: i64, n: i64, p: f64) -> NumericResult<f64> {
     }
     if p == 1.0 {
         return Ok(0.0);
+    }
+    if k == 0 {
+        return Ok((n as f64 * (-p).ln_1p()).exp());
+    }
+    if k == n - 1 {
+        return Ok(-(n as f64 * p.ln()).exp_m1());
     }
     s::beta_i((n - k) as f64, (k + 1) as f64, 1.0 - p)
 }
@@ -424,7 +439,10 @@ pub fn poisson_pmf(k: i64, rate: f64) -> NumericResult<f64> {
     if rate == 0.0 {
         return Ok(if k == 0 { 1.0 } else { 0.0 });
     }
-    s::finite(((k as f64) * rate.ln() - rate - s::log_gamma(k as f64 + 1.0)?).exp())
+    if k == 0 {
+        return Ok((-rate).exp());
+    }
+    s::bounded_probability(((k as f64) * rate.ln() - rate - s::log_gamma(k as f64 + 1.0)?).exp())
 }
 pub fn poisson_cdf(k: i64, rate: f64) -> NumericResult<f64> {
     poisson_rate(rate)?;

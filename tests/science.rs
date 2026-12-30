@@ -653,6 +653,10 @@ fn distribution_mass_and_degenerate_parameters() {
         .sum::<f64>();
     close(geom, 1.0);
     assert_eq!(dist::binomial_pmf(0, 0, 0.5).unwrap(), 1.0);
+    assert_eq!(special::log_gamma(1.0).unwrap(), 0.0);
+    assert_eq!(special::log_gamma(2.0).unwrap(), 0.0);
+    assert!(dist::binomial_pmf(0, 4096, 1e-20).unwrap() <= 1.0);
+    assert!(dist::poisson_pmf(0, 1e-20).unwrap() <= 1.0);
     assert_eq!(dist::binomial_cdf(-1, 5, 0.5).unwrap(), 0.0);
     assert_eq!(dist::binomial_cdf(5, 5, 0.5).unwrap(), 1.0);
     assert_eq!(dist::poisson_pmf(0, 0.0).unwrap(), 1.0);
