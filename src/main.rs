@@ -1,7 +1,7 @@
 use infinite::project::{self, Project};
 use std::{
     env,
-    io::{self, BufRead, IsTerminal, Write},
+    io::{self, BufRead, IsTerminal, Read, Write},
     path::Path,
     process::{self, Command},
 };
@@ -27,13 +27,13 @@ fn doctor() -> String {
         Ok(output) if output.status.success() => {
             String::from_utf8_lossy(&output.stdout).trim().to_owned()
         }
-        _ => "not available (native build requires host rustc; interpreter remains usable)".into(),
+        _ => "not available (legacy Rust AOT requires host rustc; build-native and supported build-direct targets do not)".into(),
     };
     let curl = match Command::new("curl").arg("--version").output() {
         Ok(output) if output.status.success() => "available",
         _ => "missing (required only for remote packages)",
     };
-    format!("INFINITE {}\nHost: {} {}\nInterpreter: available\nIR VM: available\nOptimizer: available\nNative compiler: {rust}\nPackages: local and HTTPS hash-pinned leaf libraries\nHTTPS downloader (curl): {curl}\n",env!("CARGO_PKG_VERSION"),env::consts::OS,env::consts::ARCH)
+    format!("INFINITE {}\nHost: {} {}\nInterpreter: available\nIR VM: available\nOptimizer: available\nLegacy Rust AOT: {rust}\nRuntime-assisted native compiler: built in (host target)\nPackages: local and HTTPS hash-pinned leaf libraries\nHTTPS downloader (curl): {curl}\n",env!("CARGO_PKG_VERSION"),env::consts::OS,env::consts::ARCH)
 }
 
 fn execute(command: &str, path: &Path) -> Result<String, String> {
@@ -363,9 +363,51 @@ fn bridge(source: &str, name: &str, value: infinite::value::Value) -> Result<Str
     ))
 }
 
+fn verified_module(path: &Path) -> Result<infinite::ir::Module, String> {
+    if project_target(path) {
+        Project::load(path)?.ir()
+    } else {
+        infinite::ir::compile(&read_source(path)?).map_err(|e| e.to_string())
+    }
+}
+
+fn verify_cli(args: &[String]) -> Result<String, String> {
+    let (path, native) = match args {
+        [path] => (path, false),
+        [path, flag] if flag == "--native" => (path, true),
+        _ => return Err("usage: inf verify <file.inf|project> [--native]".into()),
+    };
+    let path = Path::new(path);
+    let expected = execute("run", path)?;
+    for mode in ["run-ir", "run-opt"] {
+        if execute(mode, path)? != expected {
+            return Err(format!("{mode} output differs from the AST interpreter"));
+        }
+    }
+    if native {
+        infinite::tooling::verify_native(&verified_module(path)?, &expected)?;
+    }
+    let engines = if native { "AST, IR, optimized IR, native" } else { "AST, IR, optimized IR" };
+    Ok(format!("Verified {engines}\nOutput bytes: {}\nSHA-256: {}\n",
+        expected.len(), infinite::digest::sha256(expected.as_bytes())))
+}
+
 fn cli(args: &[String]) -> Result<String, String> {
     match args.get(1).map(String::as_str){
-        None|Some("help"|"--help")=>Ok("INFINITE experimental toolchain\nUsage:\n  inf <run|run-ir|run-opt|check|ir|ir-opt|emit-rust> [file.inf|project]\n  inf build [file.inf|project] -o <output.infapp> [--engine auto|infinite|rust] [--ui auto|monochrome|none] [--kind app|game|large]\n  inf build [file.inf|project] -o <native-executable> (legacy Rust AOT)\n  inf app-run <app-directory> [--no-open]\n  inf build-native <file.inf|project> -o <host-executable> (all concrete types; no rustc)\n  inf build-direct <file.inf|project> -o <executable> [--target linux-x86_64|windows-x86_64|macos-aarch64]\n  inf emit-direct-object <file.inf|project> -o <file.o> [--target macos-aarch64]\n  inf ui-serve <source.inf> <port> <state-type> <initial> <view> --token-env NAME --event ID HANDLER TYPE LABEL [--max-requests N] [--layout tree] [--html FILE] [--style CSS|SCSS] [--sass EXE] [--script JS]\n  inf web-build <entry.inf|entry.html> <style.css|style.scss> -o <directory> [--script app.js] [--sass executable]\n  inf serve <source.inf> <port> --route GET /path handler text [--route ...] [--token-env NAME] [--max-requests N]\n  inf ui-native <source.inf> <state-type> <initial> <view> --event ID HANDLER TYPE LABEL [--width N] [--describe|--smoke]\n  inf ui-window <port> --mode tk|webview --python PATH --token-env NAME\n  inf new <directory>\n  inf lock [project]\n  inf source-map [project]\n  inf check-native [file.inf|project]\n  inf sandbox <file.inf> (Linux)\n  inf pkg list | installed <project> | builtin <project> <name> | add <project> <alias> <library-dir> | update-local <project> <alias> <library-dir> | remove <project> <alias> | install|update <project> <alias> <https-base-url> <manifest-sha256> <source-sha256> | registry <index> <index-sha256> | fetch|fetch-update <project> <alias> <index> <index-sha256> <name> <version>\n  inf debug <file.inf> [--machine]\n  inf check-stdin\n  inf parallel <file.inf> <export> <workers> <int>...\n  inf fs <root> <list|text|hex|stat|mkdir> <relative>\n  inf file-write <file.inf> <export> <root> <new-relative>\n  inf file-run <file.inf> <export> <root> <list|text|hex> <relative>\n  inf ffi-run <file.inf> <export> --trust-native <absolute-library> <symbol> <i64|f64> <value>\n  inf shell (persistent INFINITE terminal; exit to close)\n  inf doctor | inf builtins | inf version\n".into()),
+        None|Some("help"|"--help")=>Ok("INFINITE experimental toolchain\nUsage:\n  inf <run|run-ir|run-opt|check|ir|ir-opt|emit-rust> [file.inf|project]\n  inf build [file.inf|project] -o <output.infapp> [--engine auto|infinite|rust] [--ui auto|monochrome|none] [--kind app|game|large]\n  inf build [file.inf|project] -o <native-executable> (legacy Rust AOT)\n  inf app-run <app-directory> [--no-open]\n  inf build-native <file.inf|project> -o <host-executable> (all concrete types; no rustc)\n  inf build-direct <file.inf|project> -o <executable> [--target linux-x86_64|windows-x86_64|macos-aarch64]\n  inf emit-direct-object <file.inf|project> -o <file.o> [--target macos-aarch64]\n  inf ui-serve <source.inf> <port> <state-type> <initial> <view> --token-env NAME --event ID HANDLER TYPE LABEL [--max-requests N] [--layout tree] [--html FILE] [--style CSS|SCSS] [--sass EXE] [--script JS]\n  inf web-build <entry.inf|entry.html> <style.css|style.scss> -o <directory> [--script app.js] [--sass executable]\n  inf serve <source.inf> <port> --route GET /path handler text [--route ...] [--token-env NAME] [--max-requests N]\n  inf ui-native <source.inf> <state-type> <initial> <view> --event ID HANDLER TYPE LABEL [--width N] [--describe|--smoke]\n  inf ui-window <port> --mode tk|webview --python PATH --token-env NAME\n  inf new <directory>\n  inf lock [project]\n  inf source-map [project]\n  inf check-native [file.inf|project]\n  inf sandbox <file.inf> (Linux)\n  inf pkg list | installed <project> | builtin <project> <name> | add <project> <alias> <library-dir> | update-local <project> <alias> <library-dir> | remove <project> <alias> | install|update <project> <alias> <https-base-url> <manifest-sha256> <source-sha256> | registry <index> <index-sha256> | fetch|fetch-update <project> <alias> <index> <index-sha256> <name> <version>\n  inf debug <file.inf> [--machine]\n  inf check-stdin\n  inf parallel <file.inf> <export> <workers> <int>...\n  inf fs <root> <list|text|hex|stat|mkdir> <relative>\n  inf file-write <file.inf> <export> <root> <new-relative>\n  inf file-run <file.inf> <export> <root> <list|text|hex> <relative>\n  inf ffi-run <file.inf> <export> --trust-native <absolute-library> <symbol> <i64|f64> <value>\n  inf shell (process-isolated terminal; pwd, cd, exit)\n  inf verify <file.inf|project> [--native]\n  inf inspect <file.inf|project>\n  inf supervise <file.inf|project>\n  inf paths [--init]\n  inf cache status|list|verify|prune|clear --yes|import FILE SHA256\n  inf diagnostics status|list|report|show NAME|prune|clear --yes|dump --consent\n  inf doctor | inf builtins | inf version\n".into()),
+        Some("paths") => infinite::tooling::paths(&args[2..]),
+        Some("cache") => infinite::tooling::cache(&args[2..]),
+        Some("diagnostics") => infinite::tooling::diagnostics(&args[2..]),
+        Some("verify") => verify_cli(&args[2..]),
+        Some("inspect") if args.len() == 3 => infinite::tooling::inspect(&verified_module(Path::new(&args[2]))?),
+        Some("supervise") if args.len() == 3 => {
+            let child = vec!["run-opt".to_owned(), args[2].clone()];
+            let status = infinite::tooling::child(&child, false)?;
+            if !status.success() {
+                return Err(format!("Supervised process failed: {status}"));
+            }
+            Ok(String::new())
+        }
         Some("build-native") if args.len() == 5 && args[3] == "-o" => {
             let path = Path::new(&args[2]);
             let module = if project_target(path) { Project::load(path)?.ir()? } else { infinite::ir::compile(&read_source(path)?).map_err(|e| e.to_string())? };
@@ -607,17 +649,48 @@ fn shell_words(line: &str) -> Result<Vec<String>, String> {
     Ok(words)
 }
 
+const MAX_SHELL_LINE: usize = 65_536;
+
+fn shell_line(input: &mut impl BufRead) -> io::Result<Option<Vec<u8>>> {
+    let mut bytes = Vec::new();
+    (&mut *input).take(MAX_SHELL_LINE as u64 + 1)
+        .read_until(b'\n', &mut bytes)?;
+    if bytes.is_empty() {
+        return Ok(None);
+    }
+    if bytes.len() > MAX_SHELL_LINE {
+        if !bytes.ends_with(b"\n") {
+            input.skip_until(b'\n')?;
+        }
+        return Err(io::Error::new(io::ErrorKind::InvalidData, "Shell command exceeds 64 KiB"));
+    }
+    Ok(Some(bytes))
+}
+
 fn shell() -> Result<String, String> {
     let input = io::stdin();
-    let mut lines = input.lock().lines();
-    println!("INFINITE {} | help, cd, exit", env!("CARGO_PKG_VERSION"));
+    let interactive = input.is_terminal();
+    println!("INFINITE {} | help, pwd, cd, exit", env!("CARGO_PKG_VERSION"));
     loop {
         print!("inf> ");
         io::stdout().flush().map_err(|e| e.to_string())?;
-        let Some(line) = lines.next() else {
-            break;
+        // Release the stdin lock before spawning a command.
+        let bytes = match shell_line(&mut input.lock()) {
+            Ok(Some(bytes)) => bytes,
+            Ok(None) => break,
+            Err(error) if error.kind() == io::ErrorKind::InvalidData => {
+                eprintln!("error: {error}");
+                continue;
+            }
+            Err(error) => return Err(error.to_string()),
         };
-        let line = line.map_err(|e| e.to_string())?;
+        let line = match String::from_utf8(bytes) {
+            Ok(line) => line,
+            Err(_) => {
+                eprintln!("error: Shell commands must be UTF-8");
+                continue;
+            }
+        };
         let words = match shell_words(&line) {
             Ok(words) => words,
             Err(error) => {
@@ -631,25 +704,29 @@ fn shell() -> Result<String, String> {
             Some("shell" | "check-stdin") => {
                 eprintln!("Use this command outside the interactive terminal.");
             }
+            Some("pwd" | "cd") if words.len() == 1 => {
+                match env::current_dir() {
+                    Ok(path) => println!("{}", path.display()),
+                    Err(error) => eprintln!("error: {error}"),
+                }
+            }
             Some("cd") if words.len() == 2 => {
                 if let Err(error) = env::set_current_dir(&words[1]) {
                     eprintln!("error: {error}");
                 }
             }
-            _ => {
-                let mut args = vec!["inf".to_owned()];
-                args.extend(words);
-                match cli(&args) {
-                    Ok(output) => print!("{output}"),
-                    Err(error) => eprintln!("error: {error}"),
-                }
-            }
+            _ => match infinite::tooling::child(&words, interactive) {
+                Ok(status) if status.success() => {}
+                Ok(status) => eprintln!("Command failed ({status}); shell remains open."),
+                Err(error) => eprintln!("error: {error}"),
+            },
         }
     }
     Ok(String::new())
 }
 
 fn main() {
+    infinite::state::install_panic_hook();
     let result = infinite::native_image::embedded().unwrap_or_else(|| {
         let args: Vec<String> = env::args().collect();
         if (args.len() == 2 && args[1] == "shell")
@@ -671,7 +748,7 @@ fn main() {
 
 #[cfg(test)]
 mod terminal_tests {
-    use super::shell_words;
+    use super::{shell_line, shell_words, MAX_SHELL_LINE};
 
     #[test]
     fn quotes_and_windows_paths_are_preserved() {
@@ -682,4 +759,14 @@ mod terminal_tests {
         assert!(shell_words("run 'unfinished").is_err());
         assert!(shell_words("   ").unwrap().is_empty());
     }
+    #[test]
+    fn oversized_line_is_drained_without_losing_the_next_command() {
+        let mut input = vec![b'x'; MAX_SHELL_LINE + 5];
+        input.extend_from_slice(b"\nversion\n");
+        let mut reader = std::io::Cursor::new(input);
+        assert!(shell_line(&mut reader).is_err());
+        assert_eq!(shell_line(&mut reader).unwrap().unwrap(), b"version\n");
+        assert!(shell_line(&mut reader).unwrap().is_none());
+    }
+
 }

@@ -110,6 +110,7 @@ impl Session {
                 || !valid_id(&event.handler)
                 || event.label.is_empty()
                 || event.label.len() > 128
+                || event.label.chars().any(char::is_control)
                 || !supported(event.input)
                 || !ids.insert(event.id.as_str())
                 || event.handler == view

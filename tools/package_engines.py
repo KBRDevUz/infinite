@@ -140,7 +140,7 @@ def main():
         digest = run(stage, sys.executable, stage / "tools" / "generate_registry.py",
                      "https://example.org/packages", index).decode("ascii").strip()
         listed = run(stage, cli, "pkg", "registry", index, digest).decode("utf-8").splitlines()
-        if len(listed) != 12 or "geomx\t1.0.0" not in listed:
+        if len(listed) != 20 or "geomx\t1.0.0" not in listed:
             raise RuntimeError("Registry catalog does not match bundled libraries")
         report["package_manager_smoke_test"] = "passed"
         app = Path(temp) / "hello.infapp"
@@ -166,6 +166,14 @@ def main():
             "interpx": "interpx.remap(0.0, 10.0, 0.0, 100.0, 5.0) == 50.0",
             "physicsx": "physicsx.kinetic_energy(2.0, 3.0) == 9.0",
             "probx": "probx.conditional(0.25, 0.5) == 0.5",
+            "anglesx": "anglesx.wrap_degrees(-90.0) == 270.0",
+            "combinx": "combinx.choose(10, 3) == 120",
+            "motionx": "motionx.velocity(2.0, 3.0, 4.0) == 14.0",
+            "rangesx": "rangesx.overlap(0.0, 2.0, 1.0, 3.0)",
+            "seriesx": "seriesx.arithmetic_sum(1.0, 1.0, 4) == 10.0",
+            "scalex": "scalex.linear_to_percent(2.0, 8.0) == 25.0",
+            "metricx": "metricx.f1(3, 1, 1) == 0.75",
+            "vec2x": "vec2x.cross(1.0, 0.0, 0.0, 1.0) == 1.0",
         }
         for name in cases:
             run(stage, cli, "pkg", "builtin", library, name)
@@ -195,6 +203,11 @@ def main():
         if invalid.returncode == 0 or b"invalid conditional probability" not in invalid.stderr:
             raise RuntimeError("Invalid probability did not fail closed in native image")
         report["new_library_smoke_test"] = "passed"
+        if b"Verified AST, IR, optimized IR, native" not in run(stage, cli, "verify", stage / "examples" / "native_full.inf", "--native"):
+            raise RuntimeError("Unified engine verification failed")
+        if b"Optimized instructions:" not in run(stage, cli, "inspect", stage / "examples" / "advanced.inf"):
+            raise RuntimeError("Compiler inspection failed")
+        report["toolchain_verify_smoke_test"] = "passed"
 
         installed_stage = Path(temp) / "install-content"
         installed_stage.mkdir()
@@ -233,6 +246,9 @@ def main():
         report["locale_smoke_test"] = "passed"
         report["editor_consent_smoke_test"] = "passed"
         report["installer_format"] = "INFINITE-SETUP-1"
+        report["state_cache_smoke_test"] = "passed"
+        report["diagnostic_smoke_test"] = "passed"
+        report["windows_minidump_smoke_test"] = "passed" if SUFFIX else "windows-only"
         (helper_dir / "ENGINE-REPORT.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         make_installer(archive_path, setup_runtime, encode(installed_stage), platform.system())
         if read_installer(archive_path, platform.system())["scripts/ENGINE-REPORT.json"] != (helper_dir / "ENGINE-REPORT.json").read_bytes():
@@ -242,7 +258,14 @@ def main():
         # Windows uses the production fixed path on the disposable hosted runner.
         home = Path(temp) / "installer-test"
         home.mkdir()
-        env = dict(os.environ, HOME=str(home))
+        state = home / "private-state"
+        env = dict(os.environ, HOME=str(home), INFINITE_STATE_DIR=str(state))
+        def installed_command(installed, *args, success=True, extra_env=None):
+            result = subprocess.run([str(installed), *map(str, args)], env=dict(env, **(extra_env or {})),
+                                    capture_output=True, timeout=60)
+            if (result.returncode == 0) != success:
+                raise RuntimeError(f"Installed command failed: {args}: {result.stderr!r}")
+            return result.stdout
         root = Path(r"C:\infinite") if SUFFIX else home / ".local/share/infinite"
         if root.exists() or root.is_symlink():
             raise RuntimeError("Refusing to reuse an existing installation during CI")
@@ -278,6 +301,28 @@ def main():
                 raise RuntimeError("Installer installed more than one documentation locale")
             if not (root / "docs" / language / "START.md").is_file():
                 raise RuntimeError("Missing selected locale")
+            if not (state / "cache").is_dir() or not (state / "crashdumps").is_dir():
+                raise RuntimeError("Installer did not initialize separate mutable state")
+            if b"Crash dumps:" not in installed_command(installed, "paths"):
+                raise RuntimeError("State directory discovery failed")
+            # Import a real exact-pinned index and read it offline, without network.
+            cache_index = home / "offline.tsv"
+            index_text = ("INFINITE-REGISTRY 1\ncalc\t1.0.0\thttps://invalid.example/calc\t" +
+                          "0" * 64 + "\t" + "1" * 64 + "\n").encode()
+            cache_index.write_bytes(index_text)
+            pin = hashlib.sha256(index_text).hexdigest()
+            installed_command(installed, "cache", "import", cache_index, pin)
+            if installed_command(installed, "pkg", "registry", "https://invalid.example/index", pin,
+                                 extra_env={"INFINITE_CACHE_MODE": "offline"}) != b"calc\t1.0.0\n":
+                raise RuntimeError("Offline hash-pinned cache failed")
+            installed_command(installed, "cache", "verify")
+            installed_command(installed, "diagnostics", "report")
+            if not list((state / "crashdumps").glob("report-*.txt")):
+                raise RuntimeError("Missing real diagnostics report")
+            if SUFFIX:
+                installed_command(installed, "diagnostics", "dump", "--consent")
+                if not any(path.read_bytes().startswith(b"MDMP") for path in (state / "crashdumps").glob("dump-*.dmp")):
+                    raise RuntimeError("No real Windows memory minidump")
             # Existing installation must never be overwritten.
             refused = subprocess.run([str(archive_path), "--yes", "--lang", "en", "--no-editor"],
                                      env=env, timeout=120, capture_output=True)
@@ -293,6 +338,8 @@ def main():
                 raise RuntimeError("Uninstaller failed to remove owned files or preserve user files")
             if not SUFFIX and (home / ".local/bin/inf").is_symlink():
                 raise RuntimeError("Uninstaller left its command link")
+            if not list((state / "crashdumps").glob("report-*.txt")) or not (state / "cache" / f"{pin}.blob").is_file():
+                raise RuntimeError("Uninstall erased user diagnostics or cache")
             unmanaged.unlink()
             if root.exists():
                 root.rmdir()
@@ -302,4 +349,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

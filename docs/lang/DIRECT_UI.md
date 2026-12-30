@@ -115,3 +115,10 @@ or browser UI. Full native embedded WebView, richer controls, continuous
 resize/animations, and thorough assistive-technology testing are not complete.
 
 Native executable publication uses an exclusive hard link from a synced, closed temporary file in the destination directory. The filesystem must support hard links; existing destinations are not replaced.
+
+Native layout now stacks action input/button vertically at narrow nested
+widths and calculates wrapped height for labels and error/status messages.
+Control characters in event labels are rejected before any native widget C
+string conversion. These are bounded layout improvements, not continuous
+resize, animation, or certified accessibility. `inf verify ... --native`
+compares exact output against AST, raw IR and optimized IR.

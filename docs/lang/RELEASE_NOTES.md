@@ -5,4 +5,13 @@ Experimental prerelease candidate. This release adds host-native runtime-assiste
 This is not a stable release, general unboxed optimizer, complete native widget toolkit, production sandbox, or notarized/signed distribution. macOS generated runtime-assisted executables are ad-hoc signed locally. Linux native UI requires installed GTK3 and a display. The existing interpreter, VM, Rust AOT and browser asset support remain.
 
 
-Installer candidate: directly runnable Windows setup.exe, Linux .run and macOS .command instead of downloadable archives. Fixed C:\infinite on Windows; native uninstaller, isolated Unix installation, single-language documentation, optional consent-based VSIX, persistent terminal, 12 bundled libraries and practical helper scripts. Exact installer and strict three-host checks are required before publication.
+Installer candidate: directly runnable Windows setup.exe, Linux .run and macOS .command instead of downloadable archives. Fixed C:\infinite on Windows; native uninstaller, isolated Unix installation, single-language documentation, optional consent-based VSIX, persistent terminal, 20 bundled libraries and practical helper scripts. Exact installer and strict three-host checks are required before publication.
+
+
+Large developer experience expansion: state/cache/crashdumps, exact-pinned
+offline HTTPS cache, redacted Rust panic and abnormal child exit reports,
+opt-in Windows MiniDumpNormal, process-isolated persistent terminal, unified
+native engine verification, optimizer inspection, native UI action stacking
+and long diagnostic wrapping, eight additional libraries (20 total), and
+new state/verification helper scripts. Private mutable state survives uninstall;
+no telemetry. Linux/macOS do not automatically generate native core dumps.

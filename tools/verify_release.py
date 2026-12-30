@@ -59,16 +59,18 @@ def verify_assets(directory, version, commit):
         require(report["native_ui_widget_smoke_test"] == "passed", f"Native widget smoke missing: {name}")
         require(report["https_registry_smoke_test"] == ("passed" if system == "Linux" else "linux-only"),
                 f"HTTPS registry smoke missing: {name}")
-        for key in ("terminal_smoke_test", "locale_smoke_test", "new_library_smoke_test", "editor_consent_smoke_test"):
+        for key in ("terminal_smoke_test", "locale_smoke_test", "new_library_smoke_test", "editor_consent_smoke_test", "toolchain_verify_smoke_test", "state_cache_smoke_test", "diagnostic_smoke_test"):
             require(report[key] == "passed", f"Missing {key}: {name}")
+        require(report["windows_minidump_smoke_test"] == ("passed" if suffix else "windows-only"), "Windows minidump smoke missing")
         require(report["installer_format"] == "INFINITE-SETUP-1", "Unexpected installer format")
         required = {f"inf{suffix}", f"uninstall{suffix}", "tools/generate_registry.py",
                     "LICENSE", "scripts/BUILTINS.txt", "editors/infinite-language.vsix",
                     "docs/en/REFERENCE.md", "editors/vscode/extension.js"}
         required |= {f"docs/{language}/START.md" for language in LANGS}
         required |= {f"packages/{package}/{file}" for package in
-                     ("colorx", "decimalx", "geomx", "integerx", "interpx", "mathx",
-                      "physicsx", "probx", "statsx", "textx", "unitsx", "vectorx")
+                     ("anglesx", "colorx", "combinx", "decimalx", "geomx", "integerx", "interpx",
+                      "mathx", "metricx", "motionx", "physicsx", "probx", "rangesx", "scalex",
+                      "seriesx", "statsx", "textx", "unitsx", "vec2x", "vectorx")
                      for file in ("inf.toml", "src/lib.inf")}
         require(required <= files, f"Missing installed content: {name}")
         require({path.split("/")[1] for path in files if path.startswith("docs/")} == set(LANGS),
@@ -102,4 +104,3 @@ def cargo_version():
 
 if __name__ == "__main__":
     verify_assets(Path(sys.argv[1]), cargo_version(), os.environ["GITHUB_SHA"])
-

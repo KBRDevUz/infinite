@@ -1,0 +1,15 @@
+fn linear_to_percent(part: float, whole: float) -> float {
+    if whole == 0.0 { throw { "zero reference" }; }
+    return part / whole * 100.0;
+}
+fn percent_to_linear(percent: float, whole: float) -> float {
+    return percent / 100.0 * whole;
+}
+fn amplitude_db(amplitude: float, reference: float) -> float {
+    if amplitude <= 0.0 || reference <= 0.0 { throw { "positive amplitude and reference required" }; }
+    return 20.0 * (math.ln(amplitude) - math.ln(reference)) / math.ln(10.0);
+}
+fn scaled_power_db(power: float, reference: float) -> float {
+    if power <= 0.0 || reference <= 0.0 { throw { "positive power and reference required" }; }
+    return 10.0 * (math.ln(power) - math.ln(reference)) / math.ln(10.0);
+}

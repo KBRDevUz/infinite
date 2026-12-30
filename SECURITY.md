@@ -15,3 +15,14 @@ curl does not follow redirects or execute downloaded code. Review source and
 publisher before installation. No third-party build scripts or binary plugins.
 
 Application bundles are trusted local code. Their input limit is not a sandbox. Custom UI assets are trusted HTML/JS, and native app mode executes the generated binary with host privileges. Do not launch untrusted bundles; no ambient host permissions are granted to guest INFINITE source.
+
+## Mutable state and diagnostics
+
+Only hash-pinned remote bytes are cached; the external pin is checked on every
+hit, and offline mode never attempts transport. Cache is not trusted compiler
+IR and never contains generated executable images. Managed directories reject
+direct symlinks/reparse points and clear/prune remove recognized regular files
+only. Same-user concurrent modification is not a sandbox boundary. Keep
+private state in a user-owned location. Crash text omits raw panic payload,
+source, args and environment values. Native memory snapshots are Windows-only,
+explicitly opt-in, sensitive, and never uploaded automatically. See STATE.md.

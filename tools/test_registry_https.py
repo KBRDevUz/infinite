@@ -52,7 +52,8 @@ def check(cli):
         (web / "registry.tsv").write_bytes(index)
         catalog_args = [f"{base}/registry.tsv", sha(index)]
         env = dict(os.environ, SSL_CERT_FILE=str(cert), CURL_CA_BUNDLE=str(cert),
-                   NO_PROXY="127.0.0.1", no_proxy="127.0.0.1")
+                   NO_PROXY="127.0.0.1", no_proxy="127.0.0.1",
+                   INFINITE_STATE_DIR=str(root / "private-state"), INFINITE_CACHE_MODE="refresh")
         # A deliberately mismatched pin must fail even though TLS succeeds.
         app = root / "app"
 
@@ -86,7 +87,16 @@ def check(cli):
             server.shutdown()
             server.server_close()
             thread.join(timeout=5)
-    print("Real HTTPS registry pin, package installation, tamper rejection and update passed")
+        # Real transport is now gone. All three bytes must come from matching pins.
+        env["INFINITE_CACHE_MODE"] = "offline"
+        offline = root / "offline"
+        invoke("new", offline)
+        invoke("pkg", "fetch", offline, "calc", *catalog_args, "calc", "2.0.0")
+        (offline / "src" / "main.inf").write_text("fn main(){print(calc.value());}\n", encoding="utf-8")
+        assert invoke("run-opt", offline) == b"9\n"
+        (root / "private-state" / "cache" / f"{sha(index)}.blob").write_bytes(b"tampered")
+        invoke("pkg", "registry", *catalog_args, success=False)
+    print("Real HTTPS registry pin, package installation, tamper rejection, update, offline cache and corrupt-cache rejection passed")
 
 
 if __name__ == "__main__":

@@ -82,3 +82,39 @@ fn native_cli_describes_real_declarative_model_without_python_or_display() {
     assert!(text.contains("Native form"));
     assert!(text.contains("Button(0)"));
 }
+
+#[test]
+fn deeply_nested_actions_stack_and_long_status_has_space() {
+    let source = r#"
+fn view(state:int)->string {
+    return "INFINITE-UI 1\nrow\ncard\ncard\ncard\ncard\ncard\ncard\naction\tapply\nend\nend\nend\nend\nend\nend\ntext\tOther\nend";
+}
+fn add(state:int,n:int)->int {return state+n;}
+fn main(){}
+"#;
+    let session = Session::with_layout(
+        source,
+        Value::Int(0),
+        "view",
+        vec![Event {
+            id: "apply".into(),
+            handler: "add".into(),
+            input: Type::Int,
+            label: "Apply change".into(),
+        }],
+        true,
+    ).unwrap();
+    let form = Form::from_session(&session, 360, &"status message ".repeat(40)).unwrap();
+    let input = form.controls.iter().find(|c| c.kind == Kind::Input(0)).unwrap();
+    let button = form.controls.iter().find(|c| c.kind == Kind::Button(0)).unwrap();
+    assert!(button.y >= input.y + input.h);
+    assert!(form.controls.iter().all(|c| c.w > 0 && c.h > 0 && c.x + c.w <= form.width && c.y + c.h <= form.height));
+    assert!(form.controls.last().unwrap().h > 90);
+}
+
+#[test]
+fn native_event_rejects_control_character_labels() {
+    let mut event = session().events()[0].clone();
+    event.label = "Invalid\0label".into();
+    assert!(Session::with_layout(SOURCE, Value::Int(0), "view", vec![event], true).is_err());
+}

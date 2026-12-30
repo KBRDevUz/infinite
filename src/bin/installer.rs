@@ -590,6 +590,10 @@ fn run() -> Result<(), String> {
         embedded(&data)?
     })?;
     install_files(&root, &records, language)?;
+    match infinite::state::StatePaths::discover().and_then(|paths| paths.initialize()) {
+        Ok(paths) => print!("{}", paths.describe()),
+        Err(error) => eprintln!("Could not initialize private cache and crash directories: {error}"),
+    }
     if let Err(error) = configure_path(&root, false) {
         eprintln!("PATH registration failed: {error}. Use the installed terminal launcher.");
     }

@@ -129,3 +129,17 @@ Candidate alpha.2 adds `inf build-native`: host-specific runtime-assisted AOT em
 
 `inf ui-native` consumes the same validated declarative model directly, using system GTK3, Win32 or AppKit controls without Python, HTTP or scripting. Responsive width-dependent layout, native text/input/button/progress controls, typed dispatch/rollback, bounded scrollable form and explicit smoke/describe commands. Browser assets, CSS/SCSS and prior optional WebView adapter remain available; native system toolkits/display are required, and platform accessibility and interactive WebView testing remain incomplete. Safety/resource limits retained. New cross-engine all-types conformance, malformed IR, native UI layout/rollback and real host-widget creation smoke tests are authored. New package verification requires native image and native UI smoke reports. Strict CI for this candidate is pending. Do not claim publication or unlimited resource guarantees.
 
+
+## Alpha.2 developer state and much larger toolchain update
+
+The new private state subsystem provides a hash-pinned, bounded offline package
+cache, local redacted crash reports, explicit Windows-only native memory
+minidumps, process-isolated shell, verified engine comparison and optimizer
+inspection. Start with `inf paths --init`, `inf cache status`, `inf diagnostics
+status`, `inf verify SOURCE --native` and `inf inspect SOURCE`. See
+[State and diagnostics](docs/lang/STATE.md), [O‘zbekcha](docs/uz/STATE.md) and
+[Русский](docs/ru/STATE.md). Installation remains fixed C:\infinite on Windows;
+private mutable state uses the per-user data directory, preserved on uninstall.
+Eight new libraries bring bundled leaf libraries to 20. No telemetry and no
+automatic native-code cache. Windows dump creation is opt-in. New test/CI
+coverage is required before the alpha.2 prerelease.

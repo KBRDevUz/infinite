@@ -48,6 +48,12 @@ fn control(form: &mut Form, kind: Kind, text: &str, x: i32, y: i32, w: i32, h: i
         h,
     });
 }
+fn text_height(text: &str, width: i32, glyph_width: i32, line_height: i32) -> i32 {
+    let columns = (width / glyph_width).max(1) as usize;
+    let lines: usize = text.split('\n').map(|line| line.chars().count().div_ceil(columns).max(1)).sum();
+    ((lines.min(512) as i32) * line_height + 8).max(line_height + 8)
+}
+
 fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
     if matches!(node.kind, "row" | "grid" | "column" | "card") {
         let pad = if node.kind == "card" && w >= 80 {
@@ -80,15 +86,9 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
         }
         return Ok(top + pad);
     }
-    let lines = node
-        .text
-        .chars()
-        .count()
-        .div_ceil((w / 9).max(1) as usize)
-        .max(1) as i32;
     let h = match node.kind {
         "heading" | "text" | "badge" => {
-            let h = (lines * 22 + 6).min(1024);
+            let h = text_height(&node.text, w, 12, 24);
             let kind = match node.kind {
                 "heading" => Kind::Heading,
                 "badge" => Kind::Badge,
@@ -126,28 +126,19 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
                 label: node.text.clone(),
                 input: input.into(),
             });
-            let label_h = (lines * 22 + 4).min(512);
+            let label_h = text_height(&node.text, w, 12, 22);
             control(form, Kind::Label, &node.text, x, y, w, label_h);
-            let button_w = 84.min(w / 2);
-            control(
-                form,
-                Kind::Input(index),
-                if input == "bool" { "true" } else { "" },
-                x,
-                y + label_h,
-                w - button_w - GAP,
-                32,
-            );
-            control(
-                form,
-                Kind::Button(index),
-                "Apply",
-                x + w - button_w,
-                y + label_h,
-                button_w,
-                32,
-            );
-            label_h + 32
+            let initial = if input == "bool" { "true" } else { "" };
+            if w < 220 {
+                control(form, Kind::Input(index), initial, x, y + label_h, w, 32);
+                control(form, Kind::Button(index), "Apply", x, y + label_h + 32 + GAP, w, 32);
+                label_h + 64 + GAP
+            } else {
+                let button_w = 84;
+                control(form, Kind::Input(index), initial, x, y + label_h, w - button_w - GAP, 32);
+                control(form, Kind::Button(index), "Apply", x + w - button_w, y + label_h, button_w, 32);
+                label_h + 32
+            }
         }
         _ => return Err("unknown native component".into()),
     };
@@ -170,16 +161,9 @@ impl Form {
         let mut bottom = layout(&mut form, node, 12, 12, width - 24)?;
         if !status.is_empty() {
             let status: String = status.chars().take(512).collect();
-            control(
-                &mut form,
-                Kind::Label,
-                &status,
-                12,
-                bottom + 8,
-                width - 24,
-                90,
-            );
-            bottom += 98;
+            let height = text_height(&status, width - 24, 12, 22);
+            control(&mut form, Kind::Label, &status, 12, bottom + 8, width - 24, height);
+            bottom += height + 8;
         }
         form.height = bottom + 16;
         Ok(form)

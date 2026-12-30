@@ -1,0 +1,16 @@
+fn velocity(initial: float, acceleration: float, time: float) -> float {
+    if time < 0.0 { throw { "negative time" }; }
+    return initial + acceleration * time;
+}
+fn free_fall_time(height: float, gravity: float) -> float {
+    if height < 0.0 || gravity <= 0.0 { throw { "invalid free fall parameters" }; }
+    return math.sqrt(2.0 * height / gravity);
+}
+fn circular_speed(radius: float, period: float) -> float {
+    if radius < 0.0 || period <= 0.0 { throw { "invalid circular motion parameters" }; }
+    return 2.0 * math.pi() * radius / period;
+}
+fn angular_acceleration(initial: float, final: float, time: float) -> float {
+    if time <= 0.0 { throw { "time must be positive" }; }
+    return (final - initial) / time;
+}

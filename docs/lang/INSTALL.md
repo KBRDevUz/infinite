@@ -60,3 +60,11 @@ This is experimental; not a signed/notarized installer or public security sandbo
 
 Installer follow-up adds a detached Windows removal worker with a temporary progress log and collision-resistant temp name, native editor executable discovery, actual fake-editor consent/decline smoke on every installer, negative probability tests on AST/VM/optimized/native, and Unix PATH-link removal checks. These checks must pass on the exact release candidate; actual VS Code GUI installation remains unverified.
 
+
+Setup creates private cache/ and crashdumps/ directories outside the immutable
+toolchain folder. Use `inf paths` to view their precise location. Windows state
+defaults to %LOCALAPPDATA%\INFINITE-data; other hosts use the user's standard
+state directory. Uninstall retains both directories so upgrades remain possible.
+Use `inf cache clear --yes` or `inf diagnostics clear --yes` only if you want
+to erase the corresponding managed data. See [STATE](STATE.md). The terminal
+now dispatches commands into separate INFINITE child processes.

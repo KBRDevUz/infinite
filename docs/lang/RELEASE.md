@@ -10,7 +10,7 @@
    engine, application, native widget, HTTPS and editor smoke gates, tests the
    downloadable installer with two locale selections and actual uninstall,
    and checks persistence after a terminal error. Each payload includes the
-   offline VSIX, 12 bundled libraries and 11 start-guide locales. An independent
+   offline VSIX, 20 bundled libraries and 11 start-guide locales. An independent
    job checks all three installer containers, complete payload SHA-256, CLI
    version, exact commit, platform, engine reports and documentation catalog.
 4. With explicit maintainer approval, merge the verified PR to main with the exact
@@ -34,3 +34,10 @@ Windows fixed-root native setup.exe and uninstall.exe; Linux native .run; macOS 
 
 Application bundle smoke tests also run on each host. The Linux loopback TLS check validates registry downloads. A cancelled runner is not a passing release check.
 
+
+Latest alpha.2 checkpoints additionally require state directory creation,
+actual offline cache import/read and preservation on uninstall, local diagnostics
+and Windows native minidump, verified engine command, and expanded library
+conformance. Linux TLS integration verifies cached registry/packages offline
+after shutting down the local test server, including cache corruption rejection.
+No skipping previous engine, GUI, installer or independent verification gates.

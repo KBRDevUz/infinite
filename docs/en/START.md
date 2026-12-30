@@ -31,3 +31,13 @@ inf builtins
 Windows: `infinite.cmd`, `uninstall.exe`. Linux/macOS: `infinite.sh`, `uninstall`.
 
 This prerelease is experimental. Run only trusted local source. Resource limits are not a security sandbox.
+
+```sh
+inf paths --init
+inf cache status
+inf diagnostics status
+inf verify demo --native
+inf inspect demo
+```
+
+[STATE](STATE.md)

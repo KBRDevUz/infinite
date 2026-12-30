@@ -109,3 +109,13 @@ All are ordinary INFINITE source, with existing numeric limits and recovery.
 Linux package CI includes a loopback TLS registry with an ephemeral test CA,
 exact-version installation, tampered package rejection and a successful update.
 This is not a public registry deployment.
+
+## Verified offline package cache
+
+Registry snapshots, remote manifests and source files can be reused only against
+their exact supplied SHA-256; no cached object weakens lock or identity checks.
+INFINITE_CACHE_MODE=offline refuses transport on a miss. See [STATE](STATE.md).
+Bundled libraries include anglesx, colorx, combinx, decimalx, geomx, integerx,
+interpx, mathx, metricx, motionx, physicsx, probx, rangesx, scalex, seriesx,
+statsx, textx, unitsx, vec2x, vectorx. Each is an exact-version leaf library
+using checked INFINITE functions. Bounds and domains remain enforced.

@@ -93,3 +93,10 @@ IR Module has a record table. Alpha source compatibility is preserved except
 contextual grammar additions (e.g. try followed by a brace).
 
 The [build guide](BUILD.md) describes VM-backed application bundles and native Rust selection.
+
+## Cache, diagnostics and verified execution
+
+See [STATE](STATE.md) for `inf paths`, hash-pinned offline package cache,
+local crash reports, optional Windows minidumps, `inf inspect`, `inf verify`,
+`inf supervise` and process-isolated shell. The CLI reports exact verified
+output hashes and actual optimizer counters, not speculative benchmarks.
