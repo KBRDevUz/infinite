@@ -1021,10 +1021,15 @@ fn registry_is_unique_and_covered() {
         infinite::stdlib::BUILTINS.iter().map(|b| b.name).collect();
     assert_eq!(names.len(), 404);
     assert_eq!(names.len(), infinite::stdlib::BUILTINS.len());
-    let fixture = include_str!("fixtures/native_conformance.inf");
+    let fixtures = [
+        include_str!("fixtures/native_conformance.inf"),
+        include_str!("fixtures/native_additional_ode.inf"),
+    ];
     for name in names {
         assert!(
-            fixture.contains(&format!("{name}(")),
+            fixtures
+                .iter()
+                .any(|fixture| fixture.contains(&format!("{name}("))),
             "missing native fixture: {name}"
         );
     }

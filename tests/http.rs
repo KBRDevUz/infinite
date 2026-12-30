@@ -21,7 +21,9 @@ fn request(method: &str, path: &str, host: &str, headers: &str, body: &str) -> S
 
 fn exchange(address: std::net::SocketAddr, data: &str) -> String {
     let mut stream = TcpStream::connect(address).unwrap();
-    stream.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+    stream
+        .set_read_timeout(Some(Duration::from_secs(5)))
+        .unwrap();
     stream.write_all(data.as_bytes()).unwrap();
     stream.shutdown(std::net::Shutdown::Write).unwrap();
     let mut response = String::new();
@@ -53,12 +55,50 @@ fn real_loopback_transport_and_security() {
     let response = exchange(address, &request("POST", "/echo", &host, &post, "hello"));
     assert!(response.ends_with("|hello"));
     assert!(exchange(address, &request("GET", "/echo", &host, "", "")).starts_with("HTTP/1.1 401"));
-    assert!(exchange(address, &request("GET", "/hidden", &host, &auth, "")).starts_with("HTTP/1.1 404"));
-    assert!(exchange(address, &request("GET", "/fault", &host, &auth, "")).ends_with("Internal Server Error"));
-    assert!(exchange(address, &request("GET", "/echo", "evil.example", &auth, "")).starts_with("HTTP/1.1 403"));
-    assert!(exchange(address, &request("GET", "/echo", &host, &format!("{auth}Origin: https://evil.example\r\n"), "")).starts_with("HTTP/1.1 403"));
-    assert!(exchange(address, &request("POST", "/echo", &host, &format!("{auth}Content-Length: 0\r\nTransfer-Encoding: chunked\r\n"), "")).starts_with("HTTP/1.1 400"));
-    assert!(exchange(address, &request("GET", "/echo", &host, &format!("{auth}Host: {host}\r\n"), "")).starts_with("HTTP/1.1 400"));
+    assert!(
+        exchange(address, &request("GET", "/hidden", &host, &auth, "")).starts_with("HTTP/1.1 404")
+    );
+    assert!(
+        exchange(address, &request("GET", "/fault", &host, &auth, ""))
+            .ends_with("Internal Server Error")
+    );
+    assert!(
+        exchange(address, &request("GET", "/echo", "evil.example", &auth, ""))
+            .starts_with("HTTP/1.1 403")
+    );
+    assert!(exchange(
+        address,
+        &request(
+            "GET",
+            "/echo",
+            &host,
+            &format!("{auth}Origin: https://evil.example\r\n"),
+            ""
+        )
+    )
+    .starts_with("HTTP/1.1 403"));
+    assert!(exchange(
+        address,
+        &request(
+            "POST",
+            "/echo",
+            &host,
+            &format!("{auth}Content-Length: 0\r\nTransfer-Encoding: chunked\r\n"),
+            ""
+        )
+    )
+    .starts_with("HTTP/1.1 400"));
+    assert!(exchange(
+        address,
+        &request(
+            "GET",
+            "/echo",
+            &host,
+            &format!("{auth}Host: {host}\r\n"),
+            ""
+        )
+    )
+    .starts_with("HTTP/1.1 400"));
     worker.join().unwrap();
 }
 
@@ -88,8 +128,18 @@ fn rejects_non_loopback_listeners() {
 #[test]
 fn cli_refuses_invalid_route_before_binding() {
     let result = std::process::Command::new(env!("CARGO_BIN_EXE_inf"))
-        .args(["serve", "examples/backend/main.inf", "0", "--route", "POST", "/echo", "echo", "json"])
-        .output().unwrap();
+        .args([
+            "serve",
+            "examples/backend/main.inf",
+            "0",
+            "--route",
+            "POST",
+            "/echo",
+            "echo",
+            "json",
+        ])
+        .output()
+        .unwrap();
     assert!(!result.status.success());
     assert!(String::from_utf8_lossy(&result.stderr).contains("POST requires"));
 }

@@ -82,6 +82,20 @@ fn native_all_builtins_and_control_flow() {
 }
 
 #[test]
+fn native_additional_ode_conformance() {
+    let source = include_str!("fixtures/native_additional_ode.inf");
+    let expected = run(source).unwrap();
+    assert_eq!(run_ir(source).unwrap(), expected);
+    assert_eq!(run_optimized(source).unwrap(), expected);
+    let dir = TestDir::new();
+    native::build(source, &dir.exe()).unwrap();
+    let result = exec(&dir.exe());
+    assert!(result.status.success());
+    assert_eq!(String::from_utf8(result.stdout).unwrap(), expected);
+    assert!(result.stderr.is_empty());
+}
+
+#[test]
 fn native_runtime_error_span_and_no_partial_stdout() {
     let source = "fn main(){print(\"uncommitted output\");print(1/0);}";
     let expected = run_optimized(source).unwrap_err();

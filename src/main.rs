@@ -77,19 +77,27 @@ fn serve_cli(args: &[String]) -> Result<String, String> {
     while cursor < args.len() {
         match args[cursor].as_str() {
             "--route" if cursor + 4 < args.len() => {
-                routes.push(Route::new(&args[cursor+1], &args[cursor+2], &args[cursor+3], &args[cursor+4])?);
+                routes.push(Route::new(
+                    &args[cursor + 1],
+                    &args[cursor + 2],
+                    &args[cursor + 3],
+                    &args[cursor + 4],
+                )?);
                 cursor += 5;
             }
             "--token-env" if cursor + 1 < args.len() && token.is_none() => {
-                let name = &args[cursor+1];
-                if name.is_empty() || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_') {
+                let name = &args[cursor + 1];
+                if name.is_empty() || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                {
                     return Err("invalid token environment variable name".into());
                 }
                 token = Some(env::var(name).map_err(|_| "token environment variable is not set")?);
                 cursor += 2;
             }
             "--max-requests" if cursor + 1 < args.len() && limit.is_none() => {
-                let n = args[cursor+1].parse::<usize>().map_err(|_| "invalid connection limit")?;
+                let n = args[cursor + 1]
+                    .parse::<usize>()
+                    .map_err(|_| "invalid connection limit")?;
                 if !(1..=1_000_000).contains(&n) {
                     return Err("invalid connection limit".into());
                 }
@@ -102,7 +110,10 @@ fn serve_cli(args: &[String]) -> Result<String, String> {
     let router = Router::new(&source, &routes, token.as_deref())?;
     let listener = std::net::TcpListener::bind((std::net::Ipv4Addr::LOCALHOST, port))
         .map_err(|e| e.to_string())?;
-    eprintln!("INFINITE local development HTTP at http://{}", listener.local_addr().map_err(|e|e.to_string())?);
+    eprintln!(
+        "INFINITE local development HTTP at http://{}",
+        listener.local_addr().map_err(|e| e.to_string())?
+    );
     http::serve(listener, &router, limit.unwrap_or(10_000))?;
     Ok("HTTP connection limit reached\n".into())
 }

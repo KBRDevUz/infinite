@@ -79,7 +79,10 @@ impl Backend {
         if !self.exports.contains(name) {
             return None;
         }
-        self.module.functions.iter().find(|f| f.name == name)
+        self.module
+            .functions
+            .iter()
+            .find(|f| f.name == name)
             .map(|f| (f.params.as_slice(), f.result))
     }
 

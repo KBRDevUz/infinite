@@ -463,7 +463,9 @@ pub fn shooting(
     }
     grid(&[left, low], start, end, samples)?;
     if start == end || low >= high || tolerance <= 0.0 {
-        return Err("shooting requires a nonzero interval, ordered bracket and positive tolerance".into());
+        return Err(
+            "shooting requires a nonzero interval, ordered bracket and positive tolerance".into(),
+        );
     }
     let mut system = System::parse(source, 2)?;
     let mut trial = |slope: f64| -> NumericResult<(f64, Vec<f64>)> {
@@ -529,9 +531,11 @@ pub fn wave(
         || !(0.0..=1.0).contains(&courant)
         || dt <= 0.0
         || velocity[0] != 0.0
-        || velocity[n-1] != 0.0
+        || velocity[n - 1] != 0.0
     {
-        return Err("wave requires a bounded stable grid, positive dt and fixed endpoint velocities".into());
+        return Err(
+            "wave requires a bounded stable grid, positive dt and fixed endpoint velocities".into(),
+        );
     }
     for &v in initial.iter().chain(velocity) {
         finite(v)?;
@@ -543,16 +547,21 @@ pub fn wave(
     let ratio = courant * courant;
     let mut previous = initial.to_vec();
     let mut current = previous.clone();
-    for i in 1..n-1 {
-        current[i] = finite(previous[i] + dt * velocity[i]
-            + ratio * 0.5 * (previous[i-1] - 2.0 * previous[i] + previous[i+1]))?;
+    for i in 1..n - 1 {
+        current[i] = finite(
+            previous[i]
+                + dt * velocity[i]
+                + ratio * 0.5 * (previous[i - 1] - 2.0 * previous[i] + previous[i + 1]),
+        )?;
     }
     output.extend_from_slice(&current);
     let mut next = current.clone();
     for _ in 1..steps {
-        for i in 1..n-1 {
-            next[i] = finite(2.0 * current[i] - previous[i]
-                + ratio * (current[i-1] - 2.0 * current[i] + current[i+1]))?;
+        for i in 1..n - 1 {
+            next[i] = finite(
+                2.0 * current[i] - previous[i]
+                    + ratio * (current[i - 1] - 2.0 * current[i] + current[i + 1]),
+            )?;
         }
         std::mem::swap(&mut previous, &mut current);
         std::mem::swap(&mut current, &mut next);
@@ -591,12 +600,16 @@ pub fn heat2d(
     let mut output = current.clone();
     let height = n / width;
     for _ in 0..steps {
-        for row in 1..height-1 {
-            for col in 1..width-1 {
+        for row in 1..height - 1 {
+            for col in 1..width - 1 {
                 let i = row * width + col;
-                next[i] = finite((1.0 - 2.0 * rx - 2.0 * ry) * current[i]
-                    + rx * current[i-1] + rx * current[i+1]
-                    + ry * current[i-width] + ry * current[i+width])?;
+                next[i] = finite(
+                    (1.0 - 2.0 * rx - 2.0 * ry) * current[i]
+                        + rx * current[i - 1]
+                        + rx * current[i + 1]
+                        + ry * current[i - width]
+                        + ry * current[i + width],
+                )?;
             }
         }
         std::mem::swap(&mut current, &mut next);
