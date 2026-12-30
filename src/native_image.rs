@@ -192,7 +192,7 @@ fn words(bytes: &mut [u8], at: usize, ins: &[u32]) {
 }
 fn arm(count: usize, start: usize) -> Result<Vec<u8>> {
     let mut code = vec![0; FIRST + count * BLOCK];
-    for chunk in code.chunks_exact_mut(4) {
+    for chunk in code.as_chunks_mut::<4>().0 {
         chunk.copy_from_slice(&0xd503201fu32.to_le_bytes());
     }
     words(
