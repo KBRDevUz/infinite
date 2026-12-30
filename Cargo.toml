@@ -2,6 +2,7 @@
 name = "infinite"
 version = "0.1.0-alpha.2"
 edition = "2021"
+default-run = "inf"
 description = "INFINITE experimental interpreter"
 license = "MIT"
 
@@ -9,4 +10,9 @@ license = "MIT"
 name = "inf"
 path = "src/main.rs"
 
+[[bin]]
+name = "inf-setup"
+path = "src/bin/installer.rs"
+
 [dependencies]
+

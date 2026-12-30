@@ -249,7 +249,7 @@ impl Registry {
 }
 
 pub const BUNDLED: &[&str] = &[
-    "decimalx", "geomx", "mathx", "statsx", "textx", "unitsx", "vectorx",
+    "colorx", "decimalx", "geomx", "integerx", "interpx", "mathx", "physicsx", "probx", "statsx", "textx", "unitsx", "vectorx",
 ];
 
 pub fn builtin(root: &Path, name: &str) -> Result<(), String> {
@@ -282,7 +282,28 @@ pub fn builtin(root: &Path, name: &str) -> Result<(), String> {
             include_str!("../packages/vectorx/inf.toml"),
             include_str!("../packages/vectorx/src/lib.inf"),
         ),
+        "interpx" => (
+            include_str!("../packages/interpx/inf.toml"),
+            include_str!("../packages/interpx/src/lib.inf"),
+        ),
+        "probx" => (
+            include_str!("../packages/probx/inf.toml"),
+            include_str!("../packages/probx/src/lib.inf"),
+        ),
+        "physicsx" => (
+            include_str!("../packages/physicsx/inf.toml"),
+            include_str!("../packages/physicsx/src/lib.inf"),
+        ),
+        "integerx" => (
+            include_str!("../packages/integerx/inf.toml"),
+            include_str!("../packages/integerx/src/lib.inf"),
+        ),
+        "colorx" => (
+            include_str!("../packages/colorx/inf.toml"),
+            include_str!("../packages/colorx/src/lib.inf"),
+        ),
         _ => return Err("unknown bundled package; use inf pkg list".into()),
     };
     project::install_library(root, name, manifest, source)
 }
+
