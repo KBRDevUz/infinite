@@ -80,3 +80,31 @@
 - Previous push run 52725584522 passed all three host builds and uploaded checked engine archives; 551 tests on each platform.
 - Add a complete generated 425-operation API reference with correct and invalid expressions for every named operation; extensive Uzbek programming guide and 41 error/fix example pairs. Test documentation against the runtime catalog and all three interpreter/VM modes.
 - Set Cargo prerelease version and tracked lockfile. Gate publication on explicit main merge commit matching the Cargo version, strict cross-platform CI, independent exact-commit/arch/hash package validation, and verified draft asset upload. No stable release; publication awaits CI.
+
+## Unreleased — installer and developer-toolchain hardening
+
+- Add per-user Windows PowerShell/CMD and Linux/macOS shell setup/uninstall.
+  Archive contains one installer payload and sources; compiled fixture programs
+  and generated web smoke assets stay outside the distribution.
+- Add Rust preflight and metadata-only check-native; detect curl in doctor.
+- Add explicit hash-pinned HTTPS leaf library installation, local package add,
+  deterministic lock refresh and three optional bundled packages (12 functions).
+- Add opt-in fail-closed Linux namespace/resource isolation for single source.
+- Raise bigint cap to 16384 digits, decimal scale to 4096, matrix to 128x128;
+  preserve separate vector/operation bounds.
+
+## Unreleased — developer tools and host integration
+- Add raw-IR breakpoint/step debugger, stdio LSP and VS Code source extension.
+- Add typed fixed-builtin fallback, scoped-thread matrix multiplication and
+  independent export batches; add generic array index read and assignment.
+- Add explicit read-only host file bridge and trusted unary C ABI bridge.
+- Package editor sources and LSP with protocol smoke checks; keep alpha
+  version unchanged pending verification and maintainer release request.
+
+## Unreleased — nominal types, recovery and explicit file creation
+- Add bounded nominal record/class fields, constructors, static class methods,
+  heterogeneous value equality, mutable rebinding and linked type identities.
+- Add typed lazy try/catch expressions, optional error binding and throw
+  statements with recoverable domain classification across all engines.
+- Add rooted exclusive file creation from a typed export, directory creation
+  and metadata inspection. No guest-wide OS permissions or overwrite.

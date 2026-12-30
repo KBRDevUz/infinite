@@ -17,9 +17,9 @@ NOTES = {
     "finance": "Moliyaviy matematik modellar. Taxminiy float natija, audit yoki pul hisobi uchun decimal ishlating.",
     "units": "O'lchov birliklari o'rtasida oshkora konversiyalar; birlik nomlarini signature/izohdan tekshiring.",
     "text": "UTF-8 matn amallari; indekslar Unicode belgilariga asoslanadi, hajm chegaralangan.",
-    "bigint": "4096 o'nlik raqamgacha aniq butun arifmetika; parse orqali matndan quriladi.",
+    "bigint": "16384 o'nlik raqamgacha aniq butun arifmetika; parse orqali matndan quriladi.",
     "decimal": "Aniq o'nlik arifmetika; bo'lishda scale beriladi, half-even yaxlitlash qo'llanadi.",
-    "matrix": "1..64 o'lchamli zich matritsa; row-major qiymatlar, 0-asosli indekslar, mos shakllar.",
+    "matrix": "1..128 o'lchamli zich matritsa; row-major qiymatlar, 0-asosli indekslar, mos shakllar.",
     "rational": "Qisqargan aniq kasrlar, maxraj nol bo'lmasin; aniq natija bigint chegaralari ichida.",
     "complex": "Kompleks son (real, imaginary), finite binary64; tartiblash yo'q.",
     "poly": "Polinom koeffitsiyentlari kichik darajadan kattasiga qarab; hisoblash, hosila va interpolatsiya.",
@@ -31,6 +31,7 @@ NOTES = {
     "ode": "Differensial tenglamalarning sonli yechimlari; formulalar, chegaralar va barqarorlik SCIENCE.md da.",
     "web": "HTML matn, JSON string va URL komponenti uchun alohida kontekstga mos kodlash.",
     "ui": "HTML kompozitsiyasi; element matnni escape qiladi, group/document faqat ishonchli markup qabul qiladi.",
+    "parallel": "Bounded row-partitioned matrix multiplication; one to eight worker threads.",
     "array": "Generic immutable massiv: aniq T, 0-asosli indeks, [start,end) slice. O'zgartirish yangi qiymat qaytaradi.",
 }
 

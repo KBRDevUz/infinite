@@ -2,4 +2,10 @@ fn main() {
     print(ode.shoot("y1; 0",[0.0,1.0],[0.0,2.0],[0.0,4.0],4,0.0000001));
     print(ode.wave([0.0,1.0,0.0],[0.0,0.0,0.0],0.5,1.0,2));
     print(ode.heat2d([0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0],3,0.1,0.1,2));
+    print(parallel.matrix_mul(matrix.identity(2),matrix.identity(2),2));
+    print(try.int.div(9,0,42));
+    print(try.math.sqrt(-1.0,2.5));
+    let mut a = array.new::<int>(1,2);
+    a[0] = a[1] + 4;
+    print(a[0]);
 }

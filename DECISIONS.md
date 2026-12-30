@@ -76,3 +76,38 @@ Package the existing unified host CLI only after strict CI passes; do not split 
 ## ADR-024 — Tested documentation and explicit prerelease gate
 
 Generate the API reference from registry metadata and native fixtures, with every fixed/parametric signature verified against the real catalog. Run documented positive and negative examples with parser/checker and interpreter/VMs; existing native conformance remains independently mandatory. A prerelease is explicitly requested by a version-matched main commit; all three host packages are rebuilt from that exact SHA, verified independently and uploaded to an unpublished draft before publication. No automatic stable releases, force tag moves, or use of stale artifacts.
+
+## ADR-025 — Explicit installer payload, pinned packages and staged safety
+
+Install per user; never recursively delete a user's install directory or
+projects. Package only one engine payload and installer scripts, not native
+test examples. Remote packages are explicit HTTPS leaf source dependencies with
+two independent SHA-256 pins, no build hooks or automatic registry resolution.
+Maintain resource bounds while expanding numeric sizes; keep vector transfer
+caps. Native preflight and metadata-only Rust compilation complement, not
+replace, the INFINITE checker. Linux sandbox uses optional host namespace and
+resource tools without an unsandboxed fallback. Windows/macOS isolation and a
+true reference/lifetime system require additional design and validation.
+
+## ADR-026 — Additive developer tools and explicit capability bridges
+Raw-IR observer reads actual frames without a second interpreter; editor
+diagnostics use compiler input on stdin, never running guest programs.
+Thread batches have bounded isolated VM state; shared values use Arc.
+Index assignment rebinds value semantics; typed fallback only handles
+builtin errors, preserving budget failures. Native ABI is explicitly trusted,
+host-only; files are read-only and rooted with documented race limitations.
+Do not imply general OOP, async, references, or safe arbitrary FFI.
+
+## ADR-027 — Nominal record table and checked structured recovery
+Program and Module carry ordered nominal record definitions; each linked
+package gets disjoint record ids. Field layouts stay flat and bounded. Class
+methods are qualified direct functions with explicit receiver; updates clone
+only shared record storage (value semantics). Verifier checks field layouts,
+indices and nominal ids independently. No unsafe references or dynamic
+dispatch are introduced. Recovery has explicit exceptional IR edges and
+handler stack floors; the VM unwinds actual frames, generated Rust catches
+typed diagnostics at native call/operation boundaries. Domain failures are
+distinguished from fatal execution quotas and invariant violations. Protected
+expressions forbid explicit moves; fallback is lazy and joins move state.
+Host writes are explicit exclusive creation in a trusted canonical root,
+never guest ambient authority or a sandbox claim.

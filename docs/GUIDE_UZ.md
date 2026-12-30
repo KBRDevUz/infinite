@@ -1,7 +1,7 @@
 # INFINITE dasturlash tili — to'liq amaliy qo'llanma (o'zbekcha)
 
 Bu qo'llanma experimental 0.1.0-alpha.1 toolchain uchun. Hozirgi tilga tegishli
-425 operatsiyaning **har birining signature, tavsif, to'g'ri va xato chaqiruvi**
+426 operatsiyaning **har birining signature, tavsif, to'g'ri va xato chaqiruvi**
 [REFERENCE.md](REFERENCE.md) da. [LANGUAGE.md](LANGUAGE.md) tilning normativ
 sintaksis va semantikasini belgilaydi. [ERRORS_UZ.md](ERRORS_UZ.md) dagi kodlar
 ataylab to'g'ri yoki xato; CI bu farqni sinaydi. Quyidagi `inf` kod bloklari ham
@@ -83,11 +83,11 @@ Platforma arxivlaridagi native namunalarga ham rustc kerak emas.
 | bool | Mantiqiy | `true`, `false` |
 | string | UTF-8 | `"Salom"` |
 | floats | O'zgarmas float vektori | `[1.0,2.0]`, `[]` |
-| bigint | 4096 decimal raqamgacha aniq butun | `bigint.parse("123")` |
-| decimal | 1024 kasr scale gacha aniq o'nlik | `decimal.parse("0.01")` |
+| bigint | 16384 decimal raqamgacha aniq butun | `bigint.parse("123")` |
+| decimal | 4096 kasr scale gacha aniq o'nlik | `decimal.parse("0.01")` |
 | rational | Aniqlik bilan qisqartirilgan kasr | `rational.from_int(1,3)` |
 | complex | Real/imaginary finite binary64 | `complex.new(2.0,3.0)` |
-| matrix | Dense 1..64 × 1..64 | `matrix.new(1,2,[1.0,2.0])` |
+| matrix | Dense 1..128 × 1..128 | `matrix.new(1,2,[1.0,2.0])` |
 | array<T> | Bir xil turli o'zgarmas massiv | `array.new::<int>(1,2)` |
 | unit | Faqat qaytish qiymati yo'q funksiyalar | `return;` |
 

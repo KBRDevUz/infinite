@@ -25,6 +25,7 @@ fn span(s: Span) -> String {
 fn ty(t: Type) -> String {
     match t {
         Type::Array(element) => format!("Type::Array(Scalar::{element:?})"),
+        Type::Record(id) => format!("Type::Record({id})"),
         _ => format!("Type::{t:?}"),
     }
 }
@@ -59,7 +60,7 @@ fn literal(value: &Value) -> String {
         Value::Rational(x)=>format!("Value::Rational(numeric::rational::Rational::parse({:?}).expect(\"verified literal\").into())",x.to_string()),
         Value::Complex(x)=>format!("Value::Complex(numeric::complex::Complex::new({},{}).expect(\"verified literal\"))",rust_float(x.real()),rust_float(x.imag())),
         Value::Matrix(x)=>format!("Value::Matrix(numeric::matrix::Matrix::new({},{},{}).expect(\"verified literal\").into())",x.rows(),x.cols(),floats(x.data())),
-        Value::Array(_)=>unreachable!("IR array constants are rejected"),
+        Value::Array(_) | Value::Record(_)=>unreachable!("IR aggregate constants are rejected"),
         Value::Unit=>"Value::Unit".into(),
     }
 }
@@ -107,13 +108,17 @@ fn leaders(code: &[crate::ir::Instruction]) -> Vec<bool> {
     }
     for (pc, inst) in code.iter().enumerate() {
         match inst.kind {
-            Kind::Jump(target) | Kind::BranchFalse(target) => {
+            Kind::Jump(target) | Kind::BranchFalse(target) | Kind::BeginCatch(target, _) => {
                 leader[target] = true;
                 if pc + 1 < code.len() {
                     leader[pc + 1] = true;
                 }
             }
-            Kind::Return(_) | Kind::Unreachable if pc + 1 < code.len() => leader[pc + 1] = true,
+            Kind::Return(_) | Kind::Unreachable | Kind::Throw | Kind::EndCatch
+                if pc + 1 < code.len() =>
+            {
+                leader[pc + 1] = true
+            }
             _ => {}
         }
     }
@@ -145,7 +150,7 @@ pub fn emit(module_ir: &Module) -> Result<String> {
             "fn inf_f{id}(ctx:&mut Context, actual:Vec<Value>, entry_span:Span)->Result<Value>{{"
         )
         .unwrap();
-        writeln!(out,"ctx.enter(entry_span)?;\nlet result=(||->Result<Value>{{\nlet mut locals=vec![None;{}];\nfor (slot,value) in locals.iter_mut().zip(actual){{*slot=Some(value);}}\nlet mut stack=Vec::<Value>::new();\nlet mut block=0usize;\nloop{{match block{{",function.locals.len()).unwrap();
+        writeln!(out,"ctx.enter(entry_span)?;\nlet result=(||->Result<Value>{{\nlet mut locals=vec![None;{}];\nfor (slot,value) in locals.iter_mut().zip(actual){{*slot=Some(value);}}\nlet mut stack=Vec::<Value>::new();\nlet mut block=0usize;\nlet mut handlers=Vec::<(usize,usize,bool)>::new();\n'machine:loop{{\nmacro_rules! recover{{($r:expr)=>{{match $r{{Ok(v)=>v,Err(e)=>{{if e.recoverable{{if let Some((target,base,binding))=handlers.pop(){{stack.truncate(base);if binding{{stack.push(Value::String(e.message.into()));}}block=target;continue 'machine;}}}}return Err(e);}}}}}};}}\nmatch block{{",function.locals.len()).unwrap();
         let leader = leaders(&function.code);
         for (pc, inst) in function.code.iter().enumerate() {
             if leader[pc] {
@@ -177,7 +182,7 @@ pub fn emit(module_ir: &Module) -> Result<String> {
                 Kind::Neg(t) => {
                     writeln!(
                         out,
-                        "let v=pop(&mut stack,{},s)?;stack.push(primitives::negate(s,v)?);",
+                        "let v=pop(&mut stack,{},s)?;let v=recover!(primitives::negate(s,v));stack.push(v);",
                         ty(*t)
                     )
                     .unwrap();
@@ -188,7 +193,7 @@ pub fn emit(module_ir: &Module) -> Result<String> {
                     false
                 }
                 Kind::Binary(op, input, result) => {
-                    writeln!(out,"let r=pop(&mut stack,{0},s)?;let l=pop(&mut stack,{0},s)?;let v=primitives::binary(s,Op::{op:?},l,r)?;if v.ty()!={1}{{return Err(Diagnostic::new(s,\"IR binary result mismatch\"));}}stack.push(v);",ty(*input),ty(*result)).unwrap();
+                    writeln!(out,"let r=pop(&mut stack,{0},s)?;let l=pop(&mut stack,{0},s)?;let v=recover!(primitives::binary(s,Op::{op:?},l,r));if v.ty()!={1}{{return Err(Diagnostic::new(s,\"IR binary result mismatch\"));}}stack.push(v);",ty(*input),ty(*result)).unwrap();
                     false
                 }
                 Kind::Vector(count) => {
@@ -199,26 +204,54 @@ pub fn emit(module_ir: &Module) -> Result<String> {
                     let (params, result) = op
                         .signature(*element, *count)
                         .expect("verified array instruction");
-                    writeln!(out,"let a=args(&mut stack,{},s)?;let v=collections::call(ArrayOp::{op:?},Scalar::{element:?},a,s)?;if v.ty()!={}{{return Err(Diagnostic::new(s,\"IR array result mismatch\"));}}stack.push(v);",types(&params),ty(result)).unwrap();
+                    writeln!(out,"let a=args(&mut stack,{},s)?;let v=recover!(collections::call(ArrayOp::{op:?},Scalar::{element:?},a,s));if v.ty()!={}{{return Err(Diagnostic::new(s,\"IR array result mismatch\"));}}stack.push(v);",types(&params),ty(result)).unwrap();
+                    false
+                }
+                Kind::RecordNew(id) => {
+                    let record = &m.records[*id as usize];
+                    let ts = types(&record.types());
+                    writeln!(out, "let a=args(&mut stack,{ts},s)?;stack.push(value::RecordValue::create({id},{:?},{ts},a,s)?);", record.name).unwrap();
+                    false
+                }
+                Kind::RecordGet(id, index) => {
+                    let ty = ty(m.records[*id as usize].fields[*index].1);
+                    writeln!(out,"let base=pop(&mut stack,Type::Record({id}),s)?;stack.push(value::RecordValue::get(base,{id},{index},{ty},s)?);").unwrap();
+                    false
+                }
+                Kind::RecordSet(id, index) => {
+                    let ty = ty(m.records[*id as usize].fields[*index].1);
+                    writeln!(out,"let item=pop(&mut stack,{ty},s)?;let base=pop(&mut stack,Type::Record({id}),s)?;stack.push(value::RecordValue::set(base,{id},{index},item,s)?);").unwrap();
                     false
                 }
                 Kind::Call(name, params, result) => {
                     writeln!(out, "let a=args(&mut stack,{},s)?;", types(params)).unwrap();
-                    if let Some(index) = stdlib::BUILTINS.iter().position(|b| b.name == name) {
+                    if let Some((entry, recovering)) = stdlib::resolve(name) {
+                        let index = stdlib::BUILTINS
+                            .iter()
+                            .position(|b| b.name == entry.name)
+                            .expect("resolved builtin");
                         writeln!(
                             out,
-                            "let v=builtin(ctx,{index},a,{},s)?;stack.push(v);",
+                            "let v=recover!(builtin(ctx,{index},a,{},s,{recovering}));stack.push(v);",
                             ty(*result)
                         )
                         .unwrap();
                     } else {
                         writeln!(
                             out,
-                            "let v=inf_f{}(ctx,a,s)?;stack.push(v);",
+                            "let v=recover!(inf_f{}(ctx,a,s));stack.push(v);",
                             indices[name.as_str()]
                         )
                         .unwrap();
                     }
+                    false
+                }
+                Kind::BeginCatch(target, binding) => {
+                    writeln!(out, "handlers.push(({target},stack.len(),{binding}));").unwrap();
+                    false
+                }
+                Kind::EndCatch => {
+                    out.push_str("handlers.pop().expect(\"verified catch\");\n");
                     false
                 }
                 Kind::Jump(target) => {
@@ -227,6 +260,10 @@ pub fn emit(module_ir: &Module) -> Result<String> {
                 }
                 Kind::BranchFalse(target) => {
                     writeln!(out,"block=if pop(&mut stack,Type::Bool,s)?==Value::Bool(false){{{target}}}else{{{}}};",pc+1).unwrap();
+                    true
+                }
+                Kind::Throw => {
+                    out.push_str("let Value::String(message)=pop(&mut stack,Type::String,s)? else{unreachable!()};recover!(Err::<(),Diagnostic>(Diagnostic::domain(s,message.to_string())));unreachable!();\n");
                     true
                 }
                 Kind::Print(t) => {
@@ -296,6 +333,54 @@ pub fn build_module(module: &Module, output: &Path) -> std::result::Result<(), S
     build_rust(&rust, output)
 }
 
+/// Resolve and check the configured Rust compiler before invoking native compilation.
+pub fn compiler() -> std::result::Result<std::ffi::OsString, String> {
+    let compiler = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
+    let output = Command::new(&compiler)
+        .arg("--version")
+        .output()
+        .map_err(|e| {
+            format!("Rust compiler unavailable: {e}. Install Rust via rustup and run inf doctor.")
+        })?;
+    if !output.status.success() || !output.stdout.starts_with(b"rustc ") {
+        return Err(
+            "Rust compiler unavailable or invalid; install Rust via rustup and run inf doctor"
+                .into(),
+        );
+    }
+    Ok(compiler)
+}
+
+/// Run the real Rust type and borrow checker on emitted source without linking
+/// or publishing an executable. The INFINITE language itself has no references.
+pub fn check_rust(rust: &str) -> std::result::Result<(), String> {
+    let compiler = compiler()?;
+    let temp = workspace(&std::env::temp_dir())?;
+    let input = temp.0.join("program.rs");
+    fs::write(&input, rust).map_err(|e| format!("write generated Rust: {e}"))?;
+    let result = Command::new(compiler)
+        .args([
+            "--edition=2021",
+            "--crate-name",
+            "infinite_native",
+            "--emit=metadata",
+            "--color",
+            "never",
+        ])
+        .arg(&input)
+        .arg("-o")
+        .arg(temp.0.join("program.rmeta"))
+        .output()
+        .map_err(|e| format!("start Rust checker: {e}"))?;
+    if !result.status.success() {
+        return Err(format!(
+            "Rust check failed: {}",
+            String::from_utf8_lossy(&result.stderr)
+        ));
+    }
+    Ok(())
+}
+
 fn build_rust(rust: &str, output: &Path) -> std::result::Result<(), String> {
     if output.file_name().is_none() {
         return Err("native output must be a file path".into());
@@ -303,6 +388,7 @@ fn build_rust(rust: &str, output: &Path) -> std::result::Result<(), String> {
     if fs::symlink_metadata(output).is_ok() {
         return Err("native output already exists".into());
     }
+    let compiler = compiler()?;
     let parent = output
         .parent()
         .filter(|p| !p.as_os_str().is_empty())
@@ -315,7 +401,6 @@ fn build_rust(rust: &str, output: &Path) -> std::result::Result<(), String> {
         "program"
     });
     fs::write(&input, rust).map_err(|e| format!("write generated Rust: {e}"))?;
-    let compiler = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
     let result = Command::new(compiler)
         .args([
             "--edition=2021",

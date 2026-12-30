@@ -42,11 +42,11 @@ fn reachable(code: &[Instruction]) -> Vec<bool> {
         seen[pc] = true;
         match code[pc].kind {
             Kind::Jump(target) => work.push(target),
-            Kind::BranchFalse(target) => {
+            Kind::BranchFalse(target) | Kind::BeginCatch(target, _) => {
                 work.push(target);
                 work.push(pc + 1);
             }
-            Kind::Return(_) | Kind::Unreachable => {}
+            Kind::Return(_) | Kind::Unreachable | Kind::Throw => {}
             _ => work.push(pc + 1),
         }
     }
@@ -56,7 +56,9 @@ fn reachable(code: &[Instruction]) -> Vec<bool> {
 fn rewrite_targets(code: &mut [Instruction], map: &[usize]) {
     for inst in code {
         match &mut inst.kind {
-            Kind::Jump(target) | Kind::BranchFalse(target) => *target = map[*target],
+            Kind::Jump(target) | Kind::BranchFalse(target) | Kind::BeginCatch(target, _) => {
+                *target = map[*target]
+            }
             _ => {}
         }
     }
@@ -83,13 +85,15 @@ fn fold_blocks(code: &mut Vec<Instruction>, stats: &mut OptimizationStats) {
     leader[0] = true;
     for (pc, inst) in code.iter().enumerate() {
         match inst.kind {
-            Kind::Jump(target) | Kind::BranchFalse(target) => {
+            Kind::Jump(target) | Kind::BranchFalse(target) | Kind::BeginCatch(target, _) => {
                 leader[target] = true;
                 if pc + 1 < code.len() {
                     leader[pc + 1] = true;
                 }
             }
-            Kind::Return(_) | Kind::Unreachable if pc + 1 < code.len() => {
+            Kind::Return(_) | Kind::Unreachable | Kind::Throw | Kind::EndCatch
+                if pc + 1 < code.len() =>
+            {
                 leader[pc + 1] = true;
             }
             _ => {}

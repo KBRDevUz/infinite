@@ -18,6 +18,7 @@ struct Frame {
     pc: usize,
     locals: Vec<Option<Value>>,
     stack: Vec<Value>,
+    handlers: Vec<(usize, usize, bool)>,
 }
 
 impl Frame {
@@ -37,6 +38,7 @@ impl Frame {
             pc: 0,
             locals,
             stack: Vec::new(),
+            handlers: Vec::new(),
         })
     }
 
@@ -75,7 +77,39 @@ pub fn execute(module: &Module) -> Result<String> {
     invoke(module, "main", Vec::new()).map(|(_, output)| output)
 }
 
+/// Read-only view of the actual unoptimized VM state before an instruction.
+pub struct DebugFrame<'a> {
+    pub function: &'a str,
+    pub span: Span,
+    pub names: &'a [String],
+    pub locals: &'a [Option<Value>],
+}
+
+pub struct DebugView<'a> {
+    pub span: Span,
+    pub pc: usize,
+    pub frames: Vec<DebugFrame<'a>>,
+}
+
+pub fn debug(
+    module: &Module,
+    observer: &mut dyn FnMut(DebugView<'_>) -> Result<()>,
+) -> Result<String> {
+    invoke_observed(module, "main", Vec::new(), Some(observer)).map(|(_, output)| output)
+}
+
 pub(crate) fn invoke(module: &Module, entry: &str, args: Vec<Value>) -> Result<(Value, String)> {
+    invoke_observed(module, entry, args, None)
+}
+
+type DebugObserver<'a> = &'a mut dyn for<'view> FnMut(DebugView<'view>) -> Result<()>;
+
+fn invoke_observed(
+    module: &Module,
+    entry: &str,
+    args: Vec<Value>,
+    mut observer: Option<DebugObserver<'_>>,
+) -> Result<(Value, String)> {
     module.verify()?;
     let source = Span { line: 1, column: 1 };
     let indices: HashMap<_, _> = module
@@ -92,6 +126,65 @@ pub(crate) fn invoke(module: &Module, entry: &str, args: Vec<Value>) -> Result<(
     let mut work = stdlib::BuiltinBudget::new();
     let mut output = String::new();
     loop {
+        if let Some(callback) = observer.as_mut() {
+            let active = frames.last().expect("active frame");
+            let current = &module.functions[active.function];
+            let span = current
+                .code
+                .get(active.pc)
+                .ok_or_else(|| Diagnostic::new(source, "IR program counter out of bounds"))?
+                .span;
+            let views = frames
+                .iter()
+                .enumerate()
+                .rev()
+                .map(|(index, frame)| {
+                    let function = &module.functions[frame.function];
+                    let pc = if index + 1 == frames.len() {
+                        frame.pc
+                    } else {
+                        frame.pc.saturating_sub(1)
+                    };
+                    DebugFrame {
+                        function: &function.name,
+                        span: function.code.get(pc).map_or(source, |inst| inst.span),
+                        names: &function.local_names,
+                        locals: &frame.locals,
+                    }
+                })
+                .collect();
+            callback(DebugView {
+                span,
+                pc: active.pc,
+                frames: views,
+            })?;
+        }
+        macro_rules! recover {
+            ($result:expr) => {
+                match $result {
+                    Ok(value) => value,
+                    Err(error) => {
+                        if error.recoverable {
+                            if let Some(index) =
+                                frames.iter().rposition(|frame| !frame.handlers.is_empty())
+                            {
+                                frames.truncate(index + 1);
+                                let frame = &mut frames[index];
+                                let (target, base, binding) =
+                                    frame.handlers.pop().expect("active catch");
+                                frame.stack.truncate(base);
+                                if binding {
+                                    frame.stack.push(Value::String(error.message.into()));
+                                }
+                                frame.pc = target;
+                                continue;
+                            }
+                        }
+                        return Err(error);
+                    }
+                }
+            };
+        }
         let frame = frames.last_mut().expect("active frame");
         let function = &module.functions[frame.function];
         let instruction = function
@@ -127,7 +220,8 @@ pub(crate) fn invoke(module: &Module, entry: &str, args: Vec<Value>) -> Result<(
             }
             Kind::Neg(ty) => {
                 let value = frame.pop(span, *ty)?;
-                frame.stack.push(negate(span, value)?);
+                let value = recover!(negate(span, value));
+                frame.stack.push(value);
             }
             Kind::Not => {
                 let value = frame.pop(span, Type::Bool)?;
@@ -136,7 +230,7 @@ pub(crate) fn invoke(module: &Module, entry: &str, args: Vec<Value>) -> Result<(
             Kind::Binary(op, input, result) => {
                 let right = frame.pop(span, *input)?;
                 let left = frame.pop(span, *input)?;
-                let value = binary(span, *op, left, right)?;
+                let value = recover!(binary(span, *op, left, right));
                 if value.ty() != *result {
                     return Err(Diagnostic::new(span, "IR binary result mismatch"));
                 }
@@ -161,18 +255,44 @@ pub(crate) fn invoke(module: &Module, entry: &str, args: Vec<Value>) -> Result<(
                     .signature(*element, *count)
                     .ok_or_else(|| Diagnostic::new(span, "invalid IR array operation"))?;
                 let args = frame.take_args(span, &params)?;
-                let value = crate::collections::call(*op, *element, args, span)?;
+                let value = recover!(crate::collections::call(*op, *element, args, span));
                 if value.ty() != result {
                     return Err(Diagnostic::new(span, "IR array result mismatch"));
                 }
                 frame.stack.push(value);
             }
+            Kind::RecordNew(id) => {
+                let record = &module.records[*id as usize];
+                let types = record.types();
+                let args = frame.take_args(span, &types)?;
+                frame.stack.push(crate::value::RecordValue::create(
+                    *id,
+                    &record.name,
+                    &types,
+                    args,
+                    span,
+                )?);
+            }
+            Kind::RecordGet(id, index) => {
+                let ty = module.records[*id as usize].fields[*index].1;
+                let base = frame.pop(span, Type::Record(*id))?;
+                frame
+                    .stack
+                    .push(crate::value::RecordValue::get(base, *id, *index, ty, span)?);
+            }
+            Kind::RecordSet(id, index) => {
+                let ty = module.records[*id as usize].fields[*index].1;
+                let value = frame.pop(span, ty)?;
+                let base = frame.pop(span, Type::Record(*id))?;
+                frame.stack.push(crate::value::RecordValue::set(
+                    base, *id, *index, value, span,
+                )?);
+            }
             Kind::Call(name, params, result) => {
                 let args = frame.take_args(span, params)?;
-                if let Some(builtin) = stdlib::lookup(name) {
-                    work.charge(name).map_err(|e| Diagnostic::new(span, e))?;
-                    let value = (builtin.run)(&args)
-                        .map_err(|e| Diagnostic::new(span, format!("{name}: {e}")))?;
+                if let Some((builtin, recovering)) = stdlib::resolve(name) {
+                    let value =
+                        recover!(stdlib::invoke(builtin, recovering, args, &mut work, span));
                     if value.ty() != *result {
                         return Err(Diagnostic::new(span, "IR built-in result mismatch"));
                     }
@@ -187,11 +307,27 @@ pub(crate) fn invoke(module: &Module, entry: &str, args: Vec<Value>) -> Result<(
                     frames.push(Frame::new(module, target, args, span)?);
                 }
             }
+            Kind::BeginCatch(target, binding) => {
+                frame.handlers.push((*target, frame.stack.len(), *binding))
+            }
+            Kind::EndCatch => {
+                frame.handlers.pop().expect("verified catch");
+            }
             Kind::Jump(target) => frame.pc = *target,
             Kind::BranchFalse(target) => {
                 if frame.pop(span, Type::Bool)? == Value::Bool(false) {
                     frame.pc = *target;
                 }
+            }
+            Kind::Throw => {
+                let Value::String(message) = frame.pop(span, Type::String)? else {
+                    unreachable!("checked throw")
+                };
+                recover!(Err::<(), Diagnostic>(Diagnostic::domain(
+                    span,
+                    message.to_string()
+                )));
+                unreachable!("throw always fails");
             }
             Kind::Print(ty) => {
                 let value = frame.pop(span, *ty)?;

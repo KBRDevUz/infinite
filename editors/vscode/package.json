@@ -1,0 +1,22 @@
+{
+  "name": "infinite-language",
+  "displayName": "INFINITE Language",
+  "publisher": "KBRDevUz",
+  "version": "0.1.0",
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Programming Languages", "Debuggers"],
+  "main": "./extension.js",
+  "capabilities": {"untrustedWorkspaces": {"supported": false}},
+  "activationEvents": ["onLanguage:infinite", "onDebug:infinite"],
+  "contributes": {
+    "languages": [{"id":"infinite","aliases":["INFINITE"],"extensions":[".inf"],"configuration":"./language-configuration.json"}],
+    "grammars": [{"language":"infinite","scopeName":"source.infinite","path":"./syntax.json"}],
+    "configuration": {"title":"INFINITE","properties":{"infinite.executable":{"type":"string","default":"inf","description":"Path to the trusted INFINITE CLI"}}},
+    "breakpoints": [{"language":"infinite"}],
+    "debuggers": [{
+      "type":"infinite","label":"INFINITE IR Debugger","languages":["infinite"],
+      "configurationAttributes":{"launch":{"required":["program"],"properties":{"program":{"type":"string","description":"Path to a .inf file"},"stopOnEntry":{"type":"boolean","default":true}}}},
+      "initialConfigurations":[{"type":"infinite","request":"launch","name":"Debug INFINITE file","program":"${file}","stopOnEntry":true}]
+    }]
+  }
+}

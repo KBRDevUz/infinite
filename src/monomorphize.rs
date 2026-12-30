@@ -38,7 +38,7 @@ fn substitute(ty: Type, types: &[Type], span: Span) -> Result<Type> {
 }
 pub fn expand(program: &Program) -> Result<Program> {
     let span = Span { line: 1, column: 1 };
-    if program.len() > MAX_FUNCTIONS {
+    if program.functions.len() > MAX_FUNCTIONS {
         return Err(Diagnostic::new(span, "function limit exceeded"));
     }
     let mut ctx = Expansion {
@@ -47,7 +47,7 @@ pub fn expand(program: &Program) -> Result<Program> {
         pending: VecDeque::new(),
         generated_nodes: 0,
     };
-    for function in program {
+    for function in &program.functions {
         if ctx.definitions.insert(&function.name, function).is_some() {
             return Err(Diagnostic::new(
                 function.span,
@@ -99,7 +99,10 @@ pub fn expand(program: &Program) -> Result<Program> {
             return Err(Diagnostic::new(span, "expanded function limit exceeded"));
         }
     }
-    Ok(result)
+    Ok(Program {
+        functions: result,
+        records: program.records.clone(),
+    })
 }
 impl Expansion<'_> {
     fn spend(&mut self, types: &[Type], span: Span) -> Result<()> {
@@ -115,7 +118,7 @@ impl Expansion<'_> {
         Ok(())
     }
     fn request(&mut self, name: &str, types: Vec<Type>, span: Span) -> Result<String> {
-        if stdlib::lookup(name).is_some() {
+        if stdlib::resolve(name).is_some() {
             return Err(Diagnostic::new(span, format!("{name} is not generic")));
         }
         let function = *self
@@ -177,6 +180,7 @@ impl Expansion<'_> {
                 }
                 StmtKind::Assign(_, x)
                 | StmtKind::Print(x)
+                | StmtKind::Throw(x)
                 | StmtKind::Expr(x)
                 | StmtKind::Return(Some(x)) => self.expr(x, types)?,
                 StmtKind::Return(None) => {}
@@ -237,13 +241,23 @@ impl Expansion<'_> {
                     self.expr(x, types)?;
                 }
             }
-            ExprKind::Array(_, _, values) | ExprKind::List(values) => {
+            ExprKind::Array(_, _, values)
+            | ExprKind::List(values)
+            | ExprKind::RecordNew(_, values) => {
                 for x in values {
                     self.expr(x, types)?;
                 }
             }
-            ExprKind::Neg(x) | ExprKind::Not(x) => self.expr(x, types)?,
-            ExprKind::Binary(a, _, b) => {
+            ExprKind::Neg(x) | ExprKind::Not(x) | ExprKind::Member(x, _) => self.expr(x, types)?,
+            ExprKind::IndexSet(a, b, c) => {
+                self.expr(a, types)?;
+                self.expr(b, types)?;
+                self.expr(c, types)?;
+            }
+            ExprKind::Binary(a, _, b)
+            | ExprKind::Index(a, b)
+            | ExprKind::Recover(a, _, b)
+            | ExprKind::MemberSet(a, _, b) => {
                 self.expr(a, types)?;
                 self.expr(b, types)?;
             }

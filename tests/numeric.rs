@@ -528,11 +528,11 @@ fn bigint_long_division_identity() {
 
 #[test]
 fn bigint_resource_limits_and_minimum() {
-    let max = BigInt::parse(&"9".repeat(4096)).unwrap();
-    assert_eq!(max.digits(), 4096);
+    let max = BigInt::parse(&"9".repeat(16384)).unwrap();
+    assert_eq!(max.digits(), 16384);
     assert!(max.add(&BigInt::one()).is_err());
     assert!(max.mul(&BigInt::from_i64(2)).is_err());
-    assert!(BigInt::parse(&"1".repeat(4097)).is_err());
+    assert!(BigInt::parse(&"1".repeat(16385)).is_err());
     assert!(BigInt::one().pow(4097).is_err());
     assert_eq!(BigInt::from_i64(i64::MIN).to_i64().unwrap(), i64::MIN);
     assert!(BigInt::one().div_rem(&BigInt::zero()).is_err());
@@ -562,8 +562,8 @@ fn decimal_rounding_ties_even_both_signs() {
     let b = Decimal::parse("2").unwrap();
     assert_eq!(a.div(&b, 3).unwrap().to_string(), "0.005");
     assert!(a.div(&Decimal::parse("0").unwrap(), 10).is_err());
-    assert!(a.round(1025).is_err());
-    assert!(Decimal::parse(&format!("0.{}", "0".repeat(1025))).is_err());
+    assert!(a.round(4097).is_err());
+    assert!(Decimal::parse(&format!("0.{}", "0".repeat(4097))).is_err());
 }
 
 #[test]
@@ -641,9 +641,9 @@ fn numeric_domain_errors_are_identical() {
         "bigint.div(bigint.from_int(1),bigint.from_int(0))",
         "bigint.to_int(bigint.parse(\"9223372036854775808\"))",
         "decimal.div(decimal.from_int(1),decimal.from_int(0),2)",
-        "decimal.round(decimal.from_int(1),1025)",
+        "decimal.round(decimal.from_int(1),4097)",
         "matrix.new(2,2,[1.0])",
-        "matrix.zeros(65,1)",
+        "matrix.zeros(129,1)",
         "matrix.inverse(matrix.zeros(2,2))",
         "matrix.get(matrix.identity(2),-1,0)",
         "matrix.mul(matrix.zeros(2,3),matrix.zeros(2,3))",
@@ -656,4 +656,17 @@ fn numeric_domain_errors_are_identical() {
         assert_eq!(a.message, b.message, "{expr}");
         assert_eq!(a.span, b.span, "{expr}");
     }
+}
+
+#[test]
+fn larger_exact_numbers_and_matrices_agree_across_engines() {
+    let source = format!(
+        "fn main(){{print(bigint.parse(\"{}\") + bigint.from_int(1));print(decimal.parse(\"0.{}1\"));print(matrix.rows(matrix.identity(128)));}}",
+        "9".repeat(5000),
+        "0".repeat(1500)
+    );
+    let expected = format!("1{}\n0.{}1\n128\n", "0".repeat(5000), "0".repeat(1500));
+    assert_eq!(run(&source).unwrap(), expected);
+    assert_eq!(run_ir(&source).unwrap(), expected);
+    assert_eq!(infinite::run_optimized(&source).unwrap(), expected);
 }

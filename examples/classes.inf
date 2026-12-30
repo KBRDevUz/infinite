@@ -1,0 +1,25 @@
+class Product {
+    name: string;
+    price: decimal;
+    fn discount(self: Product, amount: decimal) -> Product {
+        let mut updated = self;
+        updated.price = updated.price - amount;
+        return updated;
+    }
+}
+
+fn positive(value: int) -> int {
+    if value < 0 { throw { "negative value" }; }
+    return value;
+}
+
+fn main() {
+    let original = Product("INFINITE", decimal.parse("12.50"));
+    let mut product = Product.discount(original, decimal.parse("2.50"));
+    product.name = "INFINITE Pro";
+    print(product);
+    print(original.price);
+    print(try { positive(-1) } catch (error) { text.len(error) });
+    print(100 + try { 1/0 } catch { 42 });
+    print(try { 1 + try { 1/0 } catch { 2/0 } } catch { 5 });
+}

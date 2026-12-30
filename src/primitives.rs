@@ -6,7 +6,10 @@ use crate::{
 const MAX_OUTPUT: usize = 1_048_576;
 
 pub(crate) fn binary(span: Span, op: Op, left: Value, right: Value) -> Result<Value> {
-    let fail = |message| Diagnostic::new(span, message);
+    if left.ty() != right.ty() || op.result_type(left.ty()).is_none() {
+        return Err(Diagnostic::new(span, "invalid primitive operand types"));
+    }
+    let fail = |message| Diagnostic::domain(span, message);
     if op == Op::Eq {
         return Ok(Value::Bool(left == right));
     }
@@ -68,7 +71,7 @@ pub(crate) fn binary(span: Span, op: Op, left: Value, right: Value) -> Result<Va
             };
             result
                 .map(|v| Value::BigInt(v.into()))
-                .map_err(|e| Diagnostic::new(span, e))
+                .map_err(|e| Diagnostic::domain(span, e))
         }
         (Value::Decimal(a), Value::Decimal(b)) => {
             if let Some(value) = compare(op, a.cmp(&b)) {
@@ -86,11 +89,11 @@ pub(crate) fn binary(span: Span, op: Op, left: Value, right: Value) -> Result<Va
             };
             result
                 .map(|v| Value::Decimal(v.into()))
-                .map_err(|e| Diagnostic::new(span, e))
+                .map_err(|e| Diagnostic::domain(span, e))
         }
         (Value::Rational(a), Value::Rational(b)) => {
             if matches!(op, Op::Lt | Op::Le | Op::Gt | Op::Ge) {
-                let order = a.compare(&b).map_err(|e| Diagnostic::new(span, e))?;
+                let order = a.compare(&b).map_err(|e| Diagnostic::domain(span, e))?;
                 return Ok(compare(op, order).expect("ordering operator"));
             }
             let result = match op {
@@ -102,7 +105,7 @@ pub(crate) fn binary(span: Span, op: Op, left: Value, right: Value) -> Result<Va
             };
             result
                 .map(|v| Value::Rational(v.into()))
-                .map_err(|e| Diagnostic::new(span, e))
+                .map_err(|e| Diagnostic::domain(span, e))
         }
         (Value::Complex(a), Value::Complex(b)) => {
             let result = match op {
@@ -114,7 +117,7 @@ pub(crate) fn binary(span: Span, op: Op, left: Value, right: Value) -> Result<Va
             };
             result
                 .map(Value::Complex)
-                .map_err(|e| Diagnostic::new(span, e))
+                .map_err(|e| Diagnostic::domain(span, e))
         }
         (Value::Matrix(a), Value::Matrix(b)) => {
             let result = match op {
@@ -125,7 +128,7 @@ pub(crate) fn binary(span: Span, op: Op, left: Value, right: Value) -> Result<Va
             };
             result
                 .map(|v| Value::Matrix(v.into()))
-                .map_err(|e| Diagnostic::new(span, e))
+                .map_err(|e| Diagnostic::domain(span, e))
         }
         (Value::String(a), Value::String(b)) if op == Op::Add => {
             if a.len() + b.len() > MAX_OUTPUT {
@@ -147,7 +150,7 @@ pub(crate) fn negate(span: Span, value: Value) -> Result<Value> {
         Value::Int(v) => v
             .checked_neg()
             .map(Value::Int)
-            .ok_or_else(|| Diagnostic::new(span, "integer overflow")),
+            .ok_or_else(|| Diagnostic::domain(span, "integer overflow")),
         Value::Float(v) => Ok(Value::Float(-v)),
         Value::BigInt(v) => Ok(Value::BigInt(v.neg().into())),
         Value::Decimal(v) => Ok(Value::Decimal(v.neg().into())),
@@ -156,7 +159,7 @@ pub(crate) fn negate(span: Span, value: Value) -> Result<Value> {
         Value::Matrix(v) => v
             .scale(-1.0)
             .map(|v| Value::Matrix(v.into()))
-            .map_err(|e| Diagnostic::new(span, e)),
+            .map_err(|e| Diagnostic::domain(span, e)),
         _ => Err(Diagnostic::new(span, "expected number")),
     }
 }

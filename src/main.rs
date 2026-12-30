@@ -17,14 +17,22 @@ fn read_source(path: &Path) -> Result<String, String> {
 }
 
 fn doctor() -> String {
-    let compiler = env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
-    let rust = match Command::new(compiler).arg("--version").output() {
+    let rust = match infinite::native::compiler().and_then(|compiler| {
+        Command::new(compiler)
+            .arg("--version")
+            .output()
+            .map_err(|e| e.to_string())
+    }) {
         Ok(output) if output.status.success() => {
             String::from_utf8_lossy(&output.stdout).trim().to_owned()
         }
         _ => "not available (native build requires host rustc; interpreter remains usable)".into(),
     };
-    format!("INFINITE {}\nHost: {} {}\nInterpreter: available\nIR VM: available\nOptimizer: available\nNative compiler: {rust}\nLocal packages: available; no network registry\n",env!("CARGO_PKG_VERSION"),env::consts::OS,env::consts::ARCH)
+    let curl = match Command::new("curl").arg("--version").output() {
+        Ok(output) if output.status.success() => "available",
+        _ => "missing (required only for remote packages)",
+    };
+    format!("INFINITE {}\nHost: {} {}\nInterpreter: available\nIR VM: available\nOptimizer: available\nNative compiler: {rust}\nPackages: local and HTTPS hash-pinned leaf libraries\nHTTPS downloader (curl): {curl}\n",env!("CARGO_PKG_VERSION"),env::consts::OS,env::consts::ARCH)
 }
 
 fn execute(command: &str, path: &Path) -> Result<String, String> {
@@ -118,9 +126,41 @@ fn serve_cli(args: &[String]) -> Result<String, String> {
     Ok("HTTP connection limit reached\n".into())
 }
 
+fn package_cli(args: &[String]) -> Result<String, String> {
+    match args {
+        [command] if command == "list" => Ok(infinite::packages::BUNDLED.join("\n") + "\n"),
+        [command, root, name] if command == "builtin" => {
+            infinite::packages::builtin(Path::new(root), name)?;
+            Ok(format!("Installed bundled package {name} and updated inf.lock\n"))
+        }
+        [command, root, alias, path] if command == "add" => {
+            project::add_local_library(Path::new(root), alias, Path::new(path))?;
+            Ok(format!("Installed {alias} and updated inf.lock\n"))
+        }
+        [command, root, alias, url, manifest, source] if command == "install" => {
+            infinite::packages::install(Path::new(root), alias, url, manifest, source)?;
+            Ok(format!("Installed verified {alias} and updated inf.lock\n"))
+        }
+        _ => Err("usage: inf pkg list | builtin <project> <name> | add <project> <alias> <library-dir> | install <project> <alias> <https-base-url> <manifest-sha256> <source-sha256>".into()),
+    }
+}
+
+fn bridge(source: &str, name: &str, value: infinite::value::Value) -> Result<String, String> {
+    let backend =
+        infinite::backend::Backend::compile(source, &[name]).map_err(|e| e.to_string())?;
+    let result = backend
+        .invoke(name, vec![value])
+        .map_err(|e| e.to_string())?;
+    Ok(format!(
+        "{}{}\n",
+        result.output,
+        result.value.render(1_048_576)?
+    ))
+}
+
 fn cli(args: &[String]) -> Result<String, String> {
     match args.get(1).map(String::as_str){
-        None|Some("help"|"--help")=>Ok("INFINITE experimental toolchain\nUsage:\n  inf <run|run-ir|run-opt|check|ir|ir-opt|emit-rust> [file.inf|project]\n  inf build [file.inf|project] -o <output>\n  inf web-build <entry.inf|entry.html> <style.css|style.scss> -o <directory> [--script app.js] [--sass executable]\n  inf serve <source.inf> <port> --route GET /path handler text [--route ...] [--token-env NAME] [--max-requests N]\n  inf new <directory>\n  inf lock [project]\n  inf source-map [project]\n  inf doctor | inf builtins | inf version\n".into()),
+        None|Some("help"|"--help")=>Ok("INFINITE experimental toolchain\nUsage:\n  inf <run|run-ir|run-opt|check|ir|ir-opt|emit-rust> [file.inf|project]\n  inf build [file.inf|project] -o <output>\n  inf web-build <entry.inf|entry.html> <style.css|style.scss> -o <directory> [--script app.js] [--sass executable]\n  inf serve <source.inf> <port> --route GET /path handler text [--route ...] [--token-env NAME] [--max-requests N]\n  inf new <directory>\n  inf lock [project]\n  inf source-map [project]\n  inf check-native [file.inf|project]\n  inf sandbox <file.inf> (Linux)\n  inf pkg list | builtin <project> <name> | add <project> <alias> <library-dir> | install <project> <alias> <https-base-url> <manifest-sha256> <source-sha256>\n  inf debug <file.inf> [--machine]\n  inf check-stdin\n  inf parallel <file.inf> <export> <workers> <int>...\n  inf fs <root> <list|text|hex|stat|mkdir> <relative>\n  inf file-write <file.inf> <export> <root> <new-relative>\n  inf file-run <file.inf> <export> <root> <list|text|hex> <relative>\n  inf ffi-run <file.inf> <export> --trust-native <absolute-library> <symbol> <i64|f64> <value>\n  inf doctor | inf builtins | inf version\n".into()),
         Some("version"|"--version")=>Ok(format!("inf {}\n",env!("CARGO_PKG_VERSION"))),
         Some("builtins")=>Ok(infinite::stdlib::catalog()),
         Some("doctor") if args.len()==2=>Ok(doctor()),
@@ -133,6 +173,95 @@ fn cli(args: &[String]) -> Result<String, String> {
             Ok("Locked local dependencies\n".into())
         }
         Some("source-map") if args.len()<=3=>Ok(Project::load(Path::new(args.get(2).map_or(".",String::as_str)))?.source_map()),
+        Some("check-native") if args.len() <= 3 => {
+            let path = Path::new(args.get(2).map_or(".", String::as_str));
+            let rust = execute("emit-rust", path)?;
+            infinite::native::check_rust(&rust)?;
+            Ok("OK (INFINITE and generated Rust checked)\n".into())
+        }
+        Some("check-stdin") if args.len() == 2 => {
+            use std::io::Read;
+            let mut source = String::new();
+            std::io::stdin().take(1_048_577).read_to_string(&mut source).map_err(|e| e.to_string())?;
+            infinite::check(&source).map_err(|e| e.to_string())?;
+            Ok("OK\n".into())
+        }
+        Some("debug") if args.len() == 3 || (args.len() == 4 && args[3] == "--machine") => {
+            let source = read_source(Path::new(&args[2]))?;
+            infinite::debugger::session(&source, &mut std::io::stdin().lock(), &mut std::io::stdout().lock(), args.len() == 4)?;
+            Ok(String::new())
+        }
+        Some("parallel") if args.len() >= 6 => {
+            use infinite::value::Value;
+            let source = read_source(Path::new(&args[2]))?;
+            let name = &args[3];
+            let workers = args[4].parse::<usize>().map_err(|_| "invalid worker count")?;
+            let tasks = args[5..].iter().map(|s| s.parse::<i64>().map(|value| vec![Value::Int(value)]).map_err(|_| "parallel CLI expects integers")).collect::<Result<Vec<_>,_>>()?;
+            let backend = infinite::backend::Backend::compile(&source, &[name]).map_err(|e| e.to_string())?;
+            let results = backend.invoke_parallel(name, tasks, workers).map_err(|e| e.to_string())?;
+            let mut output = String::new();
+            for (index, result) in results.into_iter().enumerate() {
+                match result {
+                    Ok(result) => {
+                        use std::fmt::Write;
+                        output.push_str(&result.output);
+                        writeln!(output, "{index}: {}", result.value.render(1_048_576).map_err(|e| e.to_string())?).unwrap();
+                    }
+                    Err(error) => {
+                        use std::fmt::Write;
+                        writeln!(output, "{index}: error: {error}").unwrap();
+                    }
+                }
+            }
+            Ok(output)
+        }
+        Some("fs") if args.len() == 5 => {
+            let files = infinite::host::Files::new(Path::new(&args[2]))?;
+            if args[3] == "mkdir" { files.create_directory(Path::new(&args[4]))?; Ok("Directory created\n".into()) }
+            else { Ok(format!("{}\n", files.read(Path::new(&args[4]), &args[3])?)) }
+        }
+        Some("file-write") if args.len() == 6 => {
+            let source = read_source(Path::new(&args[2]))?;
+            let name = &args[3];
+            let backend = infinite::backend::Backend::compile(&source, &[name]).map_err(|e| e.to_string())?;
+            if !backend.signature(name).is_some_and(|(params, result)| params.is_empty() && result == infinite::ast::Type::String) { return Err("file-write export must take no arguments and return string".into()); }
+            let files = infinite::host::Files::new(Path::new(&args[4]))?;
+            let result = backend.invoke(name, Vec::new()).map_err(|e| e.to_string())?;
+            let infinite::value::Value::String(value) = result.value else { return Err("expected string export".into()); };
+            files.create_text(Path::new(&args[5]), &value)?;
+            Ok(format!("{}Created new file\n", result.output))
+        }
+        Some("file-run") if args.len() == 7 => {
+            let source = read_source(Path::new(&args[2]))?;
+            let files = infinite::host::Files::new(Path::new(&args[4]))?;
+            let value = files.read(Path::new(&args[6]), &args[5])?;
+            bridge(&source, &args[3], infinite::value::Value::String(value.into()))
+        }
+        Some("ffi-run") if args.len() == 9 && args[4] == "--trust-native" => {
+            use infinite::value::Value;
+            let source = read_source(Path::new(&args[2]))?;
+            let name = &args[3];
+            let backend = infinite::backend::Backend::compile(&source, &[name]).map_err(|e| e.to_string())?;
+            let path = Path::new(&args[5]);
+            let symbol = &args[6];
+            // Explicitly trusted local native library. The user is responsible for its ABI.
+            let value = match args[7].as_str() {
+                "i64" if backend.signature(name).is_some_and(|(params, _)| params == [infinite::ast::Type::Int]) => {
+                    Value::Int(unsafe { infinite::host_ffi::call_i64(path, symbol, args[8].parse().map_err(|_| "invalid i64")?)? })
+                }
+                "f64" if backend.signature(name).is_some_and(|(params, _)| params == [infinite::ast::Type::Float]) => {
+                    Value::Float(unsafe { infinite::host_ffi::call_f64(path, symbol, args[8].parse().map_err(|_| "invalid f64")?)? })
+                }
+                _ => return Err("FFI export must accept one matching int or float argument".into()),
+            };
+            let result = backend.invoke(name, vec![value]).map_err(|e| e.to_string())?;
+            Ok(format!("{}{}\n", result.output, result.value.render(1_048_576)?))
+        }
+        Some("sandbox") if args.len() == 3 => {
+            infinite::sandbox::run(Path::new(&args[2]))?;
+            Ok(String::new())
+        }
+        Some("pkg") => package_cli(&args[2..]),
         Some("serve") => serve_cli(&args[2..]),
         Some("web-build") => {
             if args.len() < 6 || args[4] != "-o" {
@@ -162,6 +291,7 @@ fn cli(args: &[String]) -> Result<String, String> {
                 [path,flag,output] if flag=="-o"=>(Path::new(path),Path::new(output)),
                 _=>return Err("usage: inf build [file.inf|project] -o <output>".into()),
             };
+            infinite::native::compiler()?;
             if project_target(path){Project::load(path)?.build(output)?;}
             else{infinite::native::build(&read_source(path)?,output).map_err(|e|format!("{}:{e}",path.display()))?;}
             Ok(format!("Built {}\n",output.display()))

@@ -31,11 +31,11 @@ Direct LLVM/Cranelift backend, nested generic arrays, general imports, full owne
 `inf ir file.inf` parses/checks and lowers the program into verified typed stack instructions including source positions. `inf run-ir file.inf` executes verified IR using explicit call frames and operand stacks. `inf run file.inf` remains the reference AST interpreter. Both engines have bounded call depth 64 and 200,000 execution steps (steps are counted differently, so limits may be reached at different points). They share primitive arithmetic and standard-library semantics. These interpreter modes are not native code or a security sandbox.
 
 ## Extended numeric types
-- `bigint`: signed arbitrary-precision integer (bounded to 4096 decimal digits); construct from a decimal string or explicit int conversion. Operators +, -, *, /, %, unary minus, and comparisons are exact within bounds. Division truncates toward zero and remainder has dividend sign.
-- `decimal`: exact decimal coefficient and canonical scale up to 1024 fractional digits, with coefficient limited like bigint. Operators +, -, *, negation and comparisons are exact within bounds. Division and rounding require explicit `decimal.div(a,b,scale)` / `decimal.round(a,scale)`, using round-half-to-even. Intermediate coefficient or scale overflow errors; no implicit float conversion. Canonical display removes insignificant trailing zeros.
-- `matrix`: immutable dense finite binary64 matrix (1..64 rows/columns); construct with `matrix.new(rows,cols,values)` in row-major order. +, -, * perform shape-checked matrix operations; unary minus scales by -1. Equality is exact value/shape equality; ordering is unsupported. Linear algebra uses partial pivoting; ill-conditioned problems may have substantial floating-point error.
+- `bigint`: signed arbitrary-precision integer (bounded to 16384 decimal digits); construct from a decimal string or explicit int conversion. Operators +, -, *, /, %, unary minus, and comparisons are exact within bounds. Division truncates toward zero and remainder has dividend sign.
+- `decimal`: exact decimal coefficient and canonical scale up to 4096 fractional digits, with coefficient limited like bigint. Operators +, -, *, negation and comparisons are exact within bounds. Division and rounding require explicit `decimal.div(a,b,scale)` / `decimal.round(a,scale)`, using round-half-to-even. Intermediate coefficient or scale overflow errors; no implicit float conversion. Canonical display removes insignificant trailing zeros.
+- `matrix`: immutable dense finite binary64 matrix (1..128 rows/columns); construct with `matrix.new(rows,cols,values)` in row-major order. +, -, * perform shape-checked matrix operations; unary minus scales by -1. Equality is exact value/shape equality; ordering is unsupported. Linear algebra uses partial pivoting; ill-conditioned problems may have substantial floating-point error.
 
-- `rational`: reduced signed bigint numerator with strictly positive bigint denominator (each bounded to 4096 decimal digits). Operators +, -, *, /, unary minus, comparisons; no remainder or implicit conversions. Cross-cancellation reduces intermediate overflow; exact comparison uses continued fractions.
+- `rational`: reduced signed bigint numerator with strictly positive bigint denominator (each bounded to 16384 decimal digits). Operators +, -, *, /, unary minus, comparisons; no remainder or implicit conversions. Cross-cancellation reduces intermediate overflow; exact comparison uses continued fractions.
 - `complex`: finite binary64 real and imaginary components. Operators +, -, *, /, unary minus and equality; ordering unsupported. Elementary functions use principal branches, reject invalid domains or nonfinite components, and may reject overflow-prone intermediates.
 
 ## Optimized IR
@@ -66,3 +66,77 @@ Explicit generic functions and flat homogeneous `array<T>` values are supported 
 
 General explicit coupled IVP, adaptive RK4 and implicit backward Euler use validated bounded postfix equations, rather than dynamically evaluated .inf source. A linear Dirichlet BVP, bracketed two-state shooting, 1D heat/wave and rectangular 2D heat stencils are available. See [SCIENCE](SCIENCE.md).
 The application embedding API and static UI tooling are specified in [APPLICATIONS](APPLICATIONS.md). Execution across AST, VM, optimized VM and native also consumes a conservative aggregate built-in work quota. This distinct policy counter is not a time or memory sandbox.
+
+Larger matrices can be constructed with zeros, identity, diagonal and set.
+The general floats vector remains limited to 4096 entries, so matrix.new and
+matrix.flatten cannot transfer more than 4096 elements at once. Use row/col
+access for larger matrices. The integer power exponent cap remains 4096.
+
+## Nominal record and class types (experimental)
+
+Declare record types before functions that use them. A name starts with an
+uppercase ASCII letter. Up to 128 records in a linked project, with 1–8
+unique fields each; fields are concrete scalar or flat array types. Records
+are nominal: two declarations with identical layouts remain distinct types.
+Construction supplies positional field values in declaration order.
+Classes additionally support statically resolved methods with an explicit
+first parameter `self: ClassName`.
+
+```inf
+class User {
+    name: string;
+    age: int;
+    fn birthday(self: User) -> User {
+        let mut copy = self;
+        copy.age = copy.age + 1;
+        return copy;
+    }
+}
+fn main() {
+    let mut user = User("Ali", 20);
+    let original = user;
+    user.age = 21;
+    let updated = User.birthday(user);
+    print(updated.age);
+}
+```
+
+Use a named binding for field access on a returned value, e.g.
+`let updated = User.birthday(user); print(updated.age);`.
+The named class call `User.birthday(user)` is static dispatch, not a
+virtual receiver. Fields can be read directly (`user.name`) and updated
+through mutable named bindings (`user.age = 21`); the previous record remains
+unchanged in other aliases. Classes support returns, equality and explicit
+generic specialization as a type argument. No implicit constructors,
+inheritance, polymorphic interfaces, nested record fields, arrays of records,
+dynamic dispatch or shared mutable references. Linked package classes have
+distinct record identities, even when their unqualified names match; class
+names themselves are local to their declaration module. Returned library
+records can be inferred and accessed by field in a caller. No record
+data crosses the trusted primitive host embedding boundary.
+
+## Typed recovery and throw
+
+```inf
+fn quotient(n: int) -> int {
+    if n == 0 { throw { "invalid denominator" }; }
+    return 10 / n;
+}
+fn main() {
+    print(try { quotient(0) } catch (error) { text.len(error) });
+    print(try { 1 / 0 } catch { 42 });
+}
+```
+
+The protected expression and fallback must have identical types; the optional
+catch binding is an immutable string containing a domain-error message, scoped
+only to the fallback. The fallback is evaluated only on failure. Errors from
+checked operators, builtin operations, array operations and called user
+functions (including explicit `throw { string_expression };`) can propagate
+to the nearest catch across frames. Resource step, call-depth, aggregate
+builtin work and output quotas, structural IR errors and native process
+crashes are never caught. Domain-specific numeric/collection size failures
+can be recovered but quotas are not refunded. Printing performed before a
+caught error is retained. Explicit move in a protected expression is
+rejected; fallback flow is conservatively joined. No general Result type,
+statement-block exception handling, or finally syntax is provided yet.

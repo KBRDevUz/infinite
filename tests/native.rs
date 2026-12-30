@@ -181,3 +181,21 @@ fn native_aggregate_builtin_budget() {
         .unwrap()
         .contains(&expected.message));
 }
+
+#[test]
+fn native_nominal_classes_and_general_recovery() {
+    let source = include_str!("../examples/classes.inf");
+    let expected = "Product(\"INFINITE Pro\", 10)\n12.5\n14\n142\n5\n";
+    assert_eq!(run(source).unwrap(), expected);
+    assert_eq!(run_ir(source).unwrap(), expected);
+    assert_eq!(run_optimized(source).unwrap(), expected);
+    let dir = TestDir::new();
+    native::build(source, &dir.exe()).unwrap();
+    let result = exec(&dir.exe());
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    assert_eq!(String::from_utf8(result.stdout).unwrap(), expected);
+}

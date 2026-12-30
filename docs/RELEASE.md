@@ -6,8 +6,8 @@
    Documentation tests compare the complete reference with the actual API catalog,
    execute valid expressions on AST, raw/optimized IR and reject negative examples.
    Native conformance independently exercises all registered builtins.
-3. Push CI builds release-mode CLI on each runner, packages three native executables,
-   examples, documentation, catalog and static web demo. All four engine outputs
+3. Push CI builds release-mode CLI on each runner, tests three native executables and static web output, then packages one installer payload,
+   source examples, setup/uninstall scripts, documentation and catalog. All four engine outputs
    must match. Downloaded archives' SHA-256, embedded version, exact commit,
    platform, report, and binary hashes are reverified by a separate job.
 4. With explicit maintainer approval, merge the verified PR to main with the exact
@@ -27,4 +27,4 @@
 Artifacts from non-release pushes are temporary. The release never uses
 a token in source, forks cannot activate the publishing step on upstream main,
 and only the release job gets repository contents-write permission.
-No signing, notarization, installer or cross-compilation yet.
+Per-user installers are included; no signing, notarization or cross-compilation yet.

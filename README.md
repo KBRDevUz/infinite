@@ -5,7 +5,7 @@ INFINITE 0.1.0-alpha.1 is an experimental, original typed programming language w
 ## Documentation and downloads
 
 - [O'zbekcha dasturlash qo'llanmasi](docs/GUIDE_UZ.md) — syntax, all types, functions, engines, packages, mathematics, UI and local backend.
-- [Complete API reference](docs/REFERENCE.md) — every one of 425 signatures, description, valid and invalid example.
+- [Complete API reference](docs/REFERENCE.md) — every one of 426 signatures, description, valid and invalid example.
 - [To'g'ri va xato kodlar](docs/ERRORS_UZ.md) — static and runtime error examples, checked by CI.
 - [Language specification](docs/LANGUAGE.md) · [Scientific library](docs/SCIENCE.md) · [Application guide](docs/APPLICATIONS.md).
 - [GitHub Releases](https://github.com/KBRDevUz/infinite/releases) — experimental host executables and SHA-256 checksums.
@@ -41,11 +41,11 @@ fn main() {
 }
 ```
 
-The standard library provides **404 fixed-signature functions in 24 namespaces, plus 21 generic array operations (425 named operations)**: math, int, bits, convert, list, stats, geometry, finance, units, text, bigint, decimal, matrix, rational, complex, poly, numeric, special, dist, signal, robust, ode, web and ui. See [GENERICS](docs/GENERICS.md) for explicit generic functions and immutable arrays, [SCIENCE](docs/SCIENCE.md) for numerical domains and limitations and [STDLIB](docs/STDLIB.md) for exact signatures and tested examples. Int arithmetic is checked; floating arithmetic uses finite IEEE-754 binary64, not arbitrary-precision decimals (use decimal or bigint explicitly). No implicit numeric conversions.
+The standard library provides **405 fixed-signature functions in 25 namespaces, plus 21 generic array operations (426 named operations)**: math, int, bits, convert, list, stats, geometry, finance, units, text, bigint, decimal, matrix, rational, complex, poly, numeric, special, dist, signal, robust, ode, web, ui and parallel. See [GENERICS](docs/GENERICS.md) for explicit generic functions and immutable arrays, [SCIENCE](docs/SCIENCE.md) for numerical domains and limitations and [STDLIB](docs/STDLIB.md) for exact signatures and tested examples. Int arithmetic is checked; floating arithmetic uses finite IEEE-754 binary64, not arbitrary-precision decimals (use decimal or bigint explicitly). No implicit numeric conversions.
 
 The checker validates all function definitions, call signatures, scoped names, mutability, operators and return paths without executing programs. Runtime domain errors occur only during execution. Functions, recursion, if/else, while, mutable bindings and floating vectors are supported. Execution resources have bounds but the runtime is not a security sandbox.
 
-See [language specification](docs/LANGUAGE.md), [architecture](ARCHITECTURE.md), [status](STATUS.md), [tasks](TASKS.md) and [roadmap](ROADMAP.md). The typed stack IR is generated with `inf ir` and runs in an independent, bounded stack VM with `inf run-ir`. `inf run` keeps the AST reference interpreter. First-class bigint (4096 decimal digit cap), decimal (1024 fractional digit cap, half-even division/rounding), and matrix (64×64 finite binary64) types are explicit. Rational fractions are exact within bigint bounds, and complex values use finite binary64. Polynomial and sampled numerical algorithms have explicit size and domain limits. `inf ir-opt` displays verified optimized IR; `inf run-opt` executes it. The experimental `inf build file.inf -o output` backend emits and compiles host-native Rust code, requires rustc, and refuses to overwrite output. On Windows use an .exe filename. Direct LLVM/Cranelift lowering, cross-compilation, full borrowing/lifetime checking, remote package management, hosted runtimes and mobile SDKs remain future work.
+See [language specification](docs/LANGUAGE.md), [architecture](ARCHITECTURE.md), [status](STATUS.md), [tasks](TASKS.md) and [roadmap](ROADMAP.md). The typed stack IR is generated with `inf ir` and runs in an independent, bounded stack VM with `inf run-ir`. `inf run` keeps the AST reference interpreter. First-class bigint (16384 decimal digit cap), decimal (4096 fractional digit cap, half-even division/rounding), and matrix (128×128 finite binary64) types are explicit. Rational fractions are exact within bigint bounds, and complex values use finite binary64. Polynomial and sampled numerical algorithms have explicit size and domain limits. `inf ir-opt` displays verified optimized IR; `inf run-opt` executes it. The experimental `inf build file.inf -o output` backend emits and compiles host-native Rust code, requires rustc, and refuses to overwrite output. On Windows use an .exe filename. Direct LLVM/Cranelift lowering, cross-compilation, full borrowing/lifetime checking, hosted runtimes and mobile SDKs remain future work.
 
 
 ## License
@@ -91,4 +91,13 @@ Loopback only, explicit typed routes, POST requires an environment-supplied bear
 
 ## Download experimental host engine builds
 
-Successful push runs in [GitHub Actions](https://github.com/KBRDevUz/infinite/actions) publish platform/architecture-specific engine artifacts for Windows, Linux and macOS after strict checks. Download the artifact, extract the contained ZIP or tar.gz, and use `inf.exe` (Windows) or `./inf` (Unix). Each package includes the unified AST interpreter, verified IR VM, optimized IR VM and experimental host-native compiler; the `native/` folder contains compiled examples. Read `START-HERE.txt` and `ENGINE-REPORT.json` for the included checks and hashes. Rust remains necessary to compile your own native programs. CI artifacts are temporary, whereas explicit verified prereleases publish downloadable assets in [Releases](https://github.com/KBRDevUz/infinite/releases). See [release process](docs/RELEASE.md). No stable release.
+Successful push runs in [GitHub Actions](https://github.com/KBRDevUz/infinite/actions) publish platform/architecture-specific engine artifacts for Windows, Linux and macOS after strict checks. Download the artifact, extract the contained ZIP or tar.gz, and use `inf.exe` (Windows) or `./inf` (Unix). Each package includes the unified AST interpreter, verified IR VM, optimized IR VM and experimental host-native compiler; the installer payload is the only executable; compiled smoke examples are not shipped. Read `START-HERE.txt` and `ENGINE-REPORT.json` for the included checks and hashes. Rust remains necessary to compile your own native programs. CI artifacts are temporary, whereas explicit verified prereleases publish downloadable assets in [Releases](https://github.com/KBRDevUz/infinite/releases). See [release process](docs/RELEASE.md). No stable release.
+
+See [installation](docs/INSTALL.md) for setup/uninstall, native toolchain checks, pinned packages and opt-in Linux isolation.
+
+### Experimental developer tooling
+
+See [Developer tools](docs/DEVELOPER_TOOLS.md) for terminal breakpoints,
+VS Code extension and LSP, typed recovery, parallel execution, mutable
+array syntax, nominal classes/records, explicit file capabilities and trusted scalar C ABI integration.
+See [class and recovery example](examples/classes.inf).

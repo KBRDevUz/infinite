@@ -73,3 +73,47 @@ The continuation head bf3290e7b632572feaf532e18bd852bb23e4330b passed strict pus
 ## Alpha.1 reference and release candidate
 
 Previous build 1ea69b70129e2069395303b688aa4177f3768d23 passed all three jobs of push CI 52725584522 (Linux 163181936577, Windows 163181937043, macOS 163181937078), including 551 tests, strict checks, 3 packaged fixtures compared on four engines and downloadable Windows X64/Linux X64/macOS ARM64 artifacts. The new candidate adds complete generated 425-operation reference with valid + invalid expressions, Uzbek syntax/application/science guide, 41 pairs of intentional error/correct examples, two integration tests exercising documented examples, Cargo prerelease version and lockfile. Strict release gate rechecks all platforms on main and independently verifies package hashes, commit, version and docs before creating a prerelease draft/tag. New tests and actual publication await CI. No stable release or unsupported-platform guarantees.
+
+## Current iteration — installer, packages and safety
+
+Author per-user setup/uninstall, payload-only release archives, optional bundled
+source libraries, pinned HTTPS leaf downloads, native rustc preflight and
+metadata checking, Linux fail-closed namespace wrapper, larger numeric caps
+and regression tests. Python syntax and generated reference checks are local;
+Rust compiler, Windows and macOS toolchains are unavailable locally. Require
+strict CI before merge/release. Full language reference/lifetime checking and
+audited multi-tenant isolation are not implemented.
+
+Verified code head `7d3f2b7ae76d6692fa8a0f91c03094f1d0cde314`:
+push CI run [52746054561](https://github.com/KBRDevUz/infinite/actions/runs/52746054561)
+passed Ubuntu (job 163250955364), Windows (163250955630), and macOS
+(163250954995): strict rustfmt and Clippy, 558 tests per host with zero
+failures/ignored, example execution, release CLI build, native four-engine
+conformance, real per-user setup/uninstall with simulated user home and
+all three host archives. Independent package verification 163252648527
+passed; no release was published (main-only release gate skipped).
+Windows user PATH modification was excluded in CI by NoPath; Linux kernel
+namespace launch and real HTTPS transfer remain unverified. Documentation-only
+checkpoint does not change this verified code.
+
+## Current iteration — developer tools and host integration
+New source-line debugger (actual raw-IR frames), VS Code source extension,
+stdio LSP, typed fixed-builtin recovery, bounded scoped-thread parallel
+matrix and host export execution, array indexing/rebinding, read-only host
+file bridge and explicit trusted C scalar ABI bridge. Python/JS syntax and
+generated reference checked locally; Rust and multi-host CI remain required.
+This is an additive alpha checkpoint, not full OOP, async, exception
+handling, unsafe-pointer FFI or production-grade isolation.
+
+Verified previous developer checkpoint `9ec3d8c015ad56e0d032ff81e4aea52a0c444594`:
+push CI [52751967324](https://github.com/KBRDevUz/infinite/actions/runs/52751967324)
+completed Windows, Ubuntu and macOS jobs successfully, including strict
+Rust checks, packaged editor protocol smoke and independent package
+verification (163275514474). Release gate skipped on branch.
+
+## Current iteration — nominal types, recovery and file creation
+Nominal records/classes, explicit receiver methods, typed lazy recovery and
+user throw, handler verification, linked-package type IDs, and rooted
+exclusive new file/directory creation authored. Tests and native example
+await CI; local Rust toolchain unavailable. No dynamic dispatch, inheritance,
+interfaces, async/await, full ownership, or audited OS isolation.

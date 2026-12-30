@@ -38,3 +38,24 @@
 - [x] Verified host packages in push CI 52725584522 at 1ea69b7: Windows X64, Linux X64 and macOS ARM64, 551 tests per OS, four-path packaged execution matches.
 - [ ] Verify complete 425-operation reference and Uzbek guide/error examples in strict CI (two new integration tests; every documented expression).
 - [ ] Publish maintainer-requested 0.1.0-alpha.1 prerelease only after merged main passes strict builds and archive validation; verify tag, six assets and prerelease status.
+
+- [x] Installer and uninstaller smoke checks on all three CI hosts (push CI 52746054561). Windows PATH changes excluded in CI.
+- [x] Verify Rust preflight, generated Rust check, three bundled libraries, SHA-256 mismatch rejection and expanded numeric limits (558 tests per host in CI 52746054561).
+- [ ] Exercise HTTPS against a controlled TLS server and Linux namespace sandbox
+  with a supported kernel; add Windows/macOS isolation.
+- [ ] Full INFINITE references/borrow lifetimes, transitive remote registry,
+  package removal/update and signed installer artifacts remain.
+
+- [ ] Verify debugger commands, editor LSP smoke, recovery, array indexing,
+  actual worker computations and trusted native-library/file bridge in
+  strict cross-platform CI and package verification.
+- [ ] Add scope-aware project LSP, native debugger, full record/class/trait
+  types, general typed errors, async runtime, and audited file/OS capabilities.
+
+- [x] Previous developer checkpoint passed strict Windows/Linux/macOS CI and
+  independent archive verification (52751967324).
+- [ ] Verify nominal classes/records, typed recovery/throw and rooted new file
+  creation via cross-platform CI and native differential test.
+- [ ] Add interface/trait contracts, instance method syntax, nested records,
+  general Result<T,E>, full borrow/lifetimes, async scheduler and audited
+  OS capability implementations.

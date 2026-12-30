@@ -13,6 +13,7 @@ pub enum Type {
     Rational,
     Complex,
     Array(Scalar),
+    Record(u32),
     Parameter(u8),
     ArrayParameter(u8),
     Unit,
@@ -32,6 +33,7 @@ impl fmt::Display for Type {
             Self::Rational => "rational",
             Self::Complex => "complex",
             Self::Array(element) => return write!(f, "array<{}>", element.ty()),
+            Self::Record(id) => return write!(f, "record#{id}"),
             Self::Parameter(index) => return write!(f, "T{index}"),
             Self::ArrayParameter(index) => return write!(f, "array<T{index}>"),
             Self::Unit => "unit",
@@ -112,6 +114,7 @@ pub struct Span {
 pub struct Diagnostic {
     pub span: Span,
     pub message: String,
+    pub recoverable: bool,
 }
 
 impl Diagnostic {
@@ -119,6 +122,17 @@ impl Diagnostic {
         Self {
             span,
             message: message.into(),
+            recoverable: false,
+        }
+    }
+}
+
+impl Diagnostic {
+    pub fn domain(span: Span, message: impl Into<String>) -> Self {
+        Self {
+            span,
+            message: message.into(),
+            recoverable: true,
         }
     }
 }
@@ -206,6 +220,12 @@ pub enum ExprKind {
     Name(String),
     Move(String),
     List(Vec<Expr>),
+    Index(Box<Expr>, Box<Expr>),
+    Recover(Box<Expr>, Option<String>, Box<Expr>),
+    RecordNew(u32, Vec<Expr>),
+    Member(Box<Expr>, String),
+    MemberSet(Box<Expr>, String, Box<Expr>),
+    IndexSet(Box<Expr>, Box<Expr>, Box<Expr>),
     Neg(Box<Expr>),
     Not(Box<Expr>),
     Binary(Box<Expr>, Op, Box<Expr>),
@@ -225,6 +245,7 @@ pub enum StmtKind {
     Let(String, bool, Option<Type>, Expr),
     Assign(String, Expr),
     Print(Expr),
+    Throw(Expr),
     Return(Option<Expr>),
     If(Expr, Vec<Stmt>, Vec<Stmt>),
     While(Expr, Vec<Stmt>),
@@ -241,7 +262,29 @@ pub struct Function {
     pub body: Vec<Stmt>,
 }
 
-pub type Program = Vec<Function>;
+#[derive(Clone, Debug)]
+pub struct RecordDef {
+    pub name: String,
+    pub fields: Vec<(String, Type)>,
+}
+
+impl RecordDef {
+    pub fn field(&self, name: &str) -> Option<(usize, Type)> {
+        self.fields
+            .iter()
+            .enumerate()
+            .find_map(|(i, (field, ty))| (field == name).then_some((i, *ty)))
+    }
+    pub fn types(&self) -> Vec<Type> {
+        self.fields.iter().map(|(_, ty)| *ty).collect()
+    }
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct Program {
+    pub functions: Vec<Function>,
+    pub records: Vec<RecordDef>,
+}
 
 /// Generic array intrinsics become a concrete typed IR operation, not a
 /// dynamically typed builtin.

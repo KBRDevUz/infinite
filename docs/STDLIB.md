@@ -211,13 +211,13 @@ All functions are built in, no imports required. Use `inf builtins` for the curr
 
 ## Extended exact and matrix arithmetic
 
-The following operations accept first-class `bigint`, `decimal`, and `matrix` values. BigInt has up to 4096 base-10 digits, exact signed arithmetic and truncating division. Decimal has an exact coefficient capped at 4096 digits and canonical scale up to 1024 fractional digits. Division/rounding use explicitly requested fractional scale with ties-to-even; intermediate coefficient overflow is an error. Decimal is not binary64 and cannot implicitly convert. Matrix is a finite binary64 dense row-major value (1–64 rows and columns); operations are approximate, and ill-conditioned matrices can amplify error. Indexes are zero-based. Shape, domain, non-finite and resource-bound errors are checked.
+The following operations accept first-class `bigint`, `decimal`, and `matrix` values. BigInt has up to 16384 base-10 digits, exact signed arithmetic and truncating division. Decimal has an exact coefficient capped at 16384 digits and canonical scale up to 4096 fractional digits. Division/rounding use explicitly requested fractional scale with ties-to-even; intermediate coefficient overflow is an error. Decimal is not binary64 and cannot implicitly convert. Matrix is a finite binary64 dense row-major value (1–128 rows and columns); operations are approximate, and ill-conditioned matrices can amplify error. Indexes are zero-based. Shape, domain, non-finite and resource-bound errors are checked.
 
 ### bigint
 
 | Function | Signature | Description | Example |
 |---|---|---|---|
-| `bigint.parse` | `(string) -> bigint` | Parse signed base-10 integer (maximum 4096 digits). | `bigint.parse("123456789012345678901234567890")` |
+| `bigint.parse` | `(string) -> bigint` | Parse signed base-10 integer (maximum 16384 digits). | `bigint.parse("123456789012345678901234567890")` |
 | `bigint.from_int` | `(int) -> bigint` | Convert checked int to bigint exactly. | `bigint.from_int(-42)` |
 | `bigint.to_int` | `(bigint) -> int` | Checked conversion to int64. | `bigint.to_int(bigint.parse("9223372036854775807"))` |
 | `bigint.to_string` | `(bigint) -> string` | Canonical base-10 representation. | `bigint.to_string(bigint.parse("-1000"))` |
@@ -268,7 +268,7 @@ The following operations accept first-class `bigint`, `decimal`, and `matrix` va
 
 | Function | Signature | Description | Example |
 |---|---|---|---|
-| `matrix.new` | `(int, int, floats) -> matrix` | Create row-major finite matrix, dimensions 1..64. | `matrix.new(2, 2, [1.0, 2.0, 3.0, 4.0])` |
+| `matrix.new` | `(int, int, floats) -> matrix` | Create row-major finite matrix, dimensions 1..128; input vector max 4096. | `matrix.new(2, 2, [1.0, 2.0, 3.0, 4.0])` |
 | `matrix.zeros` | `(int, int) -> matrix` | Zero matrix. | `matrix.zeros(2, 3)` |
 | `matrix.identity` | `(int) -> matrix` | Identity matrix. | `matrix.identity(2)` |
 | `matrix.diagonal` | `(floats) -> matrix` | Construct diagonal matrix. | `matrix.diagonal([2.0, 3.0])` |
@@ -292,7 +292,7 @@ The following operations accept first-class `bigint`, `decimal`, and `matrix` va
 | `matrix.inverse` | `(matrix) -> matrix` | Inverse of nonsingular square matrix. | `matrix.inverse(matrix.new(2, 2, [2.0, 0.0, 0.0, 2.0]))` |
 | `matrix.rank` | `(matrix, float) -> int` | Numerical rank at explicit nonnegative absolute tolerance. | `matrix.rank(matrix.new(2, 2, [1.0, 2.0, 2.0, 4.0]), 0.0000001)` |
 | `matrix.pow` | `(matrix, int) -> matrix` | Square matrix exponent 0..64. | `matrix.pow(matrix.new(2, 2, [2.0, 0.0, 0.0, 2.0]), 3)` |
-| `matrix.flatten` | `(matrix) -> floats` | Row-major vector copy. | `matrix.flatten(matrix.new(2, 2, [1.0, 2.0, 3.0, 4.0]))` |
+| `matrix.flatten` | `(matrix) -> floats` | Row-major vector copy (max 4096 elements). | `matrix.flatten(matrix.new(2, 2, [1.0, 2.0, 3.0, 4.0]))` |
 | `matrix.row` | `(matrix, int) -> floats` | Copy selected row. | `matrix.row(matrix.new(2, 2, [1.0, 2.0, 3.0, 4.0]), 1)` |
 | `matrix.col` | `(matrix, int) -> floats` | Copy selected column. | `matrix.col(matrix.new(2, 2, [1.0, 2.0, 3.0, 4.0]), 0)` |
 

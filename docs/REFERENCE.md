@@ -1,6 +1,6 @@
 # INFINITE — barcha ichki funksiyalar / Complete API reference
 
-**404 fixed signatures + 21 generic operations = 425 named operations.**
+**405 fixed signatures + 21 generic operations = 426 named operations.**
 
 Har bir qatordagi to'g'ri ifodani `fn main() { print(IFODA); }` ichiga qo'ying.
 Xato ustunidagi chaqiruv statik tekshiruvda rad etilishi kerak (argument soni yoki turi).
@@ -26,6 +26,7 @@ barcha signature larni haqiqiy catalog bilan taqqoslaydi, valid misollarni AST/I
 - [bigint](#bigint) — 23
 - [decimal](#decimal) — 18
 - [matrix](#matrix) — 27
+- [parallel](#parallel) — 1
 - [rational](#rational) — 25
 - [complex](#complex) — 27
 - [poly](#poly) — 21
@@ -265,11 +266,11 @@ UTF-8 matn amallari; indekslar Unicode belgilariga asoslanadi, hajm chegaralanga
 
 ## bigint
 
-4096 o'nlik raqamgacha aniq butun arifmetika; parse orqali matndan quriladi.
+16384 o'nlik raqamgacha aniq butun arifmetika; parse orqali matndan quriladi.
 
 | Signature | Description | To'g'ri expression | Xato expression |
 |---|---|---|---|
-| `bigint.parse(string) -> bigint` | Parse signed base-10 integer (maximum 4096 digits). | `bigint.parse("123456789012345678901234567890")` | `bigint.parse()` |
+| `bigint.parse(string) -> bigint` | Parse signed base-10 integer (maximum 16384 digits). | `bigint.parse("123456789012345678901234567890")` | `bigint.parse()` |
 | `bigint.from_int(int) -> bigint` | Convert checked int to bigint exactly. | `bigint.from_int(-42)` | `bigint.from_int()` |
 | `bigint.to_int(bigint) -> int` | Checked conversion to int64. | `bigint.to_int(bigint.parse("9223372036854775807"))` | `bigint.to_int()` |
 | `bigint.to_string(bigint) -> string` | Canonical base-10 representation. | `bigint.to_string(bigint.parse("-1000"))` | `bigint.to_string()` |
@@ -320,11 +321,11 @@ Aniq o'nlik arifmetika; bo'lishda scale beriladi, half-even yaxlitlash qo'llanad
 
 ## matrix
 
-1..64 o'lchamli zich matritsa; row-major qiymatlar, 0-asosli indekslar, mos shakllar.
+1..128 o'lchamli zich matritsa; row-major qiymatlar, 0-asosli indekslar, mos shakllar.
 
 | Signature | Description | To'g'ri expression | Xato expression |
 |---|---|---|---|
-| `matrix.new(int, int, floats) -> matrix` | Create row-major finite matrix, dimensions 1..64. | `matrix.new(2, 2, [1.0, 2.0, 3.0, 4.0])` | `matrix.new()` |
+| `matrix.new(int, int, floats) -> matrix` | Create row-major finite matrix, dimensions 1..128; input vector max 4096. | `matrix.new(2, 2, [1.0, 2.0, 3.0, 4.0])` | `matrix.new()` |
 | `matrix.zeros(int, int) -> matrix` | Zero matrix. | `matrix.zeros(2, 3)` | `matrix.zeros()` |
 | `matrix.identity(int) -> matrix` | Identity matrix. | `matrix.identity(2)` | `matrix.identity()` |
 | `matrix.diagonal(floats) -> matrix` | Construct diagonal matrix. | `matrix.diagonal([2.0, 3.0])` | `matrix.diagonal()` |
@@ -348,9 +349,17 @@ Aniq o'nlik arifmetika; bo'lishda scale beriladi, half-even yaxlitlash qo'llanad
 | `matrix.inverse(matrix) -> matrix` | Inverse of nonsingular square matrix. | `matrix.inverse(matrix.new(2, 2, [2.0, 0.0, 0.0, 2.0]))` | `matrix.inverse()` |
 | `matrix.rank(matrix, float) -> int` | Numerical rank at explicit nonnegative absolute tolerance. | `matrix.rank(matrix.new(2, 2, [1.0, 2.0, 2.0, 4.0]), 0.0000001)` | `matrix.rank()` |
 | `matrix.pow(matrix, int) -> matrix` | Square matrix exponent 0..64. | `matrix.pow(matrix.new(2, 2, [2.0, 0.0, 0.0, 2.0]), 3)` | `matrix.pow()` |
-| `matrix.flatten(matrix) -> floats` | Row-major vector copy. | `matrix.flatten(matrix.new(2, 2, [1.0, 2.0, 3.0, 4.0]))` | `matrix.flatten()` |
+| `matrix.flatten(matrix) -> floats` | Row-major vector copy (max 4096 elements). | `matrix.flatten(matrix.new(2, 2, [1.0, 2.0, 3.0, 4.0]))` | `matrix.flatten()` |
 | `matrix.row(matrix, int) -> floats` | Copy selected row. | `matrix.row(matrix.new(2, 2, [1.0, 2.0, 3.0, 4.0]), 1)` | `matrix.row()` |
 | `matrix.col(matrix, int) -> floats` | Copy selected column. | `matrix.col(matrix.new(2, 2, [1.0, 2.0, 3.0, 4.0]), 0)` | `matrix.col()` |
+
+## parallel
+
+Bounded row-partitioned matrix multiplication; one to eight worker threads.
+
+| Signature | Description | To'g'ri expression | Xato expression |
+|---|---|---|---|
+| `parallel.matrix_mul(matrix, matrix, int) -> matrix` | Multiply matrices in up to eight scoped worker threads. | `parallel.matrix_mul(matrix.identity(2),matrix.identity(2),2)` | `parallel.matrix_mul()` |
 
 ## rational
 

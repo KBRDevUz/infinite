@@ -107,5 +107,11 @@ fn execute(op: ArrayOp, element: Scalar, args: Vec<Value>) -> Outcome {
     }
 }
 pub fn call(op: ArrayOp, element: Scalar, args: Vec<Value>, span: Span) -> Result<Value> {
-    execute(op, element, args).map_err(|e| Diagnostic::new(span, format!("{}: {e}", op.name())))
+    let (params, _) = op
+        .signature(element, args.len())
+        .ok_or_else(|| Diagnostic::new(span, "invalid array signature"))?;
+    if args.iter().zip(params).any(|(v, t)| v.ty() != t) {
+        return Err(Diagnostic::new(span, "array argument type mismatch"));
+    }
+    execute(op, element, args).map_err(|e| Diagnostic::domain(span, format!("{}: {e}", op.name())))
 }

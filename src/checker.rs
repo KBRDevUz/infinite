@@ -1,5 +1,5 @@
 use crate::ast::*;
-use crate::stdlib::lookup;
+use crate::stdlib::signature;
 use std::collections::HashMap;
 
 #[derive(Clone, Copy)]
@@ -13,7 +13,7 @@ type Scope = HashMap<String, Binding>;
 
 pub fn check(program: &Program) -> Result<()> {
     let mut functions = HashMap::new();
-    for function in program {
+    for function in &program.functions {
         if !function.type_params.is_empty()
             || !function.result.is_concrete()
             || function.params.iter().any(|(_, ty)| !ty.is_concrete())
@@ -40,7 +40,7 @@ pub fn check(program: &Program) -> Result<()> {
             "main must have no parameters and return unit",
         ));
     }
-    for function in program {
+    for function in &program.functions {
         let mut root = Scope::new();
         for (name, ty) in &function.params {
             if *ty == Type::Unit
@@ -63,8 +63,10 @@ pub fn check(program: &Program) -> Result<()> {
         }
         let mut checker = Checker {
             functions: &functions,
+            records: &program.records,
             scopes: vec![root],
             result: function.result,
+            protected: false,
         };
         let returns = checker.block(&function.body, false)?;
         if function.result != Type::Unit && !returns {
@@ -79,8 +81,10 @@ pub fn check(program: &Program) -> Result<()> {
 
 struct Checker<'a> {
     functions: &'a HashMap<&'a str, &'a Function>,
+    records: &'a [RecordDef],
     scopes: Vec<Scope>,
     result: Type,
+    protected: bool,
 }
 
 fn require(span: Span, actual: Type, expected: Type) -> Result<()> {
@@ -172,6 +176,10 @@ impl Checker<'_> {
                     self.slot_mut(name).available = true;
                     false
                 }
+                StmtKind::Throw(expr) => {
+                    require(expr.span, self.expr(expr)?, Type::String)?;
+                    true
+                }
                 StmtKind::Print(expr) | StmtKind::Expr(expr) => {
                     self.expr(expr)?;
                     false
@@ -238,15 +246,90 @@ impl Checker<'_> {
             ExprKind::String(_) => Type::String,
             ExprKind::Name(name) => self.available(name, span)?.ty,
             ExprKind::Move(name) => {
+                if self.protected {
+                    return Err(Diagnostic::new(
+                        span,
+                        "move is not allowed inside a protected expression",
+                    ));
+                }
                 let binding = self.available(name, span)?;
                 self.slot_mut(name).available = false;
                 binding.ty
+            }
+            ExprKind::RecordNew(id, args) => {
+                let record = self
+                    .records
+                    .get(*id as usize)
+                    .ok_or_else(|| Diagnostic::new(span, "unknown record"))?;
+                let params = record.types();
+                if args.len() != params.len() {
+                    return Err(Diagnostic::new(
+                        span,
+                        "record constructor argument count mismatch",
+                    ));
+                }
+                for (arg, ty) in args.iter().zip(params) {
+                    require(arg.span, self.expr(arg)?, ty)?;
+                }
+                Type::Record(*id)
+            }
+            ExprKind::Member(base, field) | ExprKind::MemberSet(base, field, _) => {
+                let Type::Record(id) = self.expr(base)? else {
+                    return Err(Diagnostic::new(span, "member access requires a record"));
+                };
+                let (_, ty) = self
+                    .records
+                    .get(id as usize)
+                    .and_then(|r| r.field(field))
+                    .ok_or_else(|| Diagnostic::new(span, format!("unknown field '{field}'")))?;
+                if let ExprKind::MemberSet(_, _, value) = &expr.kind {
+                    require(value.span, self.expr(value)?, ty)?;
+                    Type::Record(id)
+                } else {
+                    ty
+                }
+            }
+            ExprKind::Recover(body, binding, fallback) => {
+                let outer = self.protected;
+                self.protected = true;
+                let result = self.expr(body)?;
+                self.protected = outer;
+                let success = self.scopes.clone();
+                if let Some(name) = binding {
+                    self.scopes.push(HashMap::from([(
+                        name.clone(),
+                        Binding {
+                            ty: Type::String,
+                            mutable: false,
+                            available: true,
+                        },
+                    )]));
+                }
+                let alternative = self.expr(fallback)?;
+                if binding.is_some() {
+                    self.scopes.pop();
+                }
+                require(fallback.span, alternative, result)?;
+                self.merge(&success);
+                result
             }
             ExprKind::List(values) => {
                 for value in values {
                     require(value.span, self.expr(value)?, Type::Float)?;
                 }
                 Type::Floats
+            }
+            ExprKind::Index(array, index) | ExprKind::IndexSet(array, index, _) => {
+                let Type::Array(element) = self.expr(array)? else {
+                    return Err(Diagnostic::new(span, "indexing requires array<T>"));
+                };
+                require(index.span, self.expr(index)?, Type::Int)?;
+                if let ExprKind::IndexSet(_, _, value) = &expr.kind {
+                    require(value.span, self.expr(value)?, element.ty())?;
+                    Type::Array(element)
+                } else {
+                    element.ty()
+                }
             }
             ExprKind::Neg(value) => {
                 let ty = self.expr(value)?;
@@ -290,8 +373,8 @@ impl Checker<'_> {
                 result
             }
             ExprKind::Call(name, args) => {
-                let (parameters, result) = if let Some(signature) = lookup(name) {
-                    (signature.params.to_vec(), signature.result)
+                let (parameters, result) = if let Some(signature) = signature(name) {
+                    signature
                 } else if let Some(function) = self.functions.get(name.as_str()) {
                     (
                         function.params.iter().map(|(_, ty)| *ty).collect(),

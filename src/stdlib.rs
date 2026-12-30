@@ -1,6 +1,6 @@
 //! Built-in signatures and implementations are a single registry.
 use crate::{
-    ast::{ArrayOp, Scalar, Type},
+    ast::{ArrayOp, Diagnostic, Scalar, Span, Type},
     value::Value,
 };
 use std::fmt::Write;
@@ -33,6 +33,7 @@ impl BuiltinBudget {
         let cost = match namespace {
             "ode" => 4_000_000,
             "matrix" | "bigint" | "decimal" | "rational" => 100_000,
+            "parallel" => 1_000_000,
             "special" | "dist" | "signal" | "robust" | "poly" | "numeric" => 50_000,
             "web" | "ui" | "text" => 65_536,
             _ => 1024,
@@ -53,6 +54,66 @@ impl Default for BuiltinBudget {
 
 pub fn lookup(name: &str) -> Option<&'static Builtin> {
     BUILTINS.iter().find(|entry| entry.name == name)
+}
+
+/// A recovery call decorates an existing fixed-signature built-in with a
+/// fallback value of the same type. It does not catch argument evaluation,
+/// aggregate work-budget failures, process crashes, or foreign calls.
+pub fn resolve(name: &str) -> Option<(&'static Builtin, bool)> {
+    if let Some(name) = name.strip_prefix("try.") {
+        lookup(name)
+            .filter(|entry| entry.result != Type::Unit)
+            .map(|entry| (entry, true))
+    } else {
+        lookup(name).map(|entry| (entry, false))
+    }
+}
+
+pub fn signature(name: &str) -> Option<(Vec<Type>, Type)> {
+    let (entry, recovering) = resolve(name)?;
+    let mut params = entry.params.to_vec();
+    if recovering {
+        params.push(entry.result);
+    }
+    Some((params, entry.result))
+}
+
+pub fn invoke(
+    entry: &Builtin,
+    recovering: bool,
+    mut args: Vec<Value>,
+    budget: &mut BuiltinBudget,
+    span: Span,
+) -> crate::ast::Result<Value> {
+    budget
+        .charge(entry.name)
+        .map_err(|e| Diagnostic::new(span, e))?;
+    let fallback = if recovering {
+        let fallback = args
+            .pop()
+            .ok_or_else(|| Diagnostic::new(span, "missing recovery fallback"))?;
+        if fallback.ty() != entry.result {
+            return Err(Diagnostic::new(span, "invalid recovery fallback type"));
+        }
+        Some(fallback)
+    } else {
+        None
+    };
+    if args.len() != entry.params.len()
+        || args
+            .iter()
+            .zip(entry.params)
+            .any(|(value, ty)| value.ty() != *ty)
+    {
+        return Err(Diagnostic::new(span, "invalid built-in argument types"));
+    }
+    match (entry.run)(&args) {
+        Ok(value) if value.ty() == entry.result => Ok(value),
+        Ok(_) => Err(Diagnostic::new(span, "built-in result type mismatch")),
+        Err(error) => {
+            fallback.ok_or_else(|| Diagnostic::domain(span, format!("{}: {error}", entry.name)))
+        }
+    }
 }
 
 pub fn catalog() -> String {
@@ -2192,7 +2253,7 @@ pub static BUILTINS: &[Builtin] = &[
         name: "bigint.parse",
         params: &[Type::String],
         result: Type::BigInt,
-        description: "Parse signed base-10 integer (maximum 4096 digits).",
+        description: "Parse signed base-10 integer (maximum 16384 digits).",
         run: |a| {
             let x = text(a, 0)?;
             big_value(BigInt::parse(x)?)
@@ -2629,7 +2690,7 @@ pub static BUILTINS: &[Builtin] = &[
         name: "matrix.new",
         params: &[Type::Int, Type::Int, Type::Floats],
         result: Type::Matrix,
-        description: "Create row-major finite matrix, dimensions 1..64.",
+        description: "Create row-major finite matrix, dimensions 1..128; input vector max 4096.",
         run: |a| {
             let x = integer(a, 0)?;
             let y = integer(a, 1)?;
@@ -2754,6 +2815,17 @@ pub static BUILTINS: &[Builtin] = &[
             let x = matrix(a, 0)?;
             let y = matrix(a, 1)?;
             matrix_value(x.mul(y)?)
+        },
+    },
+    Builtin {
+        name: "parallel.matrix_mul",
+        params: &[Type::Matrix, Type::Matrix, Type::Int],
+        result: Type::Matrix,
+        description: "Multiply matrices in up to eight scoped worker threads.",
+        run: |a| {
+            let x = matrix(a, 0)?;
+            let y = matrix(a, 1)?;
+            matrix_value(x.mul_parallel(y, index(integer(a, 2)?)?)?)
         },
     },
     Builtin {
@@ -2886,7 +2958,7 @@ pub static BUILTINS: &[Builtin] = &[
         name: "matrix.flatten",
         params: &[Type::Matrix],
         result: Type::Floats,
-        description: "Row-major vector copy.",
+        description: "Row-major vector copy (max 4096 elements).",
         run: |a| {
             let x = matrix(a, 0)?;
             vector(x.data().to_vec())
