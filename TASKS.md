@@ -7,11 +7,11 @@
 - [x] Verified final formatted IR code at afb6eae on Linux, Windows and macOS (run 52701119083): strict rustfmt, Clippy, 182 tests, examples and optimized builds.
 - [!] Local Rust toolchain unavailable; use GitHub-hosted CI.
 - [x] Independent IR executor and AST/IR differential tests; verified on all three OS in PR run 52702822455 at 2b9c364.
-- [~] Experimental host-native AOT via Rust source and rustc, direct calls and emitted blocks; CI pending.
+- [x] Experimental host-native AOT via Rust source and rustc, direct calls and emitted blocks; 375 tests on Linux, Windows and macOS at 29cb096 (PR run 52705061615).
 - [ ] Investigate direct LLVM/Cranelift backend, ownership/borrowing and generic data structures.
 - [x] Bounded bigint, exact decimal and finite dense matrices; 68 new built-ins, 222 total; all 268 tests and strict CI passed on each OS in PR run 52702822455.
-- [~] Conservative IR optimizer, triple-engine conformance; Linux/Windows passed at 0440be2; macOS pending.
-- [~] Add MIT LICENSE matching Cargo metadata and 81 new rational/complex/polynomial/numerical built-ins; Linux/Windows passed at 0440be2; macOS pending.
+- [x] Conservative IR optimizer, triple-engine conformance; all three OS at 29cb096 (PR run 52705061615).
+- [x] MIT LICENSE matching Cargo metadata and 81 more rational/complex/polynomial/numerical functions (303 total); all three OS at 29cb096, including a native executable exercising all 303.
 - [ ] Explicit-permission IO and packages.
 - [ ] Implement project manifest, lockfile and CLI doctor.
-- [ ] Native/PHP/Python conformance, target SDKs, developer tools and release engineering.
+- [ ] Restricted PHP/Python runtime conformance, target SDKs, developer tools and release engineering.

@@ -30,10 +30,10 @@
 - Add MIT LICENSE, matching Cargo license metadata.
 - Add conservative verified stack IR optimization and `inf ir-opt` / `inf run-opt`.
 - Add first-class exact bounded rational and finite complex values, arithmetic and conversion; polynomial and sampled numerical analysis. 81 new functions (303 total), 100 additional tests (368 total authored); triple-engine builtin conformance.
-- Reject nonfinite or oversized IR literals/vector instructions in verification. Add advanced example and extended CI. Verification pending.
+- Reject nonfinite or oversized IR literals/vector instructions in verification. Add advanced example and extended CI. Verified in final successor code CI 52705061615.
 
 ## Unreleased — experimental host-native AOT
 
 - Emit standalone Rust from verified optimized IR with direct generated calls and basic-block bodies; add `inf emit-rust` and `inf build` (host rustc required).
 - Separate checked primitive implementation for reuse across all engines. Preserve bounds, output buffering and source diagnostics. Refuse overwrite and clean temporary build directories.
-- Add seven tests (375 total authored), including an actual host executable exercising all 303 built-ins against AST and both IR modes. CI verification pending.
+- Add seven tests (375 total), including an actual host executable exercising all 303 built-ins against AST and both IR modes. Final code commit 29cb096 passed PR CI 52705061615 on Linux, Windows and macOS: strict rustfmt, Clippy, 375 tests per OS including all 303 built-ins in native execution, smoke examples and optimized builds.
