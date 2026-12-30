@@ -10,7 +10,7 @@ Date: 2026-12-30. Experimental 0.1.0; no stable release.
 
 ## Current capabilities
 
-Modular frontend, static type checking (does not evaluate), typed functions/control flow, finite binary64 floats and float vectors, checked integers, 303 tested typed built-ins in seventeen namespaces, source/runtime diagnostics and bounded execution. Typed stack IR lowering and verifier with source positions, explicit branch targets, locals, call signatures, stack joins and definite initialization. `inf ir` prints checked IR; `inf run` runs the AST reference interpreter; `inf run-ir` executes verified IR independently. `inf run-opt` executes verified optimized IR; `inf emit-rust` and `inf build` provide experimental host-native AOT via rustc. Cross-platform validation is recorded below.
+Modular frontend, static type checking (does not evaluate), typed functions/control flow, finite binary64 floats and float vectors, checked integers, 390 registered typed built-ins in twenty-two namespaces (new scientific functions pending CI), source/runtime diagnostics and bounded execution. Typed stack IR lowering and verifier with source positions, explicit branch targets, locals, call signatures, stack joins and definite initialization. `inf ir` prints checked IR; `inf run` runs the AST reference interpreter; `inf run-ir` executes verified IR independently. `inf run-opt` executes verified optimized IR; `inf emit-rust` and `inf build` provide experimental host-native AOT via rustc. Cross-platform validation is recorded below.
 
 ## Limitations and next steps
 
@@ -41,3 +41,9 @@ Next: design ownership/borrowing and generic collections with acceptance tests, 
 Previous documentation head c6d4332 passed PR CI 52705425552 on all three OS; separate push macOS job cancelled, Linux/Windows passed. Implement bounded offline local package graph, strict inf.toml, SHA-256 deterministic inf.lock and new/lock/source-map/doctor CLI. Add explicit move flow across AST/IR/optimizer/native and reinitialize mutable binding. 400 tests authored including SHA-256 known vectors, package graph, native project conformance and move-flow checks (platform-specific lexical/symlink alternative counted once). Final formatted code commit ee6a30fafb29a90b62765b51b124b021281afb31: PR run 52710142609 passed Linux (163130070252) and Windows (163130069720), each with strict rustfmt, Clippy with warnings denied, 400 tests (zero failures), project native executable conformance, smoke examples and release-mode builds. Push run 52710135287 also passed Linux and Windows. macOS jobs queued at the time of recording; cross-platform validation of this increment is not complete.
 
 Next: verify all three OS, then continue on borrowing/lifetimes and generic collections as separate language designs.
+
+## Current iteration — scientific computing library
+
+87 new built-ins across special (14), dist (41), signal (14), robust (15), ode (3): 390 total in 22 namespaces. 101 extra tests (501 total authored), with independent SciPy/NumPy reference values, tail, domain, convergence, transform and statistical invariants. Native fixture extends to all 390 functions. New scientific example and detailed parameter/accuracy documentation. CI pending.
+
+Next: verify strict formatting, lint and tests on all three OS; then implement generic collections and restricted borrowing/lifetimes.

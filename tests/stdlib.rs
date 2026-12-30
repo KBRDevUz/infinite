@@ -1019,6 +1019,10 @@ fn text_reverse() {
 fn registry_is_unique_and_covered() {
     let names: std::collections::HashSet<_> =
         infinite::stdlib::BUILTINS.iter().map(|b| b.name).collect();
-    assert_eq!(names.len(), 303);
+    assert_eq!(names.len(), 390);
     assert_eq!(names.len(), infinite::stdlib::BUILTINS.len());
+    let fixture = include_str!("fixtures/native_conformance.inf");
+    for name in names {
+        assert!(fixture.contains(&format!("{name}(")), "missing native fixture: {name}");
+    }
 }

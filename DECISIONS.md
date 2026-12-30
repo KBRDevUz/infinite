@@ -45,3 +45,6 @@ Use a dependency-free restricted manifest grammar and bounded offline child libr
 
 ## ADR-015 — Explicit move flow before references
 Add `move name` for explicit slot transfer with static definite availability and IR Take validation. Preserve existing implicit copy/RC reads. Branch and short-circuit joins intersect availability; loop backedges must restore previously available bindings. AST, VM and generated native code invalidate actual slots. No lifetime or unique allocation proof; conservative rejection is allowed.
+
+## ADR-016 — Bounded special functions, probability and signal/ODE algorithms
+Use positive real Lanczos gamma, bounded series/continued fractions for regularized incomplete integrals, deterministic distributions, radix-2 complex FFT over interleaved float vectors, bounded convolution, scaled statistics and fixed-step explicit ODE solvers on enumerated families. No external dependency, arbitrary callbacks, random draws, general tensor type or claim of exact transcendental functions. Per-call limits do not imply global CPU/security isolation. Test against fixed independent SciPy/NumPy reference values and independent identities; preserve shared builtin registry across engines.

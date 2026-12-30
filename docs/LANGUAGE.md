@@ -53,3 +53,7 @@ Polynomial and sampled numerical functions use ascending coefficient float vecto
 `move name` is an expression transferring the current value out of the nearest binding. Its result has the same type as the binding. The source cannot be read or moved again, including through aliases of its *name*, until a mutable binding is assigned a new value. Ordinary reads retain backward-compatible copy/reference-counted behavior (not implicit move); no unique allocation or aliasing proof is claimed. The flow checker conservatively joins availability across both branches and short-circuit paths and requires previously available bindings to be restored before a loop backedge. Returning branches do not poison a continuing path. This conservative analysis may reject safe programs; full borrow references, lifetimes and automatic ownership remain future work. IR Take invalidates the slot during verification and execution; native generated code takes the local value instead of cloning.
 
 See [PROJECTS](PROJECTS.md) for local package manifests and lockfile behavior.
+
+## Scientific computing extensions
+
+Special functions, probability distributions, radix-2 FFT, bounded signal processing, robust statistics and fixed-step differential equation solvers are available on existing finite float/vector types. See [SCIENCE](SCIENCE.md) for parameters, work bounds, error behavior and accuracy limitations. No new type or syntax; these are approximate binary64 algorithms, not general callbacks, adaptive integration, exact special functions or tensor types.

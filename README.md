@@ -33,7 +33,7 @@ fn main() {
 }
 ```
 
-The standard library provides 303 functions in 17 namespaces: math, int, bits, convert, list, stats, geometry, finance, units, text, bigint, decimal, matrix, rational, complex, poly and numeric. See [STDLIB](docs/STDLIB.md) for exact signatures and tested examples. Int arithmetic is checked; floating arithmetic uses finite IEEE-754 binary64, not arbitrary-precision decimals (use decimal or bigint explicitly). No implicit numeric conversions.
+The standard library provides 390 functions in 22 namespaces: math, int, bits, convert, list, stats, geometry, finance, units, text, bigint, decimal, matrix, rational, complex, poly, numeric, special, dist, signal, robust and ode. See [SCIENCE](docs/SCIENCE.md) for numerical domains and limitations and [STDLIB](docs/STDLIB.md) for exact signatures and tested examples. Int arithmetic is checked; floating arithmetic uses finite IEEE-754 binary64, not arbitrary-precision decimals (use decimal or bigint explicitly). No implicit numeric conversions.
 
 The checker validates all function definitions, call signatures, scoped names, mutability, operators and return paths without executing programs. Runtime domain errors occur only during execution. Functions, recursion, if/else, while, mutable bindings and floating vectors are supported. Execution resources have bounds but the runtime is not a security sandbox.
 

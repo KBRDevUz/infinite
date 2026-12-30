@@ -16,3 +16,5 @@
 - [~] Implemented strict local project manifest/lockfile, nested child libraries and CLI doctor/new/lock/source-map; Linux/Windows 400 tests passed at ee6a30f, macOS pending.
 - [~] Explicit move flow and IR Take; Linux/Windows 400 tests passed at ee6a30f, macOS pending. Full references, borrowing and lifetimes remain.
 - [ ] Restricted PHP/Python runtime conformance, target SDKs, developer tools and release engineering.
+
+- [~] 87 scientific functions (390 total), 101 additional tests (501 authored), cross-engine native fixture and scientific documentation; CI pending.

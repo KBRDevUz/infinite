@@ -1,0 +1,12 @@
+// Numerical computing: deterministic finite binary64 approximations.
+fn main() {
+    print(special.gamma(4.5));
+    print(dist.normal_quantile(0.975, 0.0, 1.0));
+    print(dist.student_t_cdf(1.3, 6.0));
+    print(dist.binomial_pmf(3, 10, 0.4));
+    let spectrum = signal.fft([1.0, 2.0, -1.0, 4.0]);
+    print(signal.magnitude(spectrum));
+    print(signal.ifft(spectrum));
+    print(robust.linear_fit([0.0, 1.0, 2.0], [2.0, 4.0, 6.0]));
+    print(ode.rk4_poly([0.0, 1.0], 1.0, 0.25, 4));
+}

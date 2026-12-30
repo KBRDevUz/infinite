@@ -43,3 +43,8 @@
 - Strict `inf.toml` manifests, vendored local libraries, alias-scoped calls, SHA-256 `inf.lock`, source maps and `inf new` / `inf lock` / `inf doctor`. Project execution and native build integrate checked linked AST.
 - Explicit `move name` expression invalidates a slot with flow-sensitive branch/loop/short-circuit checking and verifier, VM, native and AST transfer. Ordinary reads remain backwards-compatible.
 - 400 tests passed on Linux and Windows, including lock drift, path constraints, project native conformance and use-after-move detection. Strict CI at ee6a30f (PR run 52710142609); macOS pending.
+
+## Unreleased — scientific computing
+
+- Add 87 typed scientific functions in 5 namespaces: special functions, distributions and quantiles, radix-2 FFT/signal transforms, robust descriptive statistics/regression, and fixed-step Euler/RK4 ODE families (390 total).
+- 101 additional tests (501 total authored), independent numerical oracle values and all-builtin native fixture. Explicit shape, size and convergence caps. CI pending.

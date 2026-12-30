@@ -77,6 +77,11 @@ fn prelude(out: &mut String) {
         ("rational", include_str!("numeric/rational.rs")),
         ("polynomial", include_str!("numeric/polynomial.rs")),
         ("sampled", include_str!("numeric/sampled.rs")),
+        ("special", include_str!("numeric/special.rs")),
+        ("dist", include_str!("numeric/dist.rs")),
+        ("signal", include_str!("numeric/signal.rs")),
+        ("robust", include_str!("numeric/robust.rs")),
+        ("ode", include_str!("numeric/ode.rs")),
     ] {
         writeln!(out, "pub mod {name} {{\n{source}\n}}").unwrap();
     }

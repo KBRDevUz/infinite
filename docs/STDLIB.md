@@ -399,3 +399,115 @@ Rational values are canonical exact fractions bounded by bigint limits. Complex 
 | `numeric.resample(floats, floats, floats) -> floats` | Piecewise linear interpolation at bounded query points. | `numeric.resample([0.0,1.0,2.0],[0.0,1.0,4.0],[0.5,1.5])` |
 | `numeric.central_difference(floats, float) -> floats` | Interior central first derivative at uniform step. | `numeric.central_difference([0.0,1.0,4.0],1.0)` |
 | `numeric.second_difference(floats, float) -> floats` | Interior central second derivative at uniform step. | `numeric.second_difference([0.0,1.0,4.0],1.0)` |
+
+### special
+
+| Signature | Description | Example |
+|---|---|---|
+| `special.log_gamma(float) -> float` | Natural log of Gamma for positive x. | `special.log_gamma(2.7)` |
+| `special.gamma(float) -> float` | Gamma for positive x; overflow rejected. | `special.gamma(4.5)` |
+| `special.log_beta(float, float) -> float` | Natural log of Euler beta. | `special.log_beta(2.3,4.1)` |
+| `special.beta(float, float) -> float` | Euler beta for positive shapes. | `special.beta(2.3,4.1)` |
+| `special.gamma_p(float, float) -> float` | Regularized lower incomplete gamma P(a,x). | `special.gamma_p(2.5,3.2)` |
+| `special.gamma_q(float, float) -> float` | Regularized upper incomplete gamma Q(a,x). | `special.gamma_q(2.5,3.2)` |
+| `special.beta_i(float, float, float) -> float` | Regularized incomplete beta I_x(a,b). | `special.beta_i(2.3,4.1,0.4)` |
+| `special.erf(float) -> float` | Error function. | `special.erf(-1.3)` |
+| `special.erfc(float) -> float` | Complementary error function evaluated without lower-tail subtraction. | `special.erfc(3.0)` |
+| `special.expit(float) -> float` | Overflow-resistant logistic sigmoid. | `special.expit(-3.0)` |
+| `special.logit(float) -> float` | Log odds for 0 < p < 1. | `special.logit(0.8)` |
+| `special.softplus(float) -> float` | Stable log(1+exp(x)). | `special.softplus(-3.0)` |
+| `special.logaddexp(float, float) -> float` | Stable log(exp(a)+exp(b)). | `special.logaddexp(1000.0,999.0)` |
+| `special.sinc(float) -> float` | Normalized sinc sin(pi*x)/(pi*x). | `special.sinc(0.25)` |
+
+### dist
+
+| Signature | Description | Example |
+|---|---|---|
+| `dist.normal_pdf(float, float, float) -> float` | normal probability density. | `dist.normal_pdf(1.3,1.0,2.0)` |
+| `dist.normal_cdf(float, float, float) -> float` | normal lower-tail cumulative probability. | `dist.normal_cdf(1.3,1.0,2.0)` |
+| `dist.normal_sf(float, float, float) -> float` | normal upper-tail survival probability. | `dist.normal_sf(1.3,1.0,2.0)` |
+| `dist.normal_quantile(float, float, float) -> float` | normal quantile at a probability. | `dist.normal_quantile(0.91,1.0,2.0)` |
+| `dist.uniform_pdf(float, float, float) -> float` | uniform probability density. | `dist.uniform_pdf(1.3,-2.0,4.0)` |
+| `dist.uniform_cdf(float, float, float) -> float` | uniform lower-tail cumulative probability. | `dist.uniform_cdf(1.3,-2.0,4.0)` |
+| `dist.uniform_quantile(float, float, float) -> float` | uniform quantile at a probability. | `dist.uniform_quantile(0.91,-2.0,4.0)` |
+| `dist.exponential_pdf(float, float) -> float` | exponential probability density. | `dist.exponential_pdf(1.3,1.7)` |
+| `dist.exponential_cdf(float, float) -> float` | exponential lower-tail cumulative probability. | `dist.exponential_cdf(1.3,1.7)` |
+| `dist.exponential_quantile(float, float) -> float` | exponential quantile at a probability. | `dist.exponential_quantile(0.91,1.7)` |
+| `dist.logistic_pdf(float, float, float) -> float` | logistic probability density. | `dist.logistic_pdf(1.3,1.0,2.0)` |
+| `dist.logistic_cdf(float, float, float) -> float` | logistic lower-tail cumulative probability. | `dist.logistic_cdf(1.3,1.0,2.0)` |
+| `dist.logistic_quantile(float, float, float) -> float` | logistic quantile at a probability. | `dist.logistic_quantile(0.91,1.0,2.0)` |
+| `dist.laplace_pdf(float, float, float) -> float` | laplace probability density. | `dist.laplace_pdf(1.3,1.0,2.0)` |
+| `dist.laplace_cdf(float, float, float) -> float` | laplace lower-tail cumulative probability. | `dist.laplace_cdf(1.3,1.0,2.0)` |
+| `dist.laplace_quantile(float, float, float) -> float` | laplace quantile at a probability. | `dist.laplace_quantile(0.91,1.0,2.0)` |
+| `dist.weibull_pdf(float, float, float) -> float` | weibull probability density. | `dist.weibull_pdf(1.3,1.7,2.1)` |
+| `dist.weibull_cdf(float, float, float) -> float` | weibull lower-tail cumulative probability. | `dist.weibull_cdf(1.3,1.7,2.1)` |
+| `dist.weibull_quantile(float, float, float) -> float` | weibull quantile at a probability. | `dist.weibull_quantile(0.91,1.7,2.1)` |
+| `dist.lognormal_pdf(float, float, float) -> float` | lognormal probability density. | `dist.lognormal_pdf(1.3,0.2,0.8)` |
+| `dist.lognormal_cdf(float, float, float) -> float` | lognormal lower-tail cumulative probability. | `dist.lognormal_cdf(1.3,0.2,0.8)` |
+| `dist.lognormal_quantile(float, float, float) -> float` | lognormal quantile at a probability. | `dist.lognormal_quantile(0.91,0.2,0.8)` |
+| `dist.gamma_pdf(float, float, float) -> float` | gamma probability density. | `dist.gamma_pdf(1.3,2.5,1.7)` |
+| `dist.gamma_cdf(float, float, float) -> float` | gamma lower-tail cumulative probability. | `dist.gamma_cdf(1.3,2.5,1.7)` |
+| `dist.gamma_sf(float, float, float) -> float` | gamma upper-tail survival probability. | `dist.gamma_sf(1.3,2.5,1.7)` |
+| `dist.beta_pdf(float, float, float) -> float` | beta probability density. | `dist.beta_pdf(0.4,2.3,4.1)` |
+| `dist.beta_cdf(float, float, float) -> float` | beta lower-tail cumulative probability. | `dist.beta_cdf(0.4,2.3,4.1)` |
+| `dist.chi_square_pdf(float, float) -> float` | chi_square probability density. | `dist.chi_square_pdf(1.3,5.0)` |
+| `dist.chi_square_cdf(float, float) -> float` | chi_square lower-tail cumulative probability. | `dist.chi_square_cdf(1.3,5.0)` |
+| `dist.chi_square_sf(float, float) -> float` | chi_square upper-tail survival probability. | `dist.chi_square_sf(1.3,5.0)` |
+| `dist.student_t_pdf(float, float) -> float` | student_t probability density. | `dist.student_t_pdf(1.3,6.0)` |
+| `dist.student_t_cdf(float, float) -> float` | student_t lower-tail cumulative probability. | `dist.student_t_cdf(1.3,6.0)` |
+| `dist.student_t_sf(float, float) -> float` | student_t upper-tail survival probability. | `dist.student_t_sf(1.3,6.0)` |
+| `dist.f_pdf(float, float, float) -> float` | f probability density. | `dist.f_pdf(1.3,5.0,8.0)` |
+| `dist.f_cdf(float, float, float) -> float` | f lower-tail cumulative probability. | `dist.f_cdf(1.3,5.0,8.0)` |
+| `dist.binomial_pmf(int, int, float) -> float` | Binomial P(X=k); n <= 4096. | `dist.binomial_pmf(3,10,0.4)` |
+| `dist.binomial_cdf(int, int, float) -> float` | Binomial P(X<=k); n <= 4096. | `dist.binomial_cdf(3,10,0.4)` |
+| `dist.poisson_pmf(int, float) -> float` | Poisson P(X=k), rate 0..4096. | `dist.poisson_pmf(3,2.4)` |
+| `dist.poisson_cdf(int, float) -> float` | Poisson P(X<=k), k <= 4096 and rate 0..4096. | `dist.poisson_cdf(3,2.4)` |
+| `dist.geometric_pmf(int, float) -> float` | Geometric trial count P(X=k), starting at one. | `dist.geometric_pmf(3,0.4)` |
+| `dist.geometric_cdf(int, float) -> float` | Geometric trial count P(X<=k). | `dist.geometric_cdf(3,0.4)` |
+
+### signal
+
+| Signature | Description | Example |
+|---|---|---|
+| `signal.fft(floats) -> floats` | Radix-2 real FFT; interleaved real/imaginary output. | `signal.fft([1.0,2.0,-1.0,4.0])` |
+| `signal.fft_complex(floats) -> floats` | Radix-2 complex FFT on interleaved pairs. | `signal.fft_complex([1.0,2.0,3.0,-1.0])` |
+| `signal.ifft(floats) -> floats` | Inverse complex FFT with 1/N normalization. | `signal.ifft([6.0,0.0,2.0,2.0,-6.0,0.0,2.0,-2.0])` |
+| `signal.magnitude(floats) -> floats` | Magnitude of interleaved complex bins. | `signal.magnitude([3.0,4.0,0.0,-2.0])` |
+| `signal.phase(floats) -> floats` | Phase in radians of interleaved complex bins. | `signal.phase([3.0,4.0,0.0,-2.0])` |
+| `signal.power(floats) -> floats` | Unnormalized magnitude squared per complex bin. | `signal.power([3.0,4.0,0.0,-2.0])` |
+| `signal.convolve(floats, floats) -> floats` | Full linear convolution; bounded product of lengths. | `signal.convolve([1.0,2.0,-1.0,4.0],[2.0,-1.0,3.0])` |
+| `signal.correlate(floats, floats) -> floats` | Full real cross-correlation ordered by increasing lag. | `signal.correlate([1.0,2.0,-1.0,4.0],[2.0,-1.0,3.0])` |
+| `signal.moving_average(floats, int) -> floats` | Valid sliding arithmetic average. | `signal.moving_average([1.0,2.0,-1.0,4.0],2)` |
+| `signal.ema(floats, float) -> floats` | Exponential moving average initialized at first sample. | `signal.ema([1.0,2.0,-1.0,4.0],0.5)` |
+| `signal.hann(int) -> floats` | Symmetric Hann window; length 1 returns [1]. | `signal.hann(5)` |
+| `signal.hamming(int) -> floats` | Symmetric Hamming window; length 1 returns [1]. | `signal.hamming(5)` |
+| `signal.blackman(int) -> floats` | Symmetric Blackman window; length 1 returns [1]. | `signal.blackman(5)` |
+| `signal.autocorrelate(floats) -> floats` | Full unnormalized real autocorrelation. | `signal.autocorrelate([1.0,2.0,-1.0,4.0])` |
+
+### robust
+
+| Signature | Description | Example |
+|---|---|---|
+| `robust.mad(floats) -> float` | Median absolute deviation, unscaled. | `robust.mad([1.0,2.0,3.0,4.0,30.0])` |
+| `robust.iqr(floats) -> float` | Interquartile range using linear interpolation. | `robust.iqr([1.0,2.0,3.0,4.0,30.0])` |
+| `robust.trimmed_mean(floats, float) -> float` | Mean after removing floor(n*fraction) values per tail. | `robust.trimmed_mean([1.0,2.0,3.0,4.0,30.0],0.2)` |
+| `robust.winsorized_mean(floats, float) -> float` | Mean after replacing clipped tails by retained boundaries. | `robust.winsorized_mean([1.0,2.0,3.0,4.0,30.0],0.2)` |
+| `robust.skewness(floats) -> float` | Population standardized third central moment. | `robust.skewness([1.0,2.0,3.0,4.0,30.0])` |
+| `robust.excess_kurtosis(floats) -> float` | Population excess kurtosis (normal = 0). | `robust.excess_kurtosis([1.0,2.0,3.0,4.0,30.0])` |
+| `robust.rank(floats) -> floats` | One-based average ranks for ties. | `robust.rank([3.0,1.0,3.0,2.0])` |
+| `robust.spearman(floats, floats) -> float` | Pearson correlation of average ranks. | `robust.spearman([1.0,2.0,3.0,4.0,30.0],[2.0,4.0,6.0,8.0,10.0])` |
+| `robust.entropy(floats) -> float` | Shannon entropy in nats; normalizes nonnegative weights. | `robust.entropy([1.0,2.0,3.0,4.0])` |
+| `robust.histogram(floats, int, float, float) -> floats` | Equal-width counts; last bin includes right endpoint, outside ignored. | `robust.histogram([0.0,1.0,2.0,3.0,4.0],4,0.0,4.0)` |
+| `robust.linear_fit(floats, floats) -> floats` | Simple least squares [intercept,slope]. | `robust.linear_fit([0.0,1.0,2.0,3.0],[2.0,4.0,6.0,8.0])` |
+| `robust.linear_r2(floats, floats) -> float` | Coefficient of determination for simple regression. | `robust.linear_r2([0.0,1.0,2.0,3.0],[2.0,4.0,6.0,8.0])` |
+| `robust.rmse(floats, floats) -> float` | Root mean squared error. | `robust.rmse([1.0,2.0,3.0],[1.0,4.0,4.0])` |
+| `robust.mae(floats, floats) -> float` | Mean absolute error. | `robust.mae([1.0,2.0,3.0],[1.0,4.0,4.0])` |
+| `robust.zscore(floats) -> floats` | Population z scores; constant vectors rejected. | `robust.zscore([1.0,2.0,3.0,4.0])` |
+
+### ode
+
+| Signature | Description | Example |
+|---|---|---|
+| `ode.euler_poly(floats, float, float, int) -> floats` | Euler trajectory for y prime = polynomial(y), including initial value. | `ode.euler_poly([0.0,1.0],1.0,0.25,4)` |
+| `ode.rk4_poly(floats, float, float, int) -> floats` | Fixed-step RK4 trajectory for autonomous polynomial ODE. | `ode.rk4_poly([0.0,1.0],1.0,0.25,4)` |
+| `ode.rk4_harmonic(float, float, float, float, int) -> floats` | RK4 harmonic oscillator y double-prime=-omega squared*y; interleaved y,v. | `ode.rk4_harmonic(1.0,0.0,2.0,0.1,2)` |
