@@ -30,3 +30,4 @@
 - [x] Phase 2 baseline all three platforms (542 tests per OS at b59c6c6, push run 52719706909).
 - [ ] Verify trusted local HTTP adapter and additional numerical methods in strict CI (malformed request, real TCP, route policies, shooting/stencil stability, native conformance).
 - [ ] Extend host adapters with audited HTTP library/TLS, typed request/response schema, resource capabilities, storage/auth, native events/UI and process isolation before considering public hosting.
+- [x] New continuation Linux verification at 46fa3a8 (551 tests, full registry coverage across two native fixtures, real TCP, numerical tests and strict checks). Windows/macOS pending.
