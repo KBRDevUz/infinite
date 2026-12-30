@@ -39,9 +39,8 @@
 - [ ] Verify complete 425-operation reference and Uzbek guide/error examples in strict CI (two new integration tests; every documented expression).
 - [ ] Publish maintainer-requested 0.1.0-alpha.1 prerelease only after merged main passes strict builds and archive validation; verify tag, six assets and prerelease status.
 
-- [ ] Installer and uninstaller smoke checks on all three CI hosts (authored).
-- [ ] Verify preflight, generated Rust check, three bundled libraries, pinned
-  HTTPS package integrity and expanded numeric limits (authored tests).
+- [x] Installer and uninstaller smoke checks on all three CI hosts (push CI 52746054561). Windows PATH changes excluded in CI.
+- [x] Verify Rust preflight, generated Rust check, three bundled libraries, SHA-256 mismatch rejection and expanded numeric limits (558 tests per host in CI 52746054561).
 - [ ] Exercise HTTPS against a controlled TLS server and Linux namespace sandbox
   with a supported kernel; add Windows/macOS isolation.
 - [ ] Full INFINITE references/borrow lifetimes, transitive remote registry,

@@ -83,3 +83,15 @@ and regression tests. Python syntax and generated reference checks are local;
 Rust compiler, Windows and macOS toolchains are unavailable locally. Require
 strict CI before merge/release. Full language reference/lifetime checking and
 audited multi-tenant isolation are not implemented.
+
+Verified code head `7d3f2b7ae76d6692fa8a0f91c03094f1d0cde314`:
+push CI run [52746054561](https://github.com/KBRDevUz/infinite/actions/runs/52746054561)
+passed Ubuntu (job 163250955364), Windows (163250955630), and macOS
+(163250954995): strict rustfmt and Clippy, 558 tests per host with zero
+failures/ignored, example execution, release CLI build, native four-engine
+conformance, real per-user setup/uninstall with simulated user home and
+all three host archives. Independent package verification 163252648527
+passed; no release was published (main-only release gate skipped).
+Windows user PATH modification was excluded in CI by NoPath; Linux kernel
+namespace launch and real HTTPS transfer remain unverified. Documentation-only
+checkpoint does not change this verified code.
