@@ -72,3 +72,7 @@
 - [ ] Verify small-app VM build without rustc, full locked project snapshots,
   monochrome/custom UI, 5 MB guard and explicit Rust app mode on all hosts.
 - [ ] Publish first alpha prerelease from exact verified main merge.
+
+- [ ] Verify direct Linux x86-64 ELF generation and successful/error conformance, UI typed rollback and real loopback auth in strict CI.
+- [ ] Extend native codegen to PE/COFF, Mach-O and ARM64, richer types/built-ins, register allocation, public ABI and debug information.
+- [ ] Extend reactive UI with declarative component/layout tree, full events, custom trusted CSS/SCSS/JS, controlled native toolkit and WebView adapters.

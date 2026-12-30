@@ -133,3 +133,7 @@ custom assets as-is; reserve the escaped result page. The legacy standalone
 native CLI remains unchanged. 5 MB is an aggregate payload policy alongside
 parser/file/graph limits; explicit game/large project kind is rejected, not
 heuristically classified. No silent fallback for invalid source.
+
+## ADR-030 — Independent scalar native backend and explicit UI state
+
+Direct Linux x86-64 emission starts with verified optimized IR, fixed scratch and budget registers, private stack ABI, bounded code size, RX ELF segment and NX stack. Unsupported IR is rejected instead of invoking Rust or silently switching engines. Retain Rust AOT for full existing semantics. UI state is a host-owned primitive, updated only by explicit typed exports; view rendering completes before commit. Fixed browser assets use textContent and reuse the existing loopback request parser with a separate same-origin CSP. No public serving or native widget claims.

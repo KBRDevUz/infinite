@@ -136,3 +136,7 @@ Actual code, exact commit and test evidence; no fictitious progress or
 benchmarks. Preserve previous workflows and user's source files. No stable
 1.0 before stabilization. Record changes in STATUS/TASKS/CHANGELOG/DECISIONS,
 maintain canonical docs/lang, and always leave an accurate handoff.
+
+## Follow-on feature branch (not part of PR #5 release)
+
+Direct scalar Linux x86-64 backend and transactional local UI session authored; see docs/lang/DIRECT_UI.md. Strict CI needed; local Rust toolchain unavailable. Keep PR #5's exact-release merge and publication prerequisites unchanged. Do not merge this follow-on work before its own strict checks. Next native target work: expand independent code generation beyond scalar, add PE/Mach-O and register allocator/ABI. Next UI: declarative component tree, trusted custom assets and native WebView platform adapters.

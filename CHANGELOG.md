@@ -125,3 +125,7 @@
 - Retain legacy standalone Rust AOT invocation, reject declared games/large
   apps and unsupported assets in small-app mode. No new native GUI runtime.
 - Canonical documentation is under docs/lang/; prior URLs link to new paths.
+
+## Unreleased — independent native and interactive UI foundations
+- Add `inf build-direct`, a verified scalar-IR to Linux x86-64 ELF executable emitter with checked arithmetic, internal stack ABI, direct relocations and no external compiler invocation.
+- Add `inf ui-serve` for explicit typed state transitions, transactional view updates, fixed accessible browser controls and bearer-authenticated loopback events. Preserve legacy native AOT, static web and VM modes. Tests authored; CI pending.

@@ -74,3 +74,7 @@ Trusted local development only. Do not put this adapter behind a public reverse 
 ## Small application distribution
 
 Use [INFINITE build](BUILD.md) to package a checked program or locked source project with its trusted local UI, or a monochrome output viewer. It is a browser-based viewer, not a general native GUI toolkit or game engine.
+
+## Live typed reactive UI (experimental)
+
+`inf ui-serve` hosts explicit typed state transitions and fixed responsive browser controls using an authenticated loopback bridge. See [DIRECT_UI](DIRECT_UI.md) for usage and restrictions. It does not expose arbitrary untrusted source or native widgets.

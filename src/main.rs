@@ -126,6 +126,50 @@ fn serve_cli(args: &[String]) -> Result<String, String> {
     Ok("HTTP connection limit reached\n".into())
 }
 
+fn ui_serve_cli(args: &[String]) -> Result<String, String> {
+    use infinite::ui_session::{parse_type, parse_value, Event, Session};
+    let usage = "usage: inf ui-serve <source.inf> <port> <state-type> <initial> <view> --token-env NAME --event ID HANDLER TYPE LABEL [--event ...] [--max-requests N]";
+    if args.len() < 12 || args[5] != "--token-env" {
+        return Err(usage.into());
+    }
+    let source = read_source(Path::new(&args[0]))?;
+    let port = args[1].parse::<u16>().map_err(|_| "invalid UI port")?;
+    let state = parse_value(parse_type(&args[2])?, &args[3])?;
+    let view = &args[4];
+    let name = &args[6];
+    if name.is_empty() || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_') {
+        return Err("invalid token environment variable name".into());
+    }
+    let token = env::var(name).map_err(|_| "UI token environment variable is not set")?;
+    let mut events = Vec::new();
+    let mut cursor = 7;
+    let mut limit = None;
+    while cursor < args.len() {
+        match args[cursor].as_str() {
+            "--event" if cursor + 4 < args.len() && events.len() < 32 => {
+                events.push(Event {
+                    id: args[cursor + 1].clone(),
+                    handler: args[cursor + 2].clone(),
+                    input: parse_type(&args[cursor + 3])?,
+                    label: args[cursor + 4].clone(),
+                });
+                cursor += 5;
+            }
+            "--max-requests" if cursor + 1 < args.len() && limit.is_none() => {
+                limit = Some(args[cursor + 1].parse::<usize>().map_err(|_| "invalid UI request limit")?);
+                cursor += 2;
+            }
+            _ => return Err(usage.into()),
+        }
+    }
+    let mut session = Session::new(&source, state, view, events)?;
+    let listener = std::net::TcpListener::bind((std::net::Ipv4Addr::LOCALHOST, port))
+        .map_err(|e| e.to_string())?;
+    eprintln!("INFINITE UI at http://{}", listener.local_addr().map_err(|e| e.to_string())?);
+    infinite::http::serve_ui(listener, &mut session, &token, limit.unwrap_or(10_000))?;
+    Ok("UI connection limit reached\n".into())
+}
+
 fn package_cli(args: &[String]) -> Result<String, String> {
     match args {
         [command] if command == "list" => Ok(infinite::packages::BUNDLED.join("\n") + "\n"),
@@ -183,7 +227,19 @@ fn bridge(source: &str, name: &str, value: infinite::value::Value) -> Result<Str
 
 fn cli(args: &[String]) -> Result<String, String> {
     match args.get(1).map(String::as_str){
-        None|Some("help"|"--help")=>Ok("INFINITE experimental toolchain\nUsage:\n  inf <run|run-ir|run-opt|check|ir|ir-opt|emit-rust> [file.inf|project]\n  inf build [file.inf|project] -o <output.infapp> [--engine auto|infinite|rust] [--ui auto|monochrome|none] [--kind app|game|large]\n  inf build [file.inf|project] -o <native-executable> (legacy Rust AOT)\n  inf app-run <app-directory> [--no-open]\n  inf web-build <entry.inf|entry.html> <style.css|style.scss> -o <directory> [--script app.js] [--sass executable]\n  inf serve <source.inf> <port> --route GET /path handler text [--route ...] [--token-env NAME] [--max-requests N]\n  inf new <directory>\n  inf lock [project]\n  inf source-map [project]\n  inf check-native [file.inf|project]\n  inf sandbox <file.inf> (Linux)\n  inf pkg list | installed <project> | builtin <project> <name> | add <project> <alias> <library-dir> | update-local <project> <alias> <library-dir> | remove <project> <alias> | install|update <project> <alias> <https-base-url> <manifest-sha256> <source-sha256> | registry <index> <index-sha256> | fetch|fetch-update <project> <alias> <index> <index-sha256> <name> <version>\n  inf debug <file.inf> [--machine]\n  inf check-stdin\n  inf parallel <file.inf> <export> <workers> <int>...\n  inf fs <root> <list|text|hex|stat|mkdir> <relative>\n  inf file-write <file.inf> <export> <root> <new-relative>\n  inf file-run <file.inf> <export> <root> <list|text|hex> <relative>\n  inf ffi-run <file.inf> <export> --trust-native <absolute-library> <symbol> <i64|f64> <value>\n  inf doctor | inf builtins | inf version\n".into()),
+        None|Some("help"|"--help")=>Ok("INFINITE experimental toolchain\nUsage:\n  inf <run|run-ir|run-opt|check|ir|ir-opt|emit-rust> [file.inf|project]\n  inf build [file.inf|project] -o <output.infapp> [--engine auto|infinite|rust] [--ui auto|monochrome|none] [--kind app|game|large]\n  inf build [file.inf|project] -o <native-executable> (legacy Rust AOT)\n  inf app-run <app-directory> [--no-open]\n  inf build-direct <file.inf|project> -o <linux-x86_64-executable>\n  inf ui-serve <source.inf> <port> <state-type> <initial> <view> --token-env NAME --event ID HANDLER TYPE LABEL [--max-requests N]\n  inf web-build <entry.inf|entry.html> <style.css|style.scss> -o <directory> [--script app.js] [--sass executable]\n  inf serve <source.inf> <port> --route GET /path handler text [--route ...] [--token-env NAME] [--max-requests N]\n  inf new <directory>\n  inf lock [project]\n  inf source-map [project]\n  inf check-native [file.inf|project]\n  inf sandbox <file.inf> (Linux)\n  inf pkg list | installed <project> | builtin <project> <name> | add <project> <alias> <library-dir> | update-local <project> <alias> <library-dir> | remove <project> <alias> | install|update <project> <alias> <https-base-url> <manifest-sha256> <source-sha256> | registry <index> <index-sha256> | fetch|fetch-update <project> <alias> <index> <index-sha256> <name> <version>\n  inf debug <file.inf> [--machine]\n  inf check-stdin\n  inf parallel <file.inf> <export> <workers> <int>...\n  inf fs <root> <list|text|hex|stat|mkdir> <relative>\n  inf file-write <file.inf> <export> <root> <new-relative>\n  inf file-run <file.inf> <export> <root> <list|text|hex> <relative>\n  inf ffi-run <file.inf> <export> --trust-native <absolute-library> <symbol> <i64|f64> <value>\n  inf doctor | inf builtins | inf version\n".into()),
+        Some("build-direct") if args.len() == 5 && args[3] == "-o" => {
+            let path = Path::new(&args[2]);
+            let module = if project_target(path) {
+                Project::load(path)?.ir()?
+            } else {
+                infinite::ir::compile(&read_source(path)?).map_err(|e| e.to_string())?
+            };
+            let (module, _) = infinite::optimizer::optimize(&module).map_err(|e| e.to_string())?;
+            infinite::direct::build(&module, Path::new(&args[4]))?;
+            Ok("Built Linux x86-64 executable directly (no rustc)\n".into())
+        }
+        Some("ui-serve") => ui_serve_cli(&args[2..]),
         Some("version"|"--version")=>Ok(format!("inf {}\n",env!("CARGO_PKG_VERSION"))),
         Some("builtins")=>Ok(infinite::stdlib::catalog()),
         Some("doctor") if args.len()==2=>Ok(doctor()),

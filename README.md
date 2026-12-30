@@ -112,3 +112,7 @@ inf app-run my_app.infapp --no-open
 ```
 
 Build bounded, launchable app directories with the shipped VM runtime, a custom local UI or the default monochrome output viewer; select Rust AOT explicitly when desired. See [BUILD](docs/lang/BUILD.md) and the [documentation index](docs/lang/README.md).
+
+## Experimental direct native compiler and reactive UI
+
+`inf build-direct examples/direct_scalar.inf -o scalar` emits an independent Linux x86-64 ELF for the supported scalar subset, without rustc. `inf ui-serve` starts a trusted local bearer-authenticated typed reactive UI. See [direct compiler and UI](docs/lang/DIRECT_UI.md); other native targets and native widgets are not yet supported.

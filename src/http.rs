@@ -346,6 +346,10 @@ impl Response {
         }
     }
     fn write(&self, stream: &mut TcpStream) -> std::io::Result<()> {
+        self.write_policy(stream, false)
+    }
+
+    fn write_policy(&self, stream: &mut TcpStream, ui: bool) -> std::io::Result<()> {
         stream.set_write_timeout(Some(IO_LIMIT))?;
         let auth = if self.status == 401 {
             "WWW-Authenticate: Bearer\r\n"
@@ -357,7 +361,12 @@ impl Response {
         } else {
             ""
         };
-        write!(stream, "HTTP/1.1 {} {}\r\nContent-Type: {}\r\nContent-Length: {}\r\nConnection: close\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nX-Frame-Options: DENY\r\nReferrer-Policy: no-referrer\r\nContent-Security-Policy: default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'\r\n{auth}{allow}\r\n", self.status, reason(self.status), self.mime, self.body.len())?;
+        let policy = if ui {
+            "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
+        } else {
+            "default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
+        };
+        write!(stream, "HTTP/1.1 {} {}\r\nContent-Type: {}\r\nContent-Length: {}\r\nConnection: close\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nX-Frame-Options: DENY\r\nReferrer-Policy: no-referrer\r\nContent-Security-Policy: {policy}\r\n{auth}{allow}\r\n", self.status, reason(self.status), self.mime, self.body.len())?;
         stream.write_all(self.body.as_bytes())
     }
 }
@@ -386,6 +395,85 @@ pub fn serve(listener: TcpListener, router: &Router, max_connections: usize) -> 
         let _ = response.write(&mut stream);
     }
     Ok(())
+}
+
+/// Serve only fixed UI assets and explicitly declared typed events. State
+/// reads and mutations require a bearer token. The existing HTTP parser
+/// enforces loopback Host/origin/framing and input bounds.
+pub fn serve_ui(
+    listener: TcpListener,
+    session: &mut crate::ui_session::Session,
+    token: &str,
+    max_connections: usize,
+) -> Result<(), String> {
+    if !(32..=128).contains(&token.len())
+        || !token
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_'))
+    {
+        return Err("UI requires an explicit 32..128 character bearer token".into());
+    }
+    let address = listener.local_addr().map_err(|e| e.to_string())?;
+    if address.ip() != std::net::IpAddr::V4(Ipv4Addr::LOCALHOST)
+        || !(1..=1_000_000).contains(&max_connections)
+    {
+        return Err("UI requires 127.0.0.1 and bounded connection count".into());
+    }
+    let page = session.page();
+    for _ in 0..max_connections {
+        let (mut stream, peer) = listener.accept().map_err(|e| e.to_string())?;
+        if !peer.ip().is_loopback() {
+            continue;
+        }
+        let response = match read_request(&mut stream, address) {
+            Ok(request) => ui_dispatch(session, token, &page, request),
+            Err(status) => Response::error(status),
+        };
+        let _ = response.write_policy(&mut stream, true);
+    }
+    Ok(())
+}
+
+fn ui_dispatch(
+    session: &mut crate::ui_session::Session,
+    token: &str,
+    page: &str,
+    request: Request,
+) -> Response {
+    let text = |mime, body: &str| Response {
+        status: 200,
+        mime,
+        body: body.to_owned(),
+    };
+    if !request.query.is_empty() {
+        return Response::error(400);
+    }
+    if request.method == "GET" {
+        match request.path.as_str() {
+            "/" => return text("text/html; charset=utf-8", page),
+            "/app.js" => return text("text/javascript; charset=utf-8", crate::ui_session::JS),
+            "/app.css" => return text("text/css; charset=utf-8", crate::ui_session::CSS),
+            _ => {}
+        }
+    }
+    let supplied = request.auth.strip_prefix("Bearer ").unwrap_or("");
+    if !same_token(token.as_bytes(), supplied.as_bytes()) {
+        return Response::error(401);
+    }
+    match (request.method.as_str(), request.path.as_str()) {
+        ("GET", "/state") => text("text/plain; charset=utf-8", session.text()),
+        ("POST", path) if path.starts_with("/event/") => {
+            let event = &path[7..];
+            if !session.events().iter().any(|e| e.id == event) {
+                return Response::error(404);
+            }
+            match session.dispatch(event, &request.body) {
+                Ok(value) => text("text/plain; charset=utf-8", value),
+                Err(_) => Response::error(400),
+            }
+        }
+        _ => Response::error(404),
+    }
 }
 
 #[cfg(test)]
