@@ -387,9 +387,16 @@ fn verify_cli(args: &[String]) -> Result<String, String> {
     if native {
         infinite::tooling::verify_native(&verified_module(path)?, &expected)?;
     }
-    let engines = if native { "AST, IR, optimized IR, native" } else { "AST, IR, optimized IR" };
-    Ok(format!("Verified {engines}\nOutput bytes: {}\nSHA-256: {}\n",
-        expected.len(), infinite::digest::sha256(expected.as_bytes())))
+    let engines = if native {
+        "AST, IR, optimized IR, native"
+    } else {
+        "AST, IR, optimized IR"
+    };
+    Ok(format!(
+        "Verified {engines}\nOutput bytes: {}\nSHA-256: {}\n",
+        expected.len(),
+        infinite::digest::sha256(expected.as_bytes())
+    ))
 }
 
 fn cli(args: &[String]) -> Result<String, String> {
@@ -653,7 +660,8 @@ const MAX_SHELL_LINE: usize = 65_536;
 
 fn shell_line(input: &mut impl BufRead) -> io::Result<Option<Vec<u8>>> {
     let mut bytes = Vec::new();
-    (&mut *input).take(MAX_SHELL_LINE as u64 + 1)
+    (&mut *input)
+        .take(MAX_SHELL_LINE as u64 + 1)
         .read_until(b'\n', &mut bytes)?;
     if bytes.is_empty() {
         return Ok(None);
@@ -662,7 +670,10 @@ fn shell_line(input: &mut impl BufRead) -> io::Result<Option<Vec<u8>>> {
         if !bytes.ends_with(b"\n") {
             input.skip_until(b'\n')?;
         }
-        return Err(io::Error::new(io::ErrorKind::InvalidData, "Shell command exceeds 64 KiB"));
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "Shell command exceeds 64 KiB",
+        ));
     }
     Ok(Some(bytes))
 }
@@ -670,7 +681,10 @@ fn shell_line(input: &mut impl BufRead) -> io::Result<Option<Vec<u8>>> {
 fn shell() -> Result<String, String> {
     let input = io::stdin();
     let interactive = input.is_terminal();
-    println!("INFINITE {} | help, pwd, cd, exit", env!("CARGO_PKG_VERSION"));
+    println!(
+        "INFINITE {} | help, pwd, cd, exit",
+        env!("CARGO_PKG_VERSION")
+    );
     loop {
         print!("inf> ");
         io::stdout().flush().map_err(|e| e.to_string())?;
@@ -704,12 +718,10 @@ fn shell() -> Result<String, String> {
             Some("shell" | "check-stdin") => {
                 eprintln!("Use this command outside the interactive terminal.");
             }
-            Some("pwd" | "cd") if words.len() == 1 => {
-                match env::current_dir() {
-                    Ok(path) => println!("{}", path.display()),
-                    Err(error) => eprintln!("error: {error}"),
-                }
-            }
+            Some("pwd" | "cd") if words.len() == 1 => match env::current_dir() {
+                Ok(path) => println!("{}", path.display()),
+                Err(error) => eprintln!("error: {error}"),
+            },
             Some("cd") if words.len() == 2 => {
                 if let Err(error) = env::set_current_dir(&words[1]) {
                     eprintln!("error: {error}");
@@ -768,5 +780,4 @@ mod terminal_tests {
         assert_eq!(shell_line(&mut reader).unwrap().unwrap(), b"version\n");
         assert!(shell_line(&mut reader).unwrap().is_none());
     }
-
 }

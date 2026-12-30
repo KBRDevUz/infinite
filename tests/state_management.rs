@@ -58,7 +58,10 @@ fn cache_requires_exact_pins_and_recovers_corruption() {
     fs::write(paths.cache.join("user-notes.txt"), b"preserve").unwrap();
     assert_eq!(cache.prune(true).unwrap(), 1);
     assert!(!file.exists());
-    assert_eq!(fs::read(paths.cache.join("user-notes.txt")).unwrap(), b"preserve");
+    assert_eq!(
+        fs::read(paths.cache.join("user-notes.txt")).unwrap(),
+        b"preserve"
+    );
 }
 
 #[test]
@@ -67,7 +70,9 @@ fn cache_eviction_respects_count_limit() {
     let cache = Cache::open(&temp.state()).unwrap();
     for i in 0..260 {
         let content = format!("package {i}");
-        cache.put(&sha256(content.as_bytes()), content.as_bytes()).unwrap();
+        cache
+            .put(&sha256(content.as_bytes()), content.as_bytes())
+            .unwrap();
     }
     assert_eq!(cache.list().unwrap().lines().count(), 256);
     assert!(cache.verify().unwrap().contains("256 valid"));
@@ -157,13 +162,23 @@ fn cli_offline_registry_is_verified_without_transport() {
     let path = temp.0.join("index.tsv");
     fs::write(&path, data).unwrap();
     let hash = sha256(data);
-    let result = cli(&temp).args(["cache", "import"]).arg(&path).arg(&hash).output().unwrap();
-    assert!(result.status.success(), "{}", String::from_utf8_lossy(&result.stderr));
+    let result = cli(&temp)
+        .args(["cache", "import"])
+        .arg(&path)
+        .arg(&hash)
+        .output()
+        .unwrap();
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
     let command = |pin: &str| {
         cli(&temp)
             .env("INFINITE_CACHE_MODE", "offline")
             .args(["pkg", "registry", "https://invalid.example/index.tsv", pin])
-            .output().unwrap()
+            .output()
+            .unwrap()
     };
     assert_eq!(command(&hash).stdout, b"calc\t1.0.0\n");
     let missing = command(&"2".repeat(64));
@@ -182,10 +197,21 @@ fn explicit_windows_snapshot_is_real_minidump() {
     let temp = Temp::new();
     let denied = cli(&temp).args(["diagnostics", "dump"]).output().unwrap();
     assert!(!denied.status.success());
-    let result = cli(&temp).args(["diagnostics", "dump", "--consent"]).output().unwrap();
-    assert!(result.status.success(), "{}", String::from_utf8_lossy(&result.stderr));
+    let result = cli(&temp)
+        .args(["diagnostics", "dump", "--consent"])
+        .output()
+        .unwrap();
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
     let paths = temp.state().initialize().unwrap();
-    let dump = fs::read_dir(paths.crashdumps).unwrap().flatten().find(|file| file.path().extension().is_some_and(|ext| ext == "dmp")).unwrap();
+    let dump = fs::read_dir(paths.crashdumps)
+        .unwrap()
+        .flatten()
+        .find(|file| file.path().extension().is_some_and(|ext| ext == "dmp"))
+        .unwrap();
     let bytes = fs::read(dump.path()).unwrap();
     assert!(bytes.starts_with(b"MDMP"));
 }

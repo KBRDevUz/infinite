@@ -103,12 +103,24 @@ fn main(){}
             label: "Apply change".into(),
         }],
         true,
-    ).unwrap();
+    )
+    .unwrap();
     let form = Form::from_session(&session, 360, &"status message ".repeat(40)).unwrap();
-    let input = form.controls.iter().find(|c| c.kind == Kind::Input(0)).unwrap();
-    let button = form.controls.iter().find(|c| c.kind == Kind::Button(0)).unwrap();
+    let input = form
+        .controls
+        .iter()
+        .find(|c| c.kind == Kind::Input(0))
+        .unwrap();
+    let button = form
+        .controls
+        .iter()
+        .find(|c| c.kind == Kind::Button(0))
+        .unwrap();
     assert!(button.y >= input.y + input.h);
-    assert!(form.controls.iter().all(|c| c.w > 0 && c.h > 0 && c.x + c.w <= form.width && c.y + c.h <= form.height));
+    assert!(form
+        .controls
+        .iter()
+        .all(|c| c.w > 0 && c.h > 0 && c.x + c.w <= form.width && c.y + c.h <= form.height));
     assert!(form.controls.last().unwrap().h > 90);
 }
 

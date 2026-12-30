@@ -52,7 +52,9 @@ fn download(url: &str, max: usize, expected: &str) -> Result<String, String> {
     } else {
         match Cache::discover() {
             Ok(cache) => Some(cache),
-            Err(error) if mode == "offline" => return Err(format!("Offline cache unavailable: {error}")),
+            Err(error) if mode == "offline" => {
+                return Err(format!("Offline cache unavailable: {error}"))
+            }
             Err(_) => None,
         }
     };
@@ -60,9 +62,12 @@ fn download(url: &str, max: usize, expected: &str) -> Result<String, String> {
         if let Some(cache) = &cache {
             match cache.get(expected, max) {
                 Ok(Some(bytes)) => {
-                    return String::from_utf8(bytes).map_err(|_| "Cached package is not UTF-8".into());
+                    return String::from_utf8(bytes)
+                        .map_err(|_| "Cached package is not UTF-8".into());
                 }
-                Err(error) if mode == "offline" => return Err(format!("Offline cache rejected object: {error}")),
+                Err(error) if mode == "offline" => {
+                    return Err(format!("Offline cache rejected object: {error}"))
+                }
                 _ => {}
             }
         }
@@ -282,26 +287,9 @@ impl Registry {
 }
 
 pub const BUNDLED: &[&str] = &[
-    "anglesx",
-    "colorx",
-    "combinx",
-    "decimalx",
-    "geomx",
-    "integerx",
-    "interpx",
-    "mathx",
-    "metricx",
-    "motionx",
-    "physicsx",
-    "probx",
-    "rangesx",
-    "scalex",
-    "seriesx",
-    "statsx",
-    "textx",
-    "unitsx",
-    "vec2x",
-    "vectorx",
+    "anglesx", "colorx", "combinx", "decimalx", "geomx", "integerx", "interpx", "mathx", "metricx",
+    "motionx", "physicsx", "probx", "rangesx", "scalex", "seriesx", "statsx", "textx", "unitsx",
+    "vec2x", "vectorx",
 ];
 
 pub fn builtin(root: &Path, name: &str) -> Result<(), String> {

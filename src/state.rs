@@ -55,7 +55,10 @@ impl StatePaths {
         if !root.is_absolute() || root.file_name().is_none() {
             return Err("INFINITE state directory must be an absolute non-root path".into());
         }
-        if root.components().any(|part| matches!(part, std::path::Component::ParentDir)) {
+        if root
+            .components()
+            .any(|part| matches!(part, std::path::Component::ParentDir))
+        {
             return Err("INFINITE state path cannot contain parent traversal".into());
         }
         Ok(Self {
@@ -151,7 +154,12 @@ fn token() -> String {
         .duration_since(UNIX_EPOCH)
         .unwrap_or_default()
         .as_nanos();
-    format!("{}-{}-{}", now, std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed))
+    format!(
+        "{}-{}-{}",
+        now,
+        std::process::id(),
+        NEXT.fetch_add(1, Ordering::Relaxed)
+    )
 }
 
 fn read_limited(path: &Path, limit: usize) -> StateResult<Vec<u8>> {
@@ -179,16 +187,20 @@ pub fn valid_digest(value: &str) -> bool {
 }
 
 fn cache_name(value: &str) -> bool {
-    value.strip_suffix(".blob").is_some_and(|v| {
-        valid_digest(v) && v.bytes().all(|b| !b.is_ascii_uppercase())
-    })
+    value
+        .strip_suffix(".blob")
+        .is_some_and(|v| valid_digest(v) && v.bytes().all(|b| !b.is_ascii_uppercase()))
 }
 
 fn crash_name(value: &str) -> bool {
     let key = value
         .strip_prefix("report-")
         .and_then(|name| name.strip_suffix(".txt"))
-        .or_else(|| value.strip_prefix("dump-").and_then(|name| name.strip_suffix(".dmp")));
+        .or_else(|| {
+            value
+                .strip_prefix("dump-")
+                .and_then(|name| name.strip_suffix(".dmp"))
+        });
     key.is_some_and(|key| {
         let parts: Vec<_> = key.split('-').collect();
         parts.len() == 3
@@ -208,7 +220,10 @@ pub struct Entry {
 fn entries(directory: &Path, recognized: fn(&str) -> bool) -> StateResult<Vec<Entry>> {
     ensure_directory(directory)?;
     let mut result = Vec::new();
-    for (index, entry) in fs::read_dir(directory).map_err(|e| e.to_string())?.enumerate() {
+    for (index, entry) in fs::read_dir(directory)
+        .map_err(|e| e.to_string())?
+        .enumerate()
+    {
         if index >= MAX_SCAN {
             return Err("State directory exceeds safe scan limit; inspect it manually".into());
         }
@@ -252,7 +267,9 @@ fn remove_old(
 ) -> StateResult<usize> {
     let mut files = entries(directory, recognized)?;
     files.sort_by_key(|entry| entry.modified);
-    let mut bytes = files.iter().fold(0u64, |sum, entry| sum.saturating_add(entry.bytes));
+    let mut bytes = files
+        .iter()
+        .fold(0u64, |sum, entry| sum.saturating_add(entry.bytes));
     let mut count = files.len();
     let mut removed = 0;
     for file in files {
@@ -268,12 +285,21 @@ fn remove_old(
 }
 
 fn summary(directory: &Path, files: &[Entry]) -> String {
-    let bytes = files.iter().fold(0u64, |sum, entry| sum.saturating_add(entry.bytes));
-    format!("Directory: {}\nFiles: {}\nBytes: {bytes}\n", directory.display(), files.len())
+    let bytes = files
+        .iter()
+        .fold(0u64, |sum, entry| sum.saturating_add(entry.bytes));
+    format!(
+        "Directory: {}\nFiles: {}\nBytes: {bytes}\n",
+        directory.display(),
+        files.len()
+    )
 }
 
 fn listing(files: &[Entry]) -> String {
-    files.iter().map(|entry| format!("{}\t{}\n", entry.name, entry.bytes)).collect()
+    files
+        .iter()
+        .map(|entry| format!("{}\t{}\n", entry.name, entry.bytes))
+        .collect()
 }
 
 pub struct Cache {
@@ -282,7 +308,9 @@ pub struct Cache {
 
 impl Cache {
     pub fn open(paths: &StatePaths) -> StateResult<Self> {
-        Ok(Self { directory: paths.initialize()?.cache })
+        Ok(Self {
+            directory: paths.initialize()?.cache,
+        })
     }
 
     pub fn discover() -> StateResult<Self> {
@@ -294,7 +322,9 @@ impl Cache {
             return Err("Cache key must be an explicit SHA-256 digest".into());
         }
         ensure_directory(&self.directory)?;
-        Ok(self.directory.join(format!("{}.blob", digest.to_ascii_lowercase())))
+        Ok(self
+            .directory
+            .join(format!("{}.blob", digest.to_ascii_lowercase())))
     }
 
     /// A cached object is only usable with an externally supplied matching pin.
@@ -312,10 +342,15 @@ impl Cache {
 
     pub fn put(&self, digest: &str, bytes: &[u8]) -> StateResult<()> {
         let path = self.path(digest)?;
-        if bytes.len() > CACHE_OBJECT_LIMIT || !crate::digest::sha256(bytes).eq_ignore_ascii_case(digest) {
+        if bytes.len() > CACHE_OBJECT_LIMIT
+            || !crate::digest::sha256(bytes).eq_ignore_ascii_case(digest)
+        {
             return Err("Cache object exceeds limit or does not match the supplied SHA-256".into());
         }
-        if self.get(digest, CACHE_OBJECT_LIMIT).is_ok_and(|value| value.is_some()) {
+        if self
+            .get(digest, CACHE_OBJECT_LIMIT)
+            .is_ok_and(|value| value.is_some())
+        {
             return Ok(());
         }
         // A corrupt regular cache object can be repaired, but a linked file
@@ -324,18 +359,26 @@ impl Cache {
         if real_file(&path)?.is_some() {
             fs::remove_file(&path).map_err(|e| e.to_string())?;
         }
-        remove_old(&self.directory, cache_name, CACHE_BYTES - bytes.len() as u64, CACHE_COUNT - 1, false)?;
+        remove_old(
+            &self.directory,
+            cache_name,
+            CACHE_BYTES - bytes.len() as u64,
+            CACHE_COUNT - 1,
+            false,
+        )?;
         let temporary = self.directory.join(format!("pending-{}", token()));
         let mut file = open_new(&temporary)?;
         let result = (|| {
-
             file.write_all(bytes).map_err(|e| e.to_string())?;
             file.sync_all().map_err(|e| e.to_string())?;
             drop(file);
             match fs::hard_link(&temporary, &path) {
                 Ok(()) => Ok(()),
                 Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {
-                    if self.get(digest, CACHE_OBJECT_LIMIT).is_ok_and(|value| value.is_some()) {
+                    if self
+                        .get(digest, CACHE_OBJECT_LIMIT)
+                        .is_ok_and(|value| value.is_some())
+                    {
                         Ok(())
                     } else {
                         Err("Concurrent cache object failed digest validation".into())
@@ -349,7 +392,10 @@ impl Cache {
     }
 
     pub fn status(&self) -> StateResult<String> {
-        Ok(summary(&self.directory, &entries(&self.directory, cache_name)?))
+        Ok(summary(
+            &self.directory,
+            &entries(&self.directory, cache_name)?,
+        ))
     }
 
     pub fn list(&self) -> StateResult<String> {
@@ -360,15 +406,27 @@ impl Cache {
         let files = entries(&self.directory, cache_name)?;
         let mut invalid = 0;
         for entry in &files {
-            let digest = entry.name.strip_suffix(".blob").ok_or("Invalid cache filename")?;
-            if !self.get(digest, CACHE_OBJECT_LIMIT).is_ok_and(|value| value.is_some()) {
+            let digest = entry
+                .name
+                .strip_suffix(".blob")
+                .ok_or("Invalid cache filename")?;
+            if !self
+                .get(digest, CACHE_OBJECT_LIMIT)
+                .is_ok_and(|value| value.is_some())
+            {
                 invalid += 1;
             }
         }
         if invalid != 0 {
-            return Err(format!("Cache verification: {invalid} corrupt object(s) out of {}", files.len()));
+            return Err(format!(
+                "Cache verification: {invalid} corrupt object(s) out of {}",
+                files.len()
+            ));
         }
-        Ok(format!("Cache verification: {} valid object(s)\n", files.len()))
+        Ok(format!(
+            "Cache verification: {} valid object(s)\n",
+            files.len()
+        ))
     }
 
     pub fn prune(&self, all: bool) -> StateResult<usize> {
@@ -387,7 +445,9 @@ pub struct CrashStore {
 
 impl CrashStore {
     pub fn open(paths: &StatePaths) -> StateResult<Self> {
-        Ok(Self { directory: paths.initialize()?.crashdumps })
+        Ok(Self {
+            directory: paths.initialize()?.crashdumps,
+        })
     }
 
     pub fn discover() -> StateResult<Self> {
@@ -397,24 +457,41 @@ impl CrashStore {
     pub fn report(&self, kind: &str, detail: &str) -> StateResult<PathBuf> {
         // The callers supply only diagnostics metadata: no argument values,
         // source, tokens, environment contents or raw panic payloads.
-        if kind.len() > 64 || detail.len() > 2048 || kind.contains(['\n', '\r']) || detail.contains(['\n', '\r']) {
+        if kind.len() > 64
+            || detail.len() > 2048
+            || kind.contains(['\n', '\r'])
+            || detail.contains(['\n', '\r'])
+        {
             return Err("Invalid or oversized crash metadata".into());
         }
-        remove_old(&self.directory, crash_name, DUMP_BYTES - 4096, DUMP_COUNT - 1, false)?;
+        remove_old(
+            &self.directory,
+            crash_name,
+            DUMP_BYTES - 4096,
+            DUMP_COUNT - 1,
+            false,
+        )?;
         let path = self.directory.join(format!("report-{}.txt", token()));
-        let unix_time = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_secs();
+        let unix_time = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap_or_default()
+            .as_secs();
         let message = format!(
             "INFINITE diagnostic v1\nVersion: {}\nHost: {}/{}\nTime (UTC epoch seconds): {unix_time}\nProcess ID: {}\nKind: {kind}\nDetail: {detail}\n",
             env!("CARGO_PKG_VERSION"), env::consts::OS, env::consts::ARCH, std::process::id()
         );
         let mut file = open_new(&path)?;
-        file.write_all(message.as_bytes()).map_err(|e| e.to_string())?;
+        file.write_all(message.as_bytes())
+            .map_err(|e| e.to_string())?;
         file.sync_all().map_err(|e| e.to_string())?;
         Ok(path)
     }
 
     pub fn status(&self) -> StateResult<String> {
-        Ok(summary(&self.directory, &entries(&self.directory, crash_name)?))
+        Ok(summary(
+            &self.directory,
+            &entries(&self.directory, crash_name)?,
+        ))
     }
 
     pub fn list(&self) -> StateResult<String> {
@@ -455,10 +532,18 @@ impl CrashStore {
             ) -> i32;
         }
         static DUMP_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
-        let _guard = DUMP_LOCK.try_lock().map_err(|_| "Another native dump is already in progress")?;
+        let _guard = DUMP_LOCK
+            .try_lock()
+            .map_err(|_| "Another native dump is already in progress")?;
         // MiniDumpNormal only. This is an explicit private snapshot of our
         // process, not a privileged or arbitrary process dump.
-        remove_old(&self.directory, crash_name, DUMP_BYTES - 64 * 1024 * 1024, DUMP_COUNT - 1, false)?;
+        remove_old(
+            &self.directory,
+            crash_name,
+            DUMP_BYTES - 64 * 1024 * 1024,
+            DUMP_COUNT - 1,
+            false,
+        )?;
         let path = self.directory.join(format!("dump-{}.dmp", token()));
         let file = open_new(&path)?;
         let ok = unsafe {
@@ -472,7 +557,10 @@ impl CrashStore {
                 std::ptr::null(),
             )
         };
-        let size = file.metadata().map(|metadata| metadata.len()).unwrap_or(u64::MAX);
+        let size = file
+            .metadata()
+            .map(|metadata| metadata.len())
+            .unwrap_or(u64::MAX);
         drop(file);
         if ok == 0 || size == 0 || size > 64 * 1024 * 1024 {
             let _ = fs::remove_file(&path);
@@ -498,8 +586,10 @@ pub fn install_panic_hook() {
                 let detail = info.location().map_or_else(
                     || "Location unavailable".into(),
                     |location| {
-                        let file = Path::new(location.file()).file_name()
-                            .and_then(|name| name.to_str()).unwrap_or("unknown");
+                        let file = Path::new(location.file())
+                            .file_name()
+                            .and_then(|name| name.to_str())
+                            .unwrap_or("unknown");
                         format!("{file}:{}:{}", location.line(), location.column())
                     },
                 );
@@ -518,7 +608,10 @@ pub fn install_panic_hook() {
 
 pub fn log_abnormal_exit(status: std::process::ExitStatus) {
     // Expected CLI validation errors use status 1; don't label those crashes.
-    if status.success() || status.code() == Some(1) || env::var_os("INFINITE_CRASH_REPORTS").is_some_and(|value| value == "0") {
+    if status.success()
+        || status.code() == Some(1)
+        || env::var_os("INFINITE_CRASH_REPORTS").is_some_and(|value| value == "0")
+    {
         return;
     }
     if let Ok(store) = CrashStore::discover() {

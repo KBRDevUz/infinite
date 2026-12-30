@@ -26,7 +26,9 @@ pub fn cache(args: &[String]) -> StateResult<String> {
         [command] if command == "status" => cache.status(),
         [command] if command == "list" => cache.list(),
         [command] if command == "verify" => cache.verify(),
-        [command] if command == "prune" => Ok(format!("Pruned {} cached object(s)\n", cache.prune(false)?)),
+        [command] if command == "prune" => {
+            Ok(format!("Pruned {} cached object(s)\n", cache.prune(false)?))
+        }
         [command, yes] if command == "clear" && yes == "--yes" => {
             Ok(format!("Removed {} cached object(s)\n", cache.prune(true)?))
         }
@@ -44,25 +46,40 @@ pub fn diagnostics(args: &[String]) -> StateResult<String> {
         [command] if command == "status" => store.status(),
         [command] if command == "list" => store.list(),
         [command] if command == "report" => {
-            let path = store.report("manual-health-report", "Local developer diagnostic; no guest code or process memory included")?;
+            let path = store.report(
+                "manual-health-report",
+                "Local developer diagnostic; no guest code or process memory included",
+            )?;
             Ok(format!("Report: {}\n", path.display()))
         }
         [command, name] if command == "show" => store.show(name),
-        [command] if command == "prune" => Ok(format!("Pruned {} report(s)\n", store.prune(false)?)),
+        [command] if command == "prune" => {
+            Ok(format!("Pruned {} report(s)\n", store.prune(false)?))
+        }
         [command, yes] if command == "clear" && yes == "--yes" => {
             Ok(format!("Removed {} report(s)\n", store.prune(true)?))
         }
         [command, consent] if command == "dump" && consent == "--consent" => {
             let path = store.minidump()?;
-            Ok(format!("Private memory snapshot: {}\nDo not share without reviewing sensitive contents.\n", path.display()))
+            Ok(format!(
+                "Private memory snapshot: {}\nDo not share without reviewing sensitive contents.\n",
+                path.display()
+            ))
         }
-        _ => Err("usage: inf diagnostics status|list|report|show NAME|prune|clear --yes|dump --consent".into()),
+        _ => Err(
+            "usage: inf diagnostics status|list|report|show NAME|prune|clear --yes|dump --consent"
+                .into(),
+        ),
     }
 }
 
 pub fn inspect(module: &Module) -> StateResult<String> {
     let (_, stats) = crate::optimizer::optimize(module).map_err(|error| error.to_string())?;
-    let locals: usize = module.functions.iter().map(|function| function.locals.len()).sum();
+    let locals: usize = module
+        .functions
+        .iter()
+        .map(|function| function.locals.len())
+        .sum();
     Ok(format!(
         "Functions: {}\nRecords: {}\nLocal slots: {locals}\nIR instructions: {}\nOptimized instructions: {}\nConstants folded: {}\nBranches simplified: {}\nUnreachable removed: {}\nUnused literals removed: {}\nFallthrough jumps removed: {}\n",
         module.functions.len(), module.records.len(), stats.instructions_before,
@@ -79,9 +96,14 @@ struct TemporaryProgram {
 impl TemporaryProgram {
     fn new() -> StateResult<Self> {
         static NEXT: AtomicU64 = AtomicU64::new(0);
-        let now = SystemTime::now().duration_since(UNIX_EPOCH).map_err(|e| e.to_string())?.as_nanos();
+        let now = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map_err(|e| e.to_string())?
+            .as_nanos();
         let directory = env::temp_dir().join(format!(
-            "infinite-verify-{}-{now}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)
+            "infinite-verify-{}-{now}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
         ));
         let mut builder = fs::DirBuilder::new();
         #[cfg(unix)]
@@ -90,8 +112,15 @@ impl TemporaryProgram {
             builder.mode(0o700);
         }
         builder.create(&directory).map_err(|e| e.to_string())?;
-        let executable = directory.join(if cfg!(windows) { "verify.exe" } else { "verify" });
-        Ok(Self { directory, executable })
+        let executable = directory.join(if cfg!(windows) {
+            "verify.exe"
+        } else {
+            "verify"
+        });
+        Ok(Self {
+            directory,
+            executable,
+        })
     }
 }
 
@@ -114,7 +143,10 @@ pub fn verify_native(module: &Module, expected: &str) -> StateResult<()> {
         .map_err(|e| e.to_string())?;
     if !output.status.success() {
         crate::state::log_abnormal_exit(output.status);
-        return Err(format!("Native verification process failed: {}", output.status));
+        return Err(format!(
+            "Native verification process failed: {}",
+            output.status
+        ));
     }
     if output.stdout != expected.as_bytes() {
         return Err("Native output differs from the AST interpreter".into());
@@ -126,7 +158,11 @@ pub fn child(args: &[String], interactive: bool) -> StateResult<std::process::Ex
     let executable = env::current_exe().map_err(|e| e.to_string())?;
     let status = Command::new(executable)
         .args(args)
-        .stdin(if interactive { Stdio::inherit() } else { Stdio::null() })
+        .stdin(if interactive {
+            Stdio::inherit()
+        } else {
+            Stdio::null()
+        })
         .stdout(Stdio::inherit())
         .stderr(Stdio::inherit())
         .status()

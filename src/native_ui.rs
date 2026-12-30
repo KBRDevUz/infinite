@@ -50,7 +50,10 @@ fn control(form: &mut Form, kind: Kind, text: &str, x: i32, y: i32, w: i32, h: i
 }
 fn text_height(text: &str, width: i32, glyph_width: i32, line_height: i32) -> i32 {
     let columns = (width / glyph_width).max(1) as usize;
-    let lines: usize = text.split('\n').map(|line| line.chars().count().div_ceil(columns).max(1)).sum();
+    let lines: usize = text
+        .split('\n')
+        .map(|line| line.chars().count().div_ceil(columns).max(1))
+        .sum();
     ((lines.min(512) as i32) * line_height + 8).max(line_height + 8)
 }
 
@@ -131,12 +134,36 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
             let initial = if input == "bool" { "true" } else { "" };
             if w < 220 {
                 control(form, Kind::Input(index), initial, x, y + label_h, w, 32);
-                control(form, Kind::Button(index), "Apply", x, y + label_h + 32 + GAP, w, 32);
+                control(
+                    form,
+                    Kind::Button(index),
+                    "Apply",
+                    x,
+                    y + label_h + 32 + GAP,
+                    w,
+                    32,
+                );
                 label_h + 64 + GAP
             } else {
                 let button_w = 84;
-                control(form, Kind::Input(index), initial, x, y + label_h, w - button_w - GAP, 32);
-                control(form, Kind::Button(index), "Apply", x + w - button_w, y + label_h, button_w, 32);
+                control(
+                    form,
+                    Kind::Input(index),
+                    initial,
+                    x,
+                    y + label_h,
+                    w - button_w - GAP,
+                    32,
+                );
+                control(
+                    form,
+                    Kind::Button(index),
+                    "Apply",
+                    x + w - button_w,
+                    y + label_h,
+                    button_w,
+                    32,
+                );
                 label_h + 32
             }
         }
@@ -162,7 +189,15 @@ impl Form {
         if !status.is_empty() {
             let status: String = status.chars().take(512).collect();
             let height = text_height(&status, width - 24, 12, 22);
-            control(&mut form, Kind::Label, &status, 12, bottom + 8, width - 24, height);
+            control(
+                &mut form,
+                Kind::Label,
+                &status,
+                12,
+                bottom + 8,
+                width - 24,
+                height,
+            );
             bottom += height + 8;
         }
         form.height = bottom + 16;
