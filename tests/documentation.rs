@@ -38,7 +38,7 @@ fn complete_reference_signatures_and_examples() {
         .map(|line| line.split_once(" — ").unwrap().0)
         .collect();
     let mut found = BTreeSet::new();
-    let reference = include_str!("../docs/REFERENCE.md");
+    let reference = include_str!("../docs/lang/REFERENCE.md");
     for row in reference.lines().filter(|line| line.starts_with("| `")) {
         let cells: Vec<_> = row
             .strip_prefix("| ")
@@ -66,8 +66,8 @@ fn complete_reference_signatures_and_examples() {
 fn uzbek_guide_and_error_examples() {
     let mut count = 0;
     for doc in [
-        include_str!("../docs/GUIDE_UZ.md"),
-        include_str!("../docs/ERRORS_UZ.md"),
+        include_str!("../docs/lang/GUIDE_UZ.md"),
+        include_str!("../docs/lang/ERRORS_UZ.md"),
     ] {
         let mut lines = doc.lines();
         let mut category = None;

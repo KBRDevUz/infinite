@@ -13,3 +13,5 @@ public input. This wrapper is not yet an audited production sandbox.
 HTTPS packages require independent SHA-256 pins for their manifest and source;
 curl does not follow redirects or execute downloaded code. Review source and
 publisher before installation. No third-party build scripts or binary plugins.
+
+Application bundles are trusted local code. Their input limit is not a sandbox. Custom UI assets are trusted HTML/JS, and native app mode executes the generated binary with host privileges. Do not launch untrusted bundles; no ambient host permissions are granted to guest INFINITE source.

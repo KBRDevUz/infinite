@@ -1,3 +1,4 @@
+pub mod app_build;
 pub mod ast;
 pub mod backend;
 mod checker;

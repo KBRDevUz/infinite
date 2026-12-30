@@ -183,7 +183,7 @@ fn bridge(source: &str, name: &str, value: infinite::value::Value) -> Result<Str
 
 fn cli(args: &[String]) -> Result<String, String> {
     match args.get(1).map(String::as_str){
-        None|Some("help"|"--help")=>Ok("INFINITE experimental toolchain\nUsage:\n  inf <run|run-ir|run-opt|check|ir|ir-opt|emit-rust> [file.inf|project]\n  inf build [file.inf|project] -o <output>\n  inf web-build <entry.inf|entry.html> <style.css|style.scss> -o <directory> [--script app.js] [--sass executable]\n  inf serve <source.inf> <port> --route GET /path handler text [--route ...] [--token-env NAME] [--max-requests N]\n  inf new <directory>\n  inf lock [project]\n  inf source-map [project]\n  inf check-native [file.inf|project]\n  inf sandbox <file.inf> (Linux)\n  inf pkg list | installed <project> | builtin <project> <name> | add <project> <alias> <library-dir> | update-local <project> <alias> <library-dir> | remove <project> <alias> | install|update <project> <alias> <https-base-url> <manifest-sha256> <source-sha256> | registry <index> <index-sha256> | fetch|fetch-update <project> <alias> <index> <index-sha256> <name> <version>\n  inf debug <file.inf> [--machine]\n  inf check-stdin\n  inf parallel <file.inf> <export> <workers> <int>...\n  inf fs <root> <list|text|hex|stat|mkdir> <relative>\n  inf file-write <file.inf> <export> <root> <new-relative>\n  inf file-run <file.inf> <export> <root> <list|text|hex> <relative>\n  inf ffi-run <file.inf> <export> --trust-native <absolute-library> <symbol> <i64|f64> <value>\n  inf doctor | inf builtins | inf version\n".into()),
+        None|Some("help"|"--help")=>Ok("INFINITE experimental toolchain\nUsage:\n  inf <run|run-ir|run-opt|check|ir|ir-opt|emit-rust> [file.inf|project]\n  inf build [file.inf|project] -o <output.infapp> [--engine auto|infinite|rust] [--ui auto|monochrome|none] [--kind app|game|large]\n  inf build [file.inf|project] -o <native-executable> (legacy Rust AOT)\n  inf app-run <app-directory> [--no-open]\n  inf web-build <entry.inf|entry.html> <style.css|style.scss> -o <directory> [--script app.js] [--sass executable]\n  inf serve <source.inf> <port> --route GET /path handler text [--route ...] [--token-env NAME] [--max-requests N]\n  inf new <directory>\n  inf lock [project]\n  inf source-map [project]\n  inf check-native [file.inf|project]\n  inf sandbox <file.inf> (Linux)\n  inf pkg list | installed <project> | builtin <project> <name> | add <project> <alias> <library-dir> | update-local <project> <alias> <library-dir> | remove <project> <alias> | install|update <project> <alias> <https-base-url> <manifest-sha256> <source-sha256> | registry <index> <index-sha256> | fetch|fetch-update <project> <alias> <index> <index-sha256> <name> <version>\n  inf debug <file.inf> [--machine]\n  inf check-stdin\n  inf parallel <file.inf> <export> <workers> <int>...\n  inf fs <root> <list|text|hex|stat|mkdir> <relative>\n  inf file-write <file.inf> <export> <root> <new-relative>\n  inf file-run <file.inf> <export> <root> <list|text|hex> <relative>\n  inf ffi-run <file.inf> <export> --trust-native <absolute-library> <symbol> <i64|f64> <value>\n  inf doctor | inf builtins | inf version\n".into()),
         Some("version"|"--version")=>Ok(format!("inf {}\n",env!("CARGO_PKG_VERSION"))),
         Some("builtins")=>Ok(infinite::stdlib::catalog()),
         Some("doctor") if args.len()==2=>Ok(doctor()),
@@ -309,15 +309,38 @@ fn cli(args: &[String]) -> Result<String, String> {
             Ok(format!("Built static web UI at {}\n",args[5]))
         }
         Some("build")=>{
-            let (path,output)=match &args[2..]{
-                [flag,output] if flag=="-o"=>(Path::new("."),Path::new(output)),
-                [path,flag,output] if flag=="-o"=>(Path::new(path),Path::new(output)),
-                _=>return Err("usage: inf build [file.inf|project] -o <output>".into()),
-            };
-            infinite::native::compiler()?;
-            if project_target(path){Project::load(path)?.build(output)?;}
-            else{infinite::native::build(&read_source(path)?,output).map_err(|e|format!("{}:{e}",path.display()))?;}
-            Ok(format!("Built {}\n",output.display()))
+            use infinite::app_build::{Engine, Ui};
+            let (path, options) = if args.get(2).is_some_and(|s| s == "-o") {
+                (Path::new("."), &args[2..])
+            } else if args.len() >= 3 {
+                (Path::new(&args[2]), &args[3..])
+            } else { return Err("usage: inf build [file.inf|project] -o <output> [--engine auto|infinite|rust] [--ui auto|monochrome|none] [--kind app|game|large]".into()); };
+            if options.len() < 2 || options[0] != "-o" { return Err("build requires -o <output>".into()); }
+            let output = Path::new(&options[1]);
+            let app = output.extension().is_some_and(|s| s == "infapp") || options.len() > 2;
+            if !app {
+                infinite::native::compiler()?;
+                if project_target(path){Project::load(path)?.build(output)?;}
+                else{infinite::native::build(&read_source(path)?,output).map_err(|e|format!("{}:{e}",path.display()))?;}
+                return Ok(format!("Built {}\n",output.display()));
+            }
+            let mut engine = None;
+            let mut ui = None;
+            let mut kind = None;
+            let (pairs, remainder) = options[2..].as_chunks::<2>();
+            if !remainder.is_empty() { return Err("missing build option value".into()); }
+            for pair in pairs {
+                match pair[0].as_str() {
+                    "--engine" if engine.is_none() => engine = Some(match pair[1].as_str() { "auto"=>Engine::Auto, "infinite"=>Engine::Infinite, "rust"=>Engine::Rust, _=>return Err("unknown build engine".into()) }),
+                    "--ui" if ui.is_none() => ui = Some(match pair[1].as_str() { "auto"=>Ui::Auto, "monochrome"=>Ui::Monochrome, "none"=>Ui::None, _=>return Err("unknown build UI".into()) }),
+                    "--kind" if kind.is_none() => kind = Some(pair[1].as_str()),
+                    _=>return Err("unknown or duplicate build option".into()),
+                }
+            }
+            infinite::app_build::build(path,output,engine.unwrap_or(Engine::Auto),ui.unwrap_or(Ui::Auto),kind.unwrap_or("app"))
+        }
+        Some("app-run") if args.len()==3 || (args.len()==4 && args[3]=="--no-open") => {
+            infinite::app_build::run(Path::new(&args[2]), args.len()==4)
         }
         Some(command @ ("run"|"run-ir"|"run-opt"|"check"|"ir"|"ir-opt"|"emit-rust"))=>{
             if args.len()>3{return Err(format!("usage: inf {command} [file.inf|project]"));}

@@ -36,3 +36,7 @@ General formula systems compile bounded postfix programs independent of the host
 ### Local HTTP adapter
 
 The host-side http module is not emitted inside native programs. It receives strictly framed UTF-8 HTTP/1.1 requests on 127.0.0.1, enforces exact routing and optional all-route bearer checks (mandatory for POST), and invokes precompiled typed Backend exports. Only query/body strings cross the boundary; the host controls statuses and headers. No public listening or request-selected code.
+
+## Small application bundles
+
+The app builder snapshots checked project inputs, selects VM (default) or Rust AOT, distributes one copied host runtime and a launcher, and renders escaped output to a bounded local UI. See [BUILD](docs/lang/BUILD.md). It does not execute the source during build or provide native GUI/game support.

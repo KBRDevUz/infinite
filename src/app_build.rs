@@ -1,0 +1,188 @@
+//! Host-specific small application bundles. The VM is implemented in Rust
+//! today but the default bundle does not invoke rustc or require it at launch.
+use crate::{native, project::{self, Project}, web_build};
+use std::{
+    fs::{self, File, OpenOptions},
+    io::{Read, Write},
+    path::{Path, PathBuf},
+    process::Command,
+};
+
+const MAX_BYTES: usize = 5_000_000;
+const MAX_FILES: usize = 256;
+const LIMIT: &str = "application source and UI exceed 5 MB; use Rust for large applications";
+const HEADER: &str = "INFINITE-APP 1";
+const RESULT: &str = "infinite-result.html";
+const STYLE: &str = "html{color-scheme:light dark}body{margin:0;background:#fff;color:#111;font:16px system-ui,sans-serif}main{max-width:880px;margin:48px auto;padding:0 24px}h1{font-size:28px;font-weight:600}p{color:#555}iframe{width:100%;min-height:55vh;border:1px solid #aaa}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px monospace} @media(prefers-color-scheme:dark){body{background:#111;color:#fff}p{color:#bbb}}";
+const SHELL: &str = "#!/bin/sh\nset -eu\nROOT=$(CDPATH= cd -- \"$(dirname -- \"$0\")\" && pwd)\nexec \"$ROOT/runtime/inf\" app-run \"$ROOT\" \"$@\"\n";
+const CMD: &str = "@echo off\r\n\"%~dp0runtime\\inf.exe\" app-run \"%~dp0.\" %*\r\nexit /b %errorlevel%\r\n";
+
+type Result<T> = std::result::Result<T, String>;
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Engine { Auto, Infinite, Rust }
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Ui { Auto, Monochrome, None }
+
+fn executable() -> &'static str { if cfg!(windows) { "inf.exe" } else { "inf" } }
+fn native_file() -> &'static str { if cfg!(windows) { "program.exe" } else { "program" } }
+
+fn file(path: &Path, bytes: &[u8]) -> Result<()> {
+    let parent = path.parent().ok_or("invalid output path")?;
+    fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+    OpenOptions::new().create_new(true).write(true).open(path)
+        .and_then(|mut f| f.write_all(bytes)).map_err(|e| format!("{}: {e}", path.display()))
+}
+
+fn count(total: &mut usize, bytes: usize) -> Result<()> {
+    *total = total.checked_add(bytes).ok_or(LIMIT)?;
+    if *total > MAX_BYTES { return Err(LIMIT.into()); }
+    Ok(())
+}
+
+fn collect_ui(root: &Path, relative: &Path, depth: usize, total: &mut usize, assets: &mut Vec<(PathBuf, Vec<u8>)>) -> Result<()> {
+    if depth > 8 { return Err("UI directory depth limit exceeded; use Rust for complex applications".into()); }
+    for entry in fs::read_dir(root.join(relative)).map_err(|e| e.to_string())? {
+        let entry = entry.map_err(|e| e.to_string())?;
+        let name = entry.file_name();
+        let name = name.to_str().ok_or("UI filenames must be portable UTF-8")?;
+        if !project::portable_path(name) { return Err("invalid UI filename".into()); }
+        let path = relative.join(name);
+        let kind = entry.file_type().map_err(|e| e.to_string())?;
+        if kind.is_dir() {
+            collect_ui(root, &path, depth + 1, total, assets)?;
+        } else if kind.is_file() {
+            if assets.len() >= MAX_FILES { return Err("UI file limit exceeded; use Rust for large applications".into()); }
+            if path == Path::new(RESULT) { return Err("UI filename infinite-result.html is reserved".into()); }
+            let extension = path.extension().and_then(|s| s.to_str()).unwrap_or("").to_ascii_lowercase();
+            if !matches!(extension.as_str(), "html"|"css"|"js"|"json"|"txt"|"png"|"jpg"|"jpeg"|"webp"|"gif"|"svg"|"ico"|"woff"|"woff2") {
+                return Err(format!("unsupported UI asset {}; use Rust for native/game projects", path.display()));
+            }
+            let mut bytes = Vec::new();
+            File::open(entry.path()).and_then(|f| f.take((MAX_BYTES - *total + 1) as u64).read_to_end(&mut bytes)).map_err(|e| e.to_string())?;
+            count(total, bytes.len())?;
+            assets.push((path, bytes));
+        } else {
+            return Err("UI symlinks and special files are not supported".into());
+        }
+    }
+    Ok(())
+}
+
+fn escape(text: &str) -> String {
+    text.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;").replace('\'', "&#39;")
+}
+
+fn result_page(output: &str) -> String {
+    format!("<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>INFINITE output</title><style>{STYLE}</style><main><pre>{}</pre></main></html>", escape(output))
+}
+
+const DEFAULT_UI: &str = "<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>INFINITE</title><link rel=\"stylesheet\" href=\"infinite.css\"><main><h1>INFINITE</h1><p>Application output</p><iframe title=\"Program output\" src=\"infinite-result.html\" sandbox></iframe></main></html>";
+
+/// Build a launchable directory. No guest source is executed at build time.
+pub fn build(input: &Path, output: &Path, engine: Engine, ui: Ui, kind: &str) -> Result<String> {
+    if kind != "app" { return Err("INFINITE small-app build does not support games or large applications; use Rust".into()); }
+    if output.exists() || fs::symlink_metadata(output).is_ok() { return Err("output already exists".into()); }
+    let engine = if engine == Engine::Auto { Engine::Infinite } else { engine };
+    let project = input.is_dir() || input.file_name().and_then(|s| s.to_str()) == Some("inf.toml");
+    let mut total = 0;
+    let mut files = Vec::new();
+    let base;
+    if project {
+        let loaded = Project::load(input).map_err(|e| format!("{e}; INFINITE requires a checked small .inf project (use Rust for native/large applications)"))?;
+        base = loaded.root().to_path_buf();
+        for (path, text) in loaded.snapshot() {
+            count(&mut total, text.len())?;
+            files.push((Path::new("project").join(path), text.as_bytes().to_vec()));
+        }
+    } else {
+        if input.extension().and_then(|s| s.to_str()) != Some("inf") {
+            return Err("INFINITE requires .inf source; use Rust for native/large applications".into());
+        }
+        let source = web_build::read_bounded(input)?;
+        crate::ir::compile(&source).map_err(|e| e.to_string())?;
+        count(&mut total, source.len())?;
+        files.push((PathBuf::from("source.inf"), source.into_bytes()));
+        base = input.canonicalize().map_err(|e| e.to_string())?.parent().ok_or("invalid input")?.to_path_buf();
+    }
+    let mut assets = Vec::new();
+    let custom = ui == Ui::Auto && base.join("ui").exists();
+    if custom {
+        let root = base.join("ui");
+        if !fs::symlink_metadata(&root).map_err(|e| e.to_string())?.file_type().is_dir() { return Err("UI must be a real directory".into()); }
+        collect_ui(&root, Path::new(""), 0, &mut total, &mut assets)?;
+        if !assets.iter().any(|(p, _)| p == Path::new("index.html")) { return Err("existing UI needs ui/index.html".into()); }
+    }
+    if engine == Engine::Rust { native::compiler()?; }
+    fs::create_dir(output).map_err(|e| format!("create app directory: {e}"))?;
+    let result = (|| -> Result<String> {
+        for (path, bytes) in files { file(&output.join(path), &bytes)?; }
+        // Validate exactly the snapshot that will be executed.
+        if project { Project::load(&output.join("project"))?.ir()?; }
+        let runtime = output.join("runtime").join(executable());
+        fs::create_dir(output.join("runtime")).map_err(|e| e.to_string())?;
+        fs::copy(std::env::current_exe().map_err(|e| e.to_string())?, &runtime).map_err(|e| e.to_string())?;
+        if engine == Engine::Rust {
+            let target = output.join(native_file());
+            if project { Project::load(&output.join("project"))?.build(&target)?; }
+            else { native::build(&web_build::read_bounded(&output.join("source.inf"))?, &target)?; }
+        }
+        let engine_name = if engine == Engine::Rust { "rust" } else { "infinite" };
+        let ui_name = if ui == Ui::None { "none" } else if custom { "custom" } else { "monochrome" };
+        let entry = if project { "project" } else { "source" };
+        file(&output.join("app.conf"), format!("{HEADER}\n{engine_name}\n{ui_name}\n{entry}\n").as_bytes())?;
+        if ui != Ui::None {
+            for (path, bytes) in assets { file(&output.join("ui").join(path), &bytes)?; }
+            if !custom {
+                file(&output.join("ui/index.html"), DEFAULT_UI.as_bytes())?;
+                file(&output.join("ui/infinite.css"), STYLE.as_bytes())?;
+            }
+            file(&output.join("ui").join(RESULT), result_page("Launch the application to see output.").as_bytes())?;
+        }
+        if cfg!(windows) { file(&output.join("run.cmd"), CMD.as_bytes())?; }
+        else {
+            let launcher = output.join("run.sh");
+            file(&launcher, SHELL.as_bytes())?;
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::PermissionsExt;
+                fs::set_permissions(launcher, fs::Permissions::from_mode(0o755)).map_err(|e| e.to_string())?;
+            }
+        }
+        Ok(format!("Built {engine_name} application ({ui_name} UI): {}\n", output.display()))
+    })();
+    if result.is_err() { let _ = fs::remove_dir_all(output); }
+    result
+}
+
+/// Execute a trusted local application bundle. Browser UI is a local result
+/// page, not a native widget toolkit or general JavaScript-to-VM bridge.
+pub fn run(root: &Path, no_open: bool) -> Result<String> {
+    let root = root.canonicalize().map_err(|e| e.to_string())?;
+    let config = web_build::read_bounded(&root.join("app.conf"))?;
+    let lines: Vec<_> = config.lines().collect();
+    let [HEADER, engine @ ("infinite" | "rust"), ui @ ("monochrome" | "custom" | "none"), entry @ ("project" | "source")] = lines.as_slice() else { return Err("invalid INFINITE app manifest".into()); };
+    let output = if *engine == "rust" {
+        let process = Command::new(root.join(native_file())).output().map_err(|e| e.to_string())?;
+        if !process.status.success() { return Err(String::from_utf8_lossy(&process.stderr).into_owned()); }
+        String::from_utf8(process.stdout).map_err(|_| "invalid native output")?
+    } else if *entry == "project" {
+        Project::load(&root.join("project"))?.run_vm(true)?
+    } else {
+        crate::run_optimized(&web_build::read_bounded(&root.join("source.inf"))?).map_err(|e| e.to_string())?
+    };
+    if *ui != "none" {
+        let folder = root.join("ui");
+        if !fs::symlink_metadata(&folder).map_err(|e| e.to_string())?.file_type().is_dir() { return Err("invalid app UI directory".into()); }
+        let dest = folder.join(RESULT);
+        if !fs::symlink_metadata(&dest).map_err(|e| e.to_string())?.file_type().is_file() { return Err("invalid result page".into()); }
+        let temp = folder.join(format!(".result-{}.tmp", std::process::id()));
+        file(&temp, result_page(&output).as_bytes())?;
+        if let Err(e) = fs::rename(&temp, &dest) { let _ = fs::remove_file(temp); return Err(e.to_string()); }
+        if !no_open {
+            let opener = if cfg!(windows) { "explorer.exe" } else if cfg!(target_os = "macos") { "open" } else { "xdg-open" };
+            Command::new(opener).arg(folder.join("index.html")).spawn().map_err(|e| format!("Open ui/index.html manually: {e}"))?;
+        }
+    }
+    Ok(output)
+}

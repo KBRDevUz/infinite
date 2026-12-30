@@ -134,3 +134,19 @@ No central hosted registry, remote transitive resolution or signature verificati
 
 A controlled real TLS registry install, SHA-pin mismatch, tampered source
 rejection and update test is included in Linux packaging; awaits CI.
+
+PR #4 was merged at `c894ed018ce3666a4720af080f7eb47e7c530e19`.
+PR CI [52758855341](https://github.com/KBRDevUz/infinite/actions/runs/52758855341)
+passed all three host jobs; push run 52758806801 verified 583 tests and
+package smoke on Linux and Windows, including real loopback TLS on Linux.
+Its macOS packaging job was cancelled, not passed.
+
+## Current iteration — small application build and documentation
+Add checked small-app directory builds, VM runtime copied from the installed
+CLI, optional explicit Rust AOT, source/manifest/lock and UI snapshots with
+5,000,000-byte aggregate cap, host launcher, escaped local monochrome result
+viewer or preserved custom UI. Update docs/lang canonical paths and keep
+old paths as redirects. First prerelease requested; exact build and publication
+remain gated on strict three-host CI and archive verification. No direct
+non-Rust native compiler, native widget toolkit, automatic game detection,
+or production isolation.

@@ -4,10 +4,10 @@ INFINITE 0.1.0-alpha.1 is an experimental, original typed programming language w
 
 ## Documentation and downloads
 
-- [O'zbekcha dasturlash qo'llanmasi](docs/GUIDE_UZ.md) — syntax, all types, functions, engines, packages, mathematics, UI and local backend.
-- [Complete API reference](docs/REFERENCE.md) — every one of 426 signatures, description, valid and invalid example.
-- [To'g'ri va xato kodlar](docs/ERRORS_UZ.md) — static and runtime error examples, checked by CI.
-- [Language specification](docs/LANGUAGE.md) · [Scientific library](docs/SCIENCE.md) · [Application guide](docs/APPLICATIONS.md).
+- [O'zbekcha dasturlash qo'llanmasi](docs/lang/GUIDE_UZ.md) — syntax, all types, functions, engines, packages, mathematics, UI and local backend.
+- [Complete API reference](docs/lang/REFERENCE.md) — every one of 426 signatures, description, valid and invalid example.
+- [To'g'ri va xato kodlar](docs/lang/ERRORS_UZ.md) — static and runtime error examples, checked by CI.
+- [Language specification](docs/lang/LANGUAGE.md) · [Scientific library](docs/lang/SCIENCE.md) · [Application guide](docs/lang/APPLICATIONS.md).
 - [GitHub Releases](https://github.com/KBRDevUz/infinite/releases) — experimental host executables and SHA-256 checksums.
 
 ## Quick start
@@ -41,11 +41,11 @@ fn main() {
 }
 ```
 
-The standard library provides **405 fixed-signature functions in 25 namespaces, plus 21 generic array operations (426 named operations)**: math, int, bits, convert, list, stats, geometry, finance, units, text, bigint, decimal, matrix, rational, complex, poly, numeric, special, dist, signal, robust, ode, web, ui and parallel. See [GENERICS](docs/GENERICS.md) for explicit generic functions and immutable arrays, [SCIENCE](docs/SCIENCE.md) for numerical domains and limitations and [STDLIB](docs/STDLIB.md) for exact signatures and tested examples. Int arithmetic is checked; floating arithmetic uses finite IEEE-754 binary64, not arbitrary-precision decimals (use decimal or bigint explicitly). No implicit numeric conversions.
+The standard library provides **405 fixed-signature functions in 25 namespaces, plus 21 generic array operations (426 named operations)**: math, int, bits, convert, list, stats, geometry, finance, units, text, bigint, decimal, matrix, rational, complex, poly, numeric, special, dist, signal, robust, ode, web, ui and parallel. See [GENERICS](docs/lang/GENERICS.md) for explicit generic functions and value-semantic mutable bindings and arrays, [SCIENCE](docs/lang/SCIENCE.md) for numerical domains and limitations and [STDLIB](docs/lang/STDLIB.md) for exact signatures and tested examples. Int arithmetic is checked; floating arithmetic uses finite IEEE-754 binary64, not arbitrary-precision decimals (use decimal or bigint explicitly). No implicit numeric conversions.
 
 The checker validates all function definitions, call signatures, scoped names, mutability, operators and return paths without executing programs. Runtime domain errors occur only during execution. Functions, recursion, if/else, while, mutable bindings and floating vectors are supported. Execution resources have bounds but the runtime is not a security sandbox.
 
-See [language specification](docs/LANGUAGE.md), [architecture](ARCHITECTURE.md), [status](STATUS.md), [tasks](TASKS.md) and [roadmap](ROADMAP.md). The typed stack IR is generated with `inf ir` and runs in an independent, bounded stack VM with `inf run-ir`. `inf run` keeps the AST reference interpreter. First-class bigint (16384 decimal digit cap), decimal (4096 fractional digit cap, half-even division/rounding), and matrix (128×128 finite binary64) types are explicit. Rational fractions are exact within bigint bounds, and complex values use finite binary64. Polynomial and sampled numerical algorithms have explicit size and domain limits. `inf ir-opt` displays verified optimized IR; `inf run-opt` executes it. The experimental `inf build file.inf -o output` backend emits and compiles host-native Rust code, requires rustc, and refuses to overwrite output. On Windows use an .exe filename. Direct LLVM/Cranelift lowering, cross-compilation, full borrowing/lifetime checking, hosted runtimes and mobile SDKs remain future work.
+See [language specification](docs/lang/LANGUAGE.md), [architecture](ARCHITECTURE.md), [status](STATUS.md), [tasks](TASKS.md) and [roadmap](ROADMAP.md). The typed stack IR is generated with `inf ir` and runs in an independent, bounded stack VM with `inf run-ir`. `inf run` keeps the AST reference interpreter. First-class bigint (16384 decimal digit cap), decimal (4096 fractional digit cap, half-even division/rounding), and matrix (128×128 finite binary64) types are explicit. Rational fractions are exact within bigint bounds, and complex values use finite binary64. Polynomial and sampled numerical algorithms have explicit size and domain limits. `inf ir-opt` displays verified optimized IR; `inf run-opt` executes it. The experimental `inf build file.inf -o output` backend emits and compiles host-native Rust code, requires rustc, and refuses to overwrite output. On Windows use an .exe filename. Direct LLVM/Cranelift lowering, cross-compilation, full borrowing/lifetime checking, hosted runtimes and mobile SDKs remain future work.
 
 
 ## License
@@ -64,7 +64,7 @@ inf run examples/project
 inf build examples/project -o project-native
 ```
 
-Project manifests are a deliberately strict dependency-free subset of TOML. Local libraries live under the parent package, declare `kind = "lib"`, and expose functions as `alias.function(...)`. Local dependency graphs are bounded and require an explicitly generated `inf.lock` with SHA-256 dependency manifest/source fingerprints. See [PROJECTS](docs/PROJECTS.md). No network registry, build scripts, full SemVer resolver or arbitrary TOML support.
+Project manifests are a deliberately strict dependency-free subset of TOML. Local libraries live under the parent package, declare `kind = "lib"`, and expose functions as `alias.function(...)`. Local dependency graphs are bounded and require an explicitly generated `inf.lock` with SHA-256 dependency manifest/source fingerprints. See [PROJECTS](docs/lang/PROJECTS.md). Explicit hash-pinned HTTPS catalogs are supported; no hosted central registry, build scripts, full SemVer resolver or arbitrary TOML support.
 
 `move name` transfers a binding's current value and makes the source slot unavailable until reassigned (mutable bindings only). Ordinary variable reads retain existing copy/reference-counted semantics. This is explicit move-flow checking, not a full lifetime or borrow checker. All execution modes use a checked transfer operation.
 
@@ -74,7 +74,7 @@ Project manifests are a deliberately strict dependency-free subset of TOML. Loca
 
 ## General differential equations and application foundation (experimental)
 
-See [SCIENCE](docs/SCIENCE.md) for arbitrary explicit formula systems, adaptive RK4, backward Euler, linear BVP and 1D heat. See [APPLICATIONS](docs/APPLICATIONS.md) for safe text rendering, trusted UI composition, static CSS/SCSS/HTML/JS packaging and typed VM embedding. Example:
+See [SCIENCE](docs/lang/SCIENCE.md) for arbitrary explicit formula systems, adaptive RK4, backward Euler, linear BVP and 1D heat. See [APPLICATIONS](docs/lang/APPLICATIONS.md) for safe text rendering, trusted UI composition, static CSS/SCSS/HTML/JS packaging and typed VM embedding. Example:
 ```sh
 inf run-opt examples/ode_general.inf
 inf web-build examples/web/main.inf examples/web/app.css -o dist
@@ -87,19 +87,28 @@ Phase 2 extends the science and application foundation, including tested ODE/CSS
 inf serve examples/backend/main.inf 8080 --route GET /health health text --max-requests 100
 ```
 
-Loopback only, explicit typed routes, POST requires an environment-supplied bearer token. See [application guide](docs/APPLICATIONS.md). This is not a production server. The science library adds nonlinear two-state shooting, a 1D wave stencil and rectangular 2D heat (404 fixed built-ins + 21 generic operations in the continuation; 551 tests passed each on Ubuntu, Windows and macOS in the pre-documentation build); see [scientific guide](docs/SCIENCE.md).
+Loopback only, explicit typed routes, POST requires an environment-supplied bearer token. See [application guide](docs/lang/APPLICATIONS.md). This is not a production server. The science library adds nonlinear two-state shooting, a 1D wave stencil and rectangular 2D heat (404 fixed built-ins + 21 generic operations in the continuation; 551 tests passed each on Ubuntu, Windows and macOS in the pre-documentation build); see [scientific guide](docs/lang/SCIENCE.md).
 
 ## Download experimental host engine builds
 
-Successful push runs in [GitHub Actions](https://github.com/KBRDevUz/infinite/actions) publish platform/architecture-specific engine artifacts for Windows, Linux and macOS after strict checks. Download the artifact, extract the contained ZIP or tar.gz, and use `inf.exe` (Windows) or `./inf` (Unix). Each package includes the unified AST interpreter, verified IR VM, optimized IR VM and experimental host-native compiler; the installer payload is the only executable; compiled smoke examples are not shipped. Read `START-HERE.txt` and `ENGINE-REPORT.json` for the included checks and hashes. Rust remains necessary to compile your own native programs. CI artifacts are temporary, whereas explicit verified prereleases publish downloadable assets in [Releases](https://github.com/KBRDevUz/infinite/releases). See [release process](docs/RELEASE.md). No stable release.
+Successful push runs in [GitHub Actions](https://github.com/KBRDevUz/infinite/actions) publish platform/architecture-specific engine artifacts for Windows, Linux and macOS after strict checks. Download the artifact, extract the contained ZIP or tar.gz, and run `setup.cmd` (Windows) or `sh setup.sh` (Unix). Each package includes the unified AST interpreter, verified IR VM, optimized IR VM and experimental host-native compiler; the installer payload is the only executable; compiled smoke examples are not shipped. Read `START-HERE.txt` and `ENGINE-REPORT.json` for the included checks and hashes. Rust remains necessary to compile your own native programs. CI artifacts are temporary, whereas explicit verified prereleases publish downloadable assets in [Releases](https://github.com/KBRDevUz/infinite/releases). See [release process](docs/lang/RELEASE.md). No stable release.
 
-See [installation](docs/INSTALL.md) for setup/uninstall, native toolchain checks, pinned packages and opt-in Linux isolation.
+See [installation](docs/lang/INSTALL.md) for setup/uninstall, native toolchain checks, pinned packages and opt-in Linux isolation.
 
 ### Experimental developer tooling
 
-See [Developer tools](docs/DEVELOPER_TOOLS.md) for terminal breakpoints,
+See [Developer tools](docs/lang/DEVELOPER_TOOLS.md) for terminal breakpoints,
 VS Code extension and LSP, typed recovery, parallel execution, mutable
 array syntax, nominal classes/records, explicit file capabilities and trusted scalar C ABI integration.
 See [class and recovery example](examples/classes.inf).
 
-Package management: seven optional source libraries, explicit locked update/remove and hash-pinned static registries. See [projects](docs/PROJECTS.md).
+Package management: seven optional source libraries, explicit locked update/remove and hash-pinned static registries. See [projects](docs/lang/PROJECTS.md).
+
+## INFINITE Build
+
+```sh
+inf build my_app -o my_app.infapp --engine auto
+inf app-run my_app.infapp --no-open
+```
+
+Build bounded, launchable app directories with the shipped VM runtime, a custom local UI or the default monochrome output viewer; select Rust AOT explicitly when desired. See [BUILD](docs/lang/BUILD.md) and the [documentation index](docs/lang/README.md).
