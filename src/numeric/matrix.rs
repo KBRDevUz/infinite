@@ -139,6 +139,42 @@ impl Matrix {
         }
         Ok(result)
     }
+    /// Each worker owns a disjoint row slice. Per-cell operation order is
+    /// identical to sequential multiplication, including finite checks.
+    pub fn mul_parallel(&self, rhs: &Self, workers: usize) -> NumericResult<Self> {
+        if self.cols != rhs.rows {
+            return Err("matrix multiplication shape mismatch".into());
+        }
+        if !(1..=8).contains(&workers) {
+            return Err("parallel worker count must be 1..8".into());
+        }
+        let mut result = Self::zeros(self.rows, rhs.cols)?;
+        let rows_per_worker = self.rows.div_ceil(workers);
+        std::thread::scope(|scope| -> NumericResult<()> {
+            let mut handles = Vec::new();
+            for (chunk_index, chunk) in result.data.chunks_mut(rows_per_worker * rhs.cols).enumerate() {
+                let start = chunk_index * rows_per_worker;
+                let handle = std::thread::Builder::new().spawn_scoped(scope, move || -> NumericResult<()> {
+                    for (row, output) in chunk.chunks_mut(rhs.cols).enumerate() {
+                        for k in 0..self.cols {
+                            let a = self.data[(start + row) * self.cols + k];
+                            for (j, cell) in output.iter_mut().enumerate() {
+                                *cell = finite(a.mul_add(rhs.data[k * rhs.cols + j], *cell))?;
+                            }
+                        }
+                    }
+                    Ok(())
+                }).map_err(|e| format!("start matrix worker: {e}"))?;
+                handles.push(handle);
+            }
+            for handle in handles {
+                handle.join().map_err(|_| "matrix worker panicked")??;
+            }
+            Ok(())
+        })?;
+        Ok(result)
+    }
+
     pub fn mul_vector(&self, rhs: &[f64]) -> NumericResult<Vec<f64>> {
         if rhs.len() != self.cols {
             return Err("matrix vector shape mismatch".into());

@@ -206,6 +206,8 @@ pub enum ExprKind {
     Name(String),
     Move(String),
     List(Vec<Expr>),
+    Index(Box<Expr>, Box<Expr>),
+    IndexSet(Box<Expr>, Box<Expr>, Box<Expr>),
     Neg(Box<Expr>),
     Not(Box<Expr>),
     Binary(Box<Expr>, Op, Box<Expr>),

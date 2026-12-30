@@ -260,6 +260,17 @@ impl Parser {
             StmtKind::Assign(name, value)
         } else {
             let value = self.expr(0)?;
+            if self.eat(Token::Eq) {
+                if let ExprKind::Index(base, index) = value.kind {
+                    if let ExprKind::Name(name) = &base.kind {
+                        let name = name.clone();
+                        let rhs = self.expr(0)?;
+                        self.expect(Token::Semi, "expected ';'")?;
+                        return Ok(Stmt { span, kind: StmtKind::Assign(name, Expr { span, kind: ExprKind::IndexSet(base, index, Box::new(rhs)) }) });
+                    }
+                }
+                return Err(Diagnostic::new(span, "index assignment requires a mutable named array"));
+            }
             self.expect(Token::Semi, "expected ';'")?;
             StmtKind::Expr(value)
         };
@@ -321,6 +332,15 @@ impl Parser {
         };
         let mut left = Expr { span, kind };
         let mut chain = 0;
+        while self.eat(Token::LBracket) {
+            chain += 1;
+            if chain > 64 {
+                return Err(self.fail("expression chain limit exceeded"));
+            }
+            let index = self.expr(0)?;
+            self.expect(Token::RBracket, "expected ']'")?;
+            left = Expr { span, kind: ExprKind::Index(Box::new(left), Box::new(index)) };
+        }
         while let Some((op, l, r)) = binding(&self.here().token) {
             if l < min {
                 break;

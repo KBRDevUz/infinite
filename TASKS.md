@@ -45,3 +45,9 @@
   with a supported kernel; add Windows/macOS isolation.
 - [ ] Full INFINITE references/borrow lifetimes, transitive remote registry,
   package removal/update and signed installer artifacts remain.
+
+- [ ] Verify debugger commands, editor LSP smoke, recovery, array indexing,
+  actual worker computations and trusted native-library/file bridge in
+  strict cross-platform CI and package verification.
+- [ ] Add scope-aware project LSP, native debugger, full record/class/trait
+  types, general typed errors, async runtime, and audited file/OS capabilities.

@@ -4,21 +4,21 @@ use crate::{
         bigint::BigInt, complex::Complex, decimal::Decimal, matrix::Matrix, rational::Rational,
     },
 };
-use std::{fmt, rc::Rc};
+use std::{fmt, sync::Arc};
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Value {
     Int(i64),
     Float(f64),
     Bool(bool),
-    String(Rc<str>),
-    Floats(Rc<[f64]>),
-    BigInt(Rc<BigInt>),
-    Decimal(Rc<Decimal>),
-    Matrix(Rc<Matrix>),
-    Rational(Rc<Rational>),
+    String(Arc<str>),
+    Floats(Arc<[f64]>),
+    BigInt(Arc<BigInt>),
+    Decimal(Arc<Decimal>),
+    Matrix(Arc<Matrix>),
+    Rational(Arc<Rational>),
     Complex(Complex),
-    Array(Rc<ArrayValue>),
+    Array(Arc<ArrayValue>),
     Unit,
 }
 
@@ -134,7 +134,7 @@ impl ArrayValue {
 impl Value {
     /// Format without allocating an unbounded intermediate string. Used for
     /// all printed values, including arrays of large numeric/string leaves.
-    pub(crate) fn render(&self, limit: usize) -> std::result::Result<String, String> {
+    pub fn render(&self, limit: usize) -> std::result::Result<String, String> {
         use std::fmt::Write;
         struct Bounded {
             out: String,

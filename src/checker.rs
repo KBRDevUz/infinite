@@ -1,5 +1,5 @@
 use crate::ast::*;
-use crate::stdlib::lookup;
+use crate::stdlib::signature;
 use std::collections::HashMap;
 
 #[derive(Clone, Copy)]
@@ -248,6 +248,18 @@ impl Checker<'_> {
                 }
                 Type::Floats
             }
+            ExprKind::Index(array, index) | ExprKind::IndexSet(array, index, _) => {
+                let Type::Array(element) = self.expr(array)? else {
+                    return Err(Diagnostic::new(span, "indexing requires array<T>"));
+                };
+                require(index.span, self.expr(index)?, Type::Int)?;
+                if let ExprKind::IndexSet(_, _, value) = &expr.kind {
+                    require(value.span, self.expr(value)?, element.ty())?;
+                    Type::Array(element)
+                } else {
+                    element.ty()
+                }
+            }
             ExprKind::Neg(value) => {
                 let ty = self.expr(value)?;
                 if !ty.supports_negation() {
@@ -290,8 +302,8 @@ impl Checker<'_> {
                 result
             }
             ExprKind::Call(name, args) => {
-                let (parameters, result) = if let Some(signature) = lookup(name) {
-                    (signature.params.to_vec(), signature.result)
+                let (parameters, result) = if let Some(signature) = signature(name) {
+                    signature
                 } else if let Some(function) = self.functions.get(name.as_str()) {
                     (
                         function.params.iter().map(|(_, ty)| *ty).collect(),

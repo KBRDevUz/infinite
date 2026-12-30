@@ -115,7 +115,7 @@ impl Expansion<'_> {
         Ok(())
     }
     fn request(&mut self, name: &str, types: Vec<Type>, span: Span) -> Result<String> {
-        if stdlib::lookup(name).is_some() {
+        if stdlib::resolve(name).is_some() {
             return Err(Diagnostic::new(span, format!("{name} is not generic")));
         }
         let function = *self
@@ -243,7 +243,12 @@ impl Expansion<'_> {
                 }
             }
             ExprKind::Neg(x) | ExprKind::Not(x) => self.expr(x, types)?,
-            ExprKind::Binary(a, _, b) => {
+            ExprKind::IndexSet(a, b, c) => {
+                self.expr(a, types)?;
+                self.expr(b, types)?;
+                self.expr(c, types)?;
+            }
+            ExprKind::Binary(a, _, b) | ExprKind::Index(a, b) => {
                 self.expr(a, types)?;
                 self.expr(b, types)?;
             }

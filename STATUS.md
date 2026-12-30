@@ -95,3 +95,12 @@ passed; no release was published (main-only release gate skipped).
 Windows user PATH modification was excluded in CI by NoPath; Linux kernel
 namespace launch and real HTTPS transfer remain unverified. Documentation-only
 checkpoint does not change this verified code.
+
+## Current iteration — developer tools and host integration
+New source-line debugger (actual raw-IR frames), VS Code source extension,
+stdio LSP, typed fixed-builtin recovery, bounded scoped-thread parallel
+matrix and host export execution, array indexing/rebinding, read-only host
+file bridge and explicit trusted C scalar ABI bridge. Python/JS syntax and
+generated reference checked locally; Rust and multi-host CI remain required.
+This is an additive alpha checkpoint, not full OOP, async, exception
+handling, unsafe-pointer FFI or production-grade isolation.

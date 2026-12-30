@@ -75,7 +75,37 @@ pub fn execute(module: &Module) -> Result<String> {
     invoke(module, "main", Vec::new()).map(|(_, output)| output)
 }
 
+/// Read-only view of the actual unoptimized VM state before an instruction.
+pub struct DebugFrame<'a> {
+    pub function: &'a str,
+    pub span: Span,
+    pub names: &'a [String],
+    pub locals: &'a [Option<Value>],
+}
+
+pub struct DebugView<'a> {
+    pub span: Span,
+    pub pc: usize,
+    pub frames: Vec<DebugFrame<'a>>,
+}
+
+pub fn debug(
+    module: &Module,
+    observer: &mut dyn FnMut(DebugView<'_>) -> Result<()>,
+) -> Result<String> {
+    invoke_observed(module, "main", Vec::new(), Some(observer)).map(|(_, output)| output)
+}
+
 pub(crate) fn invoke(module: &Module, entry: &str, args: Vec<Value>) -> Result<(Value, String)> {
+    invoke_observed(module, entry, args, None)
+}
+
+fn invoke_observed(
+    module: &Module,
+    entry: &str,
+    args: Vec<Value>,
+    mut observer: Option<&mut dyn FnMut(DebugView<'_>) -> Result<()>>,
+) -> Result<(Value, String)> {
     module.verify()?;
     let source = Span { line: 1, column: 1 };
     let indices: HashMap<_, _> = module
@@ -92,6 +122,23 @@ pub(crate) fn invoke(module: &Module, entry: &str, args: Vec<Value>) -> Result<(
     let mut work = stdlib::BuiltinBudget::new();
     let mut output = String::new();
     loop {
+        if let Some(callback) = observer.as_mut() {
+            let active = frames.last().expect("active frame");
+            let current = &module.functions[active.function];
+            let span = current.code.get(active.pc)
+                .ok_or_else(|| Diagnostic::new(source, "IR program counter out of bounds"))?.span;
+            let views = frames.iter().enumerate().rev().map(|(index, frame)| {
+                let function = &module.functions[frame.function];
+                let pc = if index + 1 == frames.len() { frame.pc } else { frame.pc.saturating_sub(1) };
+                DebugFrame {
+                    function: &function.name,
+                    span: function.code.get(pc).map_or(source, |inst| inst.span),
+                    names: &function.local_names,
+                    locals: &frame.locals,
+                }
+            }).collect();
+            callback(DebugView { span, pc: active.pc, frames: views })?;
+        }
         let frame = frames.last_mut().expect("active frame");
         let function = &module.functions[frame.function];
         let instruction = function
@@ -169,10 +216,9 @@ pub(crate) fn invoke(module: &Module, entry: &str, args: Vec<Value>) -> Result<(
             }
             Kind::Call(name, params, result) => {
                 let args = frame.take_args(span, params)?;
-                if let Some(builtin) = stdlib::lookup(name) {
-                    work.charge(name).map_err(|e| Diagnostic::new(span, e))?;
-                    let value = (builtin.run)(&args)
-                        .map_err(|e| Diagnostic::new(span, format!("{name}: {e}")))?;
+                if let Some((builtin, recovering)) = stdlib::resolve(name) {
+                    let value = stdlib::invoke(builtin, recovering, args, &mut work)
+                        .map_err(|e| Diagnostic::new(span, e))?;
                     if value.ty() != *result {
                         return Err(Diagnostic::new(span, "IR built-in result mismatch"));
                     }

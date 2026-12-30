@@ -1,6 +1,6 @@
 # INFINITE — barcha ichki funksiyalar / Complete API reference
 
-**404 fixed signatures + 21 generic operations = 425 named operations.**
+**405 fixed signatures + 21 generic operations = 426 named operations.**
 
 Har bir qatordagi to'g'ri ifodani `fn main() { print(IFODA); }` ichiga qo'ying.
 Xato ustunidagi chaqiruv statik tekshiruvda rad etilishi kerak (argument soni yoki turi).
@@ -26,6 +26,7 @@ barcha signature larni haqiqiy catalog bilan taqqoslaydi, valid misollarni AST/I
 - [bigint](#bigint) — 23
 - [decimal](#decimal) — 18
 - [matrix](#matrix) — 27
+- [parallel](#parallel) — 1
 - [rational](#rational) — 25
 - [complex](#complex) — 27
 - [poly](#poly) — 21
@@ -351,6 +352,14 @@ Aniq o'nlik arifmetika; bo'lishda scale beriladi, half-even yaxlitlash qo'llanad
 | `matrix.flatten(matrix) -> floats` | Row-major vector copy (max 4096 elements). | `matrix.flatten(matrix.new(2, 2, [1.0, 2.0, 3.0, 4.0]))` | `matrix.flatten()` |
 | `matrix.row(matrix, int) -> floats` | Copy selected row. | `matrix.row(matrix.new(2, 2, [1.0, 2.0, 3.0, 4.0]), 1)` | `matrix.row()` |
 | `matrix.col(matrix, int) -> floats` | Copy selected column. | `matrix.col(matrix.new(2, 2, [1.0, 2.0, 3.0, 4.0]), 0)` | `matrix.col()` |
+
+## parallel
+
+Bounded row-partitioned matrix multiplication; one to eight worker threads.
+
+| Signature | Description | To'g'ri expression | Xato expression |
+|---|---|---|---|
+| `parallel.matrix_mul(matrix, matrix, int) -> matrix` | Multiply matrices in up to eight scoped worker threads. | `parallel.matrix_mul(matrix.identity(2),matrix.identity(2),2)` | `parallel.matrix_mul()` |
 
 ## rational
 

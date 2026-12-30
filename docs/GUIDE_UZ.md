@@ -1,7 +1,7 @@
 # INFINITE dasturlash tili — to'liq amaliy qo'llanma (o'zbekcha)
 
 Bu qo'llanma experimental 0.1.0-alpha.1 toolchain uchun. Hozirgi tilga tegishli
-425 operatsiyaning **har birining signature, tavsif, to'g'ri va xato chaqiruvi**
+426 operatsiyaning **har birining signature, tavsif, to'g'ri va xato chaqiruvi**
 [REFERENCE.md](REFERENCE.md) da. [LANGUAGE.md](LANGUAGE.md) tilning normativ
 sintaksis va semantikasini belgilaydi. [ERRORS_UZ.md](ERRORS_UZ.md) dagi kodlar
 ataylab to'g'ri yoki xato; CI bu farqni sinaydi. Quyidagi `inf` kod bloklari ham

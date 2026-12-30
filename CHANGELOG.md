@@ -92,3 +92,11 @@
 - Add opt-in fail-closed Linux namespace/resource isolation for single source.
 - Raise bigint cap to 16384 digits, decimal scale to 4096, matrix to 128x128;
   preserve separate vector/operation bounds.
+
+## Unreleased — developer tools and host integration
+- Add raw-IR breakpoint/step debugger, stdio LSP and VS Code source extension.
+- Add typed fixed-builtin fallback, scoped-thread matrix multiplication and
+  independent export batches; add generic array index read and assignment.
+- Add explicit read-only host file bridge and trusted unary C ABI bridge.
+- Package editor sources and LSP with protocol smoke checks; keep alpha
+  version unchanged pending verification and maintainer release request.

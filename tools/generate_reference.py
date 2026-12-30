@@ -31,6 +31,7 @@ NOTES = {
     "ode": "Differensial tenglamalarning sonli yechimlari; formulalar, chegaralar va barqarorlik SCIENCE.md da.",
     "web": "HTML matn, JSON string va URL komponenti uchun alohida kontekstga mos kodlash.",
     "ui": "HTML kompozitsiyasi; element matnni escape qiladi, group/document faqat ishonchli markup qabul qiladi.",
+    "parallel": "Bounded row-partitioned matrix multiplication; one to eight worker threads.",
     "array": "Generic immutable massiv: aniq T, 0-asosli indeks, [start,end) slice. O'zgartirish yangi qiymat qaytaradi.",
 }
 

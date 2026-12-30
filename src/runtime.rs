@@ -42,11 +42,9 @@ impl Runtime<'_> {
 
     fn call(&mut self, span: Span, name: &str, args: Vec<Value>) -> Result<Value> {
         self.step(span)?;
-        if let Some(builtin) = stdlib::lookup(name) {
-            self.work
-                .charge(name)
-                .map_err(|e| Diagnostic::new(span, e))?;
-            return (builtin.run)(&args).map_err(|e| Diagnostic::new(span, format!("{name}: {e}")));
+        if let Some((builtin, recovering)) = stdlib::resolve(name) {
+            return stdlib::invoke(builtin, recovering, args, &mut self.work)
+                .map_err(|e| Diagnostic::new(span, e));
         }
         if self.depth >= 64 {
             return Err(Diagnostic::new(span, "call depth limit exceeded"));
@@ -179,6 +177,17 @@ impl Runtime<'_> {
                     }
                 }
                 Ok(Value::Floats(list.into()))
+            }
+            ExprKind::Index(array, index) | ExprKind::IndexSet(array, index, _) => {
+                let array = self.expr(array, scopes)?;
+                let Type::Array(element) = array.ty() else { return Err(Diagnostic::new(span, "expected array")); };
+                let index = self.expr(index, scopes)?;
+                if let ExprKind::IndexSet(_, _, value) = &expr.kind {
+                    let value = self.expr(value, scopes)?;
+                    crate::collections::call(ArrayOp::Set, element, vec![array, index, value], span)
+                } else {
+                    crate::collections::call(ArrayOp::Get, element, vec![array, index], span)
+                }
             }
             ExprKind::Neg(value) => negate(span, self.expr(value, scopes)?),
             ExprKind::Not(value) => {

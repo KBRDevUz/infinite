@@ -100,6 +100,7 @@ fn reserved_alias(s: &str) -> bool {
             | "false"
             | "main"
             | "array"
+            | "try"
     ) || stdlib::BUILTINS
         .iter()
         .any(|b| b.name.split('.').next() == Some(s))
@@ -248,7 +249,7 @@ fn shift_expr(
                 shift_expr(arg, offset, prefix, aliases)?;
             }
             if let Some((alias, fun)) = name.split_once('.') {
-                if stdlib::lookup(name).is_none() && crate::ast::ArrayOp::lookup(name).is_none() {
+                if stdlib::resolve(name).is_none() && crate::ast::ArrayOp::lookup(name).is_none() {
                     if !aliases.contains_key(alias) || !ident(fun) {
                         return Err(format!("unresolved dependency call '{name}'"));
                     }
@@ -259,7 +260,12 @@ fn shift_expr(
             }
         }
         ExprKind::Neg(x) | ExprKind::Not(x) => shift_expr(x, offset, prefix, aliases)?,
-        ExprKind::Binary(a, _, b) => {
+        ExprKind::IndexSet(a, b, c) => {
+            shift_expr(a, offset, prefix, aliases)?;
+            shift_expr(b, offset, prefix, aliases)?;
+            shift_expr(c, offset, prefix, aliases)?;
+        }
+        ExprKind::Binary(a, _, b) | ExprKind::Index(a, b) => {
             shift_expr(a, offset, prefix, aliases)?;
             shift_expr(b, offset, prefix, aliases)?;
         }

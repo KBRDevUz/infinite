@@ -1019,7 +1019,7 @@ fn text_reverse() {
 fn registry_is_unique_and_covered() {
     let names: std::collections::HashSet<_> =
         infinite::stdlib::BUILTINS.iter().map(|b| b.name).collect();
-    assert_eq!(names.len(), 404);
+    assert_eq!(names.len(), 405);
     assert_eq!(names.len(), infinite::stdlib::BUILTINS.len());
     let fixtures = [
         include_str!("fixtures/native_conformance.inf"),

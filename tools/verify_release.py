@@ -66,6 +66,7 @@ def verify_assets(directory, version, commit):
                 "backend_static_check": "passed", "static_css_web_build": "passed"
             }, f"Missing application smoke tests: {name}")
             require(report["installer_smoke_test"] == "passed", f"Installer smoke missing: {name}")
+            require(report["editor_smoke_test"] == "passed", f"LSP smoke missing: {name}")
             scripts = {"setup.cmd", "uninstall.cmd", "setup.ps1", "uninstall.ps1"} if suffix else {"setup.sh", "uninstall.sh"}
             required = {f"payload/inf{suffix}"} | scripts
             binaries = {path for path in files if path.lower().endswith(".exe")}
@@ -75,7 +76,8 @@ def verify_assets(directory, version, commit):
             for path, checksum in report["sha256"].items():
                 require(digest(read(f"{root}/{path}")) == checksum, f"Binary/asset hash mismatch: {name}:{path}")
             for path in ("LICENSE", "BUILTINS.txt", "START-HERE.txt", "docs/GUIDE_UZ.md",
-                         "docs/ERRORS_UZ.md", "docs/REFERENCE.md"):
+                         "docs/ERRORS_UZ.md", "docs/REFERENCE.md", "docs/DEVELOPER_TOOLS.md",
+                         "tools/infinite_lsp.py", "editors/vscode/package.json", "editors/vscode/extension.js"):
                 require(f"{root}/{path}" in files, f"Missing package documentation: {path}")
             catalog = read(f"{root}/BUILTINS.txt").decode("utf-8").splitlines()
             reference = read(f"{root}/docs/REFERENCE.md").decode("utf-8")

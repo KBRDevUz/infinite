@@ -1,9 +1,12 @@
 pub mod ast;
 pub mod backend;
+pub mod debugger;
 mod checker;
 mod collections;
 mod digest;
 pub mod http;
+pub mod host;
+pub mod host_ffi;
 pub mod ir;
 pub mod lexer;
 mod monomorphize;

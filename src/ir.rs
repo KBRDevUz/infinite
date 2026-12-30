@@ -14,6 +14,7 @@ pub struct FunctionIr {
     pub params: Vec<Type>,
     pub result: Type,
     pub locals: Vec<Type>,
+    pub local_names: Vec<String>,
     pub code: Vec<Instruction>,
 }
 
@@ -70,6 +71,7 @@ pub fn compile_program(program: &Program) -> Result<Module> {
             scopes: vec![HashMap::new()],
             code: Vec::new(),
             locals: Vec::new(),
+            local_names: Vec::new(),
             result: function.result,
         };
         for (name, ty) in &function.params {
@@ -87,6 +89,7 @@ pub fn compile_program(program: &Program) -> Result<Module> {
             params: function.params.iter().map(|(_, ty)| *ty).collect(),
             result: function.result,
             locals: lower.locals,
+            local_names: lower.local_names,
             code: lower.code,
         });
     }
@@ -102,6 +105,7 @@ struct Lower<'a> {
     scopes: Vec<HashMap<String, usize>>,
     code: Vec<Instruction>,
     locals: Vec<Type>,
+    local_names: Vec<String>,
     result: Type,
 }
 
@@ -123,6 +127,7 @@ impl Lower<'_> {
     fn bind(&mut self, name: &str, ty: Type) -> usize {
         let slot = self.locals.len();
         self.locals.push(ty);
+        self.local_names.push(name.into());
         self.scopes.last_mut().unwrap().insert(name.into(), slot);
         slot
     }
@@ -213,6 +218,16 @@ impl Lower<'_> {
                 }
                 (Kind::Vector(items.len()), Type::Floats)
             }
+            ExprKind::Index(array, index) | ExprKind::IndexSet(array, index, _) => {
+                let Type::Array(element) = self.expr(array) else { unreachable!("checked array") };
+                self.expr(index);
+                if let ExprKind::IndexSet(_, _, value) = &expr.kind {
+                    self.expr(value);
+                    (Kind::Array(ArrayOp::Set, element, 3), Type::Array(element))
+                } else {
+                    (Kind::Array(ArrayOp::Get, element, 2), element.ty())
+                }
+            }
             ExprKind::Neg(value) => {
                 let ty = self.expr(value);
                 (Kind::Neg(ty), ty)
@@ -263,8 +278,8 @@ impl Lower<'_> {
                 for arg in args {
                     self.expr(arg);
                 }
-                let (params, result) = if let Some(builtin) = stdlib::lookup(name) {
-                    (builtin.params.to_vec(), builtin.result)
+                let (params, result) = if let Some(signature) = stdlib::signature(name) {
+                    signature
                 } else {
                     self.signatures[name].clone()
                 };
@@ -444,8 +459,8 @@ impl FunctionIr {
                     state.stack.push(result);
                 }
                 Kind::Call(name, params, result) => {
-                    let signature = if let Some(b) = stdlib::lookup(name) {
-                        (b.params.to_vec(), b.result)
+                    let signature = if let Some(signature) = stdlib::signature(name) {
+                        signature
                     } else {
                         signatures
                             .get(name)

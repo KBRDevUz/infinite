@@ -53,10 +53,9 @@ fn vector(stack: &mut Vec<Value>, count: usize, span: Span) -> Result<Value> {
     }
     Ok(Value::Floats(result.into()))
 }
-fn builtin(ctx:&mut Context,index:usize, actual:Vec<Value>, result:Type, span:Span)->Result<Value>{
+fn builtin(ctx:&mut Context,index:usize, actual:Vec<Value>, result:Type, span:Span, recovering:bool)->Result<Value>{
     let entry=&stdlib::BUILTINS[index];
-    ctx.work.charge(entry.name).map_err(|e|Diagnostic::new(span,e))?;
-    let value=(entry.run)(&actual).map_err(|e|Diagnostic::new(span,format!("{}: {e}",entry.name)))?;
+    let value=stdlib::invoke(entry,recovering,actual,&mut ctx.work).map_err(|e|Diagnostic::new(span,e))?;
     if value.ty()!=result{return Err(Diagnostic::new(span,"IR built-in result mismatch"));}
     Ok(value)
 }

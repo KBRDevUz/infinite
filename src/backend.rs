@@ -111,4 +111,46 @@ impl Backend {
         let (value, output) = vm::invoke(&self.module, name, args)?;
         Ok(Invocation { value, output })
     }
+
+    /// Run a bounded batch of independent invocations on scoped OS threads.
+    /// Results are returned in input order, including individual diagnostics.
+    pub fn invoke_parallel(
+        &self,
+        name: &str,
+        tasks: Vec<Vec<Value>>,
+        workers: usize,
+    ) -> Result<Vec<Result<Invocation>>> {
+        if !self.exports.contains(name) || !(1..=8).contains(&workers) || tasks.len() > 16 {
+            return Err(Diagnostic::new(HOST, "parallel batch requires an allowed export, 1..8 workers and at most 16 tasks"));
+        }
+        if tasks.is_empty() {
+            return Ok(Vec::new());
+        }
+        let mut total = 0usize;
+        for task in &tasks {
+            for value in task {
+                total = total.saturating_add(host_size(value).ok_or_else(|| Diagnostic::new(HOST, "invalid parallel argument"))?);
+            }
+        }
+        if total > 4 * 1_048_576 {
+            return Err(Diagnostic::new(HOST, "parallel batch payload limit exceeded"));
+        }
+        let per_worker = tasks.len().div_ceil(workers);
+        std::thread::scope(|scope| {
+            let mut handles = Vec::new();
+            for chunk in tasks.chunks(per_worker) {
+                let handle = std::thread::Builder::new()
+                    .spawn_scoped(scope, move || {
+                        chunk.iter().map(|args| self.invoke(name, args.clone())).collect::<Vec<_>>()
+                    })
+                    .map_err(|e| Diagnostic::new(HOST, format!("start parallel worker: {e}")))?;
+                handles.push(handle);
+            }
+            let mut results = Vec::new();
+            for handle in handles {
+                results.extend(handle.join().map_err(|_| Diagnostic::new(HOST, "parallel worker panicked"))?);
+            }
+            Ok(results)
+        })
+    }
 }

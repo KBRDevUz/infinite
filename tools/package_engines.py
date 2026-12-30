@@ -7,6 +7,7 @@ import platform
 import shutil
 import subprocess
 import tempfile
+from test_editor import check as check_editor
 
 ROOT = Path(__file__).resolve().parents[1]
 SUFFIX = ".exe" if os.name == "nt" else ""
@@ -53,8 +54,10 @@ def main():
         shutil.copy2(source, cli)
         for name in ("README.md", "LICENSE", "ARCHITECTURE.md"):
             shutil.copy2(ROOT / name, stage / name)
-        for name in ("docs", "examples"):
+        for name in ("docs", "examples", "editors"):
             shutil.copytree(ROOT / name, stage / name)
+        (stage / "tools").mkdir()
+        shutil.copy2(ROOT / "tools" / "infinite_lsp.py", stage / "tools" / "infinite_lsp.py")
         native = Path(temp) / "native-smoke"
         native.mkdir()
         scripts = ("setup.cmd", "uninstall.cmd", "setup.ps1", "uninstall.ps1") if os.name == "nt" else ("setup.sh", "uninstall.sh")
@@ -113,6 +116,8 @@ def main():
         if installed.exists() or installed.is_symlink():
             raise RuntimeError("Uninstaller left the executable behind")
         report["installer_smoke_test"] = "passed"
+        check_editor(cli)
+        report["editor_smoke_test"] = "passed"
         report["sha256"] = {
             path.relative_to(stage).as_posix(): sha256(path)
             for path in (cli, *(stage / name for name in scripts))

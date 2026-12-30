@@ -33,6 +33,7 @@ impl BuiltinBudget {
         let cost = match namespace {
             "ode" => 4_000_000,
             "matrix" | "bigint" | "decimal" | "rational" => 100_000,
+            "parallel" => 1_000_000,
             "special" | "dist" | "signal" | "robust" | "poly" | "numeric" => 50_000,
             "web" | "ui" | "text" => 65_536,
             _ => 1024,
@@ -53,6 +54,47 @@ impl Default for BuiltinBudget {
 
 pub fn lookup(name: &str) -> Option<&'static Builtin> {
     BUILTINS.iter().find(|entry| entry.name == name)
+}
+
+/// A recovery call decorates an existing fixed-signature built-in with a
+/// fallback value of the same type. It does not catch argument evaluation,
+/// aggregate work-budget failures, process crashes, or foreign calls.
+pub fn resolve(name: &str) -> Option<(&'static Builtin, bool)> {
+    if let Some(name) = name.strip_prefix("try.") {
+        lookup(name)
+            .filter(|entry| entry.result != Type::Unit)
+            .map(|entry| (entry, true))
+    } else {
+        lookup(name).map(|entry| (entry, false))
+    }
+}
+
+pub fn signature(name: &str) -> Option<(Vec<Type>, Type)> {
+    let (entry, recovering) = resolve(name)?;
+    let mut params = entry.params.to_vec();
+    if recovering {
+        params.push(entry.result);
+    }
+    Some((params, entry.result))
+}
+
+pub fn invoke(
+    entry: &Builtin,
+    recovering: bool,
+    mut args: Vec<Value>,
+    budget: &mut BuiltinBudget,
+) -> Outcome {
+    budget.charge(entry.name)?;
+    let fallback = if recovering {
+        Some(args.pop().ok_or("missing recovery fallback")?)
+    } else {
+        None
+    };
+    match (entry.run)(&args) {
+        Ok(value) if value.ty() == entry.result => Ok(value),
+        Ok(_) => Err("built-in result type mismatch".into()),
+        Err(error) => fallback.ok_or(error).map_err(|e| format!("{}: {e}", entry.name)),
+    }
 }
 
 pub fn catalog() -> String {
@@ -2754,6 +2796,17 @@ pub static BUILTINS: &[Builtin] = &[
             let x = matrix(a, 0)?;
             let y = matrix(a, 1)?;
             matrix_value(x.mul(y)?)
+        },
+    },
+    Builtin {
+        name: "parallel.matrix_mul",
+        params: &[Type::Matrix, Type::Matrix, Type::Int],
+        result: Type::Matrix,
+        description: "Multiply matrices in up to eight scoped worker threads.",
+        run: |a| {
+            let x = matrix(a, 0)?;
+            let y = matrix(a, 1)?;
+            matrix_value(x.mul_parallel(y, index(integer(a, 2)?)?)?)
         },
     },
     Builtin {

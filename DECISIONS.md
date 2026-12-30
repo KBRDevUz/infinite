@@ -88,3 +88,12 @@ caps. Native preflight and metadata-only Rust compilation complement, not
 replace, the INFINITE checker. Linux sandbox uses optional host namespace and
 resource tools without an unsandboxed fallback. Windows/macOS isolation and a
 true reference/lifetime system require additional design and validation.
+
+## ADR-026 — Additive developer tools and explicit capability bridges
+Raw-IR observer reads actual frames without a second interpreter; editor
+diagnostics use compiler input on stdin, never running guest programs.
+Thread batches have bounded isolated VM state; shared values use Arc.
+Index assignment rebinds value semantics; typed fallback only handles
+builtin errors, preserving budget failures. Native ABI is explicitly trusted,
+host-only; files are read-only and rooted with documented race limitations.
+Do not imply general OOP, async, references, or safe arbitrary FFI.
