@@ -16,3 +16,4 @@
 - Add Linux, Windows and macOS CI matrix; verify outcome before claiming platform support.
 
 - Add typed stack IR lowering and verifier for scoped locals, calls, jumps, return types, stack joins and initialization; expose `inf ir` and dedicated tests.
+- Verified final formatted implementation on Windows, macOS and Linux: 182 tests per OS, strict rustfmt, Clippy, examples and optimized builds (run 52701119083).

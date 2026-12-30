@@ -6,7 +6,7 @@ Date: 2026-12-30. Experimental 0.1.0; no stable release.
 
 - Baseline PR CI 52699663706 passed at 0b7c18c.
 - Typed frontend and 154 standard-library functions: commit 835ff42299be6f61f73a6bdeb37d888ba260c16c, push CI 52700771536: Linux, Windows and macOS all passed strict rustfmt, Clippy, 175 tests, examples and optimized build.
-- Typed IR lowered and verified at a855cefbdfd389537cf5a445ae9c4dae50039e7a: Linux job 163100037045 (run 52700975708) passed 182 tests (7 IR, 20 language/CLI, 155 library), Clippy, example/IR output and optimized build. Remaining platform jobs and final format-only commit require their own CI evidence.
+- Typed IR lowered and verified at a855cefbdfd389537cf5a445ae9c4dae50039e7a: Linux job 163100037045 (run 52700975708) passed 182 tests (7 IR, 20 language/CLI, 155 library), Clippy, example/IR output and optimized build. Final formatted code commit afb6eae49ece3bec917191d729fdc1fab7fd7af3: push run 52701119083 passed all three OS jobs (Linux 163100499260, Windows 163100499374, macOS 163100498898). Strict rustfmt, Clippy, 182 tests, run/check/IR examples and optimized builds passed. This evidence applies to that exact code commit; subsequent documentation-only changes do not change the tested implementation.
 
 ## Current capabilities
 

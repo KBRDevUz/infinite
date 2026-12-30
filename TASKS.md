@@ -4,7 +4,7 @@
 - [x] Modular frontend, static checker, typed functions/control flow and source spans; cross-platform verified at 835ff42, run 52700771536.
 - [x] 154 standard library functions with per-function tests, numerical/domain checks and language/CLI regressions; cross-platform verified at 835ff42.
 - [x] Typed stack IR lowering and verifier with source spans, branches, calls, stack joins, initialization; seven IR tests passed on Ubuntu at a855cef (run 52700975708, job 163100037045).
-- [~] Verify final formatted IR head on Linux, Windows and macOS; CI must enforce strict rustfmt, Clippy, tests and release-mode build.
+- [x] Verified final formatted IR code at afb6eae on Linux, Windows and macOS (run 52701119083): strict rustfmt, Clippy, 182 tests, examples and optimized builds.
 - [!] Local Rust toolchain unavailable; use GitHub-hosted CI.
 - [ ] Implement independent IR executor and AST/IR differential tests.
 - [ ] Investigate native backend, ownership/borrowing and generic data structures.
