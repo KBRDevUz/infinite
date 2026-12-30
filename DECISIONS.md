@@ -60,3 +60,11 @@ Use HTML-compatible escaped text primitives, allowlisted tags and classes, expli
 
 ## ADR-020 — Aggregate heavy builtin guard
 Apply a conservative per-execution built-in work quota of 64 million policy units across reference interpreter, VM, optimized VM and generated native, alongside per-operation domain/size/iteration caps. All calls draw from the same budget with namespace weights (ODE 4 million, exact/matrix 100k, scientific 50k, web/text 65536, others 1024). This is a reliability guard, not measured CPU, allocation or a hostile-code sandbox.
+
+## ADR-021 — Trusted local HTTP boundary
+
+An opt-in, explicitly loopback-bound, sequential development adapter dispatches fixed GET/POST routes to allowed string-to-string exports, never request-provided symbols. Require bearer token for POST, optionally all routes; exact Host and origin checks, bounded request head/body/read time, strict framing and fixed response headers. No TLS, proxy deployment, public listening, process isolation or production-security claim. No filesystem or network capability is granted to INFINITE code by this adapter.
+
+## ADR-022 — Bounded additional numerical solvers
+
+Two-state shooting shares a single postfix evaluation budget across bracketed RK4 trials; reject nonbracketing residuals and nonconvergence. Centered wave and rectangular heat stencils enforce explicit stability restrictions, fixed boundaries and a capped flattened output. Numerical tolerances/finite-difference approximations are not validated continuum bounds.

@@ -1,0 +1,11 @@
+// Trusted local application logic. main is never executed by the adapter.
+fn main() {}
+fn health(query: string, body: string) -> string {
+    return "INFINITE backend ready";
+}
+fn echo(query: string, body: string) -> string {
+    return web.json_quote(body);
+}
+fn page(query: string, body: string) -> string {
+    return ui.element("h1","INFINITE local UI","title") + ui.element("p",query,"query");
+}

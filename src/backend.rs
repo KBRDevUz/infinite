@@ -74,6 +74,15 @@ impl Backend {
         })
     }
 
+    /// Inspect only explicitly exported signatures.
+    pub fn signature(&self, name: &str) -> Option<(&[Type], Type)> {
+        if !self.exports.contains(name) {
+            return None;
+        }
+        self.module.functions.iter().find(|f| f.name == name)
+            .map(|f| (f.params.as_slice(), f.result))
+    }
+
     /// Each invocation has fresh frames and instruction/output limits.
     /// Arguments are typed and bounded before any program code runs.
     pub fn invoke(&self, name: &str, args: Vec<Value>) -> Result<Invocation> {

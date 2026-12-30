@@ -438,3 +438,169 @@ pub fn heat(
     }
     Ok(output)
 }
+
+/// Two-state Dirichlet shooting: vary initial y1 until final y0 matches.
+/// One expression interpreter/work budget is shared across all RK4 trials.
+pub fn shooting(
+    source: &str,
+    interval: &[f64],
+    boundary: &[f64],
+    bracket: &[f64],
+    samples: usize,
+    tolerance: f64,
+) -> NumericResult<Vec<f64>> {
+    let [start, end] = *interval else {
+        return Err("shooting requires [start,end]".into());
+    };
+    let [left, right] = *boundary else {
+        return Err("shooting requires [left,right]".into());
+    };
+    let [mut low, mut high] = *bracket else {
+        return Err("shooting requires two initial derivative bounds".into());
+    };
+    for v in [left, right, low, high, tolerance] {
+        finite(v)?;
+    }
+    grid(&[left, low], start, end, samples)?;
+    if start == end || low >= high || tolerance <= 0.0 {
+        return Err("shooting requires a nonzero interval, ordered bracket and positive tolerance".into());
+    }
+    let mut system = System::parse(source, 2)?;
+    let mut trial = |slope: f64| -> NumericResult<(f64, Vec<f64>)> {
+        let mut state = vec![left, slope];
+        let mut values = vec![left];
+        let mut t = start;
+        for i in 1..=samples {
+            let next = target(start, end, i, samples);
+            if next == t {
+                return Err("shooting time grid cannot advance".into());
+            }
+            state = explicit(&mut system, t, &state, next - t, "rk4")?;
+            values.push(state[0]);
+            t = next;
+        }
+        Ok((finite(state[0] - right)?, values))
+    };
+    let (mut f_low, low_values) = trial(low)?;
+    if f_low.abs() <= tolerance {
+        return Ok(low_values);
+    }
+    let (f_high, high_values) = trial(high)?;
+    if f_high.abs() <= tolerance {
+        return Ok(high_values);
+    }
+    if f_low.signum() == f_high.signum() {
+        return Err("shooting bracket does not straddle the boundary residual".into());
+    }
+    for _ in 0..64 {
+        let middle = finite(low * 0.5 + high * 0.5)?;
+        if middle == low || middle == high {
+            break;
+        }
+        let (residual, values) = trial(middle)?;
+        if residual.abs() <= tolerance {
+            return Ok(values);
+        }
+        if residual.signum() == f_low.signum() {
+            low = middle;
+            f_low = residual;
+        } else {
+            high = middle;
+        }
+    }
+    Err("shooting failed to meet residual tolerance".into())
+}
+
+/// Fixed Dirichlet boundaries, centered wave stencil, Courant c*dt/dx <= 1.
+/// Initial velocities at both endpoints must be zero.
+pub fn wave(
+    initial: &[f64],
+    velocity: &[f64],
+    courant: f64,
+    dt: f64,
+    steps: usize,
+) -> NumericResult<Vec<f64>> {
+    finite(courant)?;
+    finite(dt)?;
+    let n = initial.len();
+    if !(3..=4096).contains(&n)
+        || velocity.len() != n
+        || steps >= 4096 / n
+        || !(0.0..=1.0).contains(&courant)
+        || dt <= 0.0
+        || velocity[0] != 0.0
+        || velocity[n-1] != 0.0
+    {
+        return Err("wave requires a bounded stable grid, positive dt and fixed endpoint velocities".into());
+    }
+    for &v in initial.iter().chain(velocity) {
+        finite(v)?;
+    }
+    let mut output = initial.to_vec();
+    if steps == 0 {
+        return Ok(output);
+    }
+    let ratio = courant * courant;
+    let mut previous = initial.to_vec();
+    let mut current = previous.clone();
+    for i in 1..n-1 {
+        current[i] = finite(previous[i] + dt * velocity[i]
+            + ratio * 0.5 * (previous[i-1] - 2.0 * previous[i] + previous[i+1]))?;
+    }
+    output.extend_from_slice(&current);
+    let mut next = current.clone();
+    for _ in 1..steps {
+        for i in 1..n-1 {
+            next[i] = finite(2.0 * current[i] - previous[i]
+                + ratio * (current[i-1] - 2.0 * current[i] + current[i+1]))?;
+        }
+        std::mem::swap(&mut previous, &mut current);
+        std::mem::swap(&mut current, &mut next);
+        output.extend_from_slice(&current);
+    }
+    Ok(output)
+}
+
+/// Rectangular row-major heat grid; rx+ry <= 1/2; fixed perimeter.
+pub fn heat2d(
+    initial: &[f64],
+    width: usize,
+    rx: f64,
+    ry: f64,
+    steps: usize,
+) -> NumericResult<Vec<f64>> {
+    finite(rx)?;
+    finite(ry)?;
+    let n = initial.len();
+    if !(3..=4096).contains(&n)
+        || width < 3
+        || !n.is_multiple_of(width)
+        || n / width < 3
+        || steps >= 4096 / n
+        || rx < 0.0
+        || ry < 0.0
+        || rx + ry > 0.5
+    {
+        return Err("2D heat requires a bounded rectangular grid and rx+ry <= 0.5".into());
+    }
+    for &v in initial {
+        finite(v)?;
+    }
+    let mut current = initial.to_vec();
+    let mut next = current.clone();
+    let mut output = current.clone();
+    let height = n / width;
+    for _ in 0..steps {
+        for row in 1..height-1 {
+            for col in 1..width-1 {
+                let i = row * width + col;
+                next[i] = finite((1.0 - 2.0 * rx - 2.0 * ry) * current[i]
+                    + rx * current[i-1] + rx * current[i+1]
+                    + ry * current[i-width] + ry * current[i+width])?;
+            }
+        }
+        std::mem::swap(&mut current, &mut next);
+        output.extend_from_slice(&current);
+    }
+    Ok(output)
+}

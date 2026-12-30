@@ -50,3 +50,23 @@ The host boundary supports int, finite float, bool, UTF-8 string, finite float v
 - **Security validation:** fuzz parser and IR verifier, test malformed payloads and resource exhaustion, test permissions across all backends, isolate untrusted execution in a separate OS process or stronger boundary, and perform external review before production deployment.
 
 The static build and typed embedding tests are regression coverage, not evidence of a complete production security audit.
+
+## Local development HTTP adapter
+
+```sh
+inf serve examples/backend/main.inf 8080 --route GET /health health text --route GET / page html
+```
+
+The adapter binds **only** to IPv4 127.0.0.1. HTTP/1.1 GET and POST routes are explicit exact paths. Every route handler must have two string parameters (raw query without the question mark, UTF-8 body) and a string return. No request can choose a function name. Formats text, html and json determine a fixed Content-Type; JSON handlers are responsible for encoded JSON output. HTML is trusted markup; escape request data with UI text or web.html_escape. Response CSP blocks scripts and other active content; static asset hosting and interactive UI bridging are not implemented by this adapter.
+
+POST requires a bearer secret supplied via an explicitly chosen environment variable. When configured, every route requires it; use a randomly generated secret (32–128 ASCII letters/digits/hyphen/underscore). No token is logged or sent to the handler. Set the variable in a trusted shell, then use:
+
+```sh
+inf serve examples/backend/main.inf 8080 --route POST /echo echo json --token-env INFINITE_HTTP_TOKEN
+```
+
+Use the matching Authorization: Bearer header from a local client. The default maximum is 10,000 accepted connections; use --max-requests to change it (1..1,000,000). A port of 0 selects an OS-assigned ephemeral port; the actual listening address is printed to stderr. Ctrl+C stops the server.
+
+The sequential adapter validates exact Host and origin/fetch-site when supplied to limit cross-site and DNS-rebinding access. It rejects duplicate headers, transfer encoding, upgrade and expect, noncanonical paths, non-UTF-8 body, oversize headers/body, and unsupported methods. Read deadline 3 seconds, header 16 KiB, body 64 KiB, response 1 MiB. It closes every connection and does not support pipelining, chunking, multipart, WebSocket, compression, HTTP/2, TLS, cookies, sessions, file serving, proxying, or public listening. Errors do not expose runtime diagnostics. Response status codes are adapter-controlled; application-controlled statuses/headers are not supported yet.
+
+Trusted local development only. Do not put this adapter behind a public reverse proxy or expose hostile .inf programs. VM counters are not OS process isolation, hard memory limits or a wall-clock deadline for handler execution. GET handlers must not perform application state changes. This is not hardened production authentication or a production HTTP implementation.

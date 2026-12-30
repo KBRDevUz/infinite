@@ -538,3 +538,11 @@ The 21 `array.*::<T>(...)` intrinsics operate on homogeneous `array<T>` types; s
 | `ui.document(string, string, bool) -> string` | Title, trusted body, optional local app.js; local app.css and meta CSP. |
 
 See [SCIENCE](SCIENCE.md) and [APPLICATIONS](APPLICATIONS.md).
+
+### Additional differential equation operations
+
+| Function | Signature | Description |
+|---|---|---|
+| `ode.shoot` | `(string, floats, floats, floats, int, float) -> floats` | Bracketed two-state Dirichlet shooting with shared work bound |
+| `ode.wave` | `(floats, floats, float, float, int) -> floats` | Stable fixed-boundary 1D wave stencil |
+| `ode.heat2d` | `(floats, int, float, float, int) -> floats` | Stable rectangular 2D heat stencil |

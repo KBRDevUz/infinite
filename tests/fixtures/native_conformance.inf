@@ -434,6 +434,9 @@ fn main(){
     print(ode.stiff("y0 -10 *",[1.0],0.0,1.0,4,[0.00001,0.00001]));
     print(ode.linear_bvp([0.0,0.0,2.0],[0.0,1.0],[0.0,1.0],4));
     print(ode.heat([0.0,1.0,0.0],1.0,0.1,2));
+    print(ode.shoot("y1; 0",[0.0,1.0],[0.0,2.0],[0.0,4.0],4,0.0000001));
+    print(ode.wave([0.0,1.0,0.0],[0.0,0.0,0.0],0.5,1.0,2));
+    print(ode.heat2d([0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0],3,0.1,0.1,2));
     print(web.html_escape("<x>&"));
     print(web.json_quote("a b"));
     print(web.url_encode("a/b"));

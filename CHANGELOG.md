@@ -63,3 +63,7 @@
 - Aggregate heavy builtin work quota across AST, VM and native. New regression, numerical, injection/encoding, native and CLI tests; awaiting CI verification.
 
 - Ubuntu verification: final formatted code b59c6c6 passed strict CI run 52719706909 (job 163162112909); independent preview run 52719706831 (job 163162112217) passed 542 tests plus real general ODE and static CSS web-build examples. Windows job 163162113217 also passed 542 tests and strict CI; macOS pending. Standalone Sass compiler not tested.
+
+- Phase 2 base code b59c6c6 passed Linux, Windows and macOS strict CI run 52719706909, 542 tests per platform.
+- Add experimental loopback-only HTTP adapter with explicit typed routes, bearer policy, bounded input and framing/host/origin checks, fixed response headers, and real TCP integration tests.
+- Add bracketed two-state nonlinear BVP shooting, 1D wave and rectangular 2D heat numerical solvers (404 fixed built-ins + 21 generic intrinsics). Tests and native fixture expanded; new code awaits CI.

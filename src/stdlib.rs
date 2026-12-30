@@ -4361,6 +4361,27 @@ pub static BUILTINS: &[Builtin] = &[
         },
     },
     Builtin {
+        name: "ode.shoot",
+        params: &[Type::String, Type::Floats, Type::Floats, Type::Floats, Type::Int, Type::Float],
+        result: Type::Floats,
+        description: "Two-state nonlinear Dirichlet BVP via bracketed RK4 shooting.",
+        run: |a| vector(ivp::shooting(text(a,0)?, floats(a,1)?, floats(a,2)?, floats(a,3)?, index(integer(a,4)?)?, float(a,5)?)?),
+    },
+    Builtin {
+        name: "ode.wave",
+        params: &[Type::Floats, Type::Floats, Type::Float, Type::Float, Type::Int],
+        result: Type::Floats,
+        description: "One-dimensional centered wave stencil with fixed endpoints.",
+        run: |a| vector(ivp::wave(floats(a,0)?, floats(a,1)?, float(a,2)?, float(a,3)?, index(integer(a,4)?)?)?),
+    },
+    Builtin {
+        name: "ode.heat2d",
+        params: &[Type::Floats, Type::Int, Type::Float, Type::Float, Type::Int],
+        result: Type::Floats,
+        description: "Two-dimensional rectangular heat stencil with fixed perimeter.",
+        run: |a| vector(ivp::heat2d(floats(a,0)?, index(integer(a,1)?)?, float(a,2)?, float(a,3)?, index(integer(a,4)?)?)?),
+    },
+    Builtin {
         name: "web.html_escape",
         params: &[Type::String],
         result: Type::String,

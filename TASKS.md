@@ -26,3 +26,7 @@
 - [ ] Native UI toolkit plus WebView platform bridges, layout/rendering, input/events, accessibility, CSS/SCSS integration and multi-asset frontend support; current static HTML/CSS packaging is a foundation only.
 - [ ] HTTP server adapters, routing, auth/session, database and transport with capability restrictions, process isolation, fuzzing, memory/time accounting. Never expose unrestricted .inf execution.
 - [x] Phase 2 Ubuntu/Windows verification (542 tests per OS, Rustfmt/Clippy, native conformance, release-mode compiler; Ubuntu ODE and CSS UI example) at b59c6c6; macOS and actual Sass compiler still to verify.
+
+- [x] Phase 2 baseline all three platforms (542 tests per OS at b59c6c6, push run 52719706909).
+- [ ] Verify trusted local HTTP adapter and additional numerical methods in strict CI (malformed request, real TCP, route policies, shooting/stencil stability, native conformance).
+- [ ] Extend host adapters with audited HTTP library/TLS, typed request/response schema, resource capabilities, storage/auth, native events/UI and process isolation before considering public hosting.

@@ -3,6 +3,7 @@ pub mod backend;
 mod checker;
 mod collections;
 mod digest;
+pub mod http;
 pub mod ir;
 pub mod lexer;
 mod monomorphize;

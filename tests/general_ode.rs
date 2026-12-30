@@ -91,3 +91,38 @@ fn all_engines_agree_on_new_solvers() {
     assert_eq!(expected, run_ir(source).unwrap());
     assert_eq!(expected, run_optimized(source).unwrap());
 }
+
+#[test]
+fn nonlinear_shooting_known_solution_and_bracket_errors() {
+    // y(t)=exp(t), y''=y^2*exp(-t); non-linear in y.
+    let result = ivp::shooting("y1; y0 y0 * t neg exp *", &[0.0, 1.0], &[1.0, 1.0_f64.exp()], &[0.5, 1.5], 100, 1e-8).unwrap();
+    close(result[100], 1.0_f64.exp(), 1e-8);
+    close(result[50], 0.5_f64.exp(), 1e-6);
+    assert!(ivp::shooting("y1; 0", &[0.0, 1.0], &[0.0, 2.0], &[0.0, 1.0], 10, 1e-8).is_err());
+    assert!(ivp::shooting("y1; 0", &[0.0, 1.0], &[0.0, 2.0], &[1.0, 0.0], 10, 1e-8).is_err());
+}
+
+#[test]
+fn wave_stencil_and_two_dimensional_heat() {
+    let wave = ivp::wave(&[0.0, 1.0, 0.0], &[0.0, 0.0, 0.0], 0.5, 1.0, 2).unwrap();
+    assert_eq!(wave, [0.0, 1.0, 0.0, 0.0, 0.75, 0.0, 0.0, 0.125, 0.0]);
+    assert!(ivp::wave(&[0.0, 1.0, 0.0], &[0.0;3], 1.01, 1.0, 2).is_err());
+    assert!(ivp::wave(&[0.0, 1.0, 0.0], &[1.0, 0.0, 0.0], 0.5, 1.0, 2).is_err());
+    let heat = ivp::heat2d(&[0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0], 3, 0.1, 0.1, 2).unwrap();
+    close(heat[13], 0.6, 1e-12);
+    close(heat[22], 0.36, 1e-12);
+    assert!(ivp::heat2d(&[0.0;9], 3, 0.3, 0.3, 1).is_err());
+    assert!(ivp::heat2d(&[0.0;9], 0, 0.1, 0.1, 1).is_err());
+}
+
+#[test]
+fn additional_solver_engine_parity() {
+    let src = r#"fn main(){
+        print(ode.shoot("y1; 0",[0.0,1.0],[0.0,2.0],[0.0,4.0],4,0.0000001));
+        print(ode.wave([0.0,1.0,0.0],[0.0,0.0,0.0],0.5,1.0,2));
+        print(ode.heat2d([0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0],3,0.1,0.1,2));
+    }"#;
+    let expected = run(src).unwrap();
+    assert_eq!(expected, run_ir(src).unwrap());
+    assert_eq!(expected, run_optimized(src).unwrap());
+}
