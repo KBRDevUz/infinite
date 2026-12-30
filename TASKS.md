@@ -13,8 +13,8 @@
 - [x] Conservative IR optimizer, triple-engine conformance; all three OS at 29cb096 (PR run 52705061615).
 - [x] MIT LICENSE matching Cargo metadata and 81 more rational/complex/polynomial/numerical functions (303 total); all three OS at 29cb096, including a native executable exercising all 303.
 - [ ] Explicit-permission IO and packages.
-- [~] Implemented strict local project manifest/lockfile, nested child libraries and CLI doctor/new/lock/source-map; Linux/Windows 400 tests passed at ee6a30f, macOS pending.
-- [~] Explicit move flow and IR Take; Linux/Windows 400 tests passed at ee6a30f, macOS pending. Full references, borrowing and lifetimes remain.
+- [x] Implemented strict local project manifest/lockfile, nested child libraries and CLI doctor/new/lock/source-map; 400 tests passed on Linux/Windows/macOS at ee6a30f (PR 52710142609).
+- [x] Explicit move flow and IR Take; 400 tests passed on Linux/Windows/macOS at ee6a30f (PR 52710142609). Full references, borrowing and lifetimes remain.
 - [ ] Restricted PHP/Python runtime conformance, target SDKs, developer tools and release engineering.
 
-- [~] 87 scientific functions (390 total), 101 additional tests (501 authored), cross-engine native fixture and scientific documentation; CI pending.
+- [x] 87 scientific functions (390 total), 101 additional tests (501 passed per OS), cross-engine native fixture and scientific documentation; push CI 52713228323 at bdc38de passed Linux, Windows and macOS.
