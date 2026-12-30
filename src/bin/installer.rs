@@ -413,20 +413,37 @@ fn uninstall(root: &Path, worker: bool) -> Result<(), String> {
     if names.len() > 10000 || names.iter().any(|name| !safe_path(name) || *name == MARKER) {
         return Err("Invalid installation manifest".into());
     }
-    if cfg!(windows) && !worker {
+    #[cfg(windows)]
+    if !worker {
         // Run from a temporary copy so the installed EXE is not locked during removal.
-        let temp = env::temp_dir().join(format!("infinite-remove-{}", process::id()));
+        let timestamp = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_err(|e| e.to_string())?
+            .as_nanos();
+        let temp = env::temp_dir().join(format!("infinite-remove-{}-{timestamp}", process::id()));
         fs::create_dir(&temp).map_err(|e| e.to_string())?;
         let copy = temp.join("uninstall-worker.exe");
         fs::copy(env::current_exe().map_err(|e| e.to_string())?, &copy)
             .map_err(|e| e.to_string())?;
+        use std::os::windows::process::CommandExt;
+        let log_path = temp.join("uninstall.log");
+        let log = fs::File::create(&log_path).map_err(|e| e.to_string())?;
+        let stderr = log.try_clone().map_err(|e| e.to_string())?;
         Command::new(copy)
             .current_dir(&temp)
             .arg("--uninstall-worker")
+            .creation_flags(0x08000000) // CREATE_NO_WINDOW: survive the setup console closing.
+            .stdin(process::Stdio::null())
+            .stdout(log)
+            .stderr(stderr)
             .spawn()
             .map_err(|e| e.to_string())?;
+        println!("Uninstall started. Progress log: {}", log_path.display());
         return Ok(());
     }
+    #[cfg(not(windows))]
+    let _ = worker;
+    configure_path(root, true)?;
     if cfg!(windows) {
         let launcher = check_path(root, "uninstall.exe")?;
         for _ in 0..100 {
@@ -436,7 +453,6 @@ fn uninstall(root: &Path, worker: bool) -> Result<(), String> {
             std::thread::sleep(std::time::Duration::from_millis(100));
         }
     }
-    configure_path(root, true)?;
     remove_files(root, &names)?;
     fs::remove_file(marker).map_err(|e| e.to_string())?;
     let _ = fs::remove_dir(root);
@@ -445,10 +461,10 @@ fn uninstall(root: &Path, worker: bool) -> Result<(), String> {
 }
 
 fn editor_path(name: &str) -> Option<PathBuf> {
-    let command = if cfg!(windows) {
-        format!("{name}.cmd")
+    let commands = if cfg!(windows) {
+        vec![format!("{name}.cmd"), format!("{name}.exe")]
     } else {
-        name.to_owned()
+        vec![name.to_owned()]
     };
     let mut paths: Vec<PathBuf> = env::var_os("PATH")
         .map(|p| env::split_paths(&p).collect())
@@ -460,6 +476,10 @@ fn editor_path(name: &str) -> Option<PathBuf> {
                 for app in ["Microsoft VS Code", "VSCodium", "Cursor"] {
                     paths.push(base.join(app).join("bin"));
                     paths.push(base.join("Programs").join(app).join("bin"));
+                }
+                for app in ["Notepad++", "Sublime Text", "Vim", "Neovim"] {
+                    paths.push(base.join(app));
+                    paths.push(base.join(app).join("bin"));
                 }
             }
         }
@@ -476,7 +496,7 @@ fn editor_path(name: &str) -> Option<PathBuf> {
     paths
         .into_iter()
         .filter(|path| path.is_absolute())
-        .map(|path| path.join(&command))
+        .flat_map(|path| commands.iter().map(move |command| path.join(command)))
         .find(|path| path.is_file())
 }
 

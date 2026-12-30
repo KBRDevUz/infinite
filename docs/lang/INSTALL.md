@@ -57,3 +57,6 @@ inf build-native demo -o demo-native
 ```
 
 This is experimental; not a signed/notarized installer or public security sandbox.
+
+Installer follow-up adds a detached Windows removal worker with a temporary progress log and collision-resistant temp name, native editor executable discovery, actual fake-editor consent/decline smoke on every installer, negative probability tests on AST/VM/optimized/native, and Unix PATH-link removal checks. These checks must pass on the exact release candidate; actual VS Code GUI installation remains unverified.
+

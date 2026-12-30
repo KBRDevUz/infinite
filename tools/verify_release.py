@@ -59,7 +59,7 @@ def verify_assets(directory, version, commit):
         require(report["native_ui_widget_smoke_test"] == "passed", f"Native widget smoke missing: {name}")
         require(report["https_registry_smoke_test"] == ("passed" if system == "Linux" else "linux-only"),
                 f"HTTPS registry smoke missing: {name}")
-        for key in ("terminal_smoke_test", "locale_smoke_test", "new_library_smoke_test"):
+        for key in ("terminal_smoke_test", "locale_smoke_test", "new_library_smoke_test", "editor_consent_smoke_test"):
             require(report[key] == "passed", f"Missing {key}: {name}")
         require(report["installer_format"] == "INFINITE-SETUP-1", "Unexpected installer format")
         required = {f"inf{suffix}", f"uninstall{suffix}", "tools/generate_registry.py",

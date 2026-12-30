@@ -182,6 +182,18 @@ def main():
         run(stage, cli, "build-native", library, "-o", image)
         if run(stage, image) != expected:
             raise RuntimeError("New library native conformance failed")
+        (library / "src" / "main.inf").write_text(
+            "fn main() { print(probx.conditional(0.5, 0.0)); }\n", encoding="utf-8")
+        for mode in ("run", "run-ir", "run-opt"):
+            invalid = subprocess.run([str(cli), mode, str(library)], cwd=stage,
+                                     capture_output=True, timeout=60)
+            if invalid.returncode == 0 or b"invalid conditional probability" not in invalid.stderr:
+                raise RuntimeError(f"Invalid probability did not fail closed: {mode}")
+        invalid_image = native / ("invalid-library" + SUFFIX)
+        run(stage, cli, "build-native", library, "-o", invalid_image)
+        invalid = subprocess.run([str(invalid_image)], cwd=stage, capture_output=True, timeout=60)
+        if invalid.returncode == 0 or b"invalid conditional probability" not in invalid.stderr:
+            raise RuntimeError("Invalid probability did not fail closed in native image")
         report["new_library_smoke_test"] = "passed"
 
         installed_stage = Path(temp) / "install-content"
@@ -219,6 +231,7 @@ def main():
         }
         report["installer_smoke_test"] = "passed"
         report["locale_smoke_test"] = "passed"
+        report["editor_consent_smoke_test"] = "passed"
         report["installer_format"] = "INFINITE-SETUP-1"
         (helper_dir / "ENGINE-REPORT.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         make_installer(archive_path, setup_runtime, encode(installed_stage), platform.system())
@@ -233,9 +246,31 @@ def main():
         root = Path(r"C:\infinite") if SUFFIX else home / ".local/share/infinite"
         if root.exists() or root.is_symlink():
             raise RuntimeError("Refusing to reuse an existing installation during CI")
+        # Fake editor records the actual command. Never install extensions into a real CI editor.
+        probe = Path(temp) / "editor-probe"
+        probe.mkdir()
+        log = probe / "installed.txt"
+        fake_editor = probe / ("code.cmd" if SUFFIX else "code")
+        if SUFFIX:
+            fake_editor.write_text('@echo off\nif not "%~1"=="--install-extension" exit /b 2\n'
+                                   'if not exist "%~2" exit /b 3\n'
+                                   '> "%INFINITE_EDITOR_PROBE%" echo installed\n', encoding="ascii")
+        else:
+            fake_editor.write_text('#!/bin/sh\n[ "$1" = "--install-extension" ] && '
+                                   '[ -f "$2" ] || exit 2\nprintf "installed\\n" > "$INFINITE_EDITOR_PROBE"\n',
+                                   encoding="ascii")
+            fake_editor.chmod(0o755)
+        env["PATH"] = str(probe) + os.pathsep + env["PATH"]
+        env["INFINITE_EDITOR_PROBE"] = str(log)
         for language in ("uz", "ru"):
-            subprocess.run([str(archive_path), "--yes", "--lang", language, "--no-editor"],
+            # Confirm setup; decline the extension in Uzbek, accept it in Russian.
+            answers = b"y\nn\n" if language == "uz" else b"y\ny\n"
+            subprocess.run([str(archive_path), "--lang", language], input=answers,
                            env=env, check=True, timeout=120)
+            if log.exists() != (language == "ru"):
+                raise RuntimeError("Editor extension consent was not honored")
+            if not SUFFIX and (home / ".local/bin/inf").resolve() != root / "inf":
+                raise RuntimeError("Install command link missing")
             installed = root / cli.name
             if run(stage, installed, "--version") != run(stage, cli, "--version"):
                 raise RuntimeError("Installed CLI version mismatch")
@@ -254,8 +289,10 @@ def main():
             deadline = time.monotonic() + 30
             while (root / ".infinite-install").exists() and time.monotonic() < deadline:
                 time.sleep(0.1)
-            if installed.exists() or (root / f"uninstall{SUFFIX}").exists() or unmanaged.read_text() != "preserve":
+            if (root / ".infinite-install").exists() or installed.exists() or (root / f"uninstall{SUFFIX}").exists() or unmanaged.read_text() != "preserve":
                 raise RuntimeError("Uninstaller failed to remove owned files or preserve user files")
+            if not SUFFIX and (home / ".local/bin/inf").is_symlink():
+                raise RuntimeError("Uninstaller left its command link")
             unmanaged.unlink()
             if root.exists():
                 root.rmdir()
