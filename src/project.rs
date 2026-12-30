@@ -318,7 +318,13 @@ fn shift_block(
     Ok(())
 }
 impl Graph {
-    fn visit(&mut self, root: &Path, relative: &Path, prefix: &str, depth: usize) -> PResult<Manifest> {
+    fn visit(
+        &mut self,
+        root: &Path,
+        relative: &Path,
+        prefix: &str,
+        depth: usize,
+    ) -> PResult<Manifest> {
         if depth > 8 || self.seen.len() >= MAX_PACKAGES {
             return Err("package graph limit exceeded".into());
         }
@@ -402,7 +408,12 @@ impl Graph {
             if child == root || !child.is_dir() {
                 return Err("dependency must be a child package directory".into());
             }
-            self.visit(&child, &relative.join(path), &format!("{prefix}{alias}."), depth + 1)?;
+            self.visit(
+                &child,
+                &relative.join(path),
+                &format!("{prefix}{alias}."),
+                depth + 1,
+            )?;
         }
         Ok(manifest)
     }
@@ -519,7 +530,9 @@ impl Project {
     /// Exact checked manifest/source bytes, with the computed dependency lock.
     /// Paths are relative to the declared package hierarchy; no undeclared files.
     pub fn snapshot(&self) -> impl Iterator<Item = (&Path, &str)> {
-        self.files.iter().map(|(path, text)| (path.as_path(), text.as_str()))
+        self.files
+            .iter()
+            .map(|(path, text)| (path.as_path(), text.as_str()))
             .chain(std::iter::once((Path::new("inf.lock"), self.lock.as_str())))
     }
     pub fn root(&self) -> &Path {
