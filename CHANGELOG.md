@@ -129,3 +129,5 @@
 ## Unreleased — independent native and interactive UI foundations
 - Add `inf build-direct`, a verified scalar-IR to Linux x86-64 ELF executable emitter with checked arithmetic, internal stack ABI, direct relocations and no external compiler invocation.
 - Add `inf ui-serve` for explicit typed state transitions, transactional view updates, fixed accessible browser controls and bearer-authenticated loopback events. Preserve legacy native AOT, static web and VM modes. Tests authored; CI pending.
+
+- Allocate hot scalar local slots to three callee-preserved machine registers, compact spill slots and test nested calls with more arguments than allocated registers.

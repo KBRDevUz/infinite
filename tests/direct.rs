@@ -71,7 +71,12 @@ fn direct_execution_matches_reference_and_vm() {
             return n * recurse(n - 1);
         }
         fn difference(a: int, b: int) -> int { return a - b; }
+        fn many(a: int, b: int, c: int, d: int, e: int) -> int {
+            let x = recurse(a);
+            return x + a + b + c + d + e;
+        }
         fn main() {
+            print(many(3, 5, 7, 11, 13));
             let mut n = 0;
             let mut sum = 0;
             while n < 10 { sum = sum + n; n = n + 1; }

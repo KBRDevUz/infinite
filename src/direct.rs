@@ -3,7 +3,7 @@
 //! subset is accepted; every other operation fails before creating a file.
 use crate::{
     ast::{Op, Type},
-    ir::{Kind, Module},
+    ir::{FunctionIr, Kind, Module},
     value::Value,
 };
 use std::{fs::OpenOptions, io::Write, path::Path};
@@ -18,6 +18,48 @@ const MAX_FUNCTION_INSTRUCTIONS: usize = 4096;
 const MAX_LOCALS: usize = 512;
 
 type Result<T> = std::result::Result<T, String>;
+
+#[derive(Clone, Copy)]
+enum Location {
+    Register(u8),
+    Spill(usize),
+}
+
+// Whole-function live ranges: no two locals share one register. Allocate
+// the three hottest slots, with stable slot-order tie breaking, and compact
+// remaining stack spills. All three registers are private callee-saved.
+fn allocate(function: &FunctionIr) -> (Vec<Location>, usize) {
+    let mut counts = vec![0usize; function.locals.len()];
+    counts[..function.params.len()].fill(1);
+    for inst in &function.code {
+        if let Kind::Load(slot) | Kind::Take(slot) | Kind::Store(slot) = &inst.kind {
+            if let Some(count) = counts.get_mut(*slot) {
+                *count += 1;
+            }
+        }
+    }
+    let mut order: Vec<_> = (0..counts.len()).collect();
+    order.sort_by_key(|&slot| (std::cmp::Reverse(counts[slot]), slot));
+    let mut locations = vec![Location::Spill(0); counts.len()];
+    let mut assigned = vec![false; counts.len()];
+    for (register, slot) in order
+        .into_iter()
+        .filter(|&slot| counts[slot] > 0)
+        .take(3)
+        .enumerate()
+    {
+        locations[slot] = Location::Register(register as u8);
+        assigned[slot] = true;
+    }
+    let mut spills = 0;
+    for (slot, location) in locations.iter_mut().enumerate() {
+        if !assigned[slot] {
+            *location = Location::Spill(spills);
+            spills += 1;
+        }
+    }
+    (locations, spills)
+}
 
 struct Code {
     bytes: Vec<u8>,
@@ -70,9 +112,29 @@ impl Code {
         }
     }
 
-    fn local(&mut self, slot: usize, load: bool) {
-        self.emit(&[0x48, if load { 0x8b } else { 0x89 }, 0x85]);
-        self.i32(-8 * (slot as i32 + 1));
+    fn local(&mut self, location: Location, load: bool) {
+        match location {
+            Location::Register(0) => self.emit(if load {
+                &[0x48, 0x89, 0xd8]
+            } else {
+                &[0x48, 0x89, 0xc3]
+            }), // RBX
+            Location::Register(1) => self.emit(if load {
+                &[0x4c, 0x89, 0xd0]
+            } else {
+                &[0x49, 0x89, 0xc2]
+            }), // R10
+            Location::Register(2) => self.emit(if load {
+                &[0x4c, 0x89, 0xd8]
+            } else {
+                &[0x49, 0x89, 0xc3]
+            }), // R11
+            Location::Register(_) => unreachable!("allocator register index"),
+            Location::Spill(slot) => {
+                self.emit(&[0x48, if load { 0x8b } else { 0x89 }, 0x85]);
+                self.i32(-32 - 8 * slot as i32);
+            }
+        }
     }
 
     fn constant(&mut self, value: i64) {
@@ -139,7 +201,8 @@ fn scalar(ty: Type) -> bool {
 
 /// Compile verified scalar IR into a section-less ELF64 executable for Linux
 /// x86-64. The private stack ABI passes scalar arguments left to right on the
-/// stack, returns RAX, and reserves R12..R15 for buffer, length, depth, steps.
+/// stack, returns RAX, allocates RBX/R10/R11 to hot locals, and reserves
+/// R12..R15 for buffer, length, depth, steps.
 /// It is intentionally not the public System V C ABI.
 pub fn emit_linux_x64(module: &Module) -> Result<Vec<u8>> {
     module.verify().map_err(|e| e.to_string())?;
@@ -181,11 +244,14 @@ pub fn emit_linux_x64(module: &Module) -> Result<Vec<u8>> {
         code.emit(&[0x49, 0xff, 0xce]); // decrement remaining depth
         code.fail_if(&[0x0f, 0x88])?;
         code.emit(&[0x55, 0x48, 0x89, 0xe5]); // push rbp; mov rbp,rsp
-        code.stack_adjust(true, f.locals.len());
-        for slot in 0..f.params.len() {
+        // Save private callee-preserved registers below RBP.
+        code.emit(&[0x53, 0x41, 0x52, 0x41, 0x53]);
+        let (locations, spills) = allocate(f);
+        code.stack_adjust(true, spills);
+        for (slot, &location) in locations.iter().take(f.params.len()).enumerate() {
             code.emit(&[0x48, 0x8b, 0x85]);
             code.i32((16 + 8 * (f.params.len() - 1 - slot)) as i32);
-            code.local(slot, false);
+            code.local(location, false);
         }
         let mut labels = Vec::new();
         let mut branches = Vec::new();
@@ -204,12 +270,12 @@ pub fn emit_linux_x64(module: &Module) -> Result<Vec<u8>> {
                 Kind::Push(Value::Bool(v)) => code.constant(i64::from(*v)),
                 Kind::Push(Value::Unit) => code.constant(0),
                 Kind::Load(slot) | Kind::Take(slot) if *slot < f.locals.len() => {
-                    code.local(*slot, true);
+                    code.local(locations[*slot], true);
                     code.emit(&[0x50]);
                 }
                 Kind::Store(slot) if *slot < f.locals.len() => {
                     code.emit(&[0x58]);
-                    code.local(*slot, false);
+                    code.local(locations[*slot], false);
                 }
                 Kind::Neg(Type::Int) => {
                     code.emit(&[0x58, 0x48, 0xf7, 0xd8]);
@@ -248,7 +314,11 @@ pub fn emit_linux_x64(module: &Module) -> Result<Vec<u8>> {
                 }
                 Kind::Drop(ty) if scalar(*ty) => code.emit(&[0x58]),
                 Kind::Return(ty) if scalar(*ty) => {
-                    code.emit(&[0x58, 0x49, 0xff, 0xc6, 0xc9, 0xc3]);
+                    code.emit(&[0x58, 0x49, 0xff, 0xc6]);
+                    // Discard spills and restore all callee-preserved registers.
+                    code.emit(&[
+                        0x48, 0x8d, 0x65, 0xe8, 0x41, 0x5b, 0x41, 0x5a, 0x5b, 0xc9, 0xc3,
+                    ]);
                 }
                 Kind::Unreachable => code.transfer(&[0xe9], runtime::FAIL)?,
                 _ => return Err(unsupported()),

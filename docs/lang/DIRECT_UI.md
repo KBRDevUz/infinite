@@ -23,7 +23,7 @@ floats, records, arrays, built-ins, recovery) is rejected before creating the
 output. This is not a replacement for existing Rust AOT, which remains
 available. The CLI's `build-direct` does not silently fall back to Rust.
 The fixed register convention uses RAX return, stack arguments, RBP frame
-pointer, R12 output address, R13 length, R14 remaining frame budget, and R15
+pointer, RBX/R10/R11 for the three most-used local slots (callee-preserved, other slots compact stack-spilled), R12 output address, R13 length, R14 remaining frame budget, and R15
 remaining optimized IR instruction budget. It is a private ABI. Emitter
 limits: 512 functions, 512 locals per function, 4096 instructions per function,
 16384 total. Runtime checks 64 frames, 200000 steps, and 1 MiB buffered output;

@@ -154,3 +154,5 @@ or production isolation.
 ## Next feature branch — direct native backend and reactive UI
 
 Author direct verified scalar IR to Linux x86-64 ELF emitter, fixed internal calling convention, checked arithmetic/resource limits and buffered output. Author a local typed transactional UI session with explicit handlers, browser-native semantic controls and loopback bearer bridge. New cross-engine, ELF and real TCP tests authored; Rust CI pending. No OS-native widget toolkit, PE/COFF/Mach-O, general register allocator, or public sandbox. Keep PR #5 release gate unchanged; do not merge this branch into the release candidate.
+
+Add deterministic whole-function hot-local allocation to three private callee-saved registers with compact spills, preserving caller state across recursion/calls; extend native fixture with five-argument nested call. Advanced liveness-based allocator remains future work.
