@@ -160,14 +160,7 @@ impl Runtime<'_> {
                 }
                 Ok(Value::Floats(list.into()))
             }
-            ExprKind::Neg(value) => match self.expr(value, scopes)? {
-                Value::Int(v) => v
-                    .checked_neg()
-                    .map(Value::Int)
-                    .ok_or_else(|| Diagnostic::new(span, "integer overflow")),
-                Value::Float(v) => Ok(Value::Float(-v)),
-                _ => Err(Diagnostic::new(span, "expected number")),
-            },
+            ExprKind::Neg(value) => negate(span, self.expr(value, scopes)?),
             ExprKind::Not(value) => {
                 Ok(Value::Bool(self.expr(value, scopes)? == Value::Bool(false)))
             }
@@ -192,7 +185,7 @@ impl Runtime<'_> {
     }
 }
 
-fn binary(span: Span, op: Op, left: Value, right: Value) -> Result<Value> {
+pub(crate) fn binary(span: Span, op: Op, left: Value, right: Value) -> Result<Value> {
     let fail = |message| Diagnostic::new(span, message);
     if op == Op::Eq {
         return Ok(Value::Bool(left == right));
@@ -241,6 +234,37 @@ fn binary(span: Span, op: Op, left: Value, right: Value) -> Result<Value> {
                 Err(fail("non-finite float result"))
             }
         }
+        (Value::BigInt(a), Value::BigInt(b)) => {
+            if let Some(value) = compare(op, a.cmp(&b)) { return Ok(value); }
+            let result = match op {
+                Op::Add => a.add(&b),
+                Op::Sub => a.sub(&b),
+                Op::Mul => a.mul(&b),
+                Op::Div => a.div_rem(&b).map(|(q,_)| q),
+                Op::Rem => a.div_rem(&b).map(|(_,r)| r),
+                _ => return Err(fail("invalid bigint operator")),
+            };
+            result.map(|v| Value::BigInt(v.into())).map_err(|e| Diagnostic::new(span,e))
+        }
+        (Value::Decimal(a), Value::Decimal(b)) => {
+            if let Some(value) = compare(op, a.cmp(&b)) { return Ok(value); }
+            let result = match op {
+                Op::Add => a.add(&b),
+                Op::Sub => a.sub(&b),
+                Op::Mul => a.mul(&b),
+                _ => return Err(fail("invalid decimal operator; use decimal.div with a scale")),
+            };
+            result.map(|v| Value::Decimal(v.into())).map_err(|e| Diagnostic::new(span,e))
+        }
+        (Value::Matrix(a), Value::Matrix(b)) => {
+            let result = match op {
+                Op::Add => a.add(&b),
+                Op::Sub => a.sub(&b),
+                Op::Mul => a.mul(&b),
+                _ => return Err(fail("invalid matrix operator")),
+            };
+            result.map(|v| Value::Matrix(v.into())).map_err(|e| Diagnostic::new(span,e))
+        }
         (Value::String(a), Value::String(b)) if op == Op::Add => {
             if a.len() + b.len() > MAX_OUTPUT {
                 return Err(fail("string limit exceeded"));
@@ -254,4 +278,26 @@ fn binary(span: Span, op: Op, left: Value, right: Value) -> Result<Value> {
         },
         _ => Err(fail("unsupported operand types")),
     }
+}
+
+pub(crate) fn negate(span: Span, value: Value) -> Result<Value> {
+    match value {
+        Value::Int(v) => v.checked_neg().map(Value::Int).ok_or_else(|| Diagnostic::new(span, "integer overflow")),
+        Value::Float(v) => Ok(Value::Float(-v)),
+        Value::BigInt(v) => Ok(Value::BigInt(v.neg().into())),
+        Value::Decimal(v) => Ok(Value::Decimal(v.neg().into())),
+        Value::Matrix(v) => v.scale(-1.0).map(|v| Value::Matrix(v.into())).map_err(|e| Diagnostic::new(span,e)),
+        _ => Err(Diagnostic::new(span, "expected number")),
+    }
+}
+
+fn compare(op: Op, ordering: std::cmp::Ordering) -> Option<Value> {
+    use std::cmp::Ordering::*;
+    Some(Value::Bool(match op {
+        Op::Lt => ordering == Less,
+        Op::Le => ordering != Greater,
+        Op::Gt => ordering == Greater,
+        Op::Ge => ordering != Less,
+        _ => return None,
+    }))
 }

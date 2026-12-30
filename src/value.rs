@@ -1,4 +1,4 @@
-use crate::ast::Type;
+use crate::{ast::Type, numeric::{bigint::BigInt, decimal::Decimal, matrix::Matrix}};
 use std::{fmt, rc::Rc};
 
 #[derive(Clone, Debug, PartialEq)]
@@ -8,6 +8,9 @@ pub enum Value {
     Bool(bool),
     String(Rc<str>),
     Floats(Rc<[f64]>),
+    BigInt(Rc<BigInt>),
+    Decimal(Rc<Decimal>),
+    Matrix(Rc<Matrix>),
     Unit,
 }
 
@@ -19,6 +22,9 @@ impl Value {
             Self::Bool(_) => Type::Bool,
             Self::String(_) => Type::String,
             Self::Floats(_) => Type::Floats,
+            Self::BigInt(_) => Type::BigInt,
+            Self::Decimal(_) => Type::Decimal,
+            Self::Matrix(_) => Type::Matrix,
             Self::Unit => Type::Unit,
         }
     }
@@ -41,6 +47,9 @@ impl fmt::Display for Value {
                 }
                 f.write_str("]")
             }
+            Self::BigInt(v) => write!(f, "{v}"),
+            Self::Decimal(v) => write!(f, "{v}"),
+            Self::Matrix(v) => write!(f, "{v}"),
             Self::Unit => f.write_str("unit"),
         }
     }

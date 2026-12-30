@@ -267,17 +267,7 @@ fn pop(stack: &mut Vec<Type>, expected: Type, span: Span) -> Result<()> {
 }
 
 fn valid_binary(op: Op, input: Type, output: Type) -> bool {
-    match op {
-        Op::Eq | Op::Ne => input != Type::Unit && output == Type::Bool,
-        Op::Lt | Op::Le | Op::Gt | Op::Ge => {
-            matches!(input, Type::Int | Type::Float) && output == Type::Bool
-        }
-        Op::Add if input == Type::String => output == input,
-        Op::Add | Op::Sub | Op::Mul | Op::Div | Op::Rem => {
-            matches!(input, Type::Int | Type::Float) && output == input
-        }
-        Op::And | Op::Or => false, // must be lowered to branches
-    }
+    !matches!(op, Op::And | Op::Or) && op.result_type(input) == Some(output)
 }
 
 #[derive(Clone, PartialEq, Eq)]
@@ -379,7 +369,7 @@ impl FunctionIr {
                     state.initialized[*slot] = true;
                 }
                 Kind::Neg(ty) => {
-                    if !matches!(ty, Type::Int | Type::Float) {
+                    if !ty.supports_negation() {
                         return Err(fail("invalid IR negation"));
                     }
                     pop(&mut state.stack, *ty, span)?;

@@ -17,3 +17,9 @@ Modular frontend, static type checking (does not evaluate), typed functions/cont
 Local Rust compiler unavailable; validation runs in GitHub Actions. Float arithmetic is approximate, not exact decimal or arbitrary precision. Native codegen, true ownership and borrowing, packages, PHP/Python runtimes, generic collections and mobile SDKs not complete. Interpreter limits are not a security sandbox. No stable release or overall completion percentage claimed.
 
 Next: implement independent IR executor with differential conformance against AST interpreter, then optimizer/backend and broader numerical libraries (exact decimal, big integer, matrices).
+
+## Current iteration — awaiting CI
+
+Independent iterative IR VM, bigint/decimal/matrix types and 68 library additions, 222 total functions and 268 authored tests. Retain AST engine, compare outputs across both. BigInt: max 4096 decimal digits; Decimal: canonical fractional scale up to 1024 with explicit half-even division; Matrix: finite f64 up to 64×64, partial pivoting. Current iteration has not yet been verified.
+
+Next: verify Linux/Windows/macOS, enforce strict formatting, optimize IR with conformance, then evaluate native backend and ownership model.

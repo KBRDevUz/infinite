@@ -206,3 +206,91 @@ All functions are built in, no imports required. Use `inf builtins` for the curr
 | `text.replace` | `(string, string, string) -> string` | Replace nonempty needle with size check. | `text.replace("a-b-a", "a", "x")` |
 | `text.reverse` | `(string) -> string` | Reverse Unicode scalars. | `text.reverse("abc")` |
 
+
+## Extended exact and matrix arithmetic
+
+The following operations accept first-class `bigint`, `decimal`, and `matrix` values. BigInt has up to 4096 base-10 digits, exact signed arithmetic and truncating division. Decimal has an exact coefficient capped at 4096 digits and canonical scale up to 1024 fractional digits. Division/rounding use explicitly requested fractional scale with ties-to-even; intermediate coefficient overflow is an error. Decimal is not binary64 and cannot implicitly convert. Matrix is a finite binary64 dense row-major value (1–64 rows and columns); operations are approximate, and ill-conditioned matrices can amplify error. Indexes are zero-based. Shape, domain, non-finite and resource-bound errors are checked.
+
+### bigint
+
+| Function | Signature | Description | Example |
+|---|---|---|---|
+| `bigint.parse` | `(string) -> bigint` | Parse signed base-10 integer (maximum 4096 digits). | `bigint.parse("123456789012345678901234567890")` |
+| `bigint.from_int` | `(int) -> bigint` | Convert checked int to bigint exactly. | `bigint.from_int(-42)` |
+| `bigint.to_int` | `(bigint) -> int` | Checked conversion to int64. | `bigint.to_int(bigint.parse("9223372036854775807"))` |
+| `bigint.to_string` | `(bigint) -> string` | Canonical base-10 representation. | `bigint.to_string(bigint.parse("-1000"))` |
+| `bigint.abs` | `(bigint) -> bigint` | Exact signed magnitude operation. | `bigint.abs(bigint.parse("-99"))` |
+| `bigint.neg` | `(bigint) -> bigint` | Exact signed magnitude operation. | `bigint.neg(bigint.parse("-99"))` |
+| `bigint.add` | `(bigint, bigint) -> bigint` | Exact checked arbitrary-precision operation. | `bigint.add(bigint.parse("999999999999999999999"), bigint.parse("1"))` |
+| `bigint.sub` | `(bigint, bigint) -> bigint` | Exact checked arbitrary-precision operation. | `bigint.sub(bigint.parse("1000000000000000000000"), bigint.parse("1"))` |
+| `bigint.mul` | `(bigint, bigint) -> bigint` | Exact checked arbitrary-precision operation. | `bigint.mul(bigint.parse("100000000000000000000"), bigint.parse("100000000000000000000"))` |
+| `bigint.gcd` | `(bigint, bigint) -> bigint` | Exact checked arbitrary-precision operation. | `bigint.gcd(bigint.parse("12345678901234567890"), bigint.parse("90"))` |
+| `bigint.div` | `(bigint, bigint) -> bigint` | Integer quotient truncating toward zero. | `bigint.div(bigint.parse("-100000000000000000000"), bigint.parse("3"))` |
+| `bigint.rem` | `(bigint, bigint) -> bigint` | Remainder with dividend sign. | `bigint.rem(bigint.parse("-100000000000000000000"), bigint.parse("3"))` |
+| `bigint.lcm` | `(bigint, bigint) -> bigint` | Nonnegative least common multiple. | `bigint.lcm(bigint.parse("12"), bigint.parse("18"))` |
+| `bigint.pow` | `(bigint, int) -> bigint` | Integer exponentiation, 0..4096, digit cap applies. | `bigint.pow(bigint.parse("2"), 100)` |
+| `bigint.digits` | `(bigint) -> int` | Count magnitude digits. | `bigint.digits(bigint.parse("123456789012345678901234567890"))` |
+| `bigint.sign` | `(bigint) -> int` | Sign -1, 0 or 1. | `bigint.sign(bigint.parse("-100"))` |
+| `bigint.is_zero` | `(bigint) -> bool` | Canonical zero check. | `bigint.is_zero(bigint.parse("-000"))` |
+| `bigint.is_even` | `(bigint) -> bool` | Parity. | `bigint.is_even(bigint.parse("12345678901234567890"))` |
+| `bigint.cmp` | `(bigint, bigint) -> int` | Exact three-way comparison. | `bigint.cmp(bigint.parse("-3"), bigint.parse("-2"))` |
+| `bigint.min` | `(bigint, bigint) -> bigint` | Minimum. | `bigint.min(bigint.parse("-3"), bigint.parse("1"))` |
+| `bigint.max` | `(bigint, bigint) -> bigint` | Maximum. | `bigint.max(bigint.parse("-3"), bigint.parse("1"))` |
+| `bigint.factorial` | `(int) -> bigint` | Factorial (0..1500, digit cap applies). | `bigint.factorial(30)` |
+| `bigint.binomial` | `(int, int) -> bigint` | Combination count (n≤10000, digit cap applies). | `bigint.binomial(100, 50)` |
+
+### decimal
+
+| Function | Signature | Description | Example |
+|---|---|---|---|
+| `decimal.parse` | `(string) -> decimal` | Parse finite decimal without exponent; canonical trailing zeros removed. | `decimal.parse("00012.34000")` |
+| `decimal.from_int` | `(int) -> decimal` | Exact integer-to-decimal conversion. | `decimal.from_int(-123)` |
+| `decimal.from_bigint` | `(bigint) -> decimal` | Exact bigint-to-decimal conversion. | `decimal.from_bigint(bigint.parse("123456789012345678901234567890"))` |
+| `decimal.to_string` | `(decimal) -> string` | Canonical decimal text. | `decimal.to_string(decimal.parse("-0.00100"))` |
+| `decimal.abs` | `(decimal) -> decimal` | Exact sign operation. | `decimal.abs(decimal.parse("-1.25"))` |
+| `decimal.neg` | `(decimal) -> decimal` | Exact sign operation. | `decimal.neg(decimal.parse("1.25"))` |
+| `decimal.add` | `(decimal, decimal) -> decimal` | Exact decimal operation within coefficient and scale bounds. | `decimal.add(decimal.parse("0.1"), decimal.parse("0.2"))` |
+| `decimal.sub` | `(decimal, decimal) -> decimal` | Exact decimal operation within coefficient and scale bounds. | `decimal.sub(decimal.parse("100000000000000000000.00001"), decimal.parse("0.00002"))` |
+| `decimal.mul` | `(decimal, decimal) -> decimal` | Exact decimal operation within coefficient and scale bounds. | `decimal.mul(decimal.parse("12.345"), decimal.parse("2.5"))` |
+| `decimal.div` | `(decimal, decimal, int) -> decimal` | Division rounded half-even to requested number of fraction digits. | `decimal.div(decimal.parse("1"), decimal.parse("3"), 12)` |
+| `decimal.round` | `(decimal, int) -> decimal` | Round half-even to requested fractional scale. | `decimal.round(decimal.parse("2.345"), 2)` |
+| `decimal.scale` | `(decimal) -> int` | Canonical fraction digits. | `decimal.scale(decimal.parse("1.2300"))` |
+| `decimal.trunc` | `(decimal) -> bigint` | Truncate toward zero to bigint. | `decimal.trunc(decimal.parse("-12.99"))` |
+| `decimal.is_zero` | `(decimal) -> bool` | Canonical zero check. | `decimal.is_zero(decimal.parse("-0.000"))` |
+| `decimal.cmp` | `(decimal, decimal) -> int` | Exact three-way comparison. | `decimal.cmp(decimal.parse("0.09"), decimal.parse("0.1"))` |
+| `decimal.sign` | `(decimal) -> int` | Sign -1, 0 or 1. | `decimal.sign(decimal.parse("-0.2"))` |
+| `decimal.min` | `(decimal, decimal) -> decimal` | Minimum. | `decimal.min(decimal.parse("0.09"), decimal.parse("0.1"))` |
+| `decimal.max` | `(decimal, decimal) -> decimal` | Maximum. | `decimal.max(decimal.parse("0.09"), decimal.parse("0.1"))` |
+
+### matrix
+
+| Function | Signature | Description | Example |
+|---|---|---|---|
+| `matrix.new` | `(int, int, floats) -> matrix` | Create row-major finite matrix, dimensions 1..64. | `matrix.new(2, 2, [1.0, 2.0, 3.0, 4.0])` |
+| `matrix.zeros` | `(int, int) -> matrix` | Zero matrix. | `matrix.zeros(2, 3)` |
+| `matrix.identity` | `(int) -> matrix` | Identity matrix. | `matrix.identity(2)` |
+| `matrix.diagonal` | `(floats) -> matrix` | Construct diagonal matrix. | `matrix.diagonal([2.0, 3.0])` |
+| `matrix.rows` | `(matrix) -> int` | Row count. | `matrix.rows(matrix.new(2, 2, [1.0, 2.0, 3.0, 4.0]))` |
+| `matrix.cols` | `(matrix) -> int` | Column count. | `matrix.cols(matrix.new(1, 3, [1.0, 2.0, 3.0]))` |
+| `matrix.get` | `(matrix, int, int) -> float` | Zero-based row and column. | `matrix.get(matrix.new(2, 2, [1.0, 2.0, 3.0, 4.0]), 1, 0)` |
+| `matrix.set` | `(matrix, int, int, float) -> matrix` | Return new matrix with one cell replaced. | `matrix.set(matrix.new(2, 2, [1.0, 2.0, 3.0, 4.0]), 0, 1, 8.0)` |
+| `matrix.transpose` | `(matrix) -> matrix` | Transpose. | `matrix.transpose(matrix.new(2, 2, [1.0, 2.0, 3.0, 4.0]))` |
+| `matrix.add` | `(matrix, matrix) -> matrix` | Shape-checked finite matrix add. | `matrix.add(matrix.new(2, 2, [1.0, 2.0, 3.0, 4.0]), matrix.new(2, 2, [2.0, 0.0, 0.0, 2.0]))` |
+| `matrix.sub` | `(matrix, matrix) -> matrix` | Shape-checked finite matrix sub. | `matrix.sub(matrix.new(2, 2, [1.0, 2.0, 3.0, 4.0]), matrix.new(2, 2, [2.0, 0.0, 0.0, 2.0]))` |
+| `matrix.mul` | `(matrix, matrix) -> matrix` | Shape-checked finite matrix mul. | `matrix.mul(matrix.new(2, 2, [1.0, 2.0, 3.0, 4.0]), matrix.new(2, 2, [2.0, 0.0, 0.0, 2.0]))` |
+| `matrix.hadamard` | `(matrix, matrix) -> matrix` | Shape-checked finite matrix hadamard. | `matrix.hadamard(matrix.new(2, 2, [1.0, 2.0, 3.0, 4.0]), matrix.new(2, 2, [2.0, 0.0, 0.0, 2.0]))` |
+| `matrix.scale` | `(matrix, float) -> matrix` | Scalar multiplication. | `matrix.scale(matrix.new(2, 2, [1.0, 2.0, 3.0, 4.0]), 2.0)` |
+| `matrix.mul_vector` | `(matrix, floats) -> floats` | Matrix by column vector. | `matrix.mul_vector(matrix.new(2, 2, [1.0, 2.0, 3.0, 4.0]), [1.0, 2.0])` |
+| `matrix.trace` | `(matrix) -> float` | Square-matrix trace. | `matrix.trace(matrix.new(2, 2, [1.0, 2.0, 3.0, 4.0]))` |
+| `matrix.norm` | `(matrix) -> float` | Frobenius norm. | `matrix.norm(matrix.new(1, 2, [3.0, 4.0]))` |
+| `matrix.sum` | `(matrix) -> float` | Sum of entries. | `matrix.sum(matrix.new(2, 2, [1.0, 2.0, 3.0, 4.0]))` |
+| `matrix.mean` | `(matrix) -> float` | Mean of entries. | `matrix.mean(matrix.new(2, 2, [1.0, 2.0, 3.0, 4.0]))` |
+| `matrix.det` | `(matrix) -> float` | Determinant by partial pivoting. | `matrix.det(matrix.new(2, 2, [2.0, 0.0, 0.0, 3.0]))` |
+| `matrix.solve` | `(matrix, matrix) -> matrix` | Solve AX=B via partial-pivot Gauss-Jordan elimination. | `matrix.solve(matrix.new(2, 2, [2.0, 0.0, 0.0, 2.0]), matrix.new(2, 1, [4.0, 6.0]))` |
+| `matrix.inverse` | `(matrix) -> matrix` | Inverse of nonsingular square matrix. | `matrix.inverse(matrix.new(2, 2, [2.0, 0.0, 0.0, 2.0]))` |
+| `matrix.rank` | `(matrix, float) -> int` | Numerical rank at explicit nonnegative absolute tolerance. | `matrix.rank(matrix.new(2, 2, [1.0, 2.0, 2.0, 4.0]), 0.0000001)` |
+| `matrix.pow` | `(matrix, int) -> matrix` | Square matrix exponent 0..64. | `matrix.pow(matrix.new(2, 2, [2.0, 0.0, 0.0, 2.0]), 3)` |
+| `matrix.flatten` | `(matrix) -> floats` | Row-major vector copy. | `matrix.flatten(matrix.new(2, 2, [1.0, 2.0, 3.0, 4.0]))` |
+| `matrix.row` | `(matrix, int) -> floats` | Copy selected row. | `matrix.row(matrix.new(2, 2, [1.0, 2.0, 3.0, 4.0]), 1)` |
+| `matrix.col` | `(matrix, int) -> floats` | Copy selected column. | `matrix.col(matrix.new(2, 2, [1.0, 2.0, 3.0, 4.0]), 0)` |
+

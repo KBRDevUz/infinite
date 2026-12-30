@@ -7,6 +7,9 @@ pub enum Type {
     Bool,
     String,
     Floats,
+    BigInt,
+    Decimal,
+    Matrix,
     Unit,
 }
 
@@ -18,8 +21,17 @@ impl fmt::Display for Type {
             Self::Bool => "bool",
             Self::String => "string",
             Self::Floats => "floats",
+            Self::BigInt => "bigint",
+            Self::Decimal => "decimal",
+            Self::Matrix => "matrix",
             Self::Unit => "unit",
         })
+    }
+}
+
+impl Type {
+    pub fn supports_negation(self) -> bool {
+        matches!(self, Self::Int | Self::Float | Self::BigInt | Self::Decimal | Self::Matrix)
     }
 }
 
@@ -72,6 +84,21 @@ pub enum Op {
     Ge,
     And,
     Or,
+}
+
+impl Op {
+    /// Static result of an operator on two operands of the same type.
+    pub fn result_type(self, input: Type) -> Option<Type> {
+        match self {
+            Self::Eq | Self::Ne if input != Type::Unit => Some(Type::Bool),
+            Self::And | Self::Or if input == Type::Bool => Some(Type::Bool),
+            Self::Lt | Self::Le | Self::Gt | Self::Ge if matches!(input, Type::Int | Type::Float | Type::BigInt | Type::Decimal) => Some(Type::Bool),
+            Self::Add if input == Type::String => Some(Type::String),
+            Self::Add | Self::Sub | Self::Mul if matches!(input, Type::Int | Type::Float | Type::BigInt | Type::Decimal | Type::Matrix) => Some(input),
+            Self::Div | Self::Rem if matches!(input, Type::Int | Type::Float | Type::BigInt) => Some(input),
+            _ => None,
+        }
+    }
 }
 
 #[derive(Clone, Debug)]

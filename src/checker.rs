@@ -180,7 +180,7 @@ impl Checker<'_> {
             }
             ExprKind::Neg(value) => {
                 let ty = self.expr(value)?;
-                if !matches!(ty, Type::Int | Type::Float) {
+                if !ty.supports_negation() {
                     return Err(Diagnostic::new(span, "negation requires number"));
                 }
                 ty
@@ -193,22 +193,7 @@ impl Checker<'_> {
                 let left = self.expr(left)?;
                 let right = self.expr(right)?;
                 require(span, right, left)?;
-                match op {
-                    Op::Eq | Op::Ne if left != Type::Unit => Type::Bool,
-                    Op::And | Op::Or if left == Type::Bool => Type::Bool,
-                    Op::Lt | Op::Le | Op::Gt | Op::Ge
-                        if matches!(left, Type::Int | Type::Float) =>
-                    {
-                        Type::Bool
-                    }
-                    Op::Add if left == Type::String => Type::String,
-                    Op::Add | Op::Sub | Op::Mul | Op::Div | Op::Rem
-                        if matches!(left, Type::Int | Type::Float) =>
-                    {
-                        left
-                    }
-                    _ => return Err(Diagnostic::new(span, "unsupported operand types")),
-                }
+                op.result_type(left).ok_or_else(|| Diagnostic::new(span, "unsupported operand types"))?
             }
             ExprKind::Call(name, args) => {
                 let (parameters, result) = if let Some(signature) = lookup(name) {

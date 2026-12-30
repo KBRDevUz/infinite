@@ -17,3 +17,10 @@
 
 - Add typed stack IR lowering and verifier for scoped locals, calls, jumps, return types, stack joins and initialization; expose `inf ir` and dedicated tests.
 - Verified final formatted implementation on Windows, macOS and Linux: 182 tests per OS, strict rustfmt, Clippy, examples and optimized builds (run 52701119083).
+
+## Unreleased — independent IR execution and extended numeric library
+
+- Add explicit-frame verified IR VM with `inf run-ir`, shared checked operand rules, differential tests against AST reference execution.
+- First-class bigint, exact bounded decimal and dense binary64 matrix types and operators; 68 new documented built-ins (222 total).
+- Add per-function dual-engine tests, i128 oracle, long-division invariants, decimal scaled-integer oracle, numerical matrix residual tests and domain limits.
+- Add precision example and extended CI smoke tests. CI verification pending.

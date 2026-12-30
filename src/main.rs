@@ -3,11 +3,11 @@ use std::{env, fs, path::Path, process};
 fn cli(args: &[String]) -> Result<String, String> {
     match args.get(1).map(String::as_str) {
         None | Some("help" | "--help") => Ok(
-            "INFINITE experimental toolchain\nUsage: inf <run|check|ir> <file.inf> | inf builtins | inf version\n".into()
+            "INFINITE experimental toolchain\nUsage: inf <run|run-ir|check|ir> <file.inf> | inf builtins | inf version\n".into()
         ),
         Some("version" | "--version") => Ok(format!("inf {}\n", env!("CARGO_PKG_VERSION"))),
         Some("builtins") => Ok(infinite::stdlib::catalog()),
-        Some(command @ ("run" | "check" | "ir")) => {
+        Some(command @ ("run" | "run-ir" | "check" | "ir")) => {
             if args.len() != 3 {
                 return Err(format!("usage: inf {command} <file.inf>"));
             }
@@ -18,6 +18,8 @@ fn cli(args: &[String]) -> Result<String, String> {
             let source = fs::read_to_string(path).map_err(|e| format!("cannot read {path}: {e}"))?;
             if command == "run" {
                 infinite::run(&source).map_err(|e| format!("{path}:{e}"))
+            } else if command == "run-ir" {
+                infinite::run_ir(&source).map_err(|e| format!("{path}:{e}"))
             } else if command == "ir" {
                 infinite::ir::compile(&source).map(|ir| ir.dump()).map_err(|e| format!("{path}:{e}"))
             } else {

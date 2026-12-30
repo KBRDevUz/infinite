@@ -25,7 +25,12 @@ No implicit int/float conversions. Equality accepts same non-unit type; ordering
 
 `inf check` performs static checking only: even `1/0` type-checks, but running it fails. Error messages include source line/column. Runtime is bounded by source/token/nesting limits, 200,000 expression/statement/call steps, call depth 64, vector length 4096 and string/output size limits. These are reliability guards, not a security sandbox or complete resource accounting. Built-ins have their own domain and size limits.
 
-Native backend, arbitrary precision decimal, generic arrays, user modules, ownership, references, async, and PHP/Python parity remain unsupported.
+Native backend, generic arrays, user modules, ownership, references, async, and PHP/Python parity remain unsupported.
 
 
-`inf ir file.inf` parses/checks and lowers the program into verified typed stack instructions including source positions. The IR is an inspection and compiler-development interface, not native code and not yet executable.
+`inf ir file.inf` parses/checks and lowers the program into verified typed stack instructions including source positions. `inf run-ir file.inf` executes verified IR using explicit call frames and operand stacks. `inf run file.inf` remains the reference AST interpreter. Both engines have bounded call depth 64 and 200,000 execution steps (steps are counted differently, so limits may be reached at different points). They share primitive arithmetic and standard-library semantics. Neither is native code or a security sandbox.
+
+## Extended numeric types
+- `bigint`: signed arbitrary-precision integer (bounded to 4096 decimal digits); construct from a decimal string or explicit int conversion. Operators +, -, *, /, %, unary minus, and comparisons are exact within bounds. Division truncates toward zero and remainder has dividend sign.
+- `decimal`: exact decimal coefficient and canonical scale up to 1024 fractional digits, with coefficient limited like bigint. Operators +, -, *, negation and comparisons are exact within bounds. Division and rounding require explicit `decimal.div(a,b,scale)` / `decimal.round(a,scale)`, using round-half-to-even. Intermediate coefficient or scale overflow errors; no implicit float conversion. Canonical display removes insignificant trailing zeros.
+- `matrix`: immutable dense finite binary64 matrix (1..64 rows/columns); construct with `matrix.new(rows,cols,values)` in row-major order. +, -, * perform shape-checked matrix operations; unary minus scales by -1. Equality is exact value/shape equality; ordering is unsupported. Linear algebra uses partial pivoting; ill-conditioned problems may have substantial floating-point error.

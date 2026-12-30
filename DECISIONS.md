@@ -21,3 +21,9 @@ A single registry stores function name, parameter types, return type, descriptio
 ## ADR-007 — Bounded interpreter
 Limit source size, token count, nesting, expression chains, calls, interpreter steps, vector length and output. Built-ins reject nonfinite values and invalid ranges. No public untrusted hosting; quotas do not fully account for memory or wall time.
 
+
+## ADR-008 — Independent IR VM
+Keep the AST evaluator as the reference engine; add an explicit-frame iterative VM that accepts verified typed IR. Both use a single operand type rule and primitive/builtin arithmetic semantics. VM and AST resource instruction counts differ; conformance tests compare successful outputs and semantic diagnostics, not exact limit timing. `run-ir` is opt-in pending wider validation.
+
+## ADR-009 — Exact bounded arithmetic and matrix types
+Use dependency-free base-10^9 signed bigint limbs, bounded at 4096 decimal digits. Decimal uses bigint coefficient and canonical base-10 scale up to 1024 fractional digits. Division requires explicit scale, half-even rounding; alignment/intermediate overflow fails. No implicit conversion from binary64. Matrix uses finite dense f64 data up to 64×64, row-major; Gaussian elimination with partial pivoting, no claim of robust SVD or exact matrix arithmetic.

@@ -11,5 +11,9 @@
 - `lib.rs`: reusable `check` and `run` APIs; `main.rs`: CLI.
 - `tests/`: language regression, CLI, domain/limit tests and per-builtin examples.
 
-The runtime operates on AST after static validation; the verified typed stack IR can be inspected using `inf ir`. It is not executed yet. No ownership checker, optimizer or machine-code backend. Next: implement a separate IR executor and differential interpreter/IR conformance, then backend evaluation.
+The runtime operates on AST after static validation; the verified typed stack IR can be inspected using `inf ir` and executed independently by `inf run-ir`. No ownership checker, optimizer or machine-code backend yet. Next: semantics-preserving IR optimization, native backend investigation and ownership model.
 
+
+- `vm.rs`: iterative stack VM for verified IR, local slots, calls, branches, explicit operand stacks, bounded frames/instructions/output. Uses shared checked primitive operations and builtin implementations, but never traverses AST.
+- `numeric/`: dependency-free signed arbitrary-precision integer (base 10^9 limbs), exact decimal coefficient/scale with ties-to-even rounding, and dense approximate matrices (partial pivoting solve/determinant, rank tolerance). Typed immutable Rc values are shared by both engines.
+- Differential tests exercise all 222 built-ins in both engines plus generated recursive/loop programs and errors. Independent numeric tests compare bigint arithmetic to i128 and check residuals and exact decimal arithmetic.

@@ -66,6 +66,9 @@ impl Parser {
             "bool" => Ok(Type::Bool),
             "string" => Ok(Type::String),
             "floats" => Ok(Type::Floats),
+            "bigint" => Ok(Type::BigInt),
+            "decimal" => Ok(Type::Decimal),
+            "matrix" => Ok(Type::Matrix),
             "unit" => Ok(Type::Unit),
             _ => Err(Diagnostic::new(span, "unknown type")),
         }

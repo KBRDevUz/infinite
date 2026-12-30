@@ -333,6 +333,46 @@ fn replace(value: &str, from: &str, to: &str) -> Outcome {
     string(value.replace(from, to))
 }
 
+
+// Extended numeric constructors and accessors.
+use crate::numeric::{bigint::BigInt, decimal::Decimal, matrix::Matrix};
+use std::cmp::Ordering;
+
+fn big(a: &[Value], n: usize) -> std::result::Result<&BigInt, String> {
+    match a.get(n) { Some(Value::BigInt(v)) => Ok(v), _ => Err("expected bigint".into()) }
+}
+fn decimal(a: &[Value], n: usize) -> std::result::Result<&Decimal, String> {
+    match a.get(n) { Some(Value::Decimal(v)) => Ok(v), _ => Err("expected decimal".into()) }
+}
+fn matrix(a: &[Value], n: usize) -> std::result::Result<&Matrix, String> {
+    match a.get(n) { Some(Value::Matrix(v)) => Ok(v), _ => Err("expected matrix".into()) }
+}
+fn big_value(value: BigInt) -> Outcome { Ok(Value::BigInt(value.into())) }
+fn decimal_value(value: Decimal) -> Outcome { Ok(Value::Decimal(value.into())) }
+fn matrix_value(value: Matrix) -> Outcome { Ok(Value::Matrix(value.into())) }
+fn index(value: i64) -> std::result::Result<usize, String> {
+    usize::try_from(value).map_err(|_| "negative or oversized index/scale".into())
+}
+fn ordering_int(value: Ordering) -> i64 {
+    match value { Ordering::Less => -1, Ordering::Equal => 0, Ordering::Greater => 1 }
+}
+fn big_factorial(n: i64) -> std::result::Result<BigInt,String> {
+    if !(0..=1500).contains(&n) {return Err("factorial requires 0..1500".into());}
+    let mut result=BigInt::one();
+    for i in 2..=n {result=result.mul(&BigInt::from_i64(i))?;}
+    Ok(result)
+}
+fn big_binomial(n:i64,k:i64)->std::result::Result<BigInt,String>{
+    if !(0..=10000).contains(&n)||k<0||k>n{return Err("binomial requires 0 <= k <= n <= 10000".into());}
+    let k=k.min(n-k);
+    let mut result=BigInt::one();
+    for i in 1..=k{
+        result=result.mul(&BigInt::from_i64(n-k+i))?.div_rem(&BigInt::from_i64(i))?.0;
+    }
+    Ok(result)
+}
+
+
 pub static BUILTINS: &[Builtin] = &[
     Builtin {
         name: "math.abs",
@@ -2027,4 +2067,725 @@ pub static BUILTINS: &[Builtin] = &[
             string(x.chars().rev().collect())
         },
     },
+    Builtin {
+        name: "bigint.parse",
+        params: &[Type::String],
+        result: Type::BigInt,
+        description: "Parse signed base-10 integer (maximum 4096 digits).",
+        run: |a| {
+            let x = text(a, 0)?;
+            big_value(BigInt::parse(x)?)
+        },
+    },
+    Builtin {
+        name: "bigint.from_int",
+        params: &[Type::Int],
+        result: Type::BigInt,
+        description: "Convert checked int to bigint exactly.",
+        run: |a| {
+            let x = integer(a, 0)?;
+            big_value(BigInt::from_i64(x))
+        },
+    },
+    Builtin {
+        name: "bigint.to_int",
+        params: &[Type::BigInt],
+        result: Type::Int,
+        description: "Checked conversion to int64.",
+        run: |a| {
+            let x = big(a, 0)?;
+            Ok(Value::Int(x.to_i64()?))
+        },
+    },
+    Builtin {
+        name: "bigint.to_string",
+        params: &[Type::BigInt],
+        result: Type::String,
+        description: "Canonical base-10 representation.",
+        run: |a| {
+            let x = big(a, 0)?;
+            string(x.to_string())
+        },
+    },
+    Builtin {
+        name: "bigint.abs",
+        params: &[Type::BigInt],
+        result: Type::BigInt,
+        description: "Exact signed magnitude operation.",
+        run: |a| {
+            let x = big(a, 0)?;
+            big_value(x.abs())
+        },
+    },
+    Builtin {
+        name: "bigint.neg",
+        params: &[Type::BigInt],
+        result: Type::BigInt,
+        description: "Exact signed magnitude operation.",
+        run: |a| {
+            let x = big(a, 0)?;
+            big_value(x.neg())
+        },
+    },
+    Builtin {
+        name: "bigint.add",
+        params: &[Type::BigInt, Type::BigInt],
+        result: Type::BigInt,
+        description: "Exact checked arbitrary-precision operation.",
+        run: |a| {
+            let x = big(a, 0)?;
+            let y = big(a, 1)?;
+            big_value(x.add(y)?)
+        },
+    },
+    Builtin {
+        name: "bigint.sub",
+        params: &[Type::BigInt, Type::BigInt],
+        result: Type::BigInt,
+        description: "Exact checked arbitrary-precision operation.",
+        run: |a| {
+            let x = big(a, 0)?;
+            let y = big(a, 1)?;
+            big_value(x.sub(y)?)
+        },
+    },
+    Builtin {
+        name: "bigint.mul",
+        params: &[Type::BigInt, Type::BigInt],
+        result: Type::BigInt,
+        description: "Exact checked arbitrary-precision operation.",
+        run: |a| {
+            let x = big(a, 0)?;
+            let y = big(a, 1)?;
+            big_value(x.mul(y)?)
+        },
+    },
+    Builtin {
+        name: "bigint.gcd",
+        params: &[Type::BigInt, Type::BigInt],
+        result: Type::BigInt,
+        description: "Exact checked arbitrary-precision operation.",
+        run: |a| {
+            let x = big(a, 0)?;
+            let y = big(a, 1)?;
+            big_value(x.gcd(y)?)
+        },
+    },
+    Builtin {
+        name: "bigint.div",
+        params: &[Type::BigInt, Type::BigInt],
+        result: Type::BigInt,
+        description: "Integer quotient truncating toward zero.",
+        run: |a| {
+            let x = big(a, 0)?;
+            let y = big(a, 1)?;
+            big_value(x.div_rem(y)?.0)
+        },
+    },
+    Builtin {
+        name: "bigint.rem",
+        params: &[Type::BigInt, Type::BigInt],
+        result: Type::BigInt,
+        description: "Remainder with dividend sign.",
+        run: |a| {
+            let x = big(a, 0)?;
+            let y = big(a, 1)?;
+            big_value(x.div_rem(y)?.1)
+        },
+    },
+    Builtin {
+        name: "bigint.lcm",
+        params: &[Type::BigInt, Type::BigInt],
+        result: Type::BigInt,
+        description: "Nonnegative least common multiple.",
+        run: |a| {
+            let x = big(a, 0)?;
+            let y = big(a, 1)?;
+            if x.is_zero() || y.is_zero() { big_value(BigInt::zero()) } else { big_value(x.div_rem(&x.gcd(y)?)?.0.mul(y)?.abs()) }
+        },
+    },
+    Builtin {
+        name: "bigint.pow",
+        params: &[Type::BigInt, Type::Int],
+        result: Type::BigInt,
+        description: "Integer exponentiation, 0..4096, digit cap applies.",
+        run: |a| {
+            let x = big(a, 0)?;
+            let y = integer(a, 1)?;
+            big_value(x.pow(u32::try_from(y).map_err(|_| "invalid exponent")?)?)
+        },
+    },
+    Builtin {
+        name: "bigint.digits",
+        params: &[Type::BigInt],
+        result: Type::Int,
+        description: "Count magnitude digits.",
+        run: |a| {
+            let x = big(a, 0)?;
+            Ok(Value::Int(x.digits() as i64))
+        },
+    },
+    Builtin {
+        name: "bigint.sign",
+        params: &[Type::BigInt],
+        result: Type::Int,
+        description: "Sign -1, 0 or 1.",
+        run: |a| {
+            let x = big(a, 0)?;
+            Ok(Value::Int(ordering_int(x.cmp(&BigInt::zero()))))
+        },
+    },
+    Builtin {
+        name: "bigint.is_zero",
+        params: &[Type::BigInt],
+        result: Type::Bool,
+        description: "Canonical zero check.",
+        run: |a| {
+            let x = big(a, 0)?;
+            Ok(Value::Bool(x.is_zero()))
+        },
+    },
+    Builtin {
+        name: "bigint.is_even",
+        params: &[Type::BigInt],
+        result: Type::Bool,
+        description: "Parity.",
+        run: |a| {
+            let x = big(a, 0)?;
+            Ok(Value::Bool(!x.is_odd()))
+        },
+    },
+    Builtin {
+        name: "bigint.cmp",
+        params: &[Type::BigInt, Type::BigInt],
+        result: Type::Int,
+        description: "Exact three-way comparison.",
+        run: |a| {
+            let x = big(a, 0)?;
+            let y = big(a, 1)?;
+            Ok(Value::Int(ordering_int(x.cmp(y))))
+        },
+    },
+    Builtin {
+        name: "bigint.min",
+        params: &[Type::BigInt, Type::BigInt],
+        result: Type::BigInt,
+        description: "Minimum.",
+        run: |a| {
+            let x = big(a, 0)?;
+            let y = big(a, 1)?;
+            big_value(x.min(y).clone())
+        },
+    },
+    Builtin {
+        name: "bigint.max",
+        params: &[Type::BigInt, Type::BigInt],
+        result: Type::BigInt,
+        description: "Maximum.",
+        run: |a| {
+            let x = big(a, 0)?;
+            let y = big(a, 1)?;
+            big_value(x.max(y).clone())
+        },
+    },
+    Builtin {
+        name: "bigint.factorial",
+        params: &[Type::Int],
+        result: Type::BigInt,
+        description: "Factorial (0..1500, digit cap applies).",
+        run: |a| {
+            let x = integer(a, 0)?;
+            big_value(big_factorial(x)?)
+        },
+    },
+    Builtin {
+        name: "bigint.binomial",
+        params: &[Type::Int, Type::Int],
+        result: Type::BigInt,
+        description: "Combination count (n≤10000, digit cap applies).",
+        run: |a| {
+            let x = integer(a, 0)?;
+            let y = integer(a, 1)?;
+            big_value(big_binomial(x,y)?)
+        },
+    },
+    Builtin {
+        name: "decimal.parse",
+        params: &[Type::String],
+        result: Type::Decimal,
+        description: "Parse finite decimal without exponent; canonical trailing zeros removed.",
+        run: |a| {
+            let x = text(a, 0)?;
+            decimal_value(Decimal::parse(x)?)
+        },
+    },
+    Builtin {
+        name: "decimal.from_int",
+        params: &[Type::Int],
+        result: Type::Decimal,
+        description: "Exact integer-to-decimal conversion.",
+        run: |a| {
+            let x = integer(a, 0)?;
+            decimal_value(Decimal::from_bigint(BigInt::from_i64(x)))
+        },
+    },
+    Builtin {
+        name: "decimal.from_bigint",
+        params: &[Type::BigInt],
+        result: Type::Decimal,
+        description: "Exact bigint-to-decimal conversion.",
+        run: |a| {
+            let x = big(a, 0)?;
+            decimal_value(Decimal::from_bigint(x.clone()))
+        },
+    },
+    Builtin {
+        name: "decimal.to_string",
+        params: &[Type::Decimal],
+        result: Type::String,
+        description: "Canonical decimal text.",
+        run: |a| {
+            let x = decimal(a, 0)?;
+            string(x.to_string())
+        },
+    },
+    Builtin {
+        name: "decimal.abs",
+        params: &[Type::Decimal],
+        result: Type::Decimal,
+        description: "Exact sign operation.",
+        run: |a| {
+            let x = decimal(a, 0)?;
+            decimal_value(x.abs())
+        },
+    },
+    Builtin {
+        name: "decimal.neg",
+        params: &[Type::Decimal],
+        result: Type::Decimal,
+        description: "Exact sign operation.",
+        run: |a| {
+            let x = decimal(a, 0)?;
+            decimal_value(x.neg())
+        },
+    },
+    Builtin {
+        name: "decimal.add",
+        params: &[Type::Decimal, Type::Decimal],
+        result: Type::Decimal,
+        description: "Exact decimal operation within coefficient and scale bounds.",
+        run: |a| {
+            let x = decimal(a, 0)?;
+            let y = decimal(a, 1)?;
+            decimal_value(x.add(y)?)
+        },
+    },
+    Builtin {
+        name: "decimal.sub",
+        params: &[Type::Decimal, Type::Decimal],
+        result: Type::Decimal,
+        description: "Exact decimal operation within coefficient and scale bounds.",
+        run: |a| {
+            let x = decimal(a, 0)?;
+            let y = decimal(a, 1)?;
+            decimal_value(x.sub(y)?)
+        },
+    },
+    Builtin {
+        name: "decimal.mul",
+        params: &[Type::Decimal, Type::Decimal],
+        result: Type::Decimal,
+        description: "Exact decimal operation within coefficient and scale bounds.",
+        run: |a| {
+            let x = decimal(a, 0)?;
+            let y = decimal(a, 1)?;
+            decimal_value(x.mul(y)?)
+        },
+    },
+    Builtin {
+        name: "decimal.div",
+        params: &[Type::Decimal, Type::Decimal, Type::Int],
+        result: Type::Decimal,
+        description: "Division rounded half-even to requested number of fraction digits.",
+        run: |a| {
+            let x = decimal(a, 0)?;
+            let y = decimal(a, 1)?;
+            let z = integer(a, 2)?;
+            decimal_value(x.div(y, index(z)?)?)
+        },
+    },
+    Builtin {
+        name: "decimal.round",
+        params: &[Type::Decimal, Type::Int],
+        result: Type::Decimal,
+        description: "Round half-even to requested fractional scale.",
+        run: |a| {
+            let x = decimal(a, 0)?;
+            let y = integer(a, 1)?;
+            decimal_value(x.round(index(y)?)?)
+        },
+    },
+    Builtin {
+        name: "decimal.scale",
+        params: &[Type::Decimal],
+        result: Type::Int,
+        description: "Canonical fraction digits.",
+        run: |a| {
+            let x = decimal(a, 0)?;
+            Ok(Value::Int(x.scale() as i64))
+        },
+    },
+    Builtin {
+        name: "decimal.trunc",
+        params: &[Type::Decimal],
+        result: Type::BigInt,
+        description: "Truncate toward zero to bigint.",
+        run: |a| {
+            let x = decimal(a, 0)?;
+            big_value(x.trunc()?)
+        },
+    },
+    Builtin {
+        name: "decimal.is_zero",
+        params: &[Type::Decimal],
+        result: Type::Bool,
+        description: "Canonical zero check.",
+        run: |a| {
+            let x = decimal(a, 0)?;
+            Ok(Value::Bool(x.is_zero()))
+        },
+    },
+    Builtin {
+        name: "decimal.cmp",
+        params: &[Type::Decimal, Type::Decimal],
+        result: Type::Int,
+        description: "Exact three-way comparison.",
+        run: |a| {
+            let x = decimal(a, 0)?;
+            let y = decimal(a, 1)?;
+            Ok(Value::Int(ordering_int(x.cmp(y))))
+        },
+    },
+    Builtin {
+        name: "decimal.sign",
+        params: &[Type::Decimal],
+        result: Type::Int,
+        description: "Sign -1, 0 or 1.",
+        run: |a| {
+            let x = decimal(a, 0)?;
+            Ok(Value::Int(ordering_int(x.cmp(&Decimal::from_bigint(BigInt::zero())))))
+        },
+    },
+    Builtin {
+        name: "decimal.min",
+        params: &[Type::Decimal, Type::Decimal],
+        result: Type::Decimal,
+        description: "Minimum.",
+        run: |a| {
+            let x = decimal(a, 0)?;
+            let y = decimal(a, 1)?;
+            decimal_value(x.min(y).clone())
+        },
+    },
+    Builtin {
+        name: "decimal.max",
+        params: &[Type::Decimal, Type::Decimal],
+        result: Type::Decimal,
+        description: "Maximum.",
+        run: |a| {
+            let x = decimal(a, 0)?;
+            let y = decimal(a, 1)?;
+            decimal_value(x.max(y).clone())
+        },
+    },
+    Builtin {
+        name: "matrix.new",
+        params: &[Type::Int, Type::Int, Type::Floats],
+        result: Type::Matrix,
+        description: "Create row-major finite matrix, dimensions 1..64.",
+        run: |a| {
+            let x = integer(a, 0)?;
+            let y = integer(a, 1)?;
+            let z = floats(a, 2)?;
+            matrix_value(Matrix::new(index(x)?,index(y)?,z.to_vec())?)
+        },
+    },
+    Builtin {
+        name: "matrix.zeros",
+        params: &[Type::Int, Type::Int],
+        result: Type::Matrix,
+        description: "Zero matrix.",
+        run: |a| {
+            let x = integer(a, 0)?;
+            let y = integer(a, 1)?;
+            matrix_value(Matrix::zeros(index(x)?,index(y)?)?)
+        },
+    },
+    Builtin {
+        name: "matrix.identity",
+        params: &[Type::Int],
+        result: Type::Matrix,
+        description: "Identity matrix.",
+        run: |a| {
+            let x = integer(a, 0)?;
+            matrix_value(Matrix::identity(index(x)?)?)
+        },
+    },
+    Builtin {
+        name: "matrix.diagonal",
+        params: &[Type::Floats],
+        result: Type::Matrix,
+        description: "Construct diagonal matrix.",
+        run: |a| {
+            let x = floats(a, 0)?;
+            matrix_value(Matrix::diagonal(x)?)
+        },
+    },
+    Builtin {
+        name: "matrix.rows",
+        params: &[Type::Matrix],
+        result: Type::Int,
+        description: "Row count.",
+        run: |a| {
+            let x = matrix(a, 0)?;
+            Ok(Value::Int(x.rows() as i64))
+        },
+    },
+    Builtin {
+        name: "matrix.cols",
+        params: &[Type::Matrix],
+        result: Type::Int,
+        description: "Column count.",
+        run: |a| {
+            let x = matrix(a, 0)?;
+            Ok(Value::Int(x.cols() as i64))
+        },
+    },
+    Builtin {
+        name: "matrix.get",
+        params: &[Type::Matrix, Type::Int, Type::Int],
+        result: Type::Float,
+        description: "Zero-based row and column.",
+        run: |a| {
+            let x = matrix(a, 0)?;
+            let y = integer(a, 1)?;
+            let z = integer(a, 2)?;
+            finite(x.get(index(y)?,index(z)?)?)
+        },
+    },
+    Builtin {
+        name: "matrix.set",
+        params: &[Type::Matrix, Type::Int, Type::Int, Type::Float],
+        result: Type::Matrix,
+        description: "Return new matrix with one cell replaced.",
+        run: |a| {
+            let x = matrix(a, 0)?;
+            let y = integer(a, 1)?;
+            let z = integer(a, 2)?;
+            let w = float(a, 3)?;
+            matrix_value(x.set(index(y)?,index(z)?,w)?)
+        },
+    },
+    Builtin {
+        name: "matrix.transpose",
+        params: &[Type::Matrix],
+        result: Type::Matrix,
+        description: "Transpose.",
+        run: |a| {
+            let x = matrix(a, 0)?;
+            matrix_value(x.transpose())
+        },
+    },
+    Builtin {
+        name: "matrix.add",
+        params: &[Type::Matrix, Type::Matrix],
+        result: Type::Matrix,
+        description: "Shape-checked finite matrix add.",
+        run: |a| {
+            let x = matrix(a, 0)?;
+            let y = matrix(a, 1)?;
+            matrix_value(x.add(y)?)
+        },
+    },
+    Builtin {
+        name: "matrix.sub",
+        params: &[Type::Matrix, Type::Matrix],
+        result: Type::Matrix,
+        description: "Shape-checked finite matrix sub.",
+        run: |a| {
+            let x = matrix(a, 0)?;
+            let y = matrix(a, 1)?;
+            matrix_value(x.sub(y)?)
+        },
+    },
+    Builtin {
+        name: "matrix.mul",
+        params: &[Type::Matrix, Type::Matrix],
+        result: Type::Matrix,
+        description: "Shape-checked finite matrix mul.",
+        run: |a| {
+            let x = matrix(a, 0)?;
+            let y = matrix(a, 1)?;
+            matrix_value(x.mul(y)?)
+        },
+    },
+    Builtin {
+        name: "matrix.hadamard",
+        params: &[Type::Matrix, Type::Matrix],
+        result: Type::Matrix,
+        description: "Shape-checked finite matrix hadamard.",
+        run: |a| {
+            let x = matrix(a, 0)?;
+            let y = matrix(a, 1)?;
+            matrix_value(x.hadamard(y)?)
+        },
+    },
+    Builtin {
+        name: "matrix.scale",
+        params: &[Type::Matrix, Type::Float],
+        result: Type::Matrix,
+        description: "Scalar multiplication.",
+        run: |a| {
+            let x = matrix(a, 0)?;
+            let y = float(a, 1)?;
+            matrix_value(x.scale(y)?)
+        },
+    },
+    Builtin {
+        name: "matrix.mul_vector",
+        params: &[Type::Matrix, Type::Floats],
+        result: Type::Floats,
+        description: "Matrix by column vector.",
+        run: |a| {
+            let x = matrix(a, 0)?;
+            let y = floats(a, 1)?;
+            vector(x.mul_vector(y)?)
+        },
+    },
+    Builtin {
+        name: "matrix.trace",
+        params: &[Type::Matrix],
+        result: Type::Float,
+        description: "Square-matrix trace.",
+        run: |a| {
+            let x = matrix(a, 0)?;
+            finite(x.trace()?)
+        },
+    },
+    Builtin {
+        name: "matrix.norm",
+        params: &[Type::Matrix],
+        result: Type::Float,
+        description: "Frobenius norm.",
+        run: |a| {
+            let x = matrix(a, 0)?;
+            finite(x.norm()?)
+        },
+    },
+    Builtin {
+        name: "matrix.sum",
+        params: &[Type::Matrix],
+        result: Type::Float,
+        description: "Sum of entries.",
+        run: |a| {
+            let x = matrix(a, 0)?;
+            finite(x.sum()?)
+        },
+    },
+    Builtin {
+        name: "matrix.mean",
+        params: &[Type::Matrix],
+        result: Type::Float,
+        description: "Mean of entries.",
+        run: |a| {
+            let x = matrix(a, 0)?;
+            finite(x.sum()? / x.data().len() as f64)
+        },
+    },
+    Builtin {
+        name: "matrix.det",
+        params: &[Type::Matrix],
+        result: Type::Float,
+        description: "Determinant by partial pivoting.",
+        run: |a| {
+            let x = matrix(a, 0)?;
+            finite(x.determinant()?)
+        },
+    },
+    Builtin {
+        name: "matrix.solve",
+        params: &[Type::Matrix, Type::Matrix],
+        result: Type::Matrix,
+        description: "Solve AX=B via partial-pivot Gauss-Jordan elimination.",
+        run: |a| {
+            let x = matrix(a, 0)?;
+            let y = matrix(a, 1)?;
+            matrix_value(x.solve(y)?)
+        },
+    },
+    Builtin {
+        name: "matrix.inverse",
+        params: &[Type::Matrix],
+        result: Type::Matrix,
+        description: "Inverse of nonsingular square matrix.",
+        run: |a| {
+            let x = matrix(a, 0)?;
+            matrix_value(x.inverse()?)
+        },
+    },
+    Builtin {
+        name: "matrix.rank",
+        params: &[Type::Matrix, Type::Float],
+        result: Type::Int,
+        description: "Numerical rank at explicit nonnegative absolute tolerance.",
+        run: |a| {
+            let x = matrix(a, 0)?;
+            let y = float(a, 1)?;
+            Ok(Value::Int(x.rank(y)? as i64))
+        },
+    },
+    Builtin {
+        name: "matrix.pow",
+        params: &[Type::Matrix, Type::Int],
+        result: Type::Matrix,
+        description: "Square matrix exponent 0..64.",
+        run: |a| {
+            let x = matrix(a, 0)?;
+            let y = integer(a, 1)?;
+            matrix_value(x.power(u32::try_from(y).map_err(|_| "invalid exponent")?)?)
+        },
+    },
+    Builtin {
+        name: "matrix.flatten",
+        params: &[Type::Matrix],
+        result: Type::Floats,
+        description: "Row-major vector copy.",
+        run: |a| {
+            let x = matrix(a, 0)?;
+            vector(x.data().to_vec())
+        },
+    },
+    Builtin {
+        name: "matrix.row",
+        params: &[Type::Matrix, Type::Int],
+        result: Type::Floats,
+        description: "Copy selected row.",
+        run: |a| {
+            let x = matrix(a, 0)?;
+            let y = integer(a, 1)?;
+            vector((0..x.cols()).map(|c|x.get(index(y)?,c)).collect::<std::result::Result<Vec<_>,_>>()?)
+        },
+    },
+    Builtin {
+        name: "matrix.col",
+        params: &[Type::Matrix, Type::Int],
+        result: Type::Floats,
+        description: "Copy selected column.",
+        run: |a| {
+            let x = matrix(a, 0)?;
+            let y = integer(a, 1)?;
+            vector((0..x.rows()).map(|r|x.get(r,index(y)?)).collect::<std::result::Result<Vec<_>,_>>()?)
+        },
+    },
+
 ];
