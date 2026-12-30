@@ -146,7 +146,7 @@ function activate(context) {
     vscode.workspace.onDidChangeConfiguration(e=>{if(e.affectsConfiguration('infinite.executable'))refresh();}),
     vscode.languages.registerCompletionItemProvider('infinite',{provideCompletionItems(doc,pos){
       const range=doc.getWordRangeAtPosition(pos,/[A-Za-z_0-9.]+/);
-      const names=[...catalog,...[...doc.getText().matchAll(/\b(?:fn|let(?:\s+mut)?)\s+(\w+)/g)].map(m=>({name:m[1],signature:'Local declaration'}))];
+      const names=[...catalog,...[...doc.getText().matchAll(/\b(?:fn|class|record|let(?:\s+mut)?)\s+(\w+)/g)].map(m=>({name:m[1],signature:'Local declaration'}))];
       return names.map(x=>{const c=new vscode.CompletionItem(x.name,vscode.CompletionItemKind.Function);c.detail=x.signature;c.documentation=x.description;if(range)c.range=range;return c;});
     }},'.'),
     vscode.languages.registerHoverProvider('infinite',{provideHover(doc,pos){

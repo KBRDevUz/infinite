@@ -91,7 +91,7 @@ Loopback only, explicit typed routes, POST requires an environment-supplied bear
 
 ## Download experimental host engine builds
 
-Successful push runs in [GitHub Actions](https://github.com/KBRDevUz/infinite/actions) publish platform/architecture-specific engine artifacts for Windows, Linux and macOS after strict checks. Download the artifact, extract the contained ZIP or tar.gz, and use `inf.exe` (Windows) or `./inf` (Unix). Each package includes the unified AST interpreter, verified IR VM, optimized IR VM and experimental host-native compiler; the `native/` folder contains compiled examples. Read `START-HERE.txt` and `ENGINE-REPORT.json` for the included checks and hashes. Rust remains necessary to compile your own native programs. CI artifacts are temporary, whereas explicit verified prereleases publish downloadable assets in [Releases](https://github.com/KBRDevUz/infinite/releases). See [release process](docs/RELEASE.md). No stable release.
+Successful push runs in [GitHub Actions](https://github.com/KBRDevUz/infinite/actions) publish platform/architecture-specific engine artifacts for Windows, Linux and macOS after strict checks. Download the artifact, extract the contained ZIP or tar.gz, and use `inf.exe` (Windows) or `./inf` (Unix). Each package includes the unified AST interpreter, verified IR VM, optimized IR VM and experimental host-native compiler; the installer payload is the only executable; compiled smoke examples are not shipped. Read `START-HERE.txt` and `ENGINE-REPORT.json` for the included checks and hashes. Rust remains necessary to compile your own native programs. CI artifacts are temporary, whereas explicit verified prereleases publish downloadable assets in [Releases](https://github.com/KBRDevUz/infinite/releases). See [release process](docs/RELEASE.md). No stable release.
 
 See [installation](docs/INSTALL.md) for setup/uninstall, native toolchain checks, pinned packages and opt-in Linux isolation.
 
@@ -99,4 +99,5 @@ See [installation](docs/INSTALL.md) for setup/uninstall, native toolchain checks
 
 See [Developer tools](docs/DEVELOPER_TOOLS.md) for terminal breakpoints,
 VS Code extension and LSP, typed recovery, parallel execution, mutable
-array syntax, file capabilities and trusted scalar C ABI integration.
+array syntax, nominal classes/records, explicit file capabilities and trusted scalar C ABI integration.
+See [class and recovery example](examples/classes.inf).

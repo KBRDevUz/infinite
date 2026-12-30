@@ -170,3 +170,30 @@ fn trusted_native_bridge_calls_real_c_abi_library() {
     assert_eq!(String::from_utf8(out.stdout).unwrap(), "43\n");
     std::fs::remove_dir_all(root).unwrap();
 }
+
+#[test]
+fn explicit_host_writes_never_overwrite_and_reject_escape() {
+    use infinite::host::Files;
+    use std::path::Path;
+    let root=std::env::temp_dir().join(format!("inf-write-{}",std::process::id()));
+    std::fs::create_dir(&root).unwrap();
+    let files=Files::new(&root).unwrap();
+    files.create_directory(Path::new("logs")).unwrap();
+    files.create_text(Path::new("logs/note.txt"),"hello").unwrap();
+    assert!(files.create_text(Path::new("logs/note.txt"),"changed").is_err());
+    assert!(files.create_text(Path::new("../escape.txt"),"no").is_err());
+    assert!(files.create_text(Path::new("CON.txt"),"no").is_err());
+    assert!(files.create_text(Path::new("oversize.txt"),&"x".repeat(1_048_577)).is_err());
+    assert_eq!(files.read(Path::new("logs/note.txt"),"text").unwrap(),"hello");
+    assert_eq!(files.read(Path::new("logs/note.txt"),"stat").unwrap(),r#"{"type":"file","bytes":5}"#);
+    #[cfg(unix)] {
+        std::os::unix::fs::symlink(root.parent().unwrap(),root.join("escape")).unwrap();
+        assert!(files.create_text(Path::new("escape/inf-escape"),"no").is_err());
+    }
+    let source=root.join("generate.inf");
+    std::fs::write(&source,"fn main(){} fn report()->string{return \"generated\";}").unwrap();
+    let out=std::process::Command::new(env!("CARGO_BIN_EXE_inf")).arg("file-write").arg(source).arg("report").arg(&root).arg("report.txt").output().unwrap();
+    assert!(out.status.success(),"{}",String::from_utf8_lossy(&out.stderr));
+    assert_eq!(std::fs::read_to_string(root.join("report.txt")).unwrap(),"generated");
+    std::fs::remove_dir_all(root).unwrap();
+}

@@ -6,6 +6,7 @@ use std::collections::{HashMap, VecDeque};
 #[derive(Clone, Debug)]
 pub struct Module {
     pub functions: Vec<FunctionIr>,
+    pub records: Vec<RecordDef>,
 }
 
 #[derive(Clone, Debug)]
@@ -35,10 +36,16 @@ pub enum Kind {
     Binary(Op, Type, Type),
     Vector(usize),
     Array(ArrayOp, Scalar, usize),
+    RecordNew(u32),
+    RecordGet(u32, usize),
+    RecordSet(u32, usize),
     Call(String, Vec<Type>, Type),
     Jump(usize),
     BranchFalse(usize),
+    BeginCatch(usize, bool),
+    EndCatch,
     Print(Type),
+    Throw,
     Drop(Type),
     Return(Type),
     Unreachable,
@@ -52,7 +59,7 @@ pub fn compile(source: &str) -> Result<Module> {
 pub fn compile_program(program: &Program) -> Result<Module> {
     let program = crate::monomorphize::expand(program)?;
     crate::checker::check(&program)?;
-    let signatures: HashMap<_, _> = program
+    let signatures: HashMap<_, _> = program.functions
         .iter()
         .map(|f| {
             (
@@ -65,9 +72,10 @@ pub fn compile_program(program: &Program) -> Result<Module> {
         })
         .collect();
     let mut functions = Vec::new();
-    for function in &program {
+    for function in &program.functions {
         let mut lower = Lower {
             signatures: &signatures,
+            records: &program.records,
             scopes: vec![HashMap::new()],
             code: Vec::new(),
             locals: Vec::new(),
@@ -93,7 +101,7 @@ pub fn compile_program(program: &Program) -> Result<Module> {
             code: lower.code,
         });
     }
-    let module = Module { functions };
+    let module = Module { functions, records: program.records };
     module.verify()?;
     Ok(module)
 }
@@ -102,6 +110,7 @@ type Signatures = HashMap<String, (Vec<Type>, Type)>;
 
 struct Lower<'a> {
     signatures: &'a Signatures,
+    records: &'a [RecordDef],
     scopes: Vec<HashMap<String, usize>>,
     code: Vec<Instruction>,
     locals: Vec<Type>,
@@ -119,7 +128,7 @@ impl Lower<'_> {
     fn patch(&mut self, pc: usize) {
         let end = self.code.len();
         match &mut self.code[pc].kind {
-            Kind::Jump(target) | Kind::BranchFalse(target) => *target = end,
+            Kind::Jump(target) | Kind::BranchFalse(target) | Kind::BeginCatch(target, _) => *target = end,
             _ => unreachable!("invalid jump patch"),
         }
     }
@@ -156,6 +165,10 @@ impl Lower<'_> {
                 StmtKind::Assign(name, expr) => {
                     self.expr(expr);
                     self.emit(span, Kind::Store(self.slot(name)));
+                }
+                StmtKind::Throw(expr) => {
+                    self.expr(expr);
+                    self.emit(span, Kind::Throw);
                 }
                 StmtKind::Print(expr) => {
                     let ty = self.expr(expr);
@@ -211,6 +224,34 @@ impl Lower<'_> {
             ExprKind::Move(name) => {
                 let slot = self.slot(name);
                 (Kind::Take(slot), self.locals[slot])
+            }
+            ExprKind::RecordNew(id, args) => {
+                for arg in args { self.expr(arg); }
+                (Kind::RecordNew(*id), Type::Record(*id))
+            }
+            ExprKind::Member(base, field) | ExprKind::MemberSet(base, field, _) => {
+                let Type::Record(id) = self.expr(base) else { unreachable!("checked record") };
+                let (index, ty) = self.records[id as usize].field(field).expect("checked field");
+                if let ExprKind::MemberSet(_, _, value) = &expr.kind {
+                    self.expr(value);
+                    (Kind::RecordSet(id,index), Type::Record(id))
+                } else { (Kind::RecordGet(id,index), ty) }
+            }
+            ExprKind::Recover(body, binding, fallback) => {
+                let handler = self.emit(span, Kind::BeginCatch(0, binding.is_some()));
+                let ty = self.expr(body);
+                self.emit(span, Kind::EndCatch);
+                let jump = self.emit(span, Kind::Jump(0));
+                self.patch(handler);
+                if let Some(name) = binding {
+                    self.scopes.push(HashMap::new());
+                    let slot = self.bind(name, Type::String);
+                    self.emit(fallback.span, Kind::Store(slot));
+                }
+                self.expr(fallback);
+                if binding.is_some() { self.scopes.pop(); }
+                self.patch(jump);
+                return ty;
             }
             ExprKind::List(items) => {
                 for item in items {
@@ -312,6 +353,16 @@ fn valid_binary(op: Op, input: Type, output: Type) -> bool {
 struct State {
     stack: Vec<Type>,
     initialized: Vec<bool>,
+    handlers: Vec<(usize, usize, bool)>,
+}
+
+impl State {
+    fn pop(&mut self, expected: Type, span: Span) -> Result<()> {
+        if self.handlers.last().is_some_and(|(_, base, _)| self.stack.len() <= *base) {
+            return Err(Diagnostic::new(span, "IR catch operand stack underflow"));
+        }
+        pop(&mut self.stack, expected, span)
+    }
 }
 
 impl Module {
@@ -320,6 +371,14 @@ impl Module {
     pub fn verify(&self) -> Result<()> {
         let fallback = Span { line: 1, column: 1 };
         let mut signatures = HashMap::new();
+        let mut record_names = std::collections::HashSet::new();
+        if self.records.len() > 128 { return Err(Diagnostic::new(fallback,"IR record count limit exceeded")); }
+        for record in &self.records {
+            let mut fields = std::collections::HashSet::new();
+            if record.name.is_empty() || !record_names.insert(&record.name) || record.fields.is_empty() || record.fields.len() > 8 || record.fields.iter().any(|(name, ty)| name.is_empty() || !fields.insert(name) || !(ty.scalar().is_some() || matches!(ty, Type::Array(_)))) {
+                return Err(Diagnostic::new(fallback,"invalid IR record definition"));
+            }
+        }
         for f in &self.functions {
             if signatures
                 .insert(f.name.clone(), (f.params.clone(), f.result))
@@ -332,7 +391,7 @@ impl Module {
             return Err(Diagnostic::new(fallback, "invalid IR entry point"));
         }
         for function in &self.functions {
-            function.verify(&signatures)?;
+            function.verify(&signatures, &self.records)?;
         }
         Ok(())
     }
@@ -361,7 +420,7 @@ impl Module {
 }
 
 impl FunctionIr {
-    fn verify(&self, signatures: &Signatures) -> Result<()> {
+    fn verify(&self, signatures: &Signatures, records: &[RecordDef]) -> Result<()> {
         let span = self
             .code
             .first()
@@ -371,6 +430,7 @@ impl FunctionIr {
             || self.locals.contains(&Type::Unit)
             || self.locals.iter().any(|ty| !ty.is_concrete())
             || !self.result.is_concrete()
+            || self.locals.iter().chain(std::iter::once(&self.result)).any(|ty| matches!(ty, Type::Record(id) if *id as usize >= records.len()))
         {
             return Err(Diagnostic::new(span, "invalid IR local layout"));
         }
@@ -380,6 +440,7 @@ impl FunctionIr {
         states[0] = Some(State {
             stack: Vec::new(),
             initialized,
+            handlers: Vec::new(),
         });
         let mut work = VecDeque::from([0]);
         while let Some(pc) = work.pop_front() {
@@ -388,13 +449,14 @@ impl FunctionIr {
             let span = inst.span;
             let fail = |message| Diagnostic::new(span, message);
             let mut edges = vec![pc + 1];
+            let mut exceptional = None;
             match &inst.kind {
                 Kind::Push(value) => {
                     let valid = match value {
                         Value::Float(v) => v.is_finite(),
                         Value::Floats(v) => v.len() <= 4096 && v.iter().all(|x| x.is_finite()),
                         Value::String(v) => v.len() <= 1_048_576,
-                        Value::Array(_) => false, // arrays are constructed by checked instructions
+                        Value::Array(_) | Value::Record(_) => false, // aggregate values are constructed by checked instructions
                         _ => true,
                     };
                     if !valid {
@@ -412,6 +474,7 @@ impl FunctionIr {
                     }
                     state.stack.push(ty);
                     if matches!(inst.kind, Kind::Take(_)) {
+                        if !state.handlers.is_empty() { return Err(fail("IR move inside protected expression")); }
                         state.initialized[*slot] = false;
                     }
                 }
@@ -420,26 +483,26 @@ impl FunctionIr {
                         .locals
                         .get(*slot)
                         .ok_or_else(|| fail("invalid IR local"))?;
-                    pop(&mut state.stack, ty, span)?;
+                    state.pop(ty, span)?;
                     state.initialized[*slot] = true;
                 }
                 Kind::Neg(ty) => {
                     if !ty.supports_negation() {
                         return Err(fail("invalid IR negation"));
                     }
-                    pop(&mut state.stack, *ty, span)?;
+                    state.pop(*ty, span)?;
                     state.stack.push(*ty);
                 }
                 Kind::Not => {
-                    pop(&mut state.stack, Type::Bool, span)?;
+                    state.pop(Type::Bool, span)?;
                     state.stack.push(Type::Bool);
                 }
                 Kind::Binary(op, input, result) => {
                     if !valid_binary(*op, *input, *result) {
                         return Err(fail("invalid IR binary operation"));
                     }
-                    pop(&mut state.stack, *input, span)?;
-                    pop(&mut state.stack, *input, span)?;
+                    state.pop(*input, span)?;
+                    state.pop(*input, span)?;
                     state.stack.push(*result);
                 }
                 Kind::Vector(count) => {
@@ -447,7 +510,7 @@ impl FunctionIr {
                         return Err(fail("IR vector limit exceeded"));
                     }
                     for _ in 0..*count {
-                        pop(&mut state.stack, Type::Float, span)?;
+                        state.pop(Type::Float, span)?;
                     }
                     state.stack.push(Type::Floats);
                 }
@@ -456,9 +519,25 @@ impl FunctionIr {
                         .signature(*element, *count)
                         .ok_or_else(|| fail("invalid IR array operation"))?;
                     for ty in params.iter().rev() {
-                        pop(&mut state.stack, *ty, span)?;
+                        state.pop(*ty, span)?;
                     }
                     state.stack.push(result);
+                }
+                Kind::RecordNew(id) => {
+                    let record = records.get(*id as usize).ok_or_else(|| fail("unknown IR record"))?;
+                    for (_, ty) in record.fields.iter().rev() { state.pop(*ty, span)?; }
+                    state.stack.push(Type::Record(*id));
+                }
+                Kind::RecordGet(id, index) | Kind::RecordSet(id, index) => {
+                    let (_, ty) = records.get(*id as usize).and_then(|r| r.fields.get(*index)).ok_or_else(|| fail("unknown IR record field"))?;
+                    if matches!(inst.kind, Kind::RecordSet(..)) {
+                        state.pop(*ty, span)?;
+                        state.pop(Type::Record(*id), span)?;
+                        state.stack.push(Type::Record(*id));
+                    } else {
+                        state.pop(Type::Record(*id), span)?;
+                        state.stack.push(*ty);
+                    }
                 }
                 Kind::Call(name, params, result) => {
                     let signature = if let Some(signature) = stdlib::signature(name) {
@@ -473,21 +552,34 @@ impl FunctionIr {
                         return Err(fail("IR call signature mismatch"));
                     }
                     for ty in params.iter().rev() {
-                        pop(&mut state.stack, *ty, span)?;
+                        state.pop(*ty, span)?;
                     }
                     state.stack.push(*result);
                 }
-                Kind::Print(ty) | Kind::Drop(ty) => pop(&mut state.stack, *ty, span)?,
+                Kind::Print(ty) | Kind::Drop(ty) => state.pop(*ty, span)?,
+                Kind::Throw => { state.pop(Type::String, span)?; edges.clear(); }
                 Kind::Jump(target) => edges = vec![*target],
                 Kind::BranchFalse(target) => {
-                    pop(&mut state.stack, Type::Bool, span)?;
+                    state.pop(Type::Bool, span)?;
                     edges.push(*target);
                 }
+                Kind::BeginCatch(target, binding) => {
+                    if state.handlers.len() >= 48 { return Err(fail("IR catch nesting limit exceeded")); }
+                    let mut caught = state.clone();
+                    if *binding { caught.stack.push(Type::String); }
+                    exceptional = Some((*target, caught));
+                    state.handlers.push((*target, state.stack.len(), *binding));
+                }
+                Kind::EndCatch => {
+                    let (_, base, _) = state.handlers.pop().ok_or_else(|| fail("IR catch end without begin"))?;
+                    if state.stack.len() != base + 1 { return Err(fail("IR protected expression must leave exactly one value")); }
+                }
                 Kind::Return(ty) => {
+                    if !state.handlers.is_empty() { return Err(fail("IR return inside protected expression")); }
                     if *ty != self.result {
                         return Err(fail("IR return type mismatch"));
                     }
-                    pop(&mut state.stack, *ty, span)?;
+                    state.pop(*ty, span)?;
                     if !state.stack.is_empty() {
                         return Err(fail("IR return leaves stack values"));
                     }
@@ -495,13 +587,13 @@ impl FunctionIr {
                 }
                 Kind::Unreachable => return Err(fail("IR reached missing return")),
             }
-            for edge in edges {
+            for (edge, state) in edges.into_iter().map(|edge| (edge, state.clone())).chain(exceptional) {
                 let next = states
                     .get_mut(edge)
                     .ok_or_else(|| fail("IR target out of bounds"))?;
                 if let Some(previous) = next {
-                    if previous.stack != state.stack {
-                        return Err(fail("IR stack mismatch at control-flow join"));
+                    if previous.stack != state.stack || previous.handlers != state.handlers {
+                        return Err(fail("IR stack or catch state mismatch at control-flow join"));
                     }
                     let mut changed = false;
                     for (old, new) in previous.initialized.iter_mut().zip(&state.initialized) {

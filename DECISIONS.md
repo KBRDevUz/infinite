@@ -97,3 +97,17 @@ Index assignment rebinds value semantics; typed fallback only handles
 builtin errors, preserving budget failures. Native ABI is explicitly trusted,
 host-only; files are read-only and rooted with documented race limitations.
 Do not imply general OOP, async, references, or safe arbitrary FFI.
+
+## ADR-027 — Nominal record table and checked structured recovery
+Program and Module carry ordered nominal record definitions; each linked
+package gets disjoint record ids. Field layouts stay flat and bounded. Class
+methods are qualified direct functions with explicit receiver; updates clone
+only shared record storage (value semantics). Verifier checks field layouts,
+indices and nominal ids independently. No unsafe references or dynamic
+dispatch are introduced. Recovery has explicit exceptional IR edges and
+handler stack floors; the VM unwinds actual frames, generated Rust catches
+typed diagnostics at native call/operation boundaries. Domain failures are
+distinguished from fatal execution quotas and invariant violations. Protected
+expressions forbid explicit moves; fallback is lazy and joins move state.
+Host writes are explicit exclusive creation in a trusted canonical root,
+never guest ambient authority or a sandbox claim.

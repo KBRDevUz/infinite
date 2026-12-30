@@ -71,3 +71,72 @@ Larger matrices can be constructed with zeros, identity, diagonal and set.
 The general floats vector remains limited to 4096 entries, so matrix.new and
 matrix.flatten cannot transfer more than 4096 elements at once. Use row/col
 access for larger matrices. The integer power exponent cap remains 4096.
+
+## Nominal record and class types (experimental)
+
+Declare record types before functions that use them. A name starts with an
+uppercase ASCII letter. Up to 128 records in a linked project, with 1–8
+unique fields each; fields are concrete scalar or flat array types. Records
+are nominal: two declarations with identical layouts remain distinct types.
+Construction supplies positional field values in declaration order.
+Classes additionally support statically resolved methods with an explicit
+first parameter `self: ClassName`.
+
+```inf
+class User {
+    name: string;
+    age: int;
+    fn birthday(self: User) -> User {
+        let mut copy = self;
+        copy.age = copy.age + 1;
+        return copy;
+    }
+}
+fn main() {
+    let mut user = User("Ali", 20);
+    let original = user;
+    user.age = 21;
+    let updated = User.birthday(user);
+    print(updated.age);
+}
+```
+
+Use a named binding for field access on a returned value, e.g.
+`let updated = User.birthday(user); print(updated.age);`.
+The named class call `User.birthday(user)` is static dispatch, not a
+virtual receiver. Fields can be read directly (`user.name`) and updated
+through mutable named bindings (`user.age = 21`); the previous record remains
+unchanged in other aliases. Classes support returns, equality and explicit
+generic specialization as a type argument. No implicit constructors,
+inheritance, polymorphic interfaces, nested record fields, arrays of records,
+dynamic dispatch or shared mutable references. Linked package classes have
+distinct record identities, even when their unqualified names match; class
+names themselves are local to their declaration module. Returned library
+records can be inferred and accessed by field in a caller. No record
+data crosses the trusted primitive host embedding boundary.
+
+## Typed recovery and throw
+
+```inf
+fn quotient(n: int) -> int {
+    if n == 0 { throw { "invalid denominator" }; }
+    return 10 / n;
+}
+fn main() {
+    print(try { quotient(0) } catch (error) { text.len(error) });
+    print(try { 1 / 0 } catch { 42 });
+}
+```
+
+The protected expression and fallback must have identical types; the optional
+catch binding is an immutable string containing a domain-error message, scoped
+only to the fallback. The fallback is evaluated only on failure. Errors from
+checked operators, builtin operations, array operations and called user
+functions (including explicit `throw { string_expression };`) can propagate
+to the nearest catch across frames. Resource step, call-depth, aggregate
+builtin work and output quotas, structural IR errors and native process
+crashes are never caught. Domain-specific numeric/collection size failures
+can be recovered but quotas are not refunded. Printing performed before a
+caught error is retained. Explicit move in a protected expression is
+rejected; fallback flow is conservatively joined. No general Result type,
+statement-block exception handling, or finally syntax is provided yet.

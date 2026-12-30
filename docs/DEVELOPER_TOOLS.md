@@ -44,7 +44,7 @@ fn main() {
 `try.<fixed-builtin>(arguments..., fallback)` is typed; the fallback is
 evaluated eagerly. Only errors from the invoked builtin are rescued, never
 argument evaluation, quota exhaustion, arbitrary operators, or user-function
-exceptions. This is not general try/catch or Result<T,E>.
+exceptions. This older form remains available. General typed recovery is now described in [LANGUAGE](LANGUAGE.md); it does not introduce a first-class Result<T,E>.
 `parallel.matrix_mul` accepts 1–8 scoped OS workers. `inf parallel FILE
 EXPORT WORKERS INT...` runs independent invocations of a unary int export
 in a bounded pool. Independent results are returned in input order; each
@@ -52,7 +52,7 @@ invocation has its own VM budgets. No shared mutable state, user-defined
 thread launch, channels, or async/await yet.
 Index read/assignment is supported on homogeneous `array<T>`; assignment
 requires `let mut`, checks bounds and types and rebinds a value (aliases
-retain their old values). This is not nested mutable references or OOP.
+retain their old values). See the nominal record/class section in LANGUAGE for heterogeneous fields.
 
 ## Trusted host filesystem bridge
 
@@ -62,8 +62,12 @@ reads UTF-8; `inf fs ROOT hex bin.dat` reads bounded bytes as hex.
 single-string export. Absolute child paths, parent traversal, canonicalized
 escapes, nonregular files, oversized input and invalid UTF-8 are rejected.
 The root must be controlled by the caller: concurrent path replacement is
-not protected against. No writes, process spawning, registry access or
-implicit file permissions are given to guest code.
+not protected against. Explicit host commands `inf fs ROOT stat PATH`,
+`inf fs ROOT mkdir NEW_DIR` and `inf file-write FILE EXPORT ROOT NEW_FILE`
+provide metadata, new directory creation and exclusive new UTF-8 file creation
+from a zero-argument string-returning export. No overwrite or deletion;
+a failed I/O operation may leave a partial new file. No direct guest file
+access, process spawning or registry permissions.
 
 ## Trusted C ABI bridge
 
@@ -83,6 +87,8 @@ Existing syntax/API is retained and new syntax uses existing tokens. CI
 compares parser/checker, AST, IR, optimized IR and emitted native outputs.
 The generated reference is checked against the live catalog. Alpha releases
 can still have breaking changes; record any intentional change and add a
-migration example before release. Full record/class/interface, trait and
-inheritance support requires a new typed data model; no class syntax is
-advertised here.
+migration example before release. Nominal flat records and classes with explicitly typed methods are now present.
+Interfaces, inheritance, dynamic dispatch, nested records and full borrowing remain open.
+The Rust parser API now returns a Program struct with functions and records;
+IR Module has a record table. Alpha source compatibility is preserved except
+contextual grammar additions (e.g. try followed by a brace).

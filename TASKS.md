@@ -51,3 +51,11 @@
   strict cross-platform CI and package verification.
 - [ ] Add scope-aware project LSP, native debugger, full record/class/trait
   types, general typed errors, async runtime, and audited file/OS capabilities.
+
+- [x] Previous developer checkpoint passed strict Windows/Linux/macOS CI and
+  independent archive verification (52751967324).
+- [ ] Verify nominal classes/records, typed recovery/throw and rooted new file
+  creation via cross-platform CI and native differential test.
+- [ ] Add interface/trait contracts, instance method syntax, nested records,
+  general Result<T,E>, full borrow/lifetimes, async scheduler and audited
+  OS capability implementations.

@@ -259,17 +259,17 @@ fn shift_expr(
                 *name = format!("{prefix}{name}");
             }
         }
-        ExprKind::Neg(x) | ExprKind::Not(x) => shift_expr(x, offset, prefix, aliases)?,
+        ExprKind::Neg(x) | ExprKind::Not(x) | ExprKind::Member(x, _) => shift_expr(x, offset, prefix, aliases)?,
         ExprKind::IndexSet(a, b, c) => {
             shift_expr(a, offset, prefix, aliases)?;
             shift_expr(b, offset, prefix, aliases)?;
             shift_expr(c, offset, prefix, aliases)?;
         }
-        ExprKind::Binary(a, _, b) | ExprKind::Index(a, b) => {
+        ExprKind::Binary(a, _, b) | ExprKind::Index(a, b) | ExprKind::Recover(a, _, b) | ExprKind::MemberSet(a, _, b) => {
             shift_expr(a, offset, prefix, aliases)?;
             shift_expr(b, offset, prefix, aliases)?;
         }
-        ExprKind::List(xs) => {
+        ExprKind::List(xs) | ExprKind::RecordNew(_, xs) => {
             for x in xs {
                 shift_expr(x, offset, prefix, aliases)?;
             }
@@ -289,7 +289,7 @@ fn shift_block(
         match &mut stmt.kind {
             StmtKind::Let(_, _, _, x)
             | StmtKind::Assign(_, x)
-            | StmtKind::Print(x)
+            | StmtKind::Print(x) | StmtKind::Throw(x)
             | StmtKind::Expr(x) => shift_expr(x, offset, prefix, aliases)?,
             StmtKind::Return(Some(x)) => shift_expr(x, offset, prefix, aliases)?,
             StmtKind::Return(None) => {}
@@ -327,12 +327,12 @@ impl Graph {
         if self.bytes > MAX_TOTAL {
             return Err("project source limit exceeded".into());
         }
-        let mut functions =
-            parser::parse(&source).map_err(|e| format!("{}:{e}", entry.display()))?;
-        if functions.is_empty() {
+        let mut parsed =
+            parser::parse_with_record_base(&source, self.program.records.len() as u32).map_err(|e| format!("{}:{e}", entry.display()))?;
+        if parsed.functions.is_empty() {
             return Err(format!("empty package source: {}", entry.display()));
         }
-        if manifest.library && functions.iter().any(|f| f.name == "main") {
+        if manifest.library && parsed.functions.iter().any(|f| f.name == "main") {
             return Err("dependency library cannot define main".into());
         }
         // Global source positions are disjoint. Project diagnostics remap to
@@ -347,15 +347,17 @@ impl Graph {
         self.next_line = last + 1;
         for Function {
             name, span, body, ..
-        } in &mut functions
+        } in &mut parsed.functions
         {
             *name = format!("{prefix}{name}");
             span.line += offset;
             shift_block(body, offset, prefix, &manifest.dependencies)
                 .map_err(|e| format!("{}: {e}", entry.display()))?;
         }
-        self.program.extend(functions);
-        if self.program.len() > 512 {
+        for record in &mut parsed.records { record.name = format!("{prefix}{}", record.name); }
+        self.program.records.extend(parsed.records);
+        self.program.functions.extend(parsed.functions);
+        if self.program.functions.len() > 512 || self.program.records.len() > 128 {
             return Err("project function limit exceeded".into());
         }
         use std::fmt::Write as _;
@@ -415,7 +417,7 @@ impl Project {
             return Err("expected project directory".into());
         }
         let mut graph = Graph {
-            program: Vec::new(),
+            program: Program::default(),
             maps: Vec::new(),
             lock: LOCK_HEADER.into(),
             bytes: 0,

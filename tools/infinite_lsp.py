@@ -11,8 +11,8 @@ import subprocess
 import sys
 
 MAX = 2 * 1024 * 1024
-IDENT = re.compile(r"\b(?:fn|let(?:\s+mut)?)\s+([A-Za-z_][A-Za-z_0-9]*)")
-KEYWORDS = "fn let mut move return if else while print true false int float bool string floats bigint decimal matrix rational complex array".split()
+IDENT = re.compile(r"\b(?:fn|class|record|let(?:\s+mut)?)\s+([A-Za-z_][A-Za-z_0-9]*)")
+KEYWORDS = "fn let mut move return if else while print class record try catch throw true false int float bool string floats bigint decimal matrix rational complex array".split()
 
 
 def read_message(stream):

@@ -18,6 +18,7 @@ struct Frame {
     pc: usize,
     locals: Vec<Option<Value>>,
     stack: Vec<Value>,
+    handlers: Vec<(usize, usize, bool)>,
 }
 
 impl Frame {
@@ -37,6 +38,7 @@ impl Frame {
             pc: 0,
             locals,
             stack: Vec::new(),
+            handlers: Vec::new(),
         })
     }
 
@@ -157,6 +159,27 @@ fn invoke_observed(
                 frames: views,
             })?;
         }
+        macro_rules! recover {
+            ($result:expr) => {
+                match $result {
+                    Ok(value) => value,
+                    Err(error) => {
+                        if error.recoverable {
+                            if let Some(index) = frames.iter().rposition(|frame| !frame.handlers.is_empty()) {
+                                frames.truncate(index + 1);
+                                let frame = &mut frames[index];
+                                let (target, base, binding) = frame.handlers.pop().expect("active catch");
+                                frame.stack.truncate(base);
+                                if binding { frame.stack.push(Value::String(error.message.into())); }
+                                frame.pc = target;
+                                continue;
+                            }
+                        }
+                        return Err(error);
+                    }
+                }
+            };
+        }
         let frame = frames.last_mut().expect("active frame");
         let function = &module.functions[frame.function];
         let instruction = function
@@ -192,7 +215,8 @@ fn invoke_observed(
             }
             Kind::Neg(ty) => {
                 let value = frame.pop(span, *ty)?;
-                frame.stack.push(negate(span, value)?);
+                let value = recover!(negate(span, value));
+                frame.stack.push(value);
             }
             Kind::Not => {
                 let value = frame.pop(span, Type::Bool)?;
@@ -201,7 +225,7 @@ fn invoke_observed(
             Kind::Binary(op, input, result) => {
                 let right = frame.pop(span, *input)?;
                 let left = frame.pop(span, *input)?;
-                let value = binary(span, *op, left, right)?;
+                let value = recover!(binary(span, *op, left, right));
                 if value.ty() != *result {
                     return Err(Diagnostic::new(span, "IR binary result mismatch"));
                 }
@@ -226,17 +250,33 @@ fn invoke_observed(
                     .signature(*element, *count)
                     .ok_or_else(|| Diagnostic::new(span, "invalid IR array operation"))?;
                 let args = frame.take_args(span, &params)?;
-                let value = crate::collections::call(*op, *element, args, span)?;
+                let value = recover!(crate::collections::call(*op, *element, args, span));
                 if value.ty() != result {
                     return Err(Diagnostic::new(span, "IR array result mismatch"));
                 }
                 frame.stack.push(value);
             }
+            Kind::RecordNew(id) => {
+                let record = &module.records[*id as usize];
+                let types = record.types();
+                let args = frame.take_args(span, &types)?;
+                frame.stack.push(crate::value::RecordValue::create(*id, &record.name, &types, args, span)?);
+            }
+            Kind::RecordGet(id, index) => {
+                let ty = module.records[*id as usize].fields[*index].1;
+                let base = frame.pop(span, Type::Record(*id))?;
+                frame.stack.push(crate::value::RecordValue::get(base, *id, *index, ty, span)?);
+            }
+            Kind::RecordSet(id, index) => {
+                let ty = module.records[*id as usize].fields[*index].1;
+                let value = frame.pop(span, ty)?;
+                let base = frame.pop(span, Type::Record(*id))?;
+                frame.stack.push(crate::value::RecordValue::set(base, *id, *index, value, span)?);
+            }
             Kind::Call(name, params, result) => {
                 let args = frame.take_args(span, params)?;
                 if let Some((builtin, recovering)) = stdlib::resolve(name) {
-                    let value = stdlib::invoke(builtin, recovering, args, &mut work)
-                        .map_err(|e| Diagnostic::new(span, e))?;
+                    let value = recover!(stdlib::invoke(builtin, recovering, args, &mut work, span));
                     if value.ty() != *result {
                         return Err(Diagnostic::new(span, "IR built-in result mismatch"));
                     }
@@ -251,11 +291,18 @@ fn invoke_observed(
                     frames.push(Frame::new(module, target, args, span)?);
                 }
             }
+            Kind::BeginCatch(target, binding) => frame.handlers.push((*target, frame.stack.len(), *binding)),
+            Kind::EndCatch => { frame.handlers.pop().expect("verified catch"); }
             Kind::Jump(target) => frame.pc = *target,
             Kind::BranchFalse(target) => {
                 if frame.pop(span, Type::Bool)? == Value::Bool(false) {
                     frame.pc = *target;
                 }
+            }
+            Kind::Throw => {
+                let Value::String(message) = frame.pop(span, Type::String)? else { unreachable!("checked throw") };
+                recover!(Err::<(), Diagnostic>(Diagnostic::domain(span, message.to_string())));
+                unreachable!("throw always fails");
             }
             Kind::Print(ty) => {
                 let value = frame.pop(span, *ty)?;

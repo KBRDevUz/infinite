@@ -1,6 +1,6 @@
 //! Built-in signatures and implementations are a single registry.
 use crate::{
-    ast::{ArrayOp, Scalar, Type},
+    ast::{ArrayOp, Diagnostic, Scalar, Span, Type},
     value::Value,
 };
 use std::fmt::Write;
@@ -83,19 +83,23 @@ pub fn invoke(
     recovering: bool,
     mut args: Vec<Value>,
     budget: &mut BuiltinBudget,
-) -> Outcome {
-    budget.charge(entry.name)?;
+    span: Span,
+) -> crate::ast::Result<Value> {
+    budget.charge(entry.name).map_err(|e| Diagnostic::new(span, e))?;
     let fallback = if recovering {
-        Some(args.pop().ok_or("missing recovery fallback")?)
+        let fallback = args.pop().ok_or_else(|| Diagnostic::new(span, "missing recovery fallback"))?;
+        if fallback.ty() != entry.result { return Err(Diagnostic::new(span, "invalid recovery fallback type")); }
+        Some(fallback)
     } else {
         None
     };
+    if args.len() != entry.params.len() || args.iter().zip(entry.params).any(|(value, ty)| value.ty() != *ty) {
+        return Err(Diagnostic::new(span, "invalid built-in argument types"));
+    }
     match (entry.run)(&args) {
         Ok(value) if value.ty() == entry.result => Ok(value),
-        Ok(_) => Err("built-in result type mismatch".into()),
-        Err(error) => fallback
-            .ok_or(error)
-            .map_err(|e| format!("{}: {e}", entry.name)),
+        Ok(_) => Err(Diagnostic::new(span, "built-in result type mismatch")),
+        Err(error) => fallback.ok_or_else(|| Diagnostic::domain(span, format!("{}: {error}", entry.name))),
     }
 }
 

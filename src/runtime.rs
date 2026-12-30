@@ -11,9 +11,10 @@ const MAX_OUTPUT: usize = 1_048_576;
 type Scope = HashMap<String, Option<Value>>;
 
 pub fn execute(program: &Program) -> Result<String> {
-    let functions = program.iter().map(|f| (f.name.as_str(), f)).collect();
+    let functions = program.functions.iter().map(|f| (f.name.as_str(), f)).collect();
     let mut vm = Runtime {
         functions,
+        records: &program.records,
         remaining: LIMIT,
         work: stdlib::BuiltinBudget::new(),
         depth: 0,
@@ -25,6 +26,7 @@ pub fn execute(program: &Program) -> Result<String> {
 
 struct Runtime<'a> {
     functions: HashMap<&'a str, &'a Function>,
+    records: &'a [RecordDef],
     remaining: usize,
     work: stdlib::BuiltinBudget,
     depth: usize,
@@ -43,8 +45,7 @@ impl Runtime<'_> {
     fn call(&mut self, span: Span, name: &str, args: Vec<Value>) -> Result<Value> {
         self.step(span)?;
         if let Some((builtin, recovering)) = stdlib::resolve(name) {
-            return stdlib::invoke(builtin, recovering, args, &mut self.work)
-                .map_err(|e| Diagnostic::new(span, e));
+            return stdlib::invoke(builtin, recovering, args, &mut self.work, span);
         }
         if self.depth >= 64 {
             return Err(Diagnostic::new(span, "call depth limit exceeded"));
@@ -91,6 +92,10 @@ impl Runtime<'_> {
                         .find_map(|scope| scope.get_mut(name))
                         .ok_or_else(|| Diagnostic::new(span, "undefined variable"))?;
                     *slot = Some(value);
+                }
+                StmtKind::Throw(expr) => {
+                    let Value::String(message) = self.expr(expr, scopes)? else { return Err(Diagnostic::new(span,"throw requires string")); };
+                    return Err(Diagnostic::domain(span, message.to_string()));
                 }
                 StmtKind::Print(expr) => {
                     let value = self.expr(expr, scopes)?;
@@ -142,7 +147,7 @@ impl Runtime<'_> {
         Ok(returned)
     }
 
-    fn expr(&mut self, expr: &Expr, scopes: &mut [Scope]) -> Result<Value> {
+    fn expr(&mut self, expr: &Expr, scopes: &mut Vec<Scope>) -> Result<Value> {
         let span = expr.span;
         self.step(span)?;
         match &expr.kind {
@@ -164,6 +169,32 @@ impl Runtime<'_> {
                 .ok_or_else(|| Diagnostic::new(span, "undefined variable"))?
                 .take()
                 .ok_or_else(|| Diagnostic::new(span, "use after move")),
+            ExprKind::RecordNew(id, args) => {
+                let values = args.iter().map(|arg| self.expr(arg, scopes)).collect::<Result<Vec<_>>>()?;
+                let record = &self.records[*id as usize];
+                crate::value::RecordValue::create(*id, &record.name, &record.types(), values, span)
+            }
+            ExprKind::Member(base, name) | ExprKind::MemberSet(base, name, _) => {
+                let base = self.expr(base, scopes)?;
+                let Type::Record(id) = base.ty() else { return Err(Diagnostic::new(span,"expected record")); };
+                let (index, ty) = self.records[id as usize].field(name).expect("checked field");
+                if let ExprKind::MemberSet(_, _, value) = &expr.kind {
+                    let item = self.expr(value, scopes)?;
+                    crate::value::RecordValue::set(base, id, index, item, span)
+                } else { crate::value::RecordValue::get(base, id, index, ty, span) }
+            }
+            ExprKind::Recover(body, binding, fallback) => match self.expr(body, scopes) {
+                Err(error) if error.recoverable => {
+                    if let Some(name) = binding {
+                        // A catch binding shadows its outer name only inside the fallback.
+                        scopes.push(Scope::from([(name.clone(), Some(Value::String(error.message.into())))]));
+                        let value = self.expr(fallback, scopes);
+                        scopes.pop();
+                        value
+                    } else { self.expr(fallback, scopes) }
+                }
+                outcome => outcome,
+            },
             ExprKind::List(values) => {
                 if values.len() > 4096 {
                     return Err(Diagnostic::new(span, "list limit exceeded"));

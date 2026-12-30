@@ -160,7 +160,7 @@ fn bridge(source: &str, name: &str, value: infinite::value::Value) -> Result<Str
 
 fn cli(args: &[String]) -> Result<String, String> {
     match args.get(1).map(String::as_str){
-        None|Some("help"|"--help")=>Ok("INFINITE experimental toolchain\nUsage:\n  inf <run|run-ir|run-opt|check|ir|ir-opt|emit-rust> [file.inf|project]\n  inf build [file.inf|project] -o <output>\n  inf web-build <entry.inf|entry.html> <style.css|style.scss> -o <directory> [--script app.js] [--sass executable]\n  inf serve <source.inf> <port> --route GET /path handler text [--route ...] [--token-env NAME] [--max-requests N]\n  inf new <directory>\n  inf lock [project]\n  inf source-map [project]\n  inf check-native [file.inf|project]\n  inf sandbox <file.inf> (Linux)\n  inf pkg list | builtin <project> <name> | add <project> <alias> <library-dir> | install <project> <alias> <https-base-url> <manifest-sha256> <source-sha256>\n  inf debug <file.inf> [--machine]\n  inf check-stdin\n  inf parallel <file.inf> <export> <workers> <int>...\n  inf fs <root> <list|text|hex> <relative>\n  inf file-run <file.inf> <export> <root> <list|text|hex> <relative>\n  inf ffi-run <file.inf> <export> --trust-native <absolute-library> <symbol> <i64|f64> <value>\n  inf doctor | inf builtins | inf version\n".into()),
+        None|Some("help"|"--help")=>Ok("INFINITE experimental toolchain\nUsage:\n  inf <run|run-ir|run-opt|check|ir|ir-opt|emit-rust> [file.inf|project]\n  inf build [file.inf|project] -o <output>\n  inf web-build <entry.inf|entry.html> <style.css|style.scss> -o <directory> [--script app.js] [--sass executable]\n  inf serve <source.inf> <port> --route GET /path handler text [--route ...] [--token-env NAME] [--max-requests N]\n  inf new <directory>\n  inf lock [project]\n  inf source-map [project]\n  inf check-native [file.inf|project]\n  inf sandbox <file.inf> (Linux)\n  inf pkg list | builtin <project> <name> | add <project> <alias> <library-dir> | install <project> <alias> <https-base-url> <manifest-sha256> <source-sha256>\n  inf debug <file.inf> [--machine]\n  inf check-stdin\n  inf parallel <file.inf> <export> <workers> <int>...\n  inf fs <root> <list|text|hex|stat|mkdir> <relative>\n  inf file-write <file.inf> <export> <root> <new-relative>\n  inf file-run <file.inf> <export> <root> <list|text|hex> <relative>\n  inf ffi-run <file.inf> <export> --trust-native <absolute-library> <symbol> <i64|f64> <value>\n  inf doctor | inf builtins | inf version\n".into()),
         Some("version"|"--version")=>Ok(format!("inf {}\n",env!("CARGO_PKG_VERSION"))),
         Some("builtins")=>Ok(infinite::stdlib::catalog()),
         Some("doctor") if args.len()==2=>Ok(doctor()),
@@ -217,7 +217,19 @@ fn cli(args: &[String]) -> Result<String, String> {
         }
         Some("fs") if args.len() == 5 => {
             let files = infinite::host::Files::new(Path::new(&args[2]))?;
-            Ok(format!("{}\n", files.read(Path::new(&args[4]), &args[3])?))
+            if args[3] == "mkdir" { files.create_directory(Path::new(&args[4]))?; Ok("Directory created\n".into()) }
+            else { Ok(format!("{}\n", files.read(Path::new(&args[4]), &args[3])?)) }
+        }
+        Some("file-write") if args.len() == 6 => {
+            let source = read_source(Path::new(&args[2]))?;
+            let name = &args[3];
+            let backend = infinite::backend::Backend::compile(&source, &[name]).map_err(|e| e.to_string())?;
+            if !backend.signature(name).is_some_and(|(params, result)| params.is_empty() && result == infinite::ast::Type::String) { return Err("file-write export must take no arguments and return string".into()); }
+            let files = infinite::host::Files::new(Path::new(&args[4]))?;
+            let result = backend.invoke(name, Vec::new()).map_err(|e| e.to_string())?;
+            let infinite::value::Value::String(value) = result.value else { return Err("expected string export".into()); };
+            files.create_text(Path::new(&args[5]), &value)?;
+            Ok(format!("{}Created new file\n", result.output))
         }
         Some("file-run") if args.len() == 7 => {
             let source = read_source(Path::new(&args[2]))?;

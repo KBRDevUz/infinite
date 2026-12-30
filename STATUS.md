@@ -104,3 +104,16 @@ file bridge and explicit trusted C scalar ABI bridge. Python/JS syntax and
 generated reference checked locally; Rust and multi-host CI remain required.
 This is an additive alpha checkpoint, not full OOP, async, exception
 handling, unsafe-pointer FFI or production-grade isolation.
+
+Verified previous developer checkpoint `9ec3d8c015ad56e0d032ff81e4aea52a0c444594`:
+push CI [52751967324](https://github.com/KBRDevUz/infinite/actions/runs/52751967324)
+completed Windows, Ubuntu and macOS jobs successfully, including strict
+Rust checks, packaged editor protocol smoke and independent package
+verification (163275514474). Release gate skipped on branch.
+
+## Current iteration — nominal types, recovery and file creation
+Nominal records/classes, explicit receiver methods, typed lazy recovery and
+user throw, handler verification, linked-package type IDs, and rooted
+exclusive new file/directory creation authored. Tests and native example
+await CI; local Rust toolchain unavailable. No dynamic dispatch, inheritance,
+interfaces, async/await, full ownership, or audited OS isolation.

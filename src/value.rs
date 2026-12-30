@@ -19,6 +19,7 @@ pub enum Value {
     Rational(Arc<Rational>),
     Complex(Complex),
     Array(Arc<ArrayValue>),
+    Record(Arc<RecordValue>),
     Unit,
 }
 
@@ -36,6 +37,7 @@ impl Value {
             Self::Rational(_) => Type::Rational,
             Self::Complex(_) => Type::Complex,
             Self::Array(value) => Type::Array(value.element()),
+            Self::Record(value) => Type::Record(value.id),
             Self::Unit => Type::Unit,
         }
     }
@@ -76,6 +78,14 @@ impl fmt::Display for Value {
                     }
                 }
                 f.write_str("]")
+            }
+            Self::Record(value) => {
+                write!(f, "{}(", value.label)?;
+                for (index, item) in value.items.iter().enumerate() {
+                    if index != 0 { f.write_str(", ")?; }
+                    if let Value::String(text) = item { write!(f, "{:?}", text.as_ref())?; } else { write!(f, "{item}")?; }
+                }
+                f.write_str(")")
             }
             Self::Unit => f.write_str("unit"),
         }
@@ -128,6 +138,38 @@ impl ArrayValue {
     }
     pub fn items(&self) -> &[Value] {
         &self.items
+    }
+}
+
+/// Nominal, flat, bounded heterogeneous record. Only checked constructors can
+/// populate storage. Cloning shares immutable leaves; updates copy on write.
+#[derive(Clone, Debug, PartialEq)]
+pub struct RecordValue {
+    id: u32,
+    label: Arc<str>,
+    items: Vec<Value>,
+}
+
+impl RecordValue {
+    pub(crate) fn create(id: u32, label: &str, types: &[Type], items: Vec<Value>, span: crate::ast::Span) -> crate::ast::Result<Value> {
+        use crate::ast::Diagnostic;
+        if types.is_empty() || types.len() > 8 || types.len() != items.len() || types.iter().zip(&items).any(|(ty, item)| !(ty.scalar().is_some() || matches!(ty, Type::Array(_))) || item.ty() != *ty) {
+            return Err(Diagnostic::new(span, "invalid record constructor"));
+        }
+        Ok(Value::Record(Arc::new(Self { id, label: label.into(), items })))
+    }
+
+    pub(crate) fn get(value: Value, id: u32, index: usize, ty: Type, span: crate::ast::Span) -> crate::ast::Result<Value> {
+        let Value::Record(record) = value else { return Err(crate::ast::Diagnostic::new(span, "expected record")); };
+        if record.id != id { return Err(crate::ast::Diagnostic::new(span,"wrong nominal record type")); }
+        record.items.get(index).filter(|v| v.ty() == ty).cloned().ok_or_else(|| crate::ast::Diagnostic::new(span,"invalid record field"))
+    }
+
+    pub(crate) fn set(value: Value, id: u32, index: usize, item: Value, span: crate::ast::Span) -> crate::ast::Result<Value> {
+        let Value::Record(mut record) = value else { return Err(crate::ast::Diagnostic::new(span,"expected record")); };
+        if record.id != id || record.items.get(index).is_none_or(|old| old.ty() != item.ty()) { return Err(crate::ast::Diagnostic::new(span,"invalid record field assignment")); }
+        Arc::make_mut(&mut record).items[index] = item;
+        Ok(Value::Record(record))
     }
 }
 

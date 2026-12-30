@@ -100,3 +100,11 @@
 - Add explicit read-only host file bridge and trusted unary C ABI bridge.
 - Package editor sources and LSP with protocol smoke checks; keep alpha
   version unchanged pending verification and maintainer release request.
+
+## Unreleased — nominal types, recovery and explicit file creation
+- Add bounded nominal record/class fields, constructors, static class methods,
+  heterogeneous value equality, mutable rebinding and linked type identities.
+- Add typed lazy try/catch expressions, optional error binding and throw
+  statements with recoverable domain classification across all engines.
+- Add rooted exclusive file creation from a typed export, directory creation
+  and metadata inspection. No guest-wide OS permissions or overwrite.
