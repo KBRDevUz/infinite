@@ -216,11 +216,12 @@ fn ui_serve_cli(args: &[String]) -> Result<String, String> {
     Ok("UI connection limit reached\n".into())
 }
 
-
 fn ui_native_cli(args: &[String]) -> Result<String, String> {
     use infinite::ui_session::{parse_type, parse_value, Event, Session};
     let usage = "usage: inf ui-native <source.inf> <state-type> <initial> <view> --event ID HANDLER TYPE LABEL [--event ...] [--width N] [--describe|--smoke]";
-    if args.len() < 9 { return Err(usage.into()); }
+    if args.len() < 9 {
+        return Err(usage.into());
+    }
     let source = read_source(Path::new(&args[0]))?;
     let state = parse_value(parse_type(&args[1])?, &args[2])?;
     let mut events = Vec::new();
@@ -230,24 +231,45 @@ fn ui_native_cli(args: &[String]) -> Result<String, String> {
     let mut i = 4;
     while i < args.len() {
         match args[i].as_str() {
-            "--event" if i+4<args.len() && events.len()<32 => {
-                events.push(Event { id: args[i+1].clone(), handler: args[i+2].clone(), input: parse_type(&args[i+3])?, label: args[i+4].clone() });
-                i+=5;
+            "--event" if i + 4 < args.len() && events.len() < 32 => {
+                events.push(Event {
+                    id: args[i + 1].clone(),
+                    handler: args[i + 2].clone(),
+                    input: parse_type(&args[i + 3])?,
+                    label: args[i + 4].clone(),
+                });
+                i += 5;
             }
-            "--width" if i+1<args.len() && width.is_none() => {
-                width=Some(args[i+1].parse::<i32>().map_err(|_| "invalid native width")?);
-                i+=2;
+            "--width" if i + 1 < args.len() && width.is_none() => {
+                width = Some(
+                    args[i + 1]
+                        .parse::<i32>()
+                        .map_err(|_| "invalid native width")?,
+                );
+                i += 2;
             }
-            "--describe" if !describe && !smoke => { describe=true; i+=1; }
-            "--smoke" if !describe && !smoke => { smoke=true; i+=1; }
-            _=>return Err(usage.into()),
+            "--describe" if !describe && !smoke => {
+                describe = true;
+                i += 1;
+            }
+            "--smoke" if !describe && !smoke => {
+                smoke = true;
+                i += 1;
+            }
+            _ => return Err(usage.into()),
         }
     }
-    let width=width.unwrap_or(640);
-    let mut session=Session::with_layout(&source,state,&args[3],events,true)?;
-    if describe { return Ok(infinite::native_ui::Form::from_session(&session,width,"")?.describe()); }
-    infinite::native_ui::run(&mut session,width,smoke)?;
-    Ok(if smoke { "Native widget smoke passed\n".into() } else { "Native window closed\n".into() })
+    let width = width.unwrap_or(640);
+    let mut session = Session::with_layout(&source, state, &args[3], events, true)?;
+    if describe {
+        return Ok(infinite::native_ui::Form::from_session(&session, width, "")?.describe());
+    }
+    infinite::native_ui::run(&mut session, width, smoke)?;
+    Ok(if smoke {
+        "Native widget smoke passed\n".into()
+    } else {
+        "Native window closed\n".into()
+    })
 }
 
 fn ui_window_cli(args: &[String]) -> Result<String, String> {

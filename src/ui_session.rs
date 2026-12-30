@@ -131,8 +131,15 @@ impl Session {
             }
         }
         let text = render(&backend, view, &state)?;
-        let model = if tree { Some(crate::ui_layout::parse(&text, &events)?) } else { None };
-        let text = match &model { Some(node) => crate::ui_layout::serialize(node)?, None => text };
+        let model = if tree {
+            Some(crate::ui_layout::parse(&text, &events)?)
+        } else {
+            None
+        };
+        let text = match &model {
+            Some(node) => crate::ui_layout::serialize(node)?,
+            None => text,
+        };
         Ok(Self {
             backend,
             state,
@@ -186,8 +193,15 @@ impl Session {
             return Err("UI handler returned invalid state".into());
         }
         let text = render(&self.backend, &self.view, &next)?;
-        let model = if self.tree { Some(crate::ui_layout::parse(&text, &self.events)?) } else { None };
-        let text = match &model { Some(node) => crate::ui_layout::serialize(node)?, None => text };
+        let model = if self.tree {
+            Some(crate::ui_layout::parse(&text, &self.events)?)
+        } else {
+            None
+        };
+        let text = match &model {
+            Some(node) => crate::ui_layout::serialize(node)?,
+            None => text,
+        };
         self.state = next;
         self.text = text;
         self.model = model;

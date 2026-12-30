@@ -66,6 +66,28 @@ mod host {
             String::from_utf8_lossy(&result.stderr)
         );
         assert_eq!(result.stdout, expected.as_bytes());
+        #[cfg(not(target_os = "macos"))]
+        {
+            // The executable mapping is intentionally immutable at runtime.
+            // On unsigned Linux/Windows images, a modified machine block
+            // must still fail canonical verification before execution.
+            let mut image = fs::read(&program).unwrap();
+            let marker = b"INF_NATIVE_CODE_SLOT_V1_7A92F01!";
+            let at = image
+                .windows(marker.len() + 4)
+                .position(|window| {
+                    let is_marker = window.starts_with(marker);
+                    is_marker && window.ends_with(&[0xf3, 0x0f, 0x1e, 0xfa])
+                })
+                .expect("native image machine slot");
+            image[at + marker.len()] ^= 1;
+            fs::write(&program, image).unwrap();
+            let result = Command::new(&program).output().unwrap();
+            assert!(!result.status.success());
+            assert!(result.stdout.is_empty());
+            let error = String::from_utf8_lossy(&result.stderr);
+            assert!(error.contains("machine code does not match verified IR"));
+        }
     }
     #[test]
     fn standalone_native_error_has_no_partial_output_and_no_overwrite() {

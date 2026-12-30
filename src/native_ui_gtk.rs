@@ -5,7 +5,7 @@ use std::ffi::{c_char, c_int, c_void, CStr, CString};
 type P = *mut c_void;
 type I = c_int;
 
-#[link(name="dl")]
+#[link(name = "dl")]
 unsafe extern "C" {
     fn dlopen(name: *const c_char, flags: I) -> P;
     fn dlsym(handle: P, name: *const c_char) -> P;
@@ -61,82 +61,117 @@ api! {
     gtk_events_pending: () -> I,
     gtk_main_iteration_do: (I) -> I,
 }
-fn text(s: &str) -> CString { CString::new(s.replace('\0',"�")).expect("NUL removed") }
+fn text(s: &str) -> CString {
+    CString::new(s.replace('\0', "�")).expect("NUL removed")
+}
 
-pub fn present(form: &Form, smoke: bool) -> Result<Option<(usize,String)>> {
+pub fn present(form: &Form, smoke: bool) -> Result<Option<(usize, String)>> {
     static API: std::sync::OnceLock<Result<Api>> = std::sync::OnceLock::new();
     let a = API.get_or_init(Api::load).as_ref().map_err(Clone::clone)?;
     // The CLI invokes this adapter on the process main thread. All GTK
     // pointers are created/used/destroyed on this one thread.
     unsafe {
-        if (a.gtk_init_check)(std::ptr::null_mut(),std::ptr::null_mut()) == 0 {
+        if (a.gtk_init_check)(std::ptr::null_mut(), std::ptr::null_mut()) == 0 {
             return Err("GTK display is unavailable".into());
         }
         let dialog = (a.gtk_dialog_new)();
-        if dialog.is_null() { return Err("cannot create GTK dialog".into()); }
+        if dialog.is_null() {
+            return Err("cannot create GTK dialog".into());
+        }
         let result = (|| {
-            (a.gtk_window_set_title)(dialog,c"INFINITE".as_ptr());
-            (a.gtk_window_set_default_size)(dialog,form.width+36,form.height.clamp(240,650));
+            (a.gtk_window_set_title)(dialog, c"INFINITE".as_ptr());
+            (a.gtk_window_set_default_size)(dialog, form.width + 36, form.height.clamp(240, 650));
             // Width-specific native reflow is computed before construction.
-            (a.gtk_window_set_resizable)(dialog,0);
-            let scroll = (a.gtk_scrolled_window_new)(std::ptr::null_mut(),std::ptr::null_mut());
+            (a.gtk_window_set_resizable)(dialog, 0);
+            let scroll = (a.gtk_scrolled_window_new)(std::ptr::null_mut(), std::ptr::null_mut());
             let fixed = (a.gtk_fixed_new)();
-            if scroll.is_null() || fixed.is_null() { return Err("cannot create GTK layout".into()); }
-            (a.gtk_widget_set_size_request)(fixed,form.width,form.height);
-            (a.gtk_container_add)(scroll,fixed);
-            (a.gtk_box_pack_start)((a.gtk_dialog_get_content_area)(dialog),scroll,1,1,0);
-            (a.gtk_dialog_add_button)(dialog,c"Close".as_ptr(),-7);
-            let mut entries = vec![std::ptr::null_mut();form.actions.len()];
+            if scroll.is_null() || fixed.is_null() {
+                return Err("cannot create GTK layout".into());
+            }
+            (a.gtk_widget_set_size_request)(fixed, form.width, form.height);
+            (a.gtk_container_add)(scroll, fixed);
+            (a.gtk_box_pack_start)((a.gtk_dialog_get_content_area)(dialog), scroll, 1, 1, 0);
+            (a.gtk_dialog_add_button)(dialog, c"Close".as_ptr(), -7);
+            let mut entries = vec![std::ptr::null_mut(); form.actions.len()];
             for c in &form.controls {
                 let label = text(&c.text);
                 let widget = match c.kind {
                     Kind::Heading | Kind::Label | Kind::Badge => {
                         let w = (a.gtk_label_new)(label.as_ptr());
-                        if !w.is_null() { (a.gtk_label_set_line_wrap)(w,1); (a.gtk_label_set_xalign)(w,0.0); }
+                        if !w.is_null() {
+                            (a.gtk_label_set_line_wrap)(w, 1);
+                            (a.gtk_label_set_xalign)(w, 0.0);
+                        }
                         w
                     }
                     Kind::Divider => (a.gtk_separator_new)(0),
                     Kind::Progress(value) => {
                         let w = (a.gtk_progress_bar_new)();
-                        if !w.is_null() { (a.gtk_progress_bar_set_fraction)(w,f64::from(value)/100.0); (a.gtk_progress_bar_set_show_text)(w,1); }
+                        if !w.is_null() {
+                            (a.gtk_progress_bar_set_fraction)(w, f64::from(value) / 100.0);
+                            (a.gtk_progress_bar_set_show_text)(w, 1);
+                        }
                         w
                     }
                     Kind::Input(index) => {
                         let w = (a.gtk_entry_new)();
-                        if !w.is_null() { (a.gtk_entry_set_max_length)(w,4096); (a.gtk_entry_set_text)(w,label.as_ptr()); entries[index]=w; }
+                        if !w.is_null() {
+                            (a.gtk_entry_set_max_length)(w, 4096);
+                            (a.gtk_entry_set_text)(w, label.as_ptr());
+                            entries[index] = w;
+                        }
                         w
                     }
                     Kind::Button(index) => {
                         let label = text(&form.actions[index].label);
-                        if (a.gtk_dialog_add_button)(dialog,label.as_ptr(),1000+index as I).is_null() { return Err("cannot create GTK action".into()); }
+                        if (a.gtk_dialog_add_button)(dialog, label.as_ptr(), 1000 + index as I)
+                            .is_null()
+                        {
+                            return Err("cannot create GTK action".into());
+                        }
                         continue;
                     }
                 };
-                if widget.is_null() { return Err("cannot create GTK widget".into()); }
-                (a.gtk_widget_set_size_request)(widget,c.w,c.h);
-                (a.gtk_fixed_put)(fixed,widget,c.x,c.y);
+                if widget.is_null() {
+                    return Err("cannot create GTK widget".into());
+                }
+                (a.gtk_widget_set_size_request)(widget, c.w, c.h);
+                (a.gtk_fixed_put)(fixed, widget, c.x, c.y);
             }
             (a.gtk_widget_show_all)(dialog);
             if smoke {
                 for _ in 0..16 {
-                    if (a.gtk_events_pending)()==0 { break; }
+                    if (a.gtk_events_pending)() == 0 {
+                        break;
+                    }
                     (a.gtk_main_iteration_do)(0);
                 }
                 return Ok(None);
             }
             let response = (a.gtk_dialog_run)(dialog);
-            if response < 1000 { return Ok(None); }
-            let index = (response-1000) as usize;
+            if response < 1000 {
+                return Ok(None);
+            }
+            let index = (response - 1000) as usize;
             let entry = *entries.get(index).ok_or("invalid GTK response")?;
-            if entry.is_null() { return Err("GTK entry missing".into()); }
+            if entry.is_null() {
+                return Err("GTK entry missing".into());
+            }
             let p = (a.gtk_entry_get_text)(entry);
-            if p.is_null() { return Err("GTK entry text missing".into()); }
-            let value = CStr::from_ptr(p).to_str().map_err(|_| "invalid GTK input")?.to_owned();
-            Ok(Some((index,value)))
+            if p.is_null() {
+                return Err("GTK entry text missing".into());
+            }
+            let value = CStr::from_ptr(p)
+                .to_str()
+                .map_err(|_| "invalid GTK input")?
+                .to_owned();
+            Ok(Some((index, value)))
         })();
         (a.gtk_widget_destroy)(dialog);
         for _ in 0..16 {
-            if (a.gtk_events_pending)()==0 { break; }
+            if (a.gtk_events_pending)() == 0 {
+                break;
+            }
             (a.gtk_main_iteration_do)(0);
         }
         result
