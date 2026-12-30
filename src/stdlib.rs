@@ -333,45 +333,71 @@ fn replace(value: &str, from: &str, to: &str) -> Outcome {
     string(value.replace(from, to))
 }
 
-
 // Extended numeric constructors and accessors.
 use crate::numeric::{bigint::BigInt, decimal::Decimal, matrix::Matrix};
 use std::cmp::Ordering;
 
 fn big(a: &[Value], n: usize) -> std::result::Result<&BigInt, String> {
-    match a.get(n) { Some(Value::BigInt(v)) => Ok(v), _ => Err("expected bigint".into()) }
+    match a.get(n) {
+        Some(Value::BigInt(v)) => Ok(v),
+        _ => Err("expected bigint".into()),
+    }
 }
 fn decimal(a: &[Value], n: usize) -> std::result::Result<&Decimal, String> {
-    match a.get(n) { Some(Value::Decimal(v)) => Ok(v), _ => Err("expected decimal".into()) }
+    match a.get(n) {
+        Some(Value::Decimal(v)) => Ok(v),
+        _ => Err("expected decimal".into()),
+    }
 }
 fn matrix(a: &[Value], n: usize) -> std::result::Result<&Matrix, String> {
-    match a.get(n) { Some(Value::Matrix(v)) => Ok(v), _ => Err("expected matrix".into()) }
+    match a.get(n) {
+        Some(Value::Matrix(v)) => Ok(v),
+        _ => Err("expected matrix".into()),
+    }
 }
-fn big_value(value: BigInt) -> Outcome { Ok(Value::BigInt(value.into())) }
-fn decimal_value(value: Decimal) -> Outcome { Ok(Value::Decimal(value.into())) }
-fn matrix_value(value: Matrix) -> Outcome { Ok(Value::Matrix(value.into())) }
+fn big_value(value: BigInt) -> Outcome {
+    Ok(Value::BigInt(value.into()))
+}
+fn decimal_value(value: Decimal) -> Outcome {
+    Ok(Value::Decimal(value.into()))
+}
+fn matrix_value(value: Matrix) -> Outcome {
+    Ok(Value::Matrix(value.into()))
+}
 fn index(value: i64) -> std::result::Result<usize, String> {
     usize::try_from(value).map_err(|_| "negative or oversized index/scale".into())
 }
 fn ordering_int(value: Ordering) -> i64 {
-    match value { Ordering::Less => -1, Ordering::Equal => 0, Ordering::Greater => 1 }
+    match value {
+        Ordering::Less => -1,
+        Ordering::Equal => 0,
+        Ordering::Greater => 1,
+    }
 }
-fn big_factorial(n: i64) -> std::result::Result<BigInt,String> {
-    if !(0..=1500).contains(&n) {return Err("factorial requires 0..1500".into());}
-    let mut result=BigInt::one();
-    for i in 2..=n {result=result.mul(&BigInt::from_i64(i))?;}
-    Ok(result)
-}
-fn big_binomial(n:i64,k:i64)->std::result::Result<BigInt,String>{
-    if !(0..=10000).contains(&n)||k<0||k>n{return Err("binomial requires 0 <= k <= n <= 10000".into());}
-    let k=k.min(n-k);
-    let mut result=BigInt::one();
-    for i in 1..=k{
-        result=result.mul(&BigInt::from_i64(n-k+i))?.div_rem(&BigInt::from_i64(i))?.0;
+fn big_factorial(n: i64) -> std::result::Result<BigInt, String> {
+    if !(0..=1500).contains(&n) {
+        return Err("factorial requires 0..1500".into());
+    }
+    let mut result = BigInt::one();
+    for i in 2..=n {
+        result = result.mul(&BigInt::from_i64(i))?;
     }
     Ok(result)
 }
-
+fn big_binomial(n: i64, k: i64) -> std::result::Result<BigInt, String> {
+    if !(0..=10000).contains(&n) || k < 0 || k > n {
+        return Err("binomial requires 0 <= k <= n <= 10000".into());
+    }
+    let k = k.min(n - k);
+    let mut result = BigInt::one();
+    for i in 1..=k {
+        result = result
+            .mul(&BigInt::from_i64(n - k + i))?
+            .div_rem(&BigInt::from_i64(i))?
+            .0;
+    }
+    Ok(result)
+}
 
 pub static BUILTINS: &[Builtin] = &[
     Builtin {
@@ -2201,7 +2227,11 @@ pub static BUILTINS: &[Builtin] = &[
         run: |a| {
             let x = big(a, 0)?;
             let y = big(a, 1)?;
-            if x.is_zero() || y.is_zero() { big_value(BigInt::zero()) } else { big_value(x.div_rem(&x.gcd(y)?)?.0.mul(y)?.abs()) }
+            if x.is_zero() || y.is_zero() {
+                big_value(BigInt::zero())
+            } else {
+                big_value(x.div_rem(&x.gcd(y)?)?.0.mul(y)?.abs())
+            }
         },
     },
     Builtin {
@@ -2306,7 +2336,7 @@ pub static BUILTINS: &[Builtin] = &[
         run: |a| {
             let x = integer(a, 0)?;
             let y = integer(a, 1)?;
-            big_value(big_binomial(x,y)?)
+            big_value(big_binomial(x, y)?)
         },
     },
     Builtin {
@@ -2473,7 +2503,9 @@ pub static BUILTINS: &[Builtin] = &[
         description: "Sign -1, 0 or 1.",
         run: |a| {
             let x = decimal(a, 0)?;
-            Ok(Value::Int(ordering_int(x.cmp(&Decimal::from_bigint(BigInt::zero())))))
+            Ok(Value::Int(ordering_int(
+                x.cmp(&Decimal::from_bigint(BigInt::zero())),
+            )))
         },
     },
     Builtin {
@@ -2507,7 +2539,7 @@ pub static BUILTINS: &[Builtin] = &[
             let x = integer(a, 0)?;
             let y = integer(a, 1)?;
             let z = floats(a, 2)?;
-            matrix_value(Matrix::new(index(x)?,index(y)?,z.to_vec())?)
+            matrix_value(Matrix::new(index(x)?, index(y)?, z.to_vec())?)
         },
     },
     Builtin {
@@ -2518,7 +2550,7 @@ pub static BUILTINS: &[Builtin] = &[
         run: |a| {
             let x = integer(a, 0)?;
             let y = integer(a, 1)?;
-            matrix_value(Matrix::zeros(index(x)?,index(y)?)?)
+            matrix_value(Matrix::zeros(index(x)?, index(y)?)?)
         },
     },
     Builtin {
@@ -2570,7 +2602,7 @@ pub static BUILTINS: &[Builtin] = &[
             let x = matrix(a, 0)?;
             let y = integer(a, 1)?;
             let z = integer(a, 2)?;
-            finite(x.get(index(y)?,index(z)?)?)
+            finite(x.get(index(y)?, index(z)?)?)
         },
     },
     Builtin {
@@ -2583,7 +2615,7 @@ pub static BUILTINS: &[Builtin] = &[
             let y = integer(a, 1)?;
             let z = integer(a, 2)?;
             let w = float(a, 3)?;
-            matrix_value(x.set(index(y)?,index(z)?,w)?)
+            matrix_value(x.set(index(y)?, index(z)?, w)?)
         },
     },
     Builtin {
@@ -2773,7 +2805,11 @@ pub static BUILTINS: &[Builtin] = &[
         run: |a| {
             let x = matrix(a, 0)?;
             let y = integer(a, 1)?;
-            vector((0..x.cols()).map(|c|x.get(index(y)?,c)).collect::<std::result::Result<Vec<_>,_>>()?)
+            vector(
+                (0..x.cols())
+                    .map(|c| x.get(index(y)?, c))
+                    .collect::<std::result::Result<Vec<_>, _>>()?,
+            )
         },
     },
     Builtin {
@@ -2784,8 +2820,11 @@ pub static BUILTINS: &[Builtin] = &[
         run: |a| {
             let x = matrix(a, 0)?;
             let y = integer(a, 1)?;
-            vector((0..x.rows()).map(|r|x.get(r,index(y)?)).collect::<std::result::Result<Vec<_>,_>>()?)
+            vector(
+                (0..x.rows())
+                    .map(|r| x.get(r, index(y)?))
+                    .collect::<std::result::Result<Vec<_>, _>>()?,
+            )
         },
     },
-
 ];

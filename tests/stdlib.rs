@@ -3,7 +3,7 @@ use infinite::{check, run, run_ir};
 fn example(expr: &str) -> String {
     let source = format!("fn main() {{ print({expr}); }}");
     check(&source).unwrap();
-    let ast=run(&source).unwrap();
+    let ast = run(&source).unwrap();
     assert_eq!(ast, run_ir(&source).unwrap(), "{expr}");
     ast.trim_end().to_string()
 }

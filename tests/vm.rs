@@ -23,7 +23,9 @@ fn loops_and_short_circuit() {
 
 #[test]
 fn lexical_scopes_and_unit() {
-    equivalent("fn f(){print(7);return;}fn main(){let x=1;if true{let x=2;print(x);f();}print(x);}");
+    equivalent(
+        "fn f(){print(7);return;}fn main(){let x=1;if true{let x=2;print(x);f();}print(x);}",
+    );
 }
 
 #[test]
@@ -33,7 +35,14 @@ fn vectors_strings_and_nested_calls() {
 
 #[test]
 fn errors_agree_on_semantics_and_span() {
-    for expr in ["1/0", "9223372036854775807+1", "math.sqrt(-1.0)", "list.get([],0)","stats.mean([])", "int.factorial(21)"] {
+    for expr in [
+        "1/0",
+        "9223372036854775807+1",
+        "math.sqrt(-1.0)",
+        "list.get([],0)",
+        "stats.mean([])",
+        "int.factorial(21)",
+    ] {
         let source = format!("fn main(){{print({expr});}}");
         let a = run(&source).unwrap_err();
         let b = run_ir(&source).unwrap_err();
@@ -44,8 +53,14 @@ fn errors_agree_on_semantics_and_span() {
 
 #[test]
 fn resource_limits() {
-    assert!(run_ir("fn main(){while true{}}").unwrap_err().message.contains("step limit"));
-    assert!(run_ir("fn f(){f();}fn main(){f();}").unwrap_err().message.contains("depth limit"));
+    assert!(run_ir("fn main(){while true{}}")
+        .unwrap_err()
+        .message
+        .contains("step limit"));
+    assert!(run_ir("fn f(){f();}fn main(){f();}")
+        .unwrap_err()
+        .message
+        .contains("depth limit"));
 }
 
 #[test]
@@ -57,15 +72,23 @@ fn vm_rejects_malformed_ir() {
 
 #[test]
 fn vm_cli() {
-    let output = std::process::Command::new(env!("CARGO_BIN_EXE_inf")).args(["run-ir", "examples/science.inf"]).output().unwrap();
+    let output = std::process::Command::new(env!("CARGO_BIN_EXE_inf"))
+        .args(["run-ir", "examples/science.inf"])
+        .output()
+        .unwrap();
     assert!(output.status.success());
-    assert_eq!(String::from_utf8(output.stdout).unwrap(), run(include_str!("../examples/science.inf")).unwrap());
+    assert_eq!(
+        String::from_utf8(output.stdout).unwrap(),
+        run(include_str!("../examples/science.inf")).unwrap()
+    );
 }
 
 #[test]
 fn generated_integer_programs() {
     for i in 1..=80 {
-        let source = format!("fn main(){{let mut a={i};let mut b=1;while a>0{{b=(b+a*7)%12345;a=a-1;}}print(b);}}");
+        let source = format!(
+            "fn main(){{let mut a={i};let mut b=1;while a>0{{b=(b+a*7)%12345;a=a-1;}}print(b);}}"
+        );
         equivalent(&source);
     }
 }

@@ -1,4 +1,7 @@
-use crate::{ast::Type, numeric::{bigint::BigInt, decimal::Decimal, matrix::Matrix}};
+use crate::{
+    ast::Type,
+    numeric::{bigint::BigInt, decimal::Decimal, matrix::Matrix},
+};
 use std::{fmt, rc::Rc};
 
 #[derive(Clone, Debug, PartialEq)]

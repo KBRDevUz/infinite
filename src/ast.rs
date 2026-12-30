@@ -31,7 +31,10 @@ impl fmt::Display for Type {
 
 impl Type {
     pub fn supports_negation(self) -> bool {
-        matches!(self, Self::Int | Self::Float | Self::BigInt | Self::Decimal | Self::Matrix)
+        matches!(
+            self,
+            Self::Int | Self::Float | Self::BigInt | Self::Decimal | Self::Matrix
+        )
     }
 }
 
@@ -92,10 +95,26 @@ impl Op {
         match self {
             Self::Eq | Self::Ne if input != Type::Unit => Some(Type::Bool),
             Self::And | Self::Or if input == Type::Bool => Some(Type::Bool),
-            Self::Lt | Self::Le | Self::Gt | Self::Ge if matches!(input, Type::Int | Type::Float | Type::BigInt | Type::Decimal) => Some(Type::Bool),
+            Self::Lt | Self::Le | Self::Gt | Self::Ge
+                if matches!(
+                    input,
+                    Type::Int | Type::Float | Type::BigInt | Type::Decimal
+                ) =>
+            {
+                Some(Type::Bool)
+            }
             Self::Add if input == Type::String => Some(Type::String),
-            Self::Add | Self::Sub | Self::Mul if matches!(input, Type::Int | Type::Float | Type::BigInt | Type::Decimal | Type::Matrix) => Some(input),
-            Self::Div | Self::Rem if matches!(input, Type::Int | Type::Float | Type::BigInt) => Some(input),
+            Self::Add | Self::Sub | Self::Mul
+                if matches!(
+                    input,
+                    Type::Int | Type::Float | Type::BigInt | Type::Decimal | Type::Matrix
+                ) =>
+            {
+                Some(input)
+            }
+            Self::Div | Self::Rem if matches!(input, Type::Int | Type::Float | Type::BigInt) => {
+                Some(input)
+            }
             _ => None,
         }
     }

@@ -193,7 +193,8 @@ impl Checker<'_> {
                 let left = self.expr(left)?;
                 let right = self.expr(right)?;
                 require(span, right, left)?;
-                op.result_type(left).ok_or_else(|| Diagnostic::new(span, "unsupported operand types"))?
+                op.result_type(left)
+                    .ok_or_else(|| Diagnostic::new(span, "unsupported operand types"))?
             }
             ExprKind::Call(name, args) => {
                 let (parameters, result) = if let Some(signature) = lookup(name) {

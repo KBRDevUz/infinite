@@ -23,18 +23,28 @@ struct Frame {
 impl Frame {
     fn new(module: &Module, function: usize, args: Vec<Value>, span: Span) -> Result<Self> {
         let code = &module.functions[function];
-        if args.len() != code.params.len() || args.iter().zip(&code.params).any(|(v,t)| v.ty() != *t) {
+        if args.len() != code.params.len()
+            || args.iter().zip(&code.params).any(|(v, t)| v.ty() != *t)
+        {
             return Err(Diagnostic::new(span, "IR argument mismatch"));
         }
         let mut locals = vec![None; code.locals.len()];
         for (slot, value) in locals.iter_mut().zip(args) {
             *slot = Some(value);
         }
-        Ok(Self { function, pc: 0, locals, stack: Vec::new() })
+        Ok(Self {
+            function,
+            pc: 0,
+            locals,
+            stack: Vec::new(),
+        })
     }
 
     fn pop(&mut self, span: Span, ty: Type) -> Result<Value> {
-        let value = self.stack.pop().ok_or_else(|| Diagnostic::new(span, "IR stack underflow"))?;
+        let value = self
+            .stack
+            .pop()
+            .ok_or_else(|| Diagnostic::new(span, "IR stack underflow"))?;
         if value.ty() != ty {
             return Err(Diagnostic::new(span, "IR runtime stack type mismatch"));
         }
@@ -42,9 +52,16 @@ impl Frame {
     }
 
     fn take_args(&mut self, span: Span, types: &[Type]) -> Result<Vec<Value>> {
-        let start = self.stack.len().checked_sub(types.len())
+        let start = self
+            .stack
+            .len()
+            .checked_sub(types.len())
             .ok_or_else(|| Diagnostic::new(span, "IR stack underflow"))?;
-        if self.stack[start..].iter().zip(types).any(|(v,t)| v.ty() != *t) {
+        if self.stack[start..]
+            .iter()
+            .zip(types)
+            .any(|(v, t)| v.ty() != *t)
+        {
             return Err(Diagnostic::new(span, "IR runtime argument type mismatch"));
         }
         Ok(self.stack.split_off(start))
@@ -57,22 +74,37 @@ impl Frame {
 pub fn execute(module: &Module) -> Result<String> {
     module.verify()?;
     let source = Span { line: 1, column: 1 };
-    let indices: HashMap<_,_> = module.functions.iter().enumerate().map(|(n,f)| (f.name.as_str(), n)).collect();
-    let main = *indices.get("main").ok_or_else(|| Diagnostic::new(source, "missing main"))?;
+    let indices: HashMap<_, _> = module
+        .functions
+        .iter()
+        .enumerate()
+        .map(|(n, f)| (f.name.as_str(), n))
+        .collect();
+    let main = *indices
+        .get("main")
+        .ok_or_else(|| Diagnostic::new(source, "missing main"))?;
     let mut frames = vec![Frame::new(module, main, Vec::new(), source)?];
     let mut remaining = MAX_STEPS;
     let mut output = String::new();
     loop {
         let frame = frames.last_mut().expect("active frame");
         let function = &module.functions[frame.function];
-        let instruction = function.code.get(frame.pc).ok_or_else(|| Diagnostic::new(source, "IR program counter out of bounds"))?;
+        let instruction = function
+            .code
+            .get(frame.pc)
+            .ok_or_else(|| Diagnostic::new(source, "IR program counter out of bounds"))?;
         let span = instruction.span;
-        remaining = remaining.checked_sub(1).ok_or_else(|| Diagnostic::new(span, "execution step limit exceeded"))?;
+        remaining = remaining
+            .checked_sub(1)
+            .ok_or_else(|| Diagnostic::new(span, "execution step limit exceeded"))?;
         frame.pc += 1;
         match &instruction.kind {
             Kind::Push(value) => frame.stack.push(value.clone()),
             Kind::Load(slot) => {
-                let value = frame.locals.get(*slot).and_then(Option::as_ref)
+                let value = frame
+                    .locals
+                    .get(*slot)
+                    .and_then(Option::as_ref)
                     .ok_or_else(|| Diagnostic::new(span, "IR load before initialization"))?;
                 frame.stack.push(value.clone());
             }
@@ -102,16 +134,20 @@ pub fn execute(module: &Module) -> Result<String> {
                     return Err(Diagnostic::new(span, "list limit exceeded"));
                 }
                 let values = frame.take_args(span, &vec![Type::Float; *count])?;
-                let list: Vec<f64> = values.into_iter().map(|v| match v {
-                    Value::Float(n) => n,
-                    _ => unreachable!("validated vector element"),
-                }).collect();
+                let list: Vec<f64> = values
+                    .into_iter()
+                    .map(|v| match v {
+                        Value::Float(n) => n,
+                        _ => unreachable!("validated vector element"),
+                    })
+                    .collect();
                 frame.stack.push(Value::Floats(list.into()));
             }
             Kind::Call(name, params, result) => {
                 let args = frame.take_args(span, params)?;
                 if let Some(builtin) = stdlib::lookup(name) {
-                    let value = (builtin.run)(&args).map_err(|e| Diagnostic::new(span, format!("{name}: {e}")))?;
+                    let value = (builtin.run)(&args)
+                        .map_err(|e| Diagnostic::new(span, format!("{name}: {e}")))?;
                     if value.ty() != *result {
                         return Err(Diagnostic::new(span, "IR built-in result mismatch"));
                     }
@@ -120,7 +156,9 @@ pub fn execute(module: &Module) -> Result<String> {
                     if frames.len() >= MAX_FRAMES {
                         return Err(Diagnostic::new(span, "call depth limit exceeded"));
                     }
-                    let target = *indices.get(name.as_str()).ok_or_else(|| Diagnostic::new(span, "unknown IR function"))?;
+                    let target = *indices
+                        .get(name.as_str())
+                        .ok_or_else(|| Diagnostic::new(span, "unknown IR function"))?;
                     frames.push(Frame::new(module, target, args, span)?);
                 }
             }
@@ -138,7 +176,9 @@ pub fn execute(module: &Module) -> Result<String> {
                 output.push_str(&text);
                 output.push('\n');
             }
-            Kind::Drop(ty) => { frame.pop(span, *ty)?; }
+            Kind::Drop(ty) => {
+                frame.pop(span, *ty)?;
+            }
             Kind::Return(ty) => {
                 let value = frame.pop(span, *ty)?;
                 if !frame.stack.is_empty() || value.ty() != function.result {
@@ -151,7 +191,9 @@ pub fn execute(module: &Module) -> Result<String> {
                     return Ok(output);
                 }
             }
-            Kind::Unreachable => return Err(Diagnostic::new(span, "reached unreachable IR instruction")),
+            Kind::Unreachable => {
+                return Err(Diagnostic::new(span, "reached unreachable IR instruction"))
+            }
         }
     }
 }
