@@ -575,3 +575,123 @@ pub fn new_project(path: &Path) -> PResult<()> {
     }
     Ok(())
 }
+
+/// Install one source-only leaf library. No build scripts or executable payloads.
+/// The caller supplies previously verified bytes. Existing dependency aliases
+/// and directories are never replaced. The root manifest and lock are updated
+/// only for a checked graph; an invalid library is rolled back.
+pub fn install_library(
+    path: &Path,
+    alias: &str,
+    manifest_text: &str,
+    source: &str,
+) -> PResult<()> {
+    if !ident(alias) || reserved_alias(alias) {
+        return Err("invalid or reserved dependency alias".into());
+    }
+    let library = parse_manifest(manifest_text)?;
+    if !library.library || !library.dependencies.is_empty() {
+        return Err("install requires a leaf library (kind = lib, no dependencies)".into());
+    }
+    if source.len() > MAX_SOURCE {
+        return Err("package source size limit exceeded".into());
+    }
+    parser::parse(source).map_err(|e| e.to_string())?;
+    let root = path.canonicalize().map_err(|e| e.to_string())?;
+    let manifest_path = root.join("inf.toml");
+    if !fs::symlink_metadata(&manifest_path)
+        .map_err(|e| e.to_string())?
+        .file_type()
+        .is_file()
+    {
+        return Err("project manifest must be a regular file".into());
+    }
+    let original = read_bounded(&manifest_path, MAX_MANIFEST)?;
+    let mut root_manifest = parse_manifest(&original)?;
+    if root_manifest.dependencies.contains_key(alias) {
+        return Err("dependency alias already exists".into());
+    }
+    let vendor = root.join("vendor");
+    match fs::create_dir(&vendor) {
+        Ok(()) => {}
+        Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}
+        Err(e) => return Err(e.to_string()),
+    }
+    if !fs::symlink_metadata(&vendor)
+        .map_err(|e| e.to_string())?
+        .file_type()
+        .is_dir()
+    {
+        return Err("vendor must be a real directory".into());
+    }
+    let dest = vendor.join(alias);
+    fs::create_dir(&dest).map_err(|e| format!("create dependency directory: {e}"))?;
+    let mut changed = false;
+    let result = (|| -> PResult<()> {
+        let entry = dest.join(&library.entry);
+        fs::create_dir_all(entry.parent().ok_or("invalid library entry")?)
+            .map_err(|e| e.to_string())?;
+        for (file, text) in [(dest.join("inf.toml"), manifest_text), (entry, source)] {
+            OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .open(file)
+                .and_then(|mut f| f.write_all(text.as_bytes()))
+                .map_err(|e| e.to_string())?;
+        }
+        root_manifest
+            .dependencies
+            .insert(alias.into(), format!("vendor/{alias}"));
+        let mut updated = format!(
+            "[package]\nname = \"{}\"\nversion = \"{}\"\nkind = \"{}\"\nentry = \"{}\"\n\n[dependencies]\n",
+            root_manifest.name,
+            root_manifest.version,
+            if root_manifest.library { "lib" } else { "bin" },
+            root_manifest.entry
+        );
+        use std::fmt::Write as _;
+        for (name, location) in root_manifest.dependencies {
+            writeln!(updated, "{name} = \"{location}\"").unwrap();
+        }
+        if read_bounded(&manifest_path, MAX_MANIFEST)? != original {
+            return Err("project manifest changed during installation".into());
+        }
+        replace_manifest(&manifest_path, &updated)?;
+        changed = true;
+        lock(&root)?;
+        Ok(())
+    })();
+    if result.is_err() {
+        if changed {
+            replace_manifest(&manifest_path, &original)?;
+        }
+        fs::remove_dir_all(&dest).map_err(|e| format!("remove failed installation: {e}"))?;
+    }
+    result
+}
+
+fn replace_manifest(path: &Path, text: &str) -> PResult<()> {
+    let id = TEMP.fetch_add(1, Ordering::Relaxed);
+    let temp = path.with_file_name(format!(".inf-manifest-{}-{id}", std::process::id()));
+    let mut file = OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(&temp)
+        .map_err(|e| e.to_string())?;
+    let result = (|| -> PResult<()> {
+        file.write_all(text.as_bytes()).map_err(|e| e.to_string())?;
+        file.sync_all().map_err(|e| e.to_string())?;
+        drop(file);
+        fs::rename(&temp, path).map_err(|e| e.to_string())
+    })();
+    let _ = fs::remove_file(temp);
+    result
+}
+
+pub fn add_local_library(path: &Path, alias: &str, library: &Path) -> PResult<()> {
+    let root = library.canonicalize().map_err(|e| e.to_string())?;
+    let manifest = read_bounded(&inside(&root, &root.join("inf.toml"))?, MAX_MANIFEST)?;
+    let entry = parse_manifest(&manifest)?.entry;
+    let source = read_bounded(&inside(&root, &root.join(entry))?, MAX_SOURCE)?;
+    install_library(path, alias, &manifest, &source)
+}

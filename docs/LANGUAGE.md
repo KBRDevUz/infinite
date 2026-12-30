@@ -31,11 +31,11 @@ Direct LLVM/Cranelift backend, nested generic arrays, general imports, full owne
 `inf ir file.inf` parses/checks and lowers the program into verified typed stack instructions including source positions. `inf run-ir file.inf` executes verified IR using explicit call frames and operand stacks. `inf run file.inf` remains the reference AST interpreter. Both engines have bounded call depth 64 and 200,000 execution steps (steps are counted differently, so limits may be reached at different points). They share primitive arithmetic and standard-library semantics. These interpreter modes are not native code or a security sandbox.
 
 ## Extended numeric types
-- `bigint`: signed arbitrary-precision integer (bounded to 4096 decimal digits); construct from a decimal string or explicit int conversion. Operators +, -, *, /, %, unary minus, and comparisons are exact within bounds. Division truncates toward zero and remainder has dividend sign.
-- `decimal`: exact decimal coefficient and canonical scale up to 1024 fractional digits, with coefficient limited like bigint. Operators +, -, *, negation and comparisons are exact within bounds. Division and rounding require explicit `decimal.div(a,b,scale)` / `decimal.round(a,scale)`, using round-half-to-even. Intermediate coefficient or scale overflow errors; no implicit float conversion. Canonical display removes insignificant trailing zeros.
-- `matrix`: immutable dense finite binary64 matrix (1..64 rows/columns); construct with `matrix.new(rows,cols,values)` in row-major order. +, -, * perform shape-checked matrix operations; unary minus scales by -1. Equality is exact value/shape equality; ordering is unsupported. Linear algebra uses partial pivoting; ill-conditioned problems may have substantial floating-point error.
+- `bigint`: signed arbitrary-precision integer (bounded to 16384 decimal digits); construct from a decimal string or explicit int conversion. Operators +, -, *, /, %, unary minus, and comparisons are exact within bounds. Division truncates toward zero and remainder has dividend sign.
+- `decimal`: exact decimal coefficient and canonical scale up to 4096 fractional digits, with coefficient limited like bigint. Operators +, -, *, negation and comparisons are exact within bounds. Division and rounding require explicit `decimal.div(a,b,scale)` / `decimal.round(a,scale)`, using round-half-to-even. Intermediate coefficient or scale overflow errors; no implicit float conversion. Canonical display removes insignificant trailing zeros.
+- `matrix`: immutable dense finite binary64 matrix (1..128 rows/columns); construct with `matrix.new(rows,cols,values)` in row-major order. +, -, * perform shape-checked matrix operations; unary minus scales by -1. Equality is exact value/shape equality; ordering is unsupported. Linear algebra uses partial pivoting; ill-conditioned problems may have substantial floating-point error.
 
-- `rational`: reduced signed bigint numerator with strictly positive bigint denominator (each bounded to 4096 decimal digits). Operators +, -, *, /, unary minus, comparisons; no remainder or implicit conversions. Cross-cancellation reduces intermediate overflow; exact comparison uses continued fractions.
+- `rational`: reduced signed bigint numerator with strictly positive bigint denominator (each bounded to 16384 decimal digits). Operators +, -, *, /, unary minus, comparisons; no remainder or implicit conversions. Cross-cancellation reduces intermediate overflow; exact comparison uses continued fractions.
 - `complex`: finite binary64 real and imaginary components. Operators +, -, *, /, unary minus and equality; ordering unsupported. Elementary functions use principal branches, reject invalid domains or nonfinite components, and may reject overflow-prone intermediates.
 
 ## Optimized IR
@@ -66,3 +66,8 @@ Explicit generic functions and flat homogeneous `array<T>` values are supported 
 
 General explicit coupled IVP, adaptive RK4 and implicit backward Euler use validated bounded postfix equations, rather than dynamically evaluated .inf source. A linear Dirichlet BVP, bracketed two-state shooting, 1D heat/wave and rectangular 2D heat stencils are available. See [SCIENCE](SCIENCE.md).
 The application embedding API and static UI tooling are specified in [APPLICATIONS](APPLICATIONS.md). Execution across AST, VM, optimized VM and native also consumes a conservative aggregate built-in work quota. This distinct policy counter is not a time or memory sandbox.
+
+Larger matrices can be constructed with zeros, identity, diagonal and set.
+The general floats vector remains limited to 4096 entries, so matrix.new and
+matrix.flatten cannot transfer more than 4096 elements at once. Use row/col
+access for larger matrices. The integer power exponent cap remains 4096.

@@ -3,7 +3,7 @@
 use super::{bigint::BigInt, NumericResult};
 use std::{cmp::Ordering, fmt};
 
-pub const MAX_SCALE: usize = 1024;
+pub const MAX_SCALE: usize = 4096;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Decimal {

@@ -2192,7 +2192,7 @@ pub static BUILTINS: &[Builtin] = &[
         name: "bigint.parse",
         params: &[Type::String],
         result: Type::BigInt,
-        description: "Parse signed base-10 integer (maximum 4096 digits).",
+        description: "Parse signed base-10 integer (maximum 16384 digits).",
         run: |a| {
             let x = text(a, 0)?;
             big_value(BigInt::parse(x)?)
@@ -2629,7 +2629,7 @@ pub static BUILTINS: &[Builtin] = &[
         name: "matrix.new",
         params: &[Type::Int, Type::Int, Type::Floats],
         result: Type::Matrix,
-        description: "Create row-major finite matrix, dimensions 1..64.",
+        description: "Create row-major finite matrix, dimensions 1..128; input vector max 4096.",
         run: |a| {
             let x = integer(a, 0)?;
             let y = integer(a, 1)?;
@@ -2886,7 +2886,7 @@ pub static BUILTINS: &[Builtin] = &[
         name: "matrix.flatten",
         params: &[Type::Matrix],
         result: Type::Floats,
-        description: "Row-major vector copy.",
+        description: "Row-major vector copy (max 4096 elements).",
         run: |a| {
             let x = matrix(a, 0)?;
             vector(x.data().to_vec())

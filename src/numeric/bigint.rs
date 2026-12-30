@@ -3,7 +3,7 @@ use super::NumericResult;
 use std::{cmp::Ordering, fmt};
 
 const BASE: u64 = 1_000_000_000;
-pub const MAX_DIGITS: usize = 4096;
+pub const MAX_DIGITS: usize = 16384;
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct BigInt {
@@ -162,7 +162,7 @@ impl BigInt {
     }
 
     pub fn pow(&self, mut exponent: u32) -> NumericResult<Self> {
-        if exponent > MAX_DIGITS as u32 {
+        if exponent > 4096 {
             return Err("bigint exponent limit exceeded".into());
         }
         let mut result = Self::one();

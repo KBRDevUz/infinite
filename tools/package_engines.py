@@ -47,14 +47,19 @@ def main():
     with tempfile.TemporaryDirectory(prefix="infinite-package-", dir=DIST) as temp:
         stage = Path(temp) / package
         stage.mkdir()
-        cli = stage / source.name
+        payload = stage / "payload"
+        payload.mkdir()
+        cli = payload / source.name
         shutil.copy2(source, cli)
         for name in ("README.md", "LICENSE", "ARCHITECTURE.md"):
             shutil.copy2(ROOT / name, stage / name)
         for name in ("docs", "examples"):
             shutil.copytree(ROOT / name, stage / name)
-        native = stage / "native"
+        native = Path(temp) / "native-smoke"
         native.mkdir()
+        scripts = ("setup.cmd", "uninstall.cmd", "setup.ps1", "uninstall.ps1") if os.name == "nt" else ("setup.sh", "uninstall.sh")
+        for name in scripts:
+            shutil.copy2(ROOT / "installers" / name, stage / name)
         report = {
             "version": run(stage, cli, "--version").decode("utf-8").strip(),
             "commit": os.environ.get("GITHUB_SHA", "local"),
@@ -80,7 +85,7 @@ def main():
             )
             print(f"{fixture}: AST, IR, optimized IR and standalone native outputs match")
         run(stage, cli, "check", stage / "examples" / "backend" / "main.inf")
-        web = stage / "web-demo"
+        web = Path(temp) / "web-smoke"
         run(stage, cli, "web-build", stage / "examples" / "web" / "main.inf",
             stage / "examples" / "web" / "app.css", "-o", web)
         for asset in ("index.html", "app.css"):
@@ -89,10 +94,28 @@ def main():
         report["application_smoke_tests"] = {
             "backend_static_check": "passed", "static_css_web_build": "passed"
         }
+        # Install and uninstall in an isolated user directory; no host PATH edits.
+        home = Path(temp) / "installer-test"
+        home.mkdir()
+        env = dict(os.environ, HOME=str(home), LOCALAPPDATA=str(home))
+        if os.name == "nt":
+            setup = ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(stage / "setup.ps1"), "-NoPath"]
+            uninstall = ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(stage / "uninstall.ps1"), "-NoPath"]
+            installed = home / "Infinite" / "inf.exe"
+        else:
+            setup = ["sh", str(stage / "setup.sh")]
+            uninstall = ["sh", str(stage / "uninstall.sh")]
+            installed = home / ".local" / "bin" / "inf"
+        subprocess.run(setup, env=env, check=True, timeout=120)
+        if run(stage, installed, "--version") != run(stage, cli, "--version"):
+            raise RuntimeError("Installed version mismatch")
+        subprocess.run(uninstall, env=env, check=True, timeout=120)
+        if installed.exists() or installed.is_symlink():
+            raise RuntimeError("Uninstaller left the executable behind")
+        report["installer_smoke_test"] = "passed"
         report["sha256"] = {
             path.relative_to(stage).as_posix(): sha256(path)
-            for path in (cli, *sorted(native.iterdir()), *sorted(web.iterdir()))
-            if path.is_file()
+            for path in (cli, *(stage / name for name in scripts))
         }
         (stage / "ENGINE-REPORT.json").write_text(
             json.dumps(report, indent=2) + "\n", encoding="utf-8"
@@ -100,11 +123,12 @@ def main():
         (stage / "START-HERE.txt").write_text(
             "Experimental INFINITE host toolchain (not a stable release).\n"
             "Run inf --help; all engines are included in the same inf executable.\n"
-            "Use .\\inf.exe on Windows or ./inf on Unix.\n"
+            "Windows: run setup.cmd; uninstall.cmd removes INFINITE.\n"
+            "Linux/macOS: sh setup.sh; sh uninstall.sh removes INFINITE.\n"
             "Run inf run examples/hello.inf, inf run-ir or inf run-opt.\n"
-            "The native/ folder contains compiled examples.\n"
+            "Compiled smoke-test examples are not distributed.\n"
             "Compiling your own native programs needs the host Rust toolchain.\n"
-            "The web-demo/ folder is a static HTML/CSS example.\n"
+            "Source examples are included; build them yourself.\n"
             "See ENGINE-REPORT.json for verified smoke tests and file hashes.\n",
             encoding="utf-8",
         )

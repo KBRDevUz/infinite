@@ -296,6 +296,39 @@ pub fn build_module(module: &Module, output: &Path) -> std::result::Result<(), S
     build_rust(&rust, output)
 }
 
+/// Resolve and check the configured Rust compiler before invoking native compilation.
+pub fn compiler() -> std::result::Result<std::ffi::OsString, String> {
+    let compiler = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
+    let output = Command::new(&compiler)
+        .arg("--version")
+        .output()
+        .map_err(|e| format!("Rust compiler unavailable: {e}. Install Rust via rustup and run inf doctor."))?;
+    if !output.status.success() || !output.stdout.starts_with(b"rustc ") {
+        return Err("Rust compiler unavailable or invalid; install Rust via rustup and run inf doctor".into());
+    }
+    Ok(compiler)
+}
+
+/// Run the real Rust type and borrow checker on emitted source without linking
+/// or publishing an executable. The INFINITE language itself has no references.
+pub fn check_rust(rust: &str) -> std::result::Result<(), String> {
+    let compiler = compiler()?;
+    let temp = workspace(&std::env::temp_dir())?;
+    let input = temp.0.join("program.rs");
+    fs::write(&input, rust).map_err(|e| format!("write generated Rust: {e}"))?;
+    let result = Command::new(compiler)
+        .args(["--edition=2021", "--crate-name", "infinite_native", "--emit=metadata", "--color", "never"])
+        .arg(&input)
+        .arg("-o")
+        .arg(temp.0.join("program.rmeta"))
+        .output()
+        .map_err(|e| format!("start Rust checker: {e}"))?;
+    if !result.status.success() {
+        return Err(format!("Rust check failed: {}", String::from_utf8_lossy(&result.stderr)));
+    }
+    Ok(())
+}
+
 fn build_rust(rust: &str, output: &Path) -> std::result::Result<(), String> {
     if output.file_name().is_none() {
         return Err("native output must be a file path".into());
@@ -303,6 +336,7 @@ fn build_rust(rust: &str, output: &Path) -> std::result::Result<(), String> {
     if fs::symlink_metadata(output).is_ok() {
         return Err("native output already exists".into());
     }
+    let compiler = compiler()?;
     let parent = output
         .parent()
         .filter(|p| !p.as_os_str().is_empty())
@@ -315,7 +349,6 @@ fn build_rust(rust: &str, output: &Path) -> std::result::Result<(), String> {
         "program"
     });
     fs::write(&input, rust).map_err(|e| format!("write generated Rust: {e}"))?;
-    let compiler = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
     let result = Command::new(compiler)
         .args([
             "--edition=2021",

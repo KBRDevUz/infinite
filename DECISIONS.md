@@ -76,3 +76,15 @@ Package the existing unified host CLI only after strict CI passes; do not split 
 ## ADR-024 — Tested documentation and explicit prerelease gate
 
 Generate the API reference from registry metadata and native fixtures, with every fixed/parametric signature verified against the real catalog. Run documented positive and negative examples with parser/checker and interpreter/VMs; existing native conformance remains independently mandatory. A prerelease is explicitly requested by a version-matched main commit; all three host packages are rebuilt from that exact SHA, verified independently and uploaded to an unpublished draft before publication. No automatic stable releases, force tag moves, or use of stale artifacts.
+
+## ADR-025 — Explicit installer payload, pinned packages and staged safety
+
+Install per user; never recursively delete a user's install directory or
+projects. Package only one engine payload and installer scripts, not native
+test examples. Remote packages are explicit HTTPS leaf source dependencies with
+two independent SHA-256 pins, no build hooks or automatic registry resolution.
+Maintain resource bounds while expanding numeric sizes; keep vector transfer
+caps. Native preflight and metadata-only Rust compilation complement, not
+replace, the INFINITE checker. Linux sandbox uses optional host namespace and
+resource tools without an unsandboxed fallback. Windows/macOS isolation and a
+true reference/lifetime system require additional design and validation.

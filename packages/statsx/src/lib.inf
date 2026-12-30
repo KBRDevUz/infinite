@@ -1,0 +1,12 @@
+fn standard_error(values: floats) -> float {
+    return stats.sample_stddev(values) / math.sqrt(convert.float(list.len(values)));
+}
+fn zscore(value: float, values: floats) -> float {
+    return (value - stats.mean(values)) / stats.stddev(values);
+}
+fn cosine_similarity(a: floats, b: floats) -> float {
+    return list.dot(a, b) / list.norm(a) / list.norm(b);
+}
+fn rmse(a: floats, b: floats) -> float {
+    return stats.rms(list.sub(a, b));
+}

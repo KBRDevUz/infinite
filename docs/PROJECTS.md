@@ -28,3 +28,36 @@ Limits: 64 KiB per manifest, 1 MiB per entry, 4 MiB aggregate source/manifest by
 Project source positions are linked disjointly; interpreter diagnostics map back to original paths/lines. `inf source-map [project]` lists linked line ranges for IR/native diagnostics. The emitted executable reports linked positions, not embedded absolute file paths.
 
 Explicit generic calls can cross direct dependency aliases, e.g. `calc.first::<int>(xs)`. The linker resolves package names before concrete specialization; `array` is reserved as a dependency alias. Expanded diagnostics retain linked source positions.
+
+## Package installation
+
+`inf pkg list` lists the three optional bundled source libraries (mathx,
+statsx, textx). Install one with `inf pkg builtin path/to/project mathx`.
+The library can then be called using its namespace, e.g.
+`mathx.distance2(0.0,0.0,3.0,4.0)`.
+
+For a local source-only leaf package:
+`inf pkg add path/to/project calc path/to/library`.
+
+For a remote leaf package use its immutable HTTPS directory URL, containing
+`inf.toml` and the manifest's entry file, and independently obtained hashes:
+
+```text
+inf pkg install myapp calc https://example.org/packages/calc/1.0.0 <manifest-sha256> <source-sha256>
+```
+
+Curl is required for HTTPS downloads. Both files are individually hash-checked,
+size-limited, UTF-8 and checked as an INFINITE project. No shell execution,
+redirects, build scripts, native plugins, or archive extraction. Hashes prove
+integrity, not publisher identity. The root manifest is rewritten canonically
+(comments/formatting are not retained); existing aliases are not overwritten.
+The installation vendors a leaf library and refreshes the deterministic lock
+after checking the graph. A failed graph check restores the old manifest.
+Do not concurrently modify the project while installing. Nested local package
+graphs remain supported; remote transitive dependency resolution, registry,
+semver ranges, update/remove and signature verification are future work.
+
+Bundled library functions:
+- mathx: distance2, sigmoid, midpoint, celsius_to_kelvin;
+- statsx: standard_error, zscore, cosine_similarity, rmse;
+- textx: normalize, surround, is_blank, ends_and_starts.

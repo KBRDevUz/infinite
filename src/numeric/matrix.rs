@@ -2,7 +2,7 @@
 use super::NumericResult;
 use std::fmt;
 
-pub const MAX_DIM: usize = 64;
+pub const MAX_DIM: usize = 128;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Matrix {
@@ -22,7 +22,7 @@ fn dimensions(rows: usize, cols: usize) -> NumericResult<()> {
     if (1..=MAX_DIM).contains(&rows) && (1..=MAX_DIM).contains(&cols) {
         Ok(())
     } else {
-        Err("matrix dimensions must be 1..64".into())
+        Err("matrix dimensions must be 1..128".into())
     }
 }
 

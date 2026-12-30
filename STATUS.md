@@ -73,3 +73,13 @@ The continuation head bf3290e7b632572feaf532e18bd852bb23e4330b passed strict pus
 ## Alpha.1 reference and release candidate
 
 Previous build 1ea69b70129e2069395303b688aa4177f3768d23 passed all three jobs of push CI 52725584522 (Linux 163181936577, Windows 163181937043, macOS 163181937078), including 551 tests, strict checks, 3 packaged fixtures compared on four engines and downloadable Windows X64/Linux X64/macOS ARM64 artifacts. The new candidate adds complete generated 425-operation reference with valid + invalid expressions, Uzbek syntax/application/science guide, 41 pairs of intentional error/correct examples, two integration tests exercising documented examples, Cargo prerelease version and lockfile. Strict release gate rechecks all platforms on main and independently verifies package hashes, commit, version and docs before creating a prerelease draft/tag. New tests and actual publication await CI. No stable release or unsupported-platform guarantees.
+
+## Current iteration — installer, packages and safety
+
+Author per-user setup/uninstall, payload-only release archives, optional bundled
+source libraries, pinned HTTPS leaf downloads, native rustc preflight and
+metadata checking, Linux fail-closed namespace wrapper, larger numeric caps
+and regression tests. Python syntax and generated reference checks are local;
+Rust compiler, Windows and macOS toolchains are unavailable locally. Require
+strict CI before merge/release. Full language reference/lifetime checking and
+audited multi-tenant isolation are not implemented.
