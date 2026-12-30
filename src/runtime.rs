@@ -90,9 +90,11 @@ impl Runtime<'_> {
                     *slot = Some(value);
                 }
                 StmtKind::Print(expr) => {
-                    let value=self.expr(expr,scopes)?;
-                    let limit = MAX_OUTPUT.checked_sub(self.output.len()+1).ok_or_else(||Diagnostic::new(span,"output limit exceeded"))?;
-                    let text=value.render(limit).map_err(|e|Diagnostic::new(span,e))?;
+                    let value = self.expr(expr, scopes)?;
+                    let limit = MAX_OUTPUT
+                        .checked_sub(self.output.len() + 1)
+                        .ok_or_else(|| Diagnostic::new(span, "output limit exceeded"))?;
+                    let text = value.render(limit).map_err(|e| Diagnostic::new(span, e))?;
                     self.output.push_str(&text);
                     self.output.push('\n');
                 }
@@ -187,10 +189,13 @@ impl Runtime<'_> {
                 let right = self.expr(right, scopes)?;
                 binary(span, *op, left, right)
             }
-            ExprKind::GenericCall(..)=>Err(Diagnostic::new(span,"unexpanded generic call")),
-            ExprKind::Array(op,element,args)=>{
-                let values=args.iter().map(|arg|self.expr(arg,scopes)).collect::<Result<Vec<_>>>()?;
-                crate::collections::call(*op,*element,values,span)
+            ExprKind::GenericCall(..) => Err(Diagnostic::new(span, "unexpanded generic call")),
+            ExprKind::Array(op, element, args) => {
+                let values = args
+                    .iter()
+                    .map(|arg| self.expr(arg, scopes))
+                    .collect::<Result<Vec<_>>>()?;
+                crate::collections::call(*op, *element, values, span)
             }
             ExprKind::Call(name, args) => {
                 let args = args

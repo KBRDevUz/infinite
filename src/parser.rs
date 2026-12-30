@@ -75,7 +75,12 @@ impl Parser {
     }
 
     fn named_type(&self, name: &str) -> Option<Type> {
-        concrete_type(name).or_else(|| self.type_params.iter().position(|p| p == name).map(|i|Type::Parameter(i as u8)))
+        concrete_type(name).or_else(|| {
+            self.type_params
+                .iter()
+                .position(|p| p == name)
+                .map(|i| Type::Parameter(i as u8))
+        })
     }
 
     fn ty(&mut self) -> Result<Type> {
@@ -84,15 +89,23 @@ impl Parser {
         if name == "array" {
             self.expect(Token::Lt, "expected '<' after array")?;
             let element = self.name()?;
-            let ty = self.named_type(&element).ok_or_else(||Diagnostic::new(span,"array element must be a non-array type or type parameter"))?;
+            let ty = self.named_type(&element).ok_or_else(|| {
+                Diagnostic::new(
+                    span,
+                    "array element must be a non-array type or type parameter",
+                )
+            })?;
             let result = match ty {
                 Type::Parameter(i) => Type::ArrayParameter(i),
-                _ => Type::Array(ty.scalar().ok_or_else(||Diagnostic::new(span,"array element must be a non-unit scalar type"))?),
+                _ => Type::Array(ty.scalar().ok_or_else(|| {
+                    Diagnostic::new(span, "array element must be a non-unit scalar type")
+                })?),
             };
             self.close_angle()?;
             Ok(result)
         } else {
-            self.named_type(&name).ok_or_else(|| Diagnostic::new(span, "unknown type"))
+            self.named_type(&name)
+                .ok_or_else(|| Diagnostic::new(span, "unknown type"))
         }
     }
 
@@ -100,30 +113,41 @@ impl Parser {
         let mut params = Vec::new();
         if self.eat(Token::Lt) {
             loop {
-                let span=self.here().span;
-                let name=self.name()?;
-                if concrete_type(&name).is_some()||name=="array" {
-                    return Err(Diagnostic::new(span,"type parameter cannot shadow a built-in type"));
+                let span = self.here().span;
+                let name = self.name()?;
+                if concrete_type(&name).is_some() || name == "array" {
+                    return Err(Diagnostic::new(
+                        span,
+                        "type parameter cannot shadow a built-in type",
+                    ));
                 }
                 if params.contains(&name) {
-                    return Err(Diagnostic::new(span,"duplicate type parameter"));
+                    return Err(Diagnostic::new(span, "duplicate type parameter"));
                 }
                 params.push(name);
-                if params.len()>4 {
-                    return Err(Diagnostic::new(span,"at most four type parameters"));
+                if params.len() > 4 {
+                    return Err(Diagnostic::new(span, "at most four type parameters"));
                 }
-                if !self.eat(Token::Comma) {self.close_angle()?;break;}
+                if !self.eat(Token::Comma) {
+                    self.close_angle()?;
+                    break;
+                }
             }
         }
         Ok(params)
     }
     fn type_args(&mut self) -> Result<Vec<Type>> {
-        self.expect(Token::Lt,"expected '<' after '::'")?;
-        let mut args=Vec::new();
+        self.expect(Token::Lt, "expected '<' after '::'")?;
+        let mut args = Vec::new();
         loop {
             args.push(self.ty()?);
-            if args.len()>4 {return Err(self.fail("at most four type arguments"));}
-            if !self.eat(Token::Comma){self.close_angle()?;break;}
+            if args.len() > 4 {
+                return Err(self.fail("at most four type arguments"));
+            }
+            if !self.eat(Token::Comma) {
+                self.close_angle()?;
+                break;
+            }
         }
         Ok(args)
     }
@@ -278,9 +302,9 @@ impl Parser {
                     name.push_str(&self.name()?);
                 }
                 if self.eat(Token::DoubleColon) {
-                    let types=self.type_args()?;
-                    self.expect(Token::LParen,"expected '(' after type arguments")?;
-                    ExprKind::GenericCall(name,types,self.args(Token::RParen)?)
+                    let types = self.type_args()?;
+                    self.expect(Token::LParen, "expected '(' after type arguments")?;
+                    ExprKind::GenericCall(name, types, self.args(Token::RParen)?)
                 } else if self.eat(Token::LParen) {
                     ExprKind::Call(name, self.args(Token::RParen)?)
                 } else {
@@ -337,10 +361,19 @@ fn binding(token: &Token) -> Option<(Op, u8, u8)> {
     Some((op, priority, priority + 1))
 }
 
-fn concrete_type(name:&str)->Option<Type>{
+fn concrete_type(name: &str) -> Option<Type> {
     Some(match name {
-        "int"=>Type::Int,"float"=>Type::Float,"bool"=>Type::Bool,"string"=>Type::String,
-        "floats"=>Type::Floats,"bigint"=>Type::BigInt,"decimal"=>Type::Decimal,"matrix"=>Type::Matrix,
-        "rational"=>Type::Rational,"complex"=>Type::Complex,"unit"=>Type::Unit,_=>return None,
+        "int" => Type::Int,
+        "float" => Type::Float,
+        "bool" => Type::Bool,
+        "string" => Type::String,
+        "floats" => Type::Floats,
+        "bigint" => Type::BigInt,
+        "decimal" => Type::Decimal,
+        "matrix" => Type::Matrix,
+        "rational" => Type::Rational,
+        "complex" => Type::Complex,
+        "unit" => Type::Unit,
+        _ => return None,
     })
 }

@@ -151,11 +151,15 @@ pub fn execute(module: &Module) -> Result<String> {
                     .collect();
                 frame.stack.push(Value::Floats(list.into()));
             }
-            Kind::Array(op,element,count)=>{
-                let (params,result)=op.signature(*element,*count).ok_or_else(||Diagnostic::new(span,"invalid IR array operation"))?;
-                let args=frame.take_args(span,&params)?;
-                let value=crate::collections::call(*op,*element,args,span)?;
-                if value.ty()!=result{return Err(Diagnostic::new(span,"IR array result mismatch"));}
+            Kind::Array(op, element, count) => {
+                let (params, result) = op
+                    .signature(*element, *count)
+                    .ok_or_else(|| Diagnostic::new(span, "invalid IR array operation"))?;
+                let args = frame.take_args(span, &params)?;
+                let value = crate::collections::call(*op, *element, args, span)?;
+                if value.ty() != result {
+                    return Err(Diagnostic::new(span, "IR array result mismatch"));
+                }
                 frame.stack.push(value);
             }
             Kind::Call(name, params, result) => {
@@ -184,9 +188,11 @@ pub fn execute(module: &Module) -> Result<String> {
                 }
             }
             Kind::Print(ty) => {
-                let value=frame.pop(span,*ty)?;
-                let limit=MAX_OUTPUT.checked_sub(output.len()+1).ok_or_else(||Diagnostic::new(span,"output limit exceeded"))?;
-                let text=value.render(limit).map_err(|e|Diagnostic::new(span,e))?;
+                let value = frame.pop(span, *ty)?;
+                let limit = MAX_OUTPUT
+                    .checked_sub(output.len() + 1)
+                    .ok_or_else(|| Diagnostic::new(span, "output limit exceeded"))?;
+                let text = value.render(limit).map_err(|e| Diagnostic::new(span, e))?;
                 output.push_str(&text);
                 output.push('\n');
             }

@@ -24,8 +24,8 @@ fn span(s: Span) -> String {
 }
 fn ty(t: Type) -> String {
     match t {
-        Type::Array(element)=>format!("Type::Array(Scalar::{element:?})"),
-        _=>format!("Type::{t:?}"),
+        Type::Array(element) => format!("Type::Array(Scalar::{element:?})"),
+        _ => format!("Type::{t:?}"),
     }
 }
 fn types(ts: &[Type]) -> String {
@@ -193,8 +193,10 @@ pub fn emit(module_ir: &Module) -> Result<String> {
                     writeln!(out, "let v=vector(&mut stack,{count},s)?;stack.push(v);").unwrap();
                     false
                 }
-                Kind::Array(op,element,count)=>{
-                    let (params,result)=op.signature(*element,*count).expect("verified array instruction");
+                Kind::Array(op, element, count) => {
+                    let (params, result) = op
+                        .signature(*element, *count)
+                        .expect("verified array instruction");
                     writeln!(out,"let a=args(&mut stack,{},s)?;let v=collections::call(ArrayOp::{op:?},Scalar::{element:?},a,s)?;if v.ty()!={}{{return Err(Diagnostic::new(s,\"IR array result mismatch\"));}}stack.push(v);",types(&params),ty(result)).unwrap();
                     false
                 }

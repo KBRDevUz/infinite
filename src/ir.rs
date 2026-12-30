@@ -49,7 +49,7 @@ pub fn compile(source: &str) -> Result<Module> {
 }
 
 pub fn compile_program(program: &Program) -> Result<Module> {
-    let program=crate::monomorphize::expand(program)?;
+    let program = crate::monomorphize::expand(program)?;
     crate::checker::check(&program)?;
     let signatures: HashMap<_, _> = program
         .iter()
@@ -249,11 +249,15 @@ impl Lower<'_> {
                 };
                 (Kind::Binary(*op, input, result), result)
             }
-            ExprKind::GenericCall(..)=>unreachable!("generic call must be expanded"),
-            ExprKind::Array(op,element,args)=>{
-                for arg in args {self.expr(arg);}
-                let (_,result)=op.signature(*element,args.len()).expect("checked array signature");
-                (Kind::Array(*op,*element,args.len()),result)
+            ExprKind::GenericCall(..) => unreachable!("generic call must be expanded"),
+            ExprKind::Array(op, element, args) => {
+                for arg in args {
+                    self.expr(arg);
+                }
+                let (_, result) = op
+                    .signature(*element, args.len())
+                    .expect("checked array signature");
+                (Kind::Array(*op, *element, args.len()), result)
             }
             ExprKind::Call(name, args) => {
                 for arg in args {
@@ -348,7 +352,7 @@ impl FunctionIr {
         if self.code.is_empty()
             || self.locals.get(..self.params.len()) != Some(self.params.as_slice())
             || self.locals.contains(&Type::Unit)
-            || self.locals.iter().any(|ty|!ty.is_concrete())
+            || self.locals.iter().any(|ty| !ty.is_concrete())
             || !self.result.is_concrete()
         {
             return Err(Diagnostic::new(span, "invalid IR local layout"));
@@ -430,9 +434,13 @@ impl FunctionIr {
                     }
                     state.stack.push(Type::Floats);
                 }
-                Kind::Array(op,element,count)=>{
-                    let (params,result)=op.signature(*element,*count).ok_or_else(||fail("invalid IR array operation"))?;
-                    for ty in params.iter().rev(){pop(&mut state.stack,*ty,span)?;}
+                Kind::Array(op, element, count) => {
+                    let (params, result) = op
+                        .signature(*element, *count)
+                        .ok_or_else(|| fail("invalid IR array operation"))?;
+                    for ty in params.iter().rev() {
+                        pop(&mut state.stack, *ty, span)?;
+                    }
                     state.stack.push(result);
                 }
                 Kind::Call(name, params, result) => {

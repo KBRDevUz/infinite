@@ -1,11 +1,11 @@
 pub mod ast;
 mod checker;
+mod collections;
 mod digest;
 pub mod ir;
 pub mod lexer;
-pub mod native;
 mod monomorphize;
-mod collections;
+pub mod native;
 pub mod numeric;
 pub mod optimizer;
 pub mod parser;

@@ -424,7 +424,8 @@ impl Project {
             maps: graph.maps,
             lock: graph.lock,
         };
-        project.program = crate::monomorphize::expand(&project.program).map_err(|e|project.diagnostic(e))?;
+        project.program =
+            crate::monomorphize::expand(&project.program).map_err(|e| project.diagnostic(e))?;
         project.check()?;
         Ok(project)
     }

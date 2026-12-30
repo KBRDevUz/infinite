@@ -1,5 +1,8 @@
 //! Built-in signatures and implementations are a single registry.
-use crate::{ast::{ArrayOp,Scalar,Type}, value::Value};
+use crate::{
+    ast::{ArrayOp, Scalar, Type},
+    value::Value,
+};
 use std::fmt::Write;
 
 type Outcome = std::result::Result<Value, String>;
@@ -33,17 +36,34 @@ pub fn catalog() -> String {
         .unwrap();
     }
     for op in ArrayOp::ALL {
-        if op==ArrayOp::New {
-            writeln!(output,"array.new::<T>(T...) -> array<T> — Construct a bounded homogeneous array.").unwrap();
-        }else{
-            let (params,result)=(0..=3).find_map(|n|op.signature(Scalar::String,n)).expect("array signature");
-            let render=|ty:Type|match ty {
-                Type::String=>"T".to_owned(),
-                Type::Array(Scalar::String)=>"array<T>".to_owned(),
-                _=>ty.to_string(),
+        if op == ArrayOp::New {
+            writeln!(
+                output,
+                "array.new::<T>(T...) -> array<T> — Construct a bounded homogeneous array."
+            )
+            .unwrap();
+        } else {
+            let (params, result) = (0..=3)
+                .find_map(|n| op.signature(Scalar::String, n))
+                .expect("array signature");
+            let render = |ty: Type| match ty {
+                Type::String => "T".to_owned(),
+                Type::Array(Scalar::String) => "array<T>".to_owned(),
+                _ => ty.to_string(),
             };
-            let parameters=params.into_iter().map(render).collect::<Vec<_>>().join(", ");
-            writeln!(output,"{}::<T>({}) -> {} — Generic immutable array operation.",op.name(),parameters,render(result)).unwrap();
+            let parameters = params
+                .into_iter()
+                .map(render)
+                .collect::<Vec<_>>()
+                .join(", ");
+            writeln!(
+                output,
+                "{}::<T>({}) -> {} — Generic immutable array operation.",
+                op.name(),
+                parameters,
+                render(result)
+            )
+            .unwrap();
         }
     }
     output

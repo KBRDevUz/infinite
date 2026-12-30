@@ -272,19 +272,48 @@ fn symlink_escape_rejected() {
 
 #[test]
 fn generic_package_specialization_and_native() {
-    let t=Temp::new();
-    pkg(&t.0,"app","bin","main.inf","tools = \"vendor/tools\"\n","fn main(){print(tools.first::<string>(array.new::<string>(\"cross-package\")));}");
-    pkg(&t.join("vendor/tools"),"tools","lib","lib.inf","nested = \"nested\"\n","fn first<T>(a:array<T>)->T{return nested.first::<T>(a);}");
-    pkg(&t.join("vendor/tools/nested"),"nested","lib","lib.inf","","fn first<T>(a:array<T>)->T{return array.first::<T>(a);}");
+    let t = Temp::new();
+    pkg(
+        &t.0,
+        "app",
+        "bin",
+        "main.inf",
+        "tools = \"vendor/tools\"\n",
+        "fn main(){print(tools.first::<string>(array.new::<string>(\"cross-package\")));}",
+    );
+    pkg(
+        &t.join("vendor/tools"),
+        "tools",
+        "lib",
+        "lib.inf",
+        "nested = \"nested\"\n",
+        "fn first<T>(a:array<T>)->T{return nested.first::<T>(a);}",
+    );
+    pkg(
+        &t.join("vendor/tools/nested"),
+        "nested",
+        "lib",
+        "lib.inf",
+        "",
+        "fn first<T>(a:array<T>)->T{return array.first::<T>(a);}",
+    );
     project::lock(&t.0).unwrap();
-    let p=Project::load(&t.0).unwrap();
-    let expected="cross-package\n";
-    assert_eq!(p.run().unwrap(),expected);
-    assert_eq!(p.run_vm(false).unwrap(),expected);
-    assert_eq!(p.run_vm(true).unwrap(),expected);
-    let executable=t.join(if cfg!(windows){"generic.exe"}else{"generic"});
+    let p = Project::load(&t.0).unwrap();
+    let expected = "cross-package\n";
+    assert_eq!(p.run().unwrap(), expected);
+    assert_eq!(p.run_vm(false).unwrap(), expected);
+    assert_eq!(p.run_vm(true).unwrap(), expected);
+    let executable = t.join(if cfg!(windows) {
+        "generic.exe"
+    } else {
+        "generic"
+    });
     p.build(&executable).unwrap();
-    let output=Command::new(executable).output().unwrap();
-    assert!(output.status.success(),"{}",String::from_utf8_lossy(&output.stderr));
-    assert_eq!(output.stdout,expected.as_bytes());
+    let output = Command::new(executable).output().unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert_eq!(output.stdout, expected.as_bytes());
 }

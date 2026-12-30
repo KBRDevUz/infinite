@@ -14,7 +14,15 @@ type Scope = HashMap<String, Binding>;
 pub fn check(program: &Program) -> Result<()> {
     let mut functions = HashMap::new();
     for function in program {
-        if !function.type_params.is_empty()||!function.result.is_concrete()||function.params.iter().any(|(_,ty)|!ty.is_concrete()){return Err(Diagnostic::new(function.span,"unexpanded generic function"));}
+        if !function.type_params.is_empty()
+            || !function.result.is_concrete()
+            || function.params.iter().any(|(_, ty)| !ty.is_concrete())
+        {
+            return Err(Diagnostic::new(
+                function.span,
+                "unexpanded generic function",
+            ));
+        }
         if functions.insert(function.name.as_str(), function).is_some() {
             return Err(Diagnostic::new(
                 function.span,
@@ -266,10 +274,19 @@ impl Checker<'_> {
                 op.result_type(left)
                     .ok_or_else(|| Diagnostic::new(span, "unsupported operand types"))?
             }
-            ExprKind::GenericCall(..)=>return Err(Diagnostic::new(span,"unexpanded generic call")),
-            ExprKind::Array(op,element,args)=>{
-                let (parameters,result)=op.signature(*element,args.len()).ok_or_else(||Diagnostic::new(span,format!("{}: invalid arguments or size limit",op.name())))?;
-                for (arg,expected) in args.iter().zip(parameters){require(arg.span,self.expr(arg)?,expected)?;}
+            ExprKind::GenericCall(..) => {
+                return Err(Diagnostic::new(span, "unexpanded generic call"))
+            }
+            ExprKind::Array(op, element, args) => {
+                let (parameters, result) = op.signature(*element, args.len()).ok_or_else(|| {
+                    Diagnostic::new(
+                        span,
+                        format!("{}: invalid arguments or size limit", op.name()),
+                    )
+                })?;
+                for (arg, expected) in args.iter().zip(parameters) {
+                    require(arg.span, self.expr(arg)?, expected)?;
+                }
                 result
             }
             ExprKind::Call(name, args) => {
