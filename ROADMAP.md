@@ -2,10 +2,10 @@
 
 0. **Foundation** — project docs, initial syntax specification, architecture decisions and CI. Baseline verified in CI.
 1. **Minimal language** — lexer, parser, AST, simple semantic check, evaluator, diagnostics and tested CLI. Modular frontend, static checker and expanded language verified on Windows, macOS and Linux.
-2. **Safety** — primitive/static types and reliability checks verified; explicit move flow tested on Linux, Windows and macOS; explicit generic functions and flat arrays implemented pending CI; full ownership, borrowing, lifetime inference, checked references and safe concurrency remain.
+2. **Safety** — primitive/static types and reliability checks verified; explicit move flow tested on Linux, Windows and macOS; explicit generic functions and flat arrays verified on all three OS (push CI 52714996674); full ownership, borrowing, lifetime inference, checked references and safe concurrency remain.
 3. **Native engine** — typed stack IR and verifier implemented/tested; IR executor and differential testing verified on all three OS (PR CI 52702822455); optimizer and host-native AOT through Rust source/rustc verified on all three OS at 29cb096 (PR run 52705061615); direct LLVM/Cranelift lowering, cross-target builds and debug symbols remain.
 4. **Portability** — AST/IR/host-native conformance verified; restricted PHP/Python runtimes, environment doctor tested on Linux, Windows and macOS, setup remains.
-5. **Developer toolchain** — 390-function standard library verified (87 added scientific built-ins), 501 tests per OS in push CI 52713228323, with all built-in examples exercised in AST, IR, optimized IR and native executable; offline local manifest and lockfile tested on Linux, Windows and macOS; network package registry, version resolution and build profiles remain.
+5. **Developer toolchain** — 390 fixed built-ins plus 21 parametric collection operations verified, 525 tests per OS in push CI 52714996674, with all built-in examples exercised in AST, IR, optimized IR and native executable; offline local manifest and lockfile tested on Linux, Windows and macOS; network package registry, version resolution and build profiles remain.
 6. **Deployment** — shared hosting, VPS/VDS, cloud and containers with permissions and resource isolation. Not started.
 7. **Platforms** — Windows/Linux/macOS hosted native toolchain verified; Android/iOS/WASM and platform SDKs remain.
 8. **Developer experience** — LSP, VS Code, formatter, debugger, profiling and templates. Not started.

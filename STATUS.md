@@ -10,11 +10,11 @@ Date: 2026-12-30. Experimental 0.1.0; no stable release.
 
 ## Current capabilities
 
-Modular frontend, static type checking (does not evaluate), typed functions/control flow, finite binary64 floats and float vectors, checked integers, 390 tested typed built-ins in twenty-two namespaces, source/runtime diagnostics and bounded execution. Typed stack IR lowering and verifier with source positions, explicit branch targets, locals, call signatures, stack joins and definite initialization. `inf ir` prints checked IR; `inf run` runs the AST reference interpreter; `inf run-ir` executes verified IR independently. `inf run-opt` executes verified optimized IR; `inf emit-rust` and `inf build` provide experimental host-native AOT via rustc. Cross-platform validation is recorded below.
+Modular frontend, static type checking (does not evaluate), typed functions/control flow, finite binary64 floats and float vectors, checked integers, 390 tested fixed-signature built-ins in twenty-two namespaces, 21 typed generic collection intrinsics, explicit generic functions and flat homogeneous arrays, source/runtime diagnostics and bounded execution. Typed stack IR lowering and verifier with source positions, explicit branch targets, locals, call signatures, stack joins and definite initialization. `inf ir` prints checked IR; `inf run` runs the AST reference interpreter; `inf run-ir` executes verified IR independently. `inf run-opt` executes verified optimized IR; `inf emit-rust` and `inf build` provide experimental host-native AOT via rustc. Cross-platform validation is recorded below.
 
 ## Limitations and next steps
 
-Local Rust compiler unavailable; validation runs in GitHub Actions. Float arithmetic and matrix operations are approximate binary64; separate bigint and decimal types provide bounded exact arithmetic. Direct LLVM/Cranelift lowering, cross-compilation, full borrowing and lifetime checking, remote package registry, PHP/Python runtimes, generic collections and mobile SDKs not complete. Interpreter limits are not a security sandbox. No stable release or overall completion percentage claimed.
+Local Rust compiler unavailable; validation runs in GitHub Actions. Float arithmetic and matrix operations are approximate binary64; separate bigint and decimal types provide bounded exact arithmetic. Direct LLVM/Cranelift lowering, cross-compilation, full borrowing and lifetime checking, remote package registry, PHP/Python runtimes, generic map/record/nested collections and mobile SDKs not complete. Interpreter limits are not a security sandbox. No stable release or overall completion percentage claimed.
 
 Next: ownership/borrowing design and more specialized native lowering.
 
@@ -50,6 +50,6 @@ Next: implement generic collections and restricted borrowing/lifetimes with sepa
 
 ## Current iteration — explicit generics and arrays
 
-Explicit generic function specialization (up to four type arguments), bounded flat homogeneous arrays of ten existing non-unit types, 21 generic collection intrinsics, bounded output formatter, direct dependency generic calls and shared AST/IR/native semantics. 24 additional tests (525 total authored), including real native library specialization and malformed IR. Existing 390 fixed built-ins and numeric types preserved. CI pending.
+Explicit generic function specialization (up to four type arguments), bounded flat homogeneous arrays of ten existing non-unit types, 21 generic collection intrinsics, bounded output formatter, direct dependency generic calls and shared AST/IR/native semantics. 24 additional tests (525 total authored), including real native library specialization and malformed IR. Existing 390 fixed built-ins and numeric types preserved. Final formatted code commit 4d9a806c66e7f3becceafc8f8dc65cae4cb0b35b: push CI 52714996674 passed Linux (163146281948), Windows (163146282260) and macOS (163146282473), strict rustfmt, Clippy with warnings denied, 525 tests per OS (zero failures), actual native executable exercising 390 fixed built-ins and all 21 array intrinsics, native nested generic library conformance, smoke examples and release-mode builds. PR run 52715002943 also passed Linux and Windows; its macOS job was queued at recording.
 
-Next: verify three-platform CI; implement restricted borrowing and lifetime checking, map/record/nested collection design.
+Next: implement restricted borrowing and lifetime checking with separate acceptance tests; design map/record/nested collections and tensor primitives.

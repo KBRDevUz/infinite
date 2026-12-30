@@ -52,4 +52,4 @@
 ## Unreleased — explicit generics and homogeneous collections
 
 - Add explicit generic function declarations and calls, deterministic bounded monomorphization, flat typed arrays and 21 generic collection operations. Preserve existing float-vector syntax and static 390-function registry.
-- Dedicated checked IR array operation, shared execution across three interpreter modes/native, linked library specialization, and bounded output formatter. Add 24 integration tests (525 total authored), extend native fixture, documentation and CI smoke example. CI pending.
+- Dedicated checked IR array operation, shared execution across three interpreter modes/native, linked library specialization, and bounded output formatter. Add 24 integration tests (525 total), extend native fixture, documentation and CI smoke example. Strict CI at 4d9a806 (push 52714996674) passed all three OS: 525 tests per OS, native all-builtin/array and package generic conformance, examples and optimized builds.
