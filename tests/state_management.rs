@@ -228,9 +228,10 @@ fn cache_prunes_abandoned_publication_without_touching_recent_or_unknown_files()
     fs::write(&recent, b"in progress").unwrap();
     fs::write(&unknown, b"preserve").unwrap();
     let file = fs::File::create(&abandoned).unwrap();
-    file.set_times(fs::FileTimes::new().set_modified(
-        std::time::SystemTime::now() - std::time::Duration::from_secs(172_800),
-    ))
+    file.set_times(
+        fs::FileTimes::new()
+            .set_modified(std::time::SystemTime::now() - std::time::Duration::from_secs(172_800)),
+    )
     .unwrap();
     drop(file);
     assert_eq!(cache.prune(false).unwrap(), 1);
