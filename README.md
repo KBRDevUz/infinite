@@ -63,3 +63,12 @@ Project manifests are a deliberately strict dependency-free subset of TOML. Loca
 ## Explicit generic functions and collections
 
 `fn identity<T>(x:T)->T { return x; }`, `identity::<int>(42)`, and `array.new::<int>(1,2,3)` specialize before ordinary static checks. Run `inf run examples/generics.inf`.
+
+## General differential equations and application foundation (experimental)
+
+See [SCIENCE](docs/SCIENCE.md) for arbitrary explicit formula systems, adaptive RK4, backward Euler, linear BVP and 1D heat. See [APPLICATIONS](docs/APPLICATIONS.md) for safe text rendering, trusted UI composition, static CSS/SCSS/HTML/JS packaging and typed VM embedding. Example:
+```sh
+inf run-opt examples/ode_general.inf
+inf web-build examples/web/main.inf examples/web/app.css -o dist
+```
+This experimental change adds 11 fixed operations to the 390 baseline (401 fixed + 21 generic); verify its CI before treating it as validated.

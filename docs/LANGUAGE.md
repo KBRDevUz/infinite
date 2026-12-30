@@ -61,3 +61,8 @@ Special functions, probability distributions, radix-2 FFT, bounded signal proces
 ## Generic functions and arrays
 
 Explicit generic functions and flat homogeneous `array<T>` values are supported with concrete specialization and 21 typed collection operations. See [GENERICS](GENERICS.md) for syntax, limits, mutation semantics and current restrictions. No automatic type inference, traits, nested arrays or full borrowing/lifetimes yet.
+
+## General differential equations and application embedding
+
+General explicit coupled IVP, adaptive RK4 and implicit backward Euler use validated bounded postfix equations, rather than dynamically evaluated .inf source. A linear Dirichlet BVP and 1D heat stencil are available. See [SCIENCE](SCIENCE.md).
+The application embedding API and static UI tooling are specified in [APPLICATIONS](APPLICATIONS.md). Execution across AST, VM, optimized VM and native also consumes a conservative aggregate built-in work quota. This distinct policy counter is not a time or memory sandbox.

@@ -53,3 +53,11 @@
 
 - Add explicit generic function declarations and calls, deterministic bounded monomorphization, flat typed arrays and 21 generic collection operations. Preserve existing float-vector syntax and static 390-function registry.
 - Dedicated checked IR array operation, shared execution across three interpreter modes/native, linked library specialization, and bounded output formatter. Add 24 integration tests (525 total), extend native fixture, documentation and CI smoke example. Strict CI at 4d9a806 (push 52714996674) passed all three OS: 525 tests per OS, native all-builtin/array and package generic conformance, examples and optimized builds.
+
+## Unreleased — general differential systems and application foundation
+
+- General coupled explicit ODE systems with fixed Euler/midpoint/Heun/RK4, adaptive RK4, implicit backward Euler with Newton, linear second-order BVP and stable 1D heat stencil.
+- 11 additional fixed-signature built-ins (401 total, plus 21 generic collection intrinsics): 5 differential equation operations and 6 context-specific web/UI operations.
+- Typed allowlisted VM embedding for trusted application backends; fresh invocation frames and checked bounded host input.
+- Static .inf or HTML/CSS UI packaging, optional trusted JS and explicitly installed Sass compiler, no overwrite. Bounded single-file CLI source read.
+- Aggregate heavy builtin work quota across AST, VM and native. New regression, numerical, injection/encoding, native and CLI tests; awaiting CI verification.

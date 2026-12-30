@@ -2,6 +2,7 @@ pub mod bigint;
 pub mod complex;
 pub mod decimal;
 pub mod dist;
+pub mod ivp;
 pub mod matrix;
 pub mod ode;
 pub mod polynomial;

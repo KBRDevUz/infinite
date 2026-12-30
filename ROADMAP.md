@@ -13,3 +13,7 @@
 
 Do not create empty directories just to claim milestones.
 
+
+### Phase 2 application and science expansion
+
+General IVP, adaptive stiff solver, linear BVP, 1D heat and static web UI/typed embedding implementation awaits CI. Next: additional scientific families, native and browser UI bridges, multi-asset and SCSS pipeline, safe HTTP/database integration, explicit capability permissions and audited process isolation. Native GUI, arbitrary foreign GUI language execution and public network serving are not implemented by static packaging.

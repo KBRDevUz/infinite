@@ -1,6 +1,6 @@
 use infinite::project::{self, Project};
 use std::{
-    env, fs,
+    env,
     path::Path,
     process::{self, Command},
 };
@@ -13,7 +13,7 @@ fn read_source(path: &Path) -> Result<String, String> {
     if path.extension().and_then(|s| s.to_str()) != Some("inf") {
         return Err("source must have .inf extension".into());
     }
-    fs::read_to_string(path).map_err(|e| format!("cannot read {}: {e}", path.display()))
+    infinite::web_build::read_bounded(path)
 }
 
 fn doctor() -> String {
@@ -64,7 +64,7 @@ fn execute(command: &str, path: &Path) -> Result<String, String> {
 
 fn cli(args: &[String]) -> Result<String, String> {
     match args.get(1).map(String::as_str){
-        None|Some("help"|"--help")=>Ok("INFINITE experimental toolchain\nUsage:\n  inf <run|run-ir|run-opt|check|ir|ir-opt|emit-rust> [file.inf|project]\n  inf build [file.inf|project] -o <output>\n  inf new <directory>\n  inf lock [project]\n  inf source-map [project]\n  inf doctor | inf builtins | inf version\n".into()),
+        None|Some("help"|"--help")=>Ok("INFINITE experimental toolchain\nUsage:\n  inf <run|run-ir|run-opt|check|ir|ir-opt|emit-rust> [file.inf|project]\n  inf build [file.inf|project] -o <output>\n  inf web-build <entry.inf|entry.html> <style.css|style.scss> -o <directory> [--script app.js] [--sass executable]\n  inf new <directory>\n  inf lock [project]\n  inf source-map [project]\n  inf doctor | inf builtins | inf version\n".into()),
         Some("version"|"--version")=>Ok(format!("inf {}\n",env!("CARGO_PKG_VERSION"))),
         Some("builtins")=>Ok(infinite::stdlib::catalog()),
         Some("doctor") if args.len()==2=>Ok(doctor()),
@@ -77,6 +77,28 @@ fn cli(args: &[String]) -> Result<String, String> {
             Ok("Locked local dependencies\n".into())
         }
         Some("source-map") if args.len()<=3=>Ok(Project::load(Path::new(args.get(2).map_or(".",String::as_str)))?.source_map()),
+        Some("web-build") => {
+            if args.len() < 6 || args[4] != "-o" {
+                return Err("usage: inf web-build <entry.inf|entry.html> <style.css|style.scss> -o <directory> [--script app.js] [--sass executable]".into());
+            }
+            let mut script = None;
+            let mut sass = None;
+            let mut extra = args[6..].chunks_exact(2);
+            for pair in &mut extra {
+                match pair[0].as_str() {
+                    "--script" if script.is_none() => script = Some(Path::new(&pair[1])),
+                    "--sass" if sass.is_none() => sass = Some(Path::new(&pair[1])),
+                    _ => return Err("unexpected or duplicate web-build option".into()),
+                }
+            }
+            if !extra.remainder().is_empty() {
+                return Err("missing web-build option value".into());
+            }
+            infinite::web_build::build(
+                Path::new(&args[2]), Path::new(&args[3]), script, sass, Path::new(&args[5]),
+            )?;
+            Ok(format!("Built static web UI at {}\n",args[5]))
+        }
         Some("build")=>{
             let (path,output)=match &args[2..]{
                 [flag,output] if flag=="-o"=>(Path::new("."),Path::new(output)),

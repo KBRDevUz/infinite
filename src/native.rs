@@ -86,11 +86,13 @@ fn prelude(out: &mut String) {
         ("signal", include_str!("numeric/signal.rs")),
         ("robust", include_str!("numeric/robust.rs")),
         ("ode", include_str!("numeric/ode.rs")),
+        ("ivp", include_str!("numeric/ivp.rs")),
     ] {
         writeln!(out, "pub mod {name} {{\n{source}\n}}").unwrap();
     }
     out.push_str("}\n");
     module(out, "value", include_str!("value.rs"));
+    module(out, "web", include_str!("web.rs"));
     module(out, "stdlib", include_str!("stdlib.rs"));
     module(out, "collections", include_str!("collections.rs"));
     module(out, "primitives", include_str!("primitives.rs"));
@@ -205,7 +207,7 @@ pub fn emit(module_ir: &Module) -> Result<String> {
                     if let Some(index) = stdlib::BUILTINS.iter().position(|b| b.name == name) {
                         writeln!(
                             out,
-                            "let v=builtin({index},a,{},s)?;stack.push(v);",
+                            "let v=builtin(ctx,{index},a,{},s)?;stack.push(v);",
                             ty(*result)
                         )
                         .unwrap();
@@ -255,7 +257,7 @@ pub fn emit(module_ir: &Module) -> Result<String> {
         }
         out.push_str("_=>return Err(Diagnostic::new(entry_span,\"invalid native block\")),\n}}})();ctx.depth-=1;result\n}\n");
     }
-    writeln!(out,"fn main(){{let mut ctx=Context{{remaining:200_000,depth:0,output:String::new()}};match inf_f{}(&mut ctx,Vec::new(),Span{{line:1,column:1}}){{Ok(_)=>print!(\"{{}}\",ctx.output),Err(e)=>{{eprintln!(\"error: {{e}}\");std::process::exit(1);}}}}}}",indices["main"]).unwrap();
+    writeln!(out,"fn main(){{let mut ctx=Context{{remaining:200_000,work:stdlib::BuiltinBudget::new(),depth:0,output:String::new()}};match inf_f{}(&mut ctx,Vec::new(),Span{{line:1,column:1}}){{Ok(_)=>print!(\"{{}}\",ctx.output),Err(e)=>{{eprintln!(\"error: {{e}}\");std::process::exit(1);}}}}}}",indices["main"]).unwrap();
     Ok(out)
 }
 

@@ -51,3 +51,12 @@ Use positive real Lanczos gamma, bounded series/continued fractions for regulari
 
 ## ADR-017 — Explicit generic monomorphization and flat immutable arrays
 Use explicit type arguments and concrete AST specialization after package linking, with deterministic collision-proof names, caching and expansion budgets. Operators and return paths of generic templates are checked at each instantiated type, not universally. No inference/traits or dynamically typed arrays. Flat array elements use ten existing concrete types; immutable reference-counted storage with bounded logical payload, 21 typed intrinsics, dedicated IR operation and shared native/VM implementation. Existing float vectors remain separate. Output formatting uses a capped writer; full borrowing and lifetime proof remain future work.
+
+## ADR-018 — General explicit equation programs and bounded numerical solvers
+Use a small validated postfix expression program per component, with finite math, time and indexed state; no dynamic evaluation or I/O. General coupled explicit systems, adaptive RK4 step doubling with Richardson extrapolation, and implicit backward Euler with finite-difference Newton and step doubling. Uniform output grid is independent of internal steps. Add constant-coefficient linear Dirichlet BVP and 1D heat stencil with explicit stability guard. Bounds are explicit; no universal ODE/PDE or symbolic solver claim.
+
+## ADR-019 — Trusted static UI and typed embedding
+Use HTML-compatible escaped text primitives, allowlisted tags and classes, explicit trusted fragment composition, local CSS/optional JS names and meta CSP. Package .inf or existing HTML with CSS, explicit installed Sass delegation for SCSS, and optional local JS without shell execution or overwrite. A Rust host may invoke a host-selected allowlist of checked optimized VM functions with bounded typed primitive payloads, fresh frames and no implicit main execution. This is a backend integration API, not an exposed HTTP process or native widget toolkit.
+
+## ADR-020 — Aggregate heavy builtin guard
+Apply a conservative per-execution built-in work quota of 64 million policy units across reference interpreter, VM, optimized VM and generated native, alongside per-operation domain/size/iteration caps. All calls draw from the same budget with namespace weights (ODE 4 million, exact/matrix 100k, scientific 50k, web/text 65536, others 1024). This is a reliability guard, not measured CPU, allocation or a hostile-code sandbox.

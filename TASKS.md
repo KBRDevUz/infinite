@@ -20,3 +20,8 @@
 - [x] 87 scientific functions (390 total), 101 additional tests (501 passed per OS), cross-engine native fixture and scientific documentation; push CI 52713228323 at bdc38de passed Linux, Windows and macOS.
 
 - [x] Explicit generic monomorphization, 21 array intrinsics, bounded output and linked generic libraries; 525 tests passed per OS at 4d9a806 (push CI 52714996674). Nested arrays, map/record and borrowing remain.
+
+- [ ] Verify Phase 2 general ODE/BVP/PDE, web/UI, embedding and work guard tests in strict CI.
+- [ ] Expand scientific engine: general nonlinear BVP, DAE, multidimensional PDE, events, symbolic differentiation, higher-order stiff methods and numerical accuracy testing.
+- [ ] Native UI toolkit plus WebView platform bridges, layout/rendering, input/events, accessibility, CSS/SCSS integration and multi-asset frontend support; current static HTML/CSS packaging is a foundation only.
+- [ ] HTTP server adapters, routing, auth/session, database and transport with capability restrictions, process isolation, fuzzing, memory/time accounting. Never expose unrestricted .inf execution.

@@ -26,3 +26,15 @@ MAD is the unscaled median absolute deviation; IQR uses linear percentile interp
 ## Verification
 
 The integration suite contains one independent numeric reference per new function (fixed reference values generated using SciPy/NumPy during development; no runtime dependency), plus tails, normalization, monotonicity, transform roundtrip, Parseval, direct DFT, regression and ODE convergence tests. AST, verified VM and optimized VM outputs are compared; the native executable fixture contains every registered builtin. Tests do not prove correctness for every floating input.
+
+## General differential equations
+
+- `ode.solve(formula, initial, start, end, samples, method)`: fixed Euler, midpoint, Heun or RK4. Explicit coupled equations may be time-dependent and nonlinear. A higher-order explicit ODE can be expressed as a first-order system, e.g. `"y1; y0 neg"` is y''=-y.
+- `ode.adaptive(formula, initial, start, end, samples, [atol, rtol])`: adaptive explicit RK4 step doubling with Richardson correction, normalized error estimate and bounded retries. Output is uniformly sampled, not the internal step trajectory.
+- `ode.stiff(...)`: adaptive backward Euler, finite-difference Newton Jacobian and step doubling; may reject difficult or singular systems. First-order accuracy, not an equivalent of a full BDF/Radau library.
+- Formula syntax: semicolon-separated postfix expressions, one per initial state component. Tokens are finite numeric literals, `t`, `y0`..`y15`, `pi`; binary `+ - * / ^ min max`; unary `neg abs sqrt sin cos tan exp ln sinh cosh tanh`. No arbitrary code evaluation, file access, recursion or callbacks in formula strings. Example `"t y0 * 1 y0 - *"`. A negative literal is one token. Unknown tokens/stack errors/state indices reject.
+- General systems: dimension 1..16, up to 256 tokens per equation, total source <=16 KiB, 4096 scalar outputs including initial state, step and evaluation caps. Output flattened in time-major order; each row consists of the state vector. Signed time intervals supported. Tolerances must be finite and positive; relative <=1. Finite precision prevents arbitrarily fine time grids or exact solutions.
+- `ode.linear_bvp([p,q,r],[a,b],[ya,yb],cells)`: central differences for y'' + p y' + q y = r, fixed endpoint values on increasing interval, 2..65 cells. Reject singular systems.
+- `ode.heat(initial,diffusivity,dt_over_dx2,steps)`: one-dimensional uniform-grid heat equation, fixed endpoint temperatures, explicit centered stencil; enforce 0 <= diffusivity * dt/dx^2 <= 0.5. Time-major output includes initial state. This is not a general PDE solver.
+
+These are numerical solvers and do not cover all differential equations. General nonlinear boundary-value problems, DAEs, delay/stochastic equations, higher-dimensional unstructured PDEs, event root finding, symbolic differential equations, higher-order stiff methods and validated error bounds remain future work.

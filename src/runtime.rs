@@ -15,6 +15,7 @@ pub fn execute(program: &Program) -> Result<String> {
     let mut vm = Runtime {
         functions,
         remaining: LIMIT,
+        work: stdlib::BuiltinBudget::new(),
         depth: 0,
         output: String::new(),
     };
@@ -25,6 +26,7 @@ pub fn execute(program: &Program) -> Result<String> {
 struct Runtime<'a> {
     functions: HashMap<&'a str, &'a Function>,
     remaining: usize,
+    work: stdlib::BuiltinBudget,
     depth: usize,
     output: String,
 }
@@ -41,6 +43,7 @@ impl Runtime<'_> {
     fn call(&mut self, span: Span, name: &str, args: Vec<Value>) -> Result<Value> {
         self.step(span)?;
         if let Some(builtin) = stdlib::lookup(name) {
+            self.work.charge(name).map_err(|e| Diagnostic::new(span, e))?;
             return (builtin.run)(&args).map_err(|e| Diagnostic::new(span, format!("{name}: {e}")));
         }
         if self.depth >= 64 {

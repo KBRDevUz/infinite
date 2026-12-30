@@ -1,0 +1,89 @@
+//! Typed embedding boundary for trusted INFINITE application logic.
+//! It is not a network server or an untrusted-code security sandbox.
+use crate::{
+    ast::{Diagnostic, Result, Span, Type},
+    ir, optimizer,
+    value::Value,
+    vm,
+};
+use std::collections::HashSet;
+
+const HOST: Span = Span { line: 1, column: 1 };
+
+pub struct Backend {
+    module: ir::Module,
+    exports: HashSet<String>,
+}
+
+#[derive(Debug)]
+pub struct Invocation {
+    pub value: Value,
+    pub output: String,
+}
+
+fn boundary_type(ty: Type) -> bool {
+    matches!(
+        ty,
+        Type::Int | Type::Float | Type::Bool | Type::String | Type::Floats | Type::Unit
+    )
+}
+
+fn host_size(value: &Value) -> Option<usize> {
+    Some(match value {
+        Value::Int(_) | Value::Bool(_) => 8,
+        Value::Float(v) if v.is_finite() => 8,
+        Value::String(s) if s.len() <= 1_048_576 => s.len(),
+        Value::Floats(v) if v.len() <= 4096 && v.iter().all(|x| x.is_finite()) => v.len() * 8,
+        _ => return None,
+    })
+}
+
+impl Backend {
+    /// Compile and optimize a trusted program once. The host chooses an
+    /// explicit allowlist of callable functions, not request-controlled names.
+    pub fn compile(source: &str, exports: &[&str]) -> Result<Self> {
+        let (module, _) = optimizer::optimize(&ir::compile(source)?)?;
+        let mut allowed = HashSet::new();
+        if exports.is_empty() || exports.len() > 128 {
+            return Err(Diagnostic::new(HOST, "invalid backend export count"));
+        }
+        for &name in exports {
+            let function = module
+                .functions
+                .iter()
+                .find(|f| f.name == name)
+                .ok_or_else(|| Diagnostic::new(HOST, "unknown backend export"))?;
+            if name == "main"
+                || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                || !function.params.iter().all(|&ty| boundary_type(ty) && ty != Type::Unit)
+                || !boundary_type(function.result)
+                || !allowed.insert(name.to_owned())
+            {
+                return Err(Diagnostic::new(HOST, "invalid backend export signature or name"));
+            }
+        }
+        Ok(Self {
+            module,
+            exports: allowed,
+        })
+    }
+
+    /// Each invocation has fresh frames and instruction/output limits.
+    /// Arguments are typed and bounded before any program code runs.
+    pub fn invoke(&self, name: &str, args: Vec<Value>) -> Result<Invocation> {
+        if !self.exports.contains(name) || args.len() > 128 {
+            return Err(Diagnostic::new(HOST, "backend export not allowed or too many arguments"));
+        }
+        let mut bytes = 0usize;
+        for value in &args {
+            bytes = bytes.saturating_add(
+                host_size(value).ok_or_else(|| Diagnostic::new(HOST, "invalid backend argument"))?,
+            );
+            if bytes > 1_048_576 {
+                return Err(Diagnostic::new(HOST, "backend argument payload limit exceeded"));
+            }
+        }
+        let (value, output) = vm::invoke(&self.module, name, args)?;
+        Ok(Invocation { value, output })
+    }
+}

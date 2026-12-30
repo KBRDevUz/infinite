@@ -515,3 +515,26 @@ Rational values are canonical exact fractions bounded by bigint limits. Complex 
 ### Generic collection operations
 
 The 21 `array.*::<T>(...)` intrinsics operate on homogeneous `array<T>` types; see [GENERICS](GENERICS.md) for every signature, limits and examples. The fixed registry remains 390 functions; generic collection signatures are listed separately by `inf builtins`.
+
+### General ODE and PDE extensions
+
+| Signature | Description |
+|---|---|
+| `ode.solve(string, floats, float, float, int, string) -> floats` | General fixed-step explicit coupled IVP; last arg euler, midpoint, heun, rk4. |
+| `ode.adaptive(string, floats, float, float, int, floats) -> floats` | Adaptive RK4 step doubling; tolerance vector [atol, rtol]. |
+| `ode.stiff(string, floats, float, float, int, floats) -> floats` | Implicit backward Euler with Newton and adaptive step doubling. |
+| `ode.linear_bvp(floats, floats, floats, int) -> floats` | Constant-coefficient linear second order BVP. |
+| `ode.heat(floats, float, float, int) -> floats` | 1D heat equation, fixed endpoints, stable explicit ratio. |
+
+### Web and UI
+
+| Signature | Description |
+|---|---|
+| `web.html_escape(string) -> string` | HTML text and quoted-attribute escape. |
+| `web.json_quote(string) -> string` | JSON string literal. |
+| `web.url_encode(string) -> string` | Percent-encode a single UTF-8 URL component. |
+| `ui.element(string, string, string) -> string` | Allowlisted tag, escaped text, class list. |
+| `ui.group(string, string, string) -> string` | Allowlisted container, trusted markup fragment, class list. |
+| `ui.document(string, string, bool) -> string` | Title, trusted body, optional local app.js; local app.css and meta CSP. |
+
+See [SCIENCE](SCIENCE.md) and [APPLICATIONS](APPLICATIONS.md).

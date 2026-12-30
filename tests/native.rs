@@ -152,3 +152,15 @@ fn native_instruction_limit() {
         .unwrap()
         .contains(&expected.message));
 }
+
+#[test]
+fn native_aggregate_builtin_budget() {
+    let source = r#"fn main(){let mut i=0;while i<100{ode.solve("0",[1.0],0.0,1.0,1,"rk4");i=i+1;}}"#;
+    let expected = run_optimized(source).unwrap_err();
+    let dir = TestDir::new();
+    native::build(source, &dir.exe()).unwrap();
+    let output = exec(&dir.exe());
+    assert!(!output.status.success());
+    assert!(output.stdout.is_empty());
+    assert!(String::from_utf8(output.stderr).unwrap().contains(&expected.message));
+}

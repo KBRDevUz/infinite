@@ -28,3 +28,7 @@ The runtime operates on AST after static validation; the verified typed stack IR
 
 - `project.rs`: strict offline manifest subset, bounded canonical path-contained package graph, scoped mangling of function names, cross-package type check and linked source map, deterministic SHA-256 lockfile. `digest.rs`: internal SHA-256 verified against known vectors.
 - Explicit `move name`: binding availability in checker (branch joins, short-circuit joins, loop backedge check); AST Option slots, IR Take invalidation and native local.take(). Plain reads remain unchanged; no alias/borrow lifetime proof.
+
+## Application and numerical foundations (Phase 2)
+
+General formula systems compile bounded postfix programs independent of the host language; fixed/adaptive explicit and implicit steps share the validated evaluator. The VM exposes a host-selected typed export interface (fresh frames, bounded host payload), and the static UI builder packages trusted HTML/CSS/JS or INFINITE-generated HTML. These are explicit application boundaries, not public hosting or native windowing. All execution engines apply a shared aggregate builtin work policy in addition to per-call checks.
