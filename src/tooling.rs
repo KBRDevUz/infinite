@@ -105,13 +105,9 @@ impl TemporaryProgram {
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed)
         ));
-        let mut builder = fs::DirBuilder::new();
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::DirBuilderExt;
-            builder.mode(0o700);
-        }
-        builder.create(&directory).map_err(|e| e.to_string())?;
+        crate::state::private_dir_builder()
+            .create(&directory)
+            .map_err(|e| e.to_string())?;
         let executable = directory.join(if cfg!(windows) {
             "verify.exe"
         } else {

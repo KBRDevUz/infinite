@@ -101,18 +101,24 @@ fn linked(metadata: &Metadata) -> bool {
     metadata.file_type().is_symlink()
 }
 
+pub(crate) fn private_dir_builder() -> fs::DirBuilder {
+    let builder = fs::DirBuilder::new();
+    #[cfg(unix)]
+    let builder = {
+        use std::os::unix::fs::DirBuilderExt;
+        let mut builder = builder;
+        builder.mode(0o700);
+        builder
+    };
+    builder
+}
+
 fn ensure_directory(path: &Path) -> StateResult<()> {
     match fs::symlink_metadata(path) {
         Ok(metadata) if metadata.is_dir() && !linked(&metadata) => Ok(()),
         Ok(_) => Err(format!("Not a real state directory: {}", path.display())),
         Err(error) if error.kind() == io::ErrorKind::NotFound => {
-            let mut builder = fs::DirBuilder::new();
-            #[cfg(unix)]
-            {
-                use std::os::unix::fs::DirBuilderExt;
-                builder.mode(0o700);
-            }
-            match builder.create(path) {
+            match private_dir_builder().create(path) {
                 Ok(()) => Ok(()),
                 Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {
                     let metadata = fs::symlink_metadata(path).map_err(|e| e.to_string())?;
