@@ -65,11 +65,15 @@ pub fn object(words: &[u32], imports: &[(usize, u32)], entry: usize) -> Result<V
     }
     // ARM64_RELOC_BRANCH26 extern pcrel length=2. Descending address order.
     for (i, &(at, index)) in imports.iter().rev().enumerate() {
-        if at >= code_size || at % 4 != 0 || !(1..=2).contains(&index) {
+        if at >= code_size || !at.is_multiple_of(4) || !(1..=2).contains(&index) {
             return Err("invalid ARM import relocation".into());
         }
         dword(&mut image, reloc_offset + i * 8, at);
-        dword(&mut image, reloc_offset + i * 8 + 4, 0x2d000000 | index as usize);
+        dword(
+            &mut image,
+            reloc_offset + i * 8 + 4,
+            0x2d000000 | index as usize,
+        );
     }
     for (index, name) in [1, 7, 14].iter().enumerate() {
         let at = symbol_offset + index * 16;
@@ -86,34 +90,60 @@ pub fn object(words: &[u32], imports: &[(usize, u32)], entry: usize) -> Result<V
 
 #[cfg(target_os = "macos")]
 pub fn link(object: &[u8], output: &Path) -> Result<(), String> {
-    use std::{fs, process::Command, sync::atomic::{AtomicU64, Ordering}};
+    use std::{
+        fs,
+        process::Command,
+        sync::atomic::{AtomicU64, Ordering},
+    };
     static NEXT: AtomicU64 = AtomicU64::new(0);
     struct Temp(std::path::PathBuf);
     impl Drop for Temp {
-        fn drop(&mut self) { let _ = fs::remove_dir_all(&self.0); }
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
     }
     if output.exists() || fs::symlink_metadata(output).is_ok() {
         return Err("direct output already exists".into());
     }
-    let path = std::env::temp_dir().join(format!("inf-arm-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+    let path = std::env::temp_dir().join(format!(
+        "inf-arm-{}-{}",
+        std::process::id(),
+        NEXT.fetch_add(1, Ordering::Relaxed)
+    ));
     fs::create_dir(&path).map_err(|e| e.to_string())?;
     let temp = Temp(path);
     let obj = temp.0.join("program.o");
     let exe = temp.0.join("program");
     fs::write(&obj, object).map_err(|e| e.to_string())?;
-    let sdk = Command::new("/usr/bin/xcrun").args(["--sdk", "macosx", "--show-sdk-path"]).output().map_err(|e| e.to_string())?;
+    let sdk = Command::new("/usr/bin/xcrun")
+        .args(["--sdk", "macosx", "--show-sdk-path"])
+        .output()
+        .map_err(|e| e.to_string())?;
     if !sdk.status.success() {
         return Err("macOS SDK required for platform linkage".into());
     }
     let sdk = String::from_utf8(sdk.stdout).map_err(|e| e.to_string())?;
     let result = Command::new("/usr/bin/ld")
-        .args(["-arch", "arm64", "-platform_version", "macos", "11.0", "11.0", "-syslibroot"])
+        .args([
+            "-arch",
+            "arm64",
+            "-platform_version",
+            "macos",
+            "11.0",
+            "11.0",
+            "-syslibroot",
+        ])
         .arg(sdk.trim())
         .args(["-e", "_main", "-lSystem", "-o"])
-        .arg(&exe).arg(&obj)
-        .output().map_err(|e| e.to_string())?;
+        .arg(&exe)
+        .arg(&obj)
+        .output()
+        .map_err(|e| e.to_string())?;
     if !result.status.success() {
-        return Err(format!("Apple linker: {}", String::from_utf8_lossy(&result.stderr)));
+        return Err(format!(
+            "Apple linker: {}",
+            String::from_utf8_lossy(&result.stderr)
+        ));
     }
     let bytes = fs::read(&exe).map_err(|e| e.to_string())?;
     // Preserve the platform linker's executable/signature and refuse overwrite.

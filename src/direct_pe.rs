@@ -72,8 +72,7 @@ pub fn image(
         let addr = idata_rva + name_offset;
         u64_at(&mut idata, ilt_offset + index * 8, addr as u64);
         u64_at(&mut idata, iat_offset + index * 8, addr as u64);
-        idata[name_offset + 2..name_offset + 2 + name.len()]
-            .copy_from_slice(name.as_bytes());
+        idata[name_offset + 2..name_offset + 2 + name.len()].copy_from_slice(name.as_bytes());
         name_offset = align(name_offset + 2 + name.len() + 1, 2);
     }
     u32_at(&mut idata, 0, idata_rva + ilt_offset);

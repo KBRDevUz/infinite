@@ -105,8 +105,11 @@ impl Code {
         let delta = target as i64 - at as i64;
         self.words[at] = match kind {
             Branch::B | Branch::Bl if (-(1 << 25)..(1 << 25)).contains(&delta) => {
-                (if matches!(kind, Branch::Bl) { 0x94000000 } else { 0x14000000 })
-                    | ((delta as u32) & 0x03ffffff)
+                (if matches!(kind, Branch::Bl) {
+                    0x94000000
+                } else {
+                    0x14000000
+                }) | ((delta as u32) & 0x03ffffff)
             }
             Branch::Cond(cond) if (-(1 << 18)..(1 << 18)).contains(&delta) => {
                 0x54000000 | (((delta as u32) & 0x7ffff) << 5) | cond
@@ -175,7 +178,16 @@ impl Code {
         self.pop(0);
         match op {
             Op::Add | Op::Sub => {
-                self.reg(if op == Op::Add { 0xab000000 } else { 0xeb000000 }, 0, 0, 1);
+                self.reg(
+                    if op == Op::Add {
+                        0xab000000
+                    } else {
+                        0xeb000000
+                    },
+                    0,
+                    0,
+                    1,
+                );
                 self.check(6)?; // VS
             }
             Op::Mul => {
@@ -232,14 +244,20 @@ fn emit(module: &Module) -> Result<(Code, usize)> {
     if !module.records.is_empty()
         || module.functions.len() > 512
         || module.functions.iter().any(|f| {
-            f.locals.len() > 512 || f.code.len() > 4096 || !scalar(f.result)
+            f.locals.len() > 512
+                || f.code.len() > 4096
+                || !scalar(f.result)
                 || f.locals.iter().any(|t| !scalar(*t))
         })
         || module.functions.iter().map(|f| f.code.len()).sum::<usize>() > 16384
     {
         return Err("ARM backend accepts only bounded int/bool/unit functions".into());
     }
-    let mut c = Code { words: Vec::new(), imports: Vec::new(), fail: 0 };
+    let mut c = Code {
+        words: Vec::new(),
+        imports: Vec::new(),
+        fail: 0,
+    };
     // Fatal helper. The private ABI never returns after a failure.
     let message = b"INFINITE native execution failed (arithmetic or resource limit)\n";
     c.stack_words(message.len().div_ceil(16), true);
@@ -356,7 +374,11 @@ fn emit(module: &Module) -> Result<(Code, usize)> {
     c.imm(LEN, 0);
     c.imm(DEPTH, 64);
     c.imm(STEPS, 200000);
-    let main = module.functions.iter().position(|f| f.name == "main").ok_or("missing main")?;
+    let main = module
+        .functions
+        .iter()
+        .position(|f| f.name == "main")
+        .ok_or("missing main")?;
     let mut calls = vec![(c.reserve(Branch::Bl), main)];
     c.jump(flush, Branch::B)?;
     let mut functions = Vec::new();
@@ -380,11 +402,25 @@ fn emit(module: &Module) -> Result<(Code, usize)> {
             labels.push(c.pos());
             c.addi(0xf1000000, STEPS, STEPS, 1);
             c.check(4)?;
-            let unsupported = || format!("direct ARM unsupported IR at {}:{}", inst.span.line, inst.span.column);
+            let unsupported = || {
+                format!(
+                    "direct ARM unsupported IR at {}:{}",
+                    inst.span.line, inst.span.column
+                )
+            };
             match &inst.kind {
-                Kind::Push(Value::Int(n)) => { c.imm(0, *n as u64); c.push(0); }
-                Kind::Push(Value::Bool(v)) => { c.imm(0, u64::from(*v)); c.push(0); }
-                Kind::Push(Value::Unit) => { c.imm(0, 0); c.push(0); }
+                Kind::Push(Value::Int(n)) => {
+                    c.imm(0, *n as u64);
+                    c.push(0);
+                }
+                Kind::Push(Value::Bool(v)) => {
+                    c.imm(0, u64::from(*v));
+                    c.push(0);
+                }
+                Kind::Push(Value::Unit) => {
+                    c.imm(0, 0);
+                    c.push(0);
+                }
                 Kind::Load(slot) | Kind::Take(slot) if *slot < f.locals.len() => {
                     c.local(*slot, true);
                     c.push(0);
@@ -407,7 +443,11 @@ fn emit(module: &Module) -> Result<(Code, usize)> {
                 }
                 Kind::Binary(op, ty, result) if scalar(*ty) && scalar(*result) => c.binary(*op)?,
                 Kind::Call(name, params, result) => {
-                    let target = module.functions.iter().position(|g| &g.name == name && &g.params == params && g.result == *result).ok_or_else(unsupported)?;
+                    let target = module
+                        .functions
+                        .iter()
+                        .position(|g| &g.name == name && &g.params == params && g.result == *result)
+                        .ok_or_else(unsupported)?;
                     calls.push((c.reserve(Branch::Bl), target));
                     c.stack_words(params.len(), false);
                     c.push(0);
@@ -422,7 +462,14 @@ fn emit(module: &Module) -> Result<(Code, usize)> {
                 }
                 Kind::Print(ty @ (Type::Int | Type::Bool)) => {
                     c.pop(0);
-                    c.jump(if *ty == Type::Bool { print_bool } else { print_int }, Branch::Bl)?;
+                    c.jump(
+                        if *ty == Type::Bool {
+                            print_bool
+                        } else {
+                            print_int
+                        },
+                        Branch::Bl,
+                    )?;
                 }
                 Kind::Drop(ty) if scalar(*ty) => c.pop(0),
                 Kind::Return(ty) if scalar(*ty) => {
@@ -440,7 +487,11 @@ fn emit(module: &Module) -> Result<(Code, usize)> {
         }
         c.jump(c.fail, Branch::B)?;
         for (at, target, kind) in branches {
-            c.patch(at, *labels.get(target).ok_or("invalid ARM branch target")?, kind)?;
+            c.patch(
+                at,
+                *labels.get(target).ok_or("invalid ARM branch target")?,
+                kind,
+            )?;
         }
     }
     for (at, target) in calls {

@@ -48,7 +48,12 @@ fn json(node: &Node, out: &mut String) {
 }
 
 fn layout(kind: &'static str) -> Node {
-    Node { kind, text: String::new(), input: String::new(), children: Vec::new() }
+    Node {
+        kind,
+        text: String::new(),
+        input: String::new(),
+        children: Vec::new(),
+    }
 }
 
 /// Grammar: INFINITE-UI 1, tab-separated leaf data, row/column/grid/card/end.
@@ -107,7 +112,10 @@ pub fn render(source: &str, events: &[Event]) -> Result<String, String> {
             return Err("progress must be an integer from 0 to 100".into());
         }
         if kind == "action" {
-            let event = events.iter().find(|event| event.id == data).ok_or("unknown UI action")?;
+            let event = events
+                .iter()
+                .find(|event| event.id == data)
+                .ok_or("unknown UI action")?;
             node.text = event.label.clone();
             // No guest-provided handler, URL, HTML or script.
             node.input = format!("{}:{}", event.id, event.input);

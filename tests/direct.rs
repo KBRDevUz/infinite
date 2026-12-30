@@ -139,8 +139,14 @@ fn cross_target_machine_images_and_fail_closed() {
     assert_eq!(&pe[..2], b"MZ");
     let header = u32::from_le_bytes(pe[60..64].try_into().unwrap()) as usize;
     assert_eq!(&pe[header..header + 4], b"PE\0\0");
-    assert_eq!(u16::from_le_bytes(pe[header + 4..header + 6].try_into().unwrap()), 0x8664);
-    assert_eq!(u16::from_le_bytes(pe[header + 24..header + 26].try_into().unwrap()), 0x20b);
+    assert_eq!(
+        u16::from_le_bytes(pe[header + 4..header + 6].try_into().unwrap()),
+        0x8664
+    );
+    assert_eq!(
+        u16::from_le_bytes(pe[header + 24..header + 26].try_into().unwrap()),
+        0x20b
+    );
     assert!(pe.windows(12).any(|bytes| bytes == b"GetStdHandle"));
     let apple = infinite::direct_arm::emit_macos_object(&ir).unwrap();
     assert_eq!(&apple[..4], &0xfeedfacfu32.to_le_bytes());

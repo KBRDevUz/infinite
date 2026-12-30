@@ -130,7 +130,11 @@ impl Session {
             }
         }
         let text = render(&backend, view, &state)?;
-        let text = if tree { crate::ui_layout::render(&text, &events)? } else { text };
+        let text = if tree {
+            crate::ui_layout::render(&text, &events)?
+        } else {
+            text
+        };
         Ok(Self {
             backend,
             state,
@@ -146,7 +150,11 @@ impl Session {
     }
 
     pub fn content_type(&self) -> &'static str {
-        if self.tree { "application/json; charset=utf-8" } else { "text/plain; charset=utf-8" }
+        if self.tree {
+            "application/json; charset=utf-8"
+        } else {
+            "text/plain; charset=utf-8"
+        }
     }
 
     pub fn state(&self) -> &Value {
@@ -175,7 +183,11 @@ impl Session {
             return Err("UI handler returned invalid state".into());
         }
         let text = render(&self.backend, &self.view, &next)?;
-        let text = if self.tree { crate::ui_layout::render(&text, &self.events)? } else { text };
+        let text = if self.tree {
+            crate::ui_layout::render(&text, &self.events)?
+        } else {
+            text
+        };
         self.state = next;
         self.text = text;
         Ok(&self.text)

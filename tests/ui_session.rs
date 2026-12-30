@@ -106,9 +106,19 @@ fn main() {}
 "#;
 
 fn tree_session() -> Session {
-    Session::with_layout(TREE, Value::Int(0), "view", vec![Event {
-        id: "increment".into(), handler: "add".into(), input: Type::Int, label: "Add".into(),
-    }], true).unwrap()
+    Session::with_layout(
+        TREE,
+        Value::Int(0),
+        "view",
+        vec![Event {
+            id: "increment".into(),
+            handler: "add".into(),
+            input: Type::Int,
+            label: "Add".into(),
+        }],
+        true,
+    )
+    .unwrap()
 }
 
 #[test]
@@ -116,17 +126,30 @@ fn tree_components_are_bounded_and_transactional() {
     let mut ui = tree_session();
     assert!(ui.text().contains("\"kind\":\"card\""));
     assert!(ui.text().contains("\"input\":\"increment:int\""));
-    assert!(ui.dispatch("increment", "4").unwrap().contains("\"text\":\"4\""));
+    assert!(ui
+        .dispatch("increment", "4")
+        .unwrap()
+        .contains("\"text\":\"4\""));
     assert!(ui.dispatch("increment", "5").is_err());
     assert_eq!(ui.state(), &Value::Int(4));
     assert!(ui.text().contains("\"text\":\"4\""));
-    for invalid in ["INFINITE-UI 1\nend", "INFINITE-UI 1\nprogress\t101", "INFINITE-UI 1\naction\treveal", "INFINITE-UI 1\nhtml\t<script>"] {
+    for invalid in [
+        "INFINITE-UI 1\nend",
+        "INFINITE-UI 1\nprogress\t101",
+        "INFINITE-UI 1\naction\treveal",
+        "INFINITE-UI 1\nhtml\t<script>",
+    ] {
         assert!(infinite::ui_layout::render(invalid, ui.events()).is_err());
     }
-    let text = infinite::ui_layout::render("INFINITE-UI 1\ntext\t<script>\\\"", ui.events()).unwrap();
+    let text =
+        infinite::ui_layout::render("INFINITE-UI 1\ntext\t<script>\\\"", ui.events()).unwrap();
     assert!(text.contains("<script>"));
     assert!(text.contains(r#"\\\""#));
-    assert!(infinite::ui_layout::render(&format!("INFINITE-UI 1\n{}", "row\n".repeat(10)), ui.events()).is_err());
+    assert!(infinite::ui_layout::render(
+        &format!("INFINITE-UI 1\n{}", "row\n".repeat(10)),
+        ui.events()
+    )
+    .is_err());
 }
 
 #[test]
@@ -135,11 +158,18 @@ fn real_tree_and_trusted_assets_use_fixed_authenticated_routes() {
     let address = listener.local_addr().unwrap();
     let token = "abcdefghijklmnopqrstuvwxyz0123456789";
     let worker = std::thread::spawn(move || {
-        http::serve_ui_assets(listener, &mut tree_session(), token, 7, &http::UiAssets {
-            html: Some("<!doctype html><title>Trusted local UI</title>".into()),
-            style: Some(".trusted {color:red}".into()),
-            script: Some("document.title = 'trusted';".into()),
-        }).unwrap();
+        http::serve_ui_assets(
+            listener,
+            &mut tree_session(),
+            token,
+            7,
+            &http::UiAssets {
+                html: Some("<!doctype html><title>Trusted local UI</title>".into()),
+                style: Some(".trusted {color:red}".into()),
+                script: Some("document.title = 'trusted';".into()),
+            },
+        )
+        .unwrap();
     });
     let auth = format!("Authorization: Bearer {token}\r\n");
     assert!(request(address, "GET /", "", "").contains("Trusted local UI"));

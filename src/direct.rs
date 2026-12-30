@@ -8,12 +8,12 @@ use crate::{
 };
 use std::{fs::OpenOptions, io::Write, path::Path};
 
+#[path = "direct_pe.rs"]
+mod pe;
 #[path = "direct_runtime.rs"]
 mod runtime;
 #[path = "direct_runtime_windows.rs"]
 mod windows_runtime;
-#[path = "direct_pe.rs"]
-mod pe;
 
 const BASE: u64 = 0x400000;
 const CODE_OFFSET: usize = 4096;
@@ -286,7 +286,11 @@ fn emit_x64(module: &Module, target: Target) -> Result<Vec<u8>> {
     {
         return Err("direct backend supports only bounded int/bool/unit functions".into());
     }
-    let layout = if target == Target::WindowsX64 { WINDOWS } else { LINUX };
+    let layout = if target == Target::WindowsX64 {
+        WINDOWS
+    } else {
+        LINUX
+    };
     let mut code = Code {
         bytes: layout.code.to_vec(),
         fail: layout.fail,
