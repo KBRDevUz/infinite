@@ -1,16 +1,13 @@
 # INFINITE task tracker
 
 - [x] Initial foundation, lexer/parser/interpreter and baseline CI verified in PR run 52699663706.
-- [~] Modular frontend, source spans and static checker with typed functions/control flow authored; new CI verification pending.
-- [~] Scientific and general standard library (154 registered functions with per-function tests) authored; verification pending.
-- [~] Source, runtime and numeric-domain limits; regression and CLI tests authored; verification pending.
-- [!] Local Rust toolchain unavailable.
-- [ ] Verify the new Linux/Windows/macOS CI matrix and fix actual failures.
-- [ ] Commit rustfmt-normalized sources and enforce formatting check; this iteration's CI currently formats before testing.
-- [~] Typed stack IR lowering and verifier with source spans, calls, branches, stack joins, definite initialization and seven tests; CI pending.
+- [x] Modular frontend, static checker, typed functions/control flow and source spans; cross-platform verified at 835ff42, run 52700771536.
+- [x] 154 standard library functions with per-function tests, numerical/domain checks and language/CLI regressions; cross-platform verified at 835ff42.
+- [x] Typed stack IR lowering and verifier with source spans, branches, calls, stack joins, initialization; seven IR tests passed on Ubuntu at a855cef (run 52700975708, job 163100037045).
+- [~] Verify final formatted IR head on Linux, Windows and macOS; CI must enforce strict rustfmt, Clippy, tests and release-mode build.
+- [!] Local Rust toolchain unavailable; use GitHub-hosted CI.
 - [ ] Implement independent IR executor and AST/IR differential tests.
 - [ ] Investigate native backend, ownership/borrowing and generic data structures.
-- [ ] Expand stdlib to exact decimal/big integers, matrices, IO and packages with explicit permissions and limits.
+- [ ] Expand stdlib with exact decimal/big integers, matrices, IO and packages with explicit permissions and limits.
 - [ ] Implement project manifest, lockfile and CLI doctor.
 - [ ] Native/PHP/Python conformance, target SDKs, developer tools and release engineering.
-

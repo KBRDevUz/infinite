@@ -44,9 +44,18 @@ pub enum Kind {
 pub fn compile(source: &str) -> Result<Module> {
     let program = crate::parser::parse(source)?;
     crate::checker::check(&program)?;
-    let signatures: HashMap<_, _> = program.iter().map(|f| {
-        (f.name.clone(), (f.params.iter().map(|(_,ty)| *ty).collect::<Vec<_>>(), f.result))
-    }).collect();
+    let signatures: HashMap<_, _> = program
+        .iter()
+        .map(|f| {
+            (
+                f.name.clone(),
+                (
+                    f.params.iter().map(|(_, ty)| *ty).collect::<Vec<_>>(),
+                    f.result,
+                ),
+            )
+        })
+        .collect();
     let mut functions = Vec::new();
     for function in &program {
         let mut lower = Lower {
@@ -68,7 +77,7 @@ pub fn compile(source: &str) -> Result<Module> {
         }
         functions.push(FunctionIr {
             name: function.name.clone(),
-            params: function.params.iter().map(|(_,ty)| *ty).collect(),
+            params: function.params.iter().map(|(_, ty)| *ty).collect(),
             result: function.result,
             locals: lower.locals,
             code: lower.code,
@@ -112,7 +121,12 @@ impl Lower<'_> {
     }
 
     fn slot(&self, name: &str) -> usize {
-        *self.scopes.iter().rev().find_map(|s| s.get(name)).expect("checked name")
+        *self
+            .scopes
+            .iter()
+            .rev()
+            .find_map(|s| s.get(name))
+            .expect("checked name")
     }
 
     fn block(&mut self, body: &[Stmt], scoped: bool) {
@@ -245,16 +259,23 @@ fn pop(stack: &mut Vec<Type>, expected: Type, span: Span) -> Result<()> {
     if stack.pop() == Some(expected) {
         Ok(())
     } else {
-        Err(Diagnostic::new(span, format!("IR expected stack value {expected}")))
+        Err(Diagnostic::new(
+            span,
+            format!("IR expected stack value {expected}"),
+        ))
     }
 }
 
 fn valid_binary(op: Op, input: Type, output: Type) -> bool {
     match op {
         Op::Eq | Op::Ne => input != Type::Unit && output == Type::Bool,
-        Op::Lt | Op::Le | Op::Gt | Op::Ge => matches!(input, Type::Int | Type::Float) && output == Type::Bool,
+        Op::Lt | Op::Le | Op::Gt | Op::Ge => {
+            matches!(input, Type::Int | Type::Float) && output == Type::Bool
+        }
         Op::Add if input == Type::String => output == input,
-        Op::Add | Op::Sub | Op::Mul | Op::Div | Op::Rem => matches!(input, Type::Int | Type::Float) && output == input,
+        Op::Add | Op::Sub | Op::Mul | Op::Div | Op::Rem => {
+            matches!(input, Type::Int | Type::Float) && output == input
+        }
         Op::And | Op::Or => false, // must be lowered to branches
     }
 }
@@ -272,7 +293,10 @@ impl Module {
         let fallback = Span { line: 1, column: 1 };
         let mut signatures = HashMap::new();
         for f in &self.functions {
-            if signatures.insert(f.name.clone(), (f.params.clone(), f.result)).is_some() {
+            if signatures
+                .insert(f.name.clone(), (f.params.clone(), f.result))
+                .is_some()
+            {
                 return Err(Diagnostic::new(fallback, "duplicate IR function"));
             }
         }
@@ -289,9 +313,19 @@ impl Module {
         use std::fmt::Write;
         let mut output = String::new();
         for function in &self.functions {
-            writeln!(output, "fn {}({:?}) -> {} locals {:?}", function.name, function.params, function.result, function.locals).unwrap();
+            writeln!(
+                output,
+                "fn {}({:?}) -> {} locals {:?}",
+                function.name, function.params, function.result, function.locals
+            )
+            .unwrap();
             for (pc, instruction) in function.code.iter().enumerate() {
-                writeln!(output, "  {pc:04}  {:?}  @{}:{}", instruction.kind, instruction.span.line, instruction.span.column).unwrap();
+                writeln!(
+                    output,
+                    "  {pc:04}  {:?}  @{}:{}",
+                    instruction.kind, instruction.span.line, instruction.span.column
+                )
+                .unwrap();
             }
         }
         output
@@ -300,92 +334,128 @@ impl Module {
 
 impl FunctionIr {
     fn verify(&self, signatures: &Signatures) -> Result<()> {
-        let span = self.code.first().map_or(Span { line: 1, column: 1 }, |i| i.span);
-        if self.code.is_empty() || self.locals.get(..self.params.len()) != Some(self.params.as_slice()) || self.locals.contains(&Type::Unit) {
+        let span = self
+            .code
+            .first()
+            .map_or(Span { line: 1, column: 1 }, |i| i.span);
+        if self.code.is_empty()
+            || self.locals.get(..self.params.len()) != Some(self.params.as_slice())
+            || self.locals.contains(&Type::Unit)
+        {
             return Err(Diagnostic::new(span, "invalid IR local layout"));
         }
         let mut initialized = vec![false; self.locals.len()];
         initialized[..self.params.len()].fill(true);
         let mut states = vec![None; self.code.len()];
-        states[0] = Some(State { stack: Vec::new(), initialized });
+        states[0] = Some(State {
+            stack: Vec::new(),
+            initialized,
+        });
         let mut work = VecDeque::from([0]);
         while let Some(pc) = work.pop_front() {
             let mut state = states[pc].clone().unwrap();
             let inst = &self.code[pc];
             let span = inst.span;
             let fail = |message| Diagnostic::new(span, message);
-            let mut edges = vec![pc+1];
+            let mut edges = vec![pc + 1];
             match &inst.kind {
                 Kind::Push(value) => state.stack.push(value.ty()),
                 Kind::Load(slot) => {
-                    let ty = *self.locals.get(*slot).ok_or_else(|| fail("invalid IR local"))?;
+                    let ty = *self
+                        .locals
+                        .get(*slot)
+                        .ok_or_else(|| fail("invalid IR local"))?;
                     if !state.initialized[*slot] {
                         return Err(fail("IR load before initialization"));
                     }
                     state.stack.push(ty);
                 }
                 Kind::Store(slot) => {
-                    let ty = *self.locals.get(*slot).ok_or_else(|| fail("invalid IR local"))?;
+                    let ty = *self
+                        .locals
+                        .get(*slot)
+                        .ok_or_else(|| fail("invalid IR local"))?;
                     pop(&mut state.stack, ty, span)?;
                     state.initialized[*slot] = true;
                 }
                 Kind::Neg(ty) => {
-                    if !matches!(ty, Type::Int | Type::Float) { return Err(fail("invalid IR negation")); }
-                    pop(&mut state.stack,*ty,span)?;
+                    if !matches!(ty, Type::Int | Type::Float) {
+                        return Err(fail("invalid IR negation"));
+                    }
+                    pop(&mut state.stack, *ty, span)?;
                     state.stack.push(*ty);
                 }
                 Kind::Not => {
-                    pop(&mut state.stack,Type::Bool,span)?;
+                    pop(&mut state.stack, Type::Bool, span)?;
                     state.stack.push(Type::Bool);
                 }
-                Kind::Binary(op,input,result) => {
-                    if !valid_binary(*op,*input,*result) { return Err(fail("invalid IR binary operation")); }
-                    pop(&mut state.stack,*input,span)?;
-                    pop(&mut state.stack,*input,span)?;
+                Kind::Binary(op, input, result) => {
+                    if !valid_binary(*op, *input, *result) {
+                        return Err(fail("invalid IR binary operation"));
+                    }
+                    pop(&mut state.stack, *input, span)?;
+                    pop(&mut state.stack, *input, span)?;
                     state.stack.push(*result);
                 }
                 Kind::Vector(count) => {
-                    for _ in 0..*count { pop(&mut state.stack,Type::Float,span)?; }
+                    for _ in 0..*count {
+                        pop(&mut state.stack, Type::Float, span)?;
+                    }
                     state.stack.push(Type::Floats);
                 }
-                Kind::Call(name,params,result) => {
+                Kind::Call(name, params, result) => {
                     let signature = if let Some(b) = stdlib::lookup(name) {
                         (b.params.to_vec(), b.result)
                     } else {
-                        signatures.get(name).cloned().ok_or_else(|| fail("unknown IR callee"))?
+                        signatures
+                            .get(name)
+                            .cloned()
+                            .ok_or_else(|| fail("unknown IR callee"))?
                     };
-                    if signature != (params.clone(),*result) { return Err(fail("IR call signature mismatch")); }
-                    for ty in params.iter().rev() { pop(&mut state.stack,*ty,span)?; }
+                    if signature != (params.clone(), *result) {
+                        return Err(fail("IR call signature mismatch"));
+                    }
+                    for ty in params.iter().rev() {
+                        pop(&mut state.stack, *ty, span)?;
+                    }
                     state.stack.push(*result);
                 }
-                Kind::Print(ty) | Kind::Drop(ty) => pop(&mut state.stack,*ty,span)?,
+                Kind::Print(ty) | Kind::Drop(ty) => pop(&mut state.stack, *ty, span)?,
                 Kind::Jump(target) => edges = vec![*target],
                 Kind::BranchFalse(target) => {
-                    pop(&mut state.stack,Type::Bool,span)?;
+                    pop(&mut state.stack, Type::Bool, span)?;
                     edges.push(*target);
                 }
                 Kind::Return(ty) => {
-                    if *ty != self.result { return Err(fail("IR return type mismatch")); }
-                    pop(&mut state.stack,*ty,span)?;
-                    if !state.stack.is_empty() { return Err(fail("IR return leaves stack values")); }
+                    if *ty != self.result {
+                        return Err(fail("IR return type mismatch"));
+                    }
+                    pop(&mut state.stack, *ty, span)?;
+                    if !state.stack.is_empty() {
+                        return Err(fail("IR return leaves stack values"));
+                    }
                     edges.clear();
                 }
                 Kind::Unreachable => return Err(fail("IR reached missing return")),
             }
             for edge in edges {
-                let next = states.get_mut(edge).ok_or_else(|| fail("IR target out of bounds"))?;
+                let next = states
+                    .get_mut(edge)
+                    .ok_or_else(|| fail("IR target out of bounds"))?;
                 if let Some(previous) = next {
                     if previous.stack != state.stack {
                         return Err(fail("IR stack mismatch at control-flow join"));
                     }
                     let mut changed = false;
-                    for (old,new) in previous.initialized.iter_mut().zip(&state.initialized) {
+                    for (old, new) in previous.initialized.iter_mut().zip(&state.initialized) {
                         if *old && !new {
                             *old = false;
                             changed = true;
                         }
                     }
-                    if changed { work.push_back(edge); }
+                    if changed {
+                        work.push_back(edge);
+                    }
                 } else {
                     *next = Some(state.clone());
                     work.push_back(edge);
