@@ -61,3 +61,5 @@
 - Typed allowlisted VM embedding for trusted application backends; fresh invocation frames and checked bounded host input.
 - Static .inf or HTML/CSS UI packaging, optional trusted JS and explicitly installed Sass compiler, no overwrite. Bounded single-file CLI source read.
 - Aggregate heavy builtin work quota across AST, VM and native. New regression, numerical, injection/encoding, native and CLI tests; awaiting CI verification.
+
+- Ubuntu verification: final formatted code b59c6c6 passed strict CI run 52719706909 (job 163162112909); independent preview run 52719706831 (job 163162112217) passed 542 tests plus real general ODE and static CSS web-build examples. Windows job 163162113217 also passed 542 tests and strict CI; macOS pending. Standalone Sass compiler not tested.

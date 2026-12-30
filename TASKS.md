@@ -25,3 +25,4 @@
 - [ ] Expand scientific engine: general nonlinear BVP, DAE, multidimensional PDE, events, symbolic differentiation, higher-order stiff methods and numerical accuracy testing.
 - [ ] Native UI toolkit plus WebView platform bridges, layout/rendering, input/events, accessibility, CSS/SCSS integration and multi-asset frontend support; current static HTML/CSS packaging is a foundation only.
 - [ ] HTTP server adapters, routing, auth/session, database and transport with capability restrictions, process isolation, fuzzing, memory/time accounting. Never expose unrestricted .inf execution.
+- [x] Phase 2 Ubuntu/Windows verification (542 tests per OS, Rustfmt/Clippy, native conformance, release-mode compiler; Ubuntu ODE and CSS UI example) at b59c6c6; macOS and actual Sass compiler still to verify.

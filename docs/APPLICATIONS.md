@@ -41,3 +41,12 @@ assert_eq!(invocation.value, Value::String("Hello Ada".into()));
 ```
 
 The host boundary supports int, finite float, bool, UTF-8 string, finite float vector, and unit return. Each invocation gets fresh execution frames, aggregate argument cap (1 MiB), checked signatures, bounded output, and VM/built-in work counters. Main does not run automatically when calling an export. Reject unknown or unlisted exports, wrong arity/type and non-finite arguments. This is a library API, not an HTTP server. The application host must choose routes, parse and validate requests, enforce credentials, authorization and transport security, use process isolation and wall-time/memory quotas, and avoid exposing arbitrary function dispatch. Do not execute hostile .inf programs in a production multi-user process. No FFI, persistent data, network/OS permission system, database driver, TLS server, cross-process sandbox or native GUI is claimed.
+
+## Planned compatibility layers and security acceptance
+
+- **Native UI:** a distinct typed UI tree and renderer with layout, text, input, accessibility, event dispatch, focus and native window lifecycle. CSS can style a WebView-hosted web UI; native widgets will require their own explicit style mapping. SCSS compiles to CSS, not machine code.
+- **External interfaces:** compile supported frontend languages with their existing compilers; connect through versioned message schemas and typed capability-limited adapters. Arbitrary foreign source cannot be treated as INFINITE code. No automatic execution of third-party UI code or import of arbitrary native libraries.
+- **Web/backend:** add bounded route mapping, strict HTTP parsing through a mature host, explicit resource capabilities, authentication/authorization middleware, secure response headers, request deadlines and process isolation. Persistent storage and database integration should use parameterized operations and permission-scoped handles.
+- **Security validation:** fuzz parser and IR verifier, test malformed payloads and resource exhaustion, test permissions across all backends, isolate untrusted execution in a separate OS process or stronger boundary, and perform external review before production deployment.
+
+The static build and typed embedding tests are regression coverage, not evidence of a complete production security audit.

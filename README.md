@@ -71,4 +71,4 @@ See [SCIENCE](docs/SCIENCE.md) for arbitrary explicit formula systems, adaptive 
 inf run-opt examples/ode_general.inf
 inf web-build examples/web/main.inf examples/web/app.css -o dist
 ```
-This experimental change adds 11 fixed operations to the 390 baseline (401 fixed + 21 generic); verify its CI before treating it as validated.
+This experimental change adds 11 fixed operations to the 390 baseline (401 fixed + 21 generic). The formatted code passed 542 tests each on Ubuntu and Windows, plus actual ODE/CSS UI examples on Ubuntu; see STATUS for exact cross-platform evidence. The backend/GUI and numerical solver limitations remain explicit.
