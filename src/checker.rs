@@ -95,18 +95,27 @@ impl Checker<'_> {
     }
 
     fn slot_mut(&mut self, name: &str) -> &mut Binding {
-        self.scopes.iter_mut().rev().find_map(|scope|scope.get_mut(name)).expect("resolved binding")
+        self.scopes
+            .iter_mut()
+            .rev()
+            .find_map(|scope| scope.get_mut(name))
+            .expect("resolved binding")
     }
 
-    fn available(&self, name:&str, span:Span)->Result<Binding> {
-        let binding=self.resolve(name,span)?;
-        if !binding.available {return Err(Diagnostic::new(span,format!("use after move: '{name}' is not available")));}
+    fn available(&self, name: &str, span: Span) -> Result<Binding> {
+        let binding = self.resolve(name, span)?;
+        if !binding.available {
+            return Err(Diagnostic::new(
+                span,
+                format!("use after move: '{name}' is not available"),
+            ));
+        }
         Ok(binding)
     }
 
-    fn merge(&mut self, other:&[Scope]) {
-        for (current, alternative) in self.scopes.iter_mut().zip(other){
-            for (name,binding) in current{
+    fn merge(&mut self, other: &[Scope]) {
+        for (current, alternative) in self.scopes.iter_mut().zip(other) {
+            for (name, binding) in current {
                 binding.available &= alternative[name].available;
             }
         }
@@ -151,7 +160,7 @@ impl Checker<'_> {
                         return Err(Diagnostic::new(span, "cannot assign to immutable binding"));
                     }
                     require(span, self.expr(expr)?, binding.ty)?;
-                    self.slot_mut(name).available=true;
+                    self.slot_mut(name).available = true;
                     false
                 }
                 StmtKind::Print(expr) | StmtKind::Expr(expr) => {
@@ -168,30 +177,38 @@ impl Checker<'_> {
                 }
                 StmtKind::If(condition, yes, no) => {
                     require(condition.span, self.expr(condition)?, Type::Bool)?;
-                    let entry=self.scopes.clone();
+                    let entry = self.scopes.clone();
                     let yes_returns = self.block(yes, true)?;
-                    let yes_state=self.scopes.clone();
-                    self.scopes=entry;
+                    let yes_state = self.scopes.clone();
+                    self.scopes = entry;
                     let no_returns = self.block(no, true)?;
-                    if no_returns && !yes_returns {self.scopes=yes_state;}
-                    else if !yes_returns && !no_returns {self.merge(&yes_state);}
+                    if no_returns && !yes_returns {
+                        self.scopes = yes_state;
+                    } else if !yes_returns && !no_returns {
+                        self.merge(&yes_state);
+                    }
                     yes_returns && no_returns
                 }
                 StmtKind::While(condition, body) => {
-                    let header=self.scopes.clone();
+                    let header = self.scopes.clone();
                     require(condition.span, self.expr(condition)?, Type::Bool)?;
-                    let exit=self.scopes.clone();
-                    let body_returns=self.block(body, true)?;
+                    let exit = self.scopes.clone();
+                    let body_returns = self.block(body, true)?;
                     if !body_returns {
-                        for (before,after) in header.iter().zip(&self.scopes) {
-                            for (name,binding) in before {
+                        for (before, after) in header.iter().zip(&self.scopes) {
+                            for (name, binding) in before {
                                 if binding.available && !after[name].available {
-                                    return Err(Diagnostic::new(span,format!("move of '{name}' is not restored before loop backedge")));
+                                    return Err(Diagnostic::new(
+                                        span,
+                                        format!(
+                                            "move of '{name}' is not restored before loop backedge"
+                                        ),
+                                    ));
                                 }
                             }
                         }
                     }
-                    self.scopes=exit;
+                    self.scopes = exit;
                     false
                 }
             };
@@ -212,10 +229,10 @@ impl Checker<'_> {
             ExprKind::String(_) => Type::String,
             ExprKind::Name(name) => self.available(name, span)?.ty,
             ExprKind::Move(name) => {
-                let binding=self.available(name,span)?;
-                self.slot_mut(name).available=false;
+                let binding = self.available(name, span)?;
+                self.slot_mut(name).available = false;
                 binding.ty
-            },
+            }
             ExprKind::List(values) => {
                 for value in values {
                     require(value.span, self.expr(value)?, Type::Float)?;
@@ -235,9 +252,15 @@ impl Checker<'_> {
             }
             ExprKind::Binary(left, op, right) => {
                 let left = self.expr(left)?;
-                let skipped=if matches!(op,Op::And|Op::Or){Some(self.scopes.clone())}else{None};
+                let skipped = if matches!(op, Op::And | Op::Or) {
+                    Some(self.scopes.clone())
+                } else {
+                    None
+                };
                 let right = self.expr(right)?;
-                if let Some(skipped)=skipped {self.merge(&skipped);}
+                if let Some(skipped) = skipped {
+                    self.merge(&skipped);
+                }
                 require(span, right, left)?;
                 op.result_type(left)
                     .ok_or_else(|| Diagnostic::new(span, "unsupported operand types"))?

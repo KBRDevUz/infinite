@@ -1,53 +1,68 @@
-use infinite::project::{self,Project};
-use std::{env, fs, path::Path, process::{self,Command}};
+use infinite::project::{self, Project};
+use std::{
+    env, fs,
+    path::Path,
+    process::{self, Command},
+};
 
-fn project_target(path:&Path)->bool{
-    path.is_dir()||path.file_name().and_then(|x|x.to_str())==Some("inf.toml")
+fn project_target(path: &Path) -> bool {
+    path.is_dir() || path.file_name().and_then(|x| x.to_str()) == Some("inf.toml")
 }
 
-fn read_source(path:&Path)->Result<String,String>{
-    if path.extension().and_then(|s|s.to_str())!=Some("inf"){return Err("source must have .inf extension".into());}
-    fs::read_to_string(path).map_err(|e|format!("cannot read {}: {e}",path.display()))
+fn read_source(path: &Path) -> Result<String, String> {
+    if path.extension().and_then(|s| s.to_str()) != Some("inf") {
+        return Err("source must have .inf extension".into());
+    }
+    fs::read_to_string(path).map_err(|e| format!("cannot read {}: {e}", path.display()))
 }
 
-fn doctor()->String{
-    let compiler=env::var_os("RUSTC").unwrap_or_else(||"rustc".into());
-    let rust=match Command::new(compiler).arg("--version").output(){
-        Ok(output) if output.status.success()=>String::from_utf8_lossy(&output.stdout).trim().to_owned(),
-        _=>"not available (native build requires host rustc; interpreter remains usable)".into(),
+fn doctor() -> String {
+    let compiler = env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
+    let rust = match Command::new(compiler).arg("--version").output() {
+        Ok(output) if output.status.success() => {
+            String::from_utf8_lossy(&output.stdout).trim().to_owned()
+        }
+        _ => "not available (native build requires host rustc; interpreter remains usable)".into(),
     };
     format!("INFINITE {}\nHost: {} {}\nInterpreter: available\nIR VM: available\nOptimizer: available\nNative compiler: {rust}\nLocal packages: available; no network registry\n",env!("CARGO_PKG_VERSION"),env::consts::OS,env::consts::ARCH)
 }
 
-fn execute(command:&str,path:&Path)->Result<String,String>{
-    if project_target(path){
-        let p=Project::load(path)?;
-        return match command{
-            "run"=>p.run(),
-            "run-ir"=>p.run_vm(false),
-            "run-opt"=>p.run_vm(true),
-            "check"=>{p.check()?;Ok("OK\n".into())},
-            "ir"=>Ok(p.ir()?.dump()),
-            "ir-opt"=>infinite::optimizer::optimize(&p.ir()?).map(|(m,_)|m.dump()).map_err(|e|e.to_string()),
-            "emit-rust"=>p.emit(),
-            _=>Err("unknown execution mode".into()),
+fn execute(command: &str, path: &Path) -> Result<String, String> {
+    if project_target(path) {
+        let p = Project::load(path)?;
+        return match command {
+            "run" => p.run(),
+            "run-ir" => p.run_vm(false),
+            "run-opt" => p.run_vm(true),
+            "check" => {
+                p.check()?;
+                Ok("OK\n".into())
+            }
+            "ir" => Ok(p.ir()?.dump()),
+            "ir-opt" => infinite::optimizer::optimize(&p.ir()?)
+                .map(|(m, _)| m.dump())
+                .map_err(|e| e.to_string()),
+            "emit-rust" => p.emit(),
+            _ => Err("unknown execution mode".into()),
         };
     }
-    let source=read_source(path)?;
-    let result=match command{
-        "run"=>infinite::run(&source),
-        "run-ir"=>infinite::run_ir(&source),
-        "run-opt"=>infinite::run_optimized(&source),
-        "ir"=>infinite::ir::compile(&source).map(|m|m.dump()),
-        "ir-opt"=>infinite::ir::compile(&source).and_then(|m|infinite::optimizer::optimize(&m)).map(|(m,_)|m.dump()),
-        "emit-rust"=>infinite::native::compile_source(&source),
-        "check"=>infinite::check(&source).map(|()|"OK\n".into()),
-        _=>return Err("unknown execution mode".into()),
+    let source = read_source(path)?;
+    let result = match command {
+        "run" => infinite::run(&source),
+        "run-ir" => infinite::run_ir(&source),
+        "run-opt" => infinite::run_optimized(&source),
+        "ir" => infinite::ir::compile(&source).map(|m| m.dump()),
+        "ir-opt" => infinite::ir::compile(&source)
+            .and_then(|m| infinite::optimizer::optimize(&m))
+            .map(|(m, _)| m.dump()),
+        "emit-rust" => infinite::native::compile_source(&source),
+        "check" => infinite::check(&source).map(|()| "OK\n".into()),
+        _ => return Err("unknown execution mode".into()),
     };
-    result.map_err(|e|format!("{}:{e}",path.display()))
+    result.map_err(|e| format!("{}:{e}", path.display()))
 }
 
-fn cli(args:&[String])->Result<String,String>{
+fn cli(args: &[String]) -> Result<String, String> {
     match args.get(1).map(String::as_str){
         None|Some("help"|"--help")=>Ok("INFINITE experimental toolchain\nUsage:\n  inf <run|run-ir|run-opt|check|ir|ir-opt|emit-rust> [file.inf|project]\n  inf build [file.inf|project] -o <output>\n  inf new <directory>\n  inf lock [project]\n  inf source-map [project]\n  inf doctor | inf builtins | inf version\n".into()),
         Some("version"|"--version")=>Ok(format!("inf {}\n",env!("CARGO_PKG_VERSION"))),
@@ -80,10 +95,13 @@ fn cli(args:&[String])->Result<String,String>{
     }
 }
 
-fn main(){
-    let args:Vec<String>=env::args().collect();
-    match cli(&args){
-        Ok(output)=>print!("{output}"),
-        Err(error)=>{eprintln!("error: {error}");process::exit(1);}
+fn main() {
+    let args: Vec<String> = env::args().collect();
+    match cli(&args) {
+        Ok(output) => print!("{output}"),
+        Err(error) => {
+            eprintln!("error: {error}");
+            process::exit(1);
+        }
     }
 }

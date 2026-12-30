@@ -109,8 +109,11 @@ pub fn execute(module: &Module) -> Result<String> {
                 frame.stack.push(value.clone());
             }
             Kind::Take(slot) => {
-                let value=frame.locals.get_mut(*slot).and_then(Option::take)
-                    .ok_or_else(||Diagnostic::new(span,"IR take before initialization"))?;
+                let value = frame
+                    .locals
+                    .get_mut(*slot)
+                    .and_then(Option::take)
+                    .ok_or_else(|| Diagnostic::new(span, "IR take before initialization"))?;
                 frame.stack.push(value);
             }
             Kind::Store(slot) => {

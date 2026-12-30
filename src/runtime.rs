@@ -151,10 +151,15 @@ impl Runtime<'_> {
                 .rev()
                 .find_map(|s| s.get(name))
                 .ok_or_else(|| Diagnostic::new(span, "undefined variable"))?
-                .clone().ok_or_else(||Diagnostic::new(span,"use after move")),
-            ExprKind::Move(name) => scopes.iter_mut().rev().find_map(|s|s.get_mut(name))
-                .ok_or_else(||Diagnostic::new(span,"undefined variable"))?
-                .take().ok_or_else(||Diagnostic::new(span,"use after move")),
+                .clone()
+                .ok_or_else(|| Diagnostic::new(span, "use after move")),
+            ExprKind::Move(name) => scopes
+                .iter_mut()
+                .rev()
+                .find_map(|s| s.get_mut(name))
+                .ok_or_else(|| Diagnostic::new(span, "undefined variable"))?
+                .take()
+                .ok_or_else(|| Diagnostic::new(span, "use after move")),
             ExprKind::List(values) => {
                 if values.len() > 4096 {
                     return Err(Diagnostic::new(span, "list limit exceeded"));

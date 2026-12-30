@@ -47,7 +47,7 @@ pub fn compile(source: &str) -> Result<Module> {
     compile_program(&program)
 }
 
-pub fn compile_program(program:&Program)->Result<Module>{
+pub fn compile_program(program: &Program) -> Result<Module> {
     crate::checker::check(program)?;
     let signatures: HashMap<_, _> = program
         .iter()
@@ -202,8 +202,8 @@ impl Lower<'_> {
                 (Kind::Load(slot), self.locals[slot])
             }
             ExprKind::Move(name) => {
-                let slot=self.slot(name);
-                (Kind::Take(slot),self.locals[slot])
+                let slot = self.slot(name);
+                (Kind::Take(slot), self.locals[slot])
             }
             ExprKind::List(items) => {
                 for item in items {
@@ -379,7 +379,9 @@ impl FunctionIr {
                         return Err(fail("IR load before initialization"));
                     }
                     state.stack.push(ty);
-                    if matches!(inst.kind,Kind::Take(_)){state.initialized[*slot]=false;}
+                    if matches!(inst.kind, Kind::Take(_)) {
+                        state.initialized[*slot] = false;
+                    }
                 }
                 Kind::Store(slot) => {
                     let ty = *self
