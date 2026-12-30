@@ -11,3 +11,13 @@ Support exactly one `fn main()`, `let` and `print` statements; require braces an
 
 ## ADR-004 — Honest runtime parity
 Native, PHP and Python runtime parity must be demonstrated by common conformance tests. No claim of shared-hosting support from the Rust prototype alone.
+
+## ADR-005 — Static checker and explicit numeric types
+Replace the old evaluation-based check with separate static checks. Add finite binary64 alongside checked i64; conversions are explicit. Float arithmetic is approximate and never represents exact money. Domain errors are runtime errors, not compile-time evaluations.
+
+## ADR-006 — One typed built-in registry
+A single registry stores function name, parameter types, return type, description and implementation; both checker and runtime resolve names against it. Float vectors and strings are immutable/reference-counted. Scope mutation replaces bindings, not shared values. This is not the future ownership system.
+
+## ADR-007 — Bounded interpreter
+Limit source size, token count, nesting, expression chains, calls, interpreter steps, vector length and output. Built-ins reject nonfinite values and invalid ranges. No public untrusted hosting; quotas do not fully account for memory or wall time.
+

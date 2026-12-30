@@ -6,3 +6,12 @@
 - Added 13 unit tests, example and Rust CI pipeline.
 - Added initial technical architecture, language specification and AI agent continuation skill.
 - No previous implementation behavior was removed. Build/test results must be verified in Actions.
+
+## Unreleased — typed frontend and scientific library
+
+- Split lexer, parser, AST, checker, value, runtime and CLI; add reusable library API.
+- Add typed functions, scoped mutable variables, loops, conditionals, return statements, short-circuit operators, finite floats and immutable float vectors.
+- Replace evaluation-based check with static checking. Division by zero, overflow and domain violations now correctly fail during run, not check.
+- Add 154 built-ins across ten namespaces, scientific example, generated library documentation, builtin catalog, and per-function tests plus language and CLI regressions.
+- Add Linux, Windows and macOS CI matrix; verify outcome before claiming platform support.
+

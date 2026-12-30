@@ -1,0 +1,27 @@
+fn circumference(radius: float) -> float {
+    return geometry.circle_perimeter(radius);
+}
+
+fn main() {
+    let samples: floats = [12.0, 14.0, 16.0, 18.0];
+    print("Population mean:");
+    print(stats.mean(samples));
+    print("Population variance:");
+    print(stats.variance(samples));
+    print("Distance:");
+    print(geometry.distance2(0.0, 0.0, 3.0, 4.0));
+    print("Factorial:");
+    print(int.factorial(10));
+    print("Approximate circle circumference:");
+    print(circumference(5.0));
+    print("Compound growth:");
+    print(finance.future_value(1000.0, 0.05, 3.0));
+    let mut total = 0;
+    let mut index = 1;
+    while index <= 10 {
+        total = total + index;
+        index = index + 1;
+    }
+    print("Loop sum:");
+    print(total);
+}

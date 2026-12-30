@@ -1,23 +1,12 @@
 # INFINITE development status
 
-**Date:** 2026-12-30. **Version:** 0.1.0 experimental groundwork, not a stable release.
+Date: 2026-12-30. Experimental 0.1.0, no stable release.
 
-Initial GitHub baseline: `main` contained only README.md and commit `1a03538769fc3659260713514539300e0d69a0da`.
+Prior tested head: `0b7c18c9b4e3cb1d4ecc8b6188ec0f1d67656d82`; PR CI 52699663706 concluded success.
 
-## Authored changes
+Current iteration: modular frontend, static type checking, typed functions/control flow, finite floats and float vectors, 154 registered built-ins in 10 namespaces, source/runtime diagnostics and bounded execution. All built-ins have independent examples; previous language tests retained as regression behavior. New CI tests Linux, Windows and macOS. Status is awaiting actual CI execution for this iteration, not an assertion of passing tests.
 
-Rust lexer, Pratt parser, AST and simple evaluator with checked i64 operations, variables and `print`. Added `inf run`, `inf check`, version/help, 13 Rust unit tests, example program, GitHub Actions and project documentation.
+Local Rust compiler unavailable. Native code generation, ownership and borrowing, packages, PHP/Python runtimes, generic collections and mobile platforms not complete.
 
-## Verification
+Next: verify new CI, resolve real failures, require strict formatting, then implement typed intermediate representation and conformance. No overall completion percentage claimed.
 
-Local environment did **not** have `rustc` or `cargo`; outbound DNS download was unavailable. Rust compile and tests therefore were **not executed locally**. **GitHub Actions passed** for head `4f9c8e52148b1b3ff706ae41efe8444b605cc01e`: push run `52698993795` and pull-request run `52699092210` both concluded success. The CI includes Rust setup, a formatting command, Clippy, 13 unit tests and `hello.inf` run/check smoke tests. The formatting command presently modifies files instead of enforcing a clean tree.
-
-## Limitations
-
-Single main only, semicolons mandatory, no standalone static type checker, no ownership system, no native compilation, no modules, no PHP/Python runtimes, no package manager or platform SDKs. Runtime is not sandboxed. Do not assert benchmark or supported platform claims without tests.
-
-## Measured progress
-
-Initial interpreter/CLI behavior is verified by GitHub-hosted tests. No overall completion percentage claimed without weighted milestone acceptance criteria and broader platform testing.
-
-**Next action:** enforce `cargo fmt --all -- --check` on committed source and refactor modules, then implement real static type checking with additional regression tests.

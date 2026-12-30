@@ -1,0 +1,1879 @@
+//! Built-in signatures and implementations are a single registry.
+use crate::{ast::Type, value::Value};
+use std::fmt::Write;
+
+type Outcome = std::result::Result<Value, String>;
+
+pub struct Builtin {
+    pub name: &'static str,
+    pub params: &'static [Type],
+    pub result: Type,
+    pub description: &'static str,
+    pub run: fn(&[Value]) -> Outcome,
+}
+
+pub fn lookup(name: &str) -> Option<&'static Builtin> {
+    BUILTINS.iter().find(|entry| entry.name == name)
+}
+
+pub fn catalog() -> String {
+    let mut output = String::new();
+    for item in BUILTINS {
+        let params = item.params.iter().map(Type::to_string).collect::<Vec<_>>().join(", ");
+        writeln!(output, "{}({}) -> {} — {}", item.name, params, item.result, item.description).unwrap();
+    }
+    output
+}
+
+fn integer(a: &[Value], n: usize) -> std::result::Result<i64, String> {
+    match a.get(n) {
+        Some(Value::Int(v)) => Ok(*v),
+        _ => Err("expected int".into()),
+    }
+}
+fn float(a: &[Value], n: usize) -> std::result::Result<f64, String> {
+    match a.get(n) {
+        Some(Value::Float(v)) if v.is_finite() => Ok(*v),
+        _ => Err("expected finite float".into()),
+    }
+}
+fn text(a: &[Value], n: usize) -> std::result::Result<&str, String> {
+    match a.get(n) {
+        Some(Value::String(v)) => Ok(v),
+        _ => Err("expected string".into()),
+    }
+}
+fn floats(a: &[Value], n: usize) -> std::result::Result<&[f64], String> {
+    match a.get(n) {
+        Some(Value::Floats(v)) if v.len() <= 4096 && v.iter().all(|x| x.is_finite()) => Ok(v),
+        _ => Err("expected bounded finite float vector".into()),
+    }
+}
+fn finite(value: f64) -> Outcome {
+    if value.is_finite() {
+        Ok(Value::Float(value))
+    } else {
+        Err("invalid domain or non-finite result".into())
+    }
+}
+fn checked(value: Option<i64>) -> Outcome {
+    value.map(Value::Int).ok_or_else(|| "integer overflow or invalid operation".into())
+}
+fn string(value: String) -> Outcome {
+    if value.len() > 1_048_576 {
+        Err("string size limit exceeded".into())
+    } else {
+        Ok(Value::String(value.into()))
+    }
+}
+fn vector(values: Vec<f64>) -> Outcome {
+    if values.len() > 4096 || values.iter().any(|v| !v.is_finite()) {
+        Err("vector size or finite-value limit exceeded".into())
+    } else {
+        Ok(Value::Floats(values.into()))
+    }
+}
+fn nonempty(values: &[f64]) -> std::result::Result<(), String> {
+    if values.is_empty() { Err("empty vector".into()) } else { Ok(()) }
+}
+fn same_len(x: &[f64], y: &[f64]) -> std::result::Result<(), String> {
+    if x.len() == y.len() { Ok(()) } else { Err("vector lengths differ".into()) }
+}
+fn nonnegative(values: &[f64]) -> std::result::Result<(), String> {
+    if values.iter().any(|v| *v < 0.0) { Err("negative dimension or period".into()) } else { Ok(()) }
+}
+fn float_to_int(x: f64) -> Outcome {
+    if !(-9_223_372_036_854_775_808.0..9_223_372_036_854_775_808.0).contains(&x) {
+        return Err("int conversion out of range".into());
+    }
+    Ok(Value::Int(x.trunc() as i64))
+}
+fn gcd(mut a: u64, mut b: u64) -> u64 {
+    while b != 0 {
+        (a,b) = (b,a%b);
+    }
+    a
+}
+fn lcm(x: i64, y: i64) -> Outcome {
+    if x == 0 || y == 0 {
+        return Ok(Value::Int(0));
+    }
+    let (a,b) = (x.unsigned_abs(), y.unsigned_abs());
+    checked((a/gcd(a,b)).checked_mul(b).and_then(|v| i64::try_from(v).ok()))
+}
+fn factorial(n: i64) -> Outcome {
+    if !(0..=20).contains(&n) {
+        return Err("factorial requires 0..20".into());
+    }
+    Ok(Value::Int((1..=n).product()))
+}
+fn fibonacci(n: i64) -> Outcome {
+    if !(0..=92).contains(&n) {
+        return Err("fibonacci requires 0..92".into());
+    }
+    let (mut a, mut b) = (0_u64, 1_u64);
+    for _ in 0..n {
+        (a,b) = (b,a+b);
+    }
+    Ok(Value::Int(a as i64))
+}
+fn binomial(n: i64, k: i64) -> Outcome {
+    if !(0..=10_000).contains(&n) || k < 0 || k > n {
+        return Err("binomial requires 0 <= k <= n <= 10000".into());
+    }
+    let k = k.min(n-k);
+    let mut result = 1_i128;
+    for i in 1..=k {
+        result = result*i128::from(n-k+i)/i128::from(i);
+        if result > i128::from(i64::MAX) {
+            return Err("binomial overflow".into());
+        }
+    }
+    Ok(Value::Int(result as i64))
+}
+fn modular_pow(mut base: u64, mut exponent: u64, modulus: u64) -> u64 {
+    let mut result = 1_u64;
+    while exponent != 0 {
+        if exponent & 1 != 0 {
+            result = (u128::from(result)*u128::from(base)%u128::from(modulus)) as u64;
+        }
+        base = (u128::from(base)*u128::from(base)%u128::from(modulus)) as u64;
+        exponent >>= 1;
+    }
+    result
+}
+fn prime(n: u64) -> bool {
+    if n < 2 {
+        return false;
+    }
+    for p in [2,3,5,7,11,13,17,19,23,29,31,37] {
+        if n == p { return true; }
+        if n.checked_rem(p) == Some(0) { return false; }
+    }
+    let s = (n-1).trailing_zeros();
+    let d = (n-1)>>s;
+    'witness: for a in [2,325,9375,28178,450775,9780504,1795265022] {
+        let a = a%n;
+        if a == 0 { continue; }
+        let mut x = modular_pow(a,d,n);
+        if x == 1 || x == n-1 { continue; }
+        for _ in 1..s {
+            x = (u128::from(x)*u128::from(x)%u128::from(n)) as u64;
+            if x == n-1 { continue 'witness; }
+        }
+        return false;
+    }
+    true
+}
+fn sum(values: &[f64]) -> std::result::Result<f64, String> {
+    let mut total = 0.0_f64;
+    let mut correction = 0.0_f64;
+    for &value in values {
+        let next = total + value;
+        correction += if total.abs() >= value.abs() { (total-next)+value } else { (value-next)+total };
+        total = next;
+    }
+    let value = total+correction;
+    if value.is_finite() { Ok(value) } else { Err("sum overflow".into()) }
+}
+fn mean(values: &[f64]) -> std::result::Result<f64, String> {
+    nonempty(values)?;
+    sum(&values.iter().map(|v| v/values.len() as f64).collect::<Vec<_>>())
+}
+fn extreme(values: &[f64], max: bool) -> std::result::Result<f64, String> {
+    nonempty(values)?;
+    Ok(values.iter().copied().reduce(|a,b| if max { a.max(b) } else { a.min(b) }).unwrap())
+}
+fn quantile(values: &[f64], q: f64) -> std::result::Result<f64, String> {
+    nonempty(values)?;
+    if !(0.0..=1.0).contains(&q) {
+        return Err("quantile must be between 0 and 1".into());
+    }
+    let mut sorted = values.to_vec();
+    sorted.sort_by(f64::total_cmp);
+    let pos = q*(sorted.len()-1) as f64;
+    let fraction = pos.fract();
+    Ok(sorted[pos.floor() as usize]*(1.0-fraction)+sorted[pos.ceil() as usize]*fraction)
+}
+fn variance(values: &[f64], sample: bool) -> std::result::Result<f64, String> {
+    let center = mean(values)?;
+    let n = values.len() - usize::from(sample);
+    if n == 0 { return Err("sample requires at least two values".into()); }
+    sum(&values.iter().map(|v| ((v-center)/(n as f64).sqrt()).powi(2)).collect::<Vec<_>>())
+}
+fn covariance(x: &[f64], y: &[f64]) -> std::result::Result<f64, String> {
+    same_len(x,y)?;
+    let a=mean(x)?;
+    let b=mean(y)?;
+    sum(&x.iter().zip(y).map(|(v,w)| (v-a)*(w-b)/x.len() as f64).collect::<Vec<_>>())
+}
+fn range(start: f64, stop: f64, step: f64) -> Outcome {
+    if step == 0.0 { return Err("step cannot be zero".into()); }
+    let mut values = Vec::new();
+    for index in 0..=4096 {
+        let value = start+step*f64::from(index);
+        if (step > 0.0 && value >= stop) || (step < 0.0 && value <= stop) { return vector(values); }
+        if !value.is_finite() || values.last() == Some(&value) { return Err("range cannot progress".into()); }
+        values.push(value);
+    }
+    Err("range exceeds 4096 elements".into())
+}
+fn payment(principal: f64, rate: f64, periods: f64) -> Outcome {
+    nonnegative(&[principal])?;
+    if rate <= -1.0 || periods < 1.0 || periods.fract() != 0.0 {
+        return Err("invalid rate or periods".into());
+    }
+    if rate == 0.0 {
+        finite(principal/periods)
+    } else {
+        finite(principal*rate/-(-periods*rate.ln_1p()).exp_m1())
+    }
+}
+fn repeat(value: &str, count: i64) -> Outcome {
+    let n = usize::try_from(count).map_err(|_| "negative or oversized repeat")?;
+    if n > 1_048_576 || value.len().checked_mul(n).is_none_or(|size| size > 1_048_576) {
+        return Err("repeat exceeds size limit".into());
+    }
+    string(value.repeat(n))
+}
+fn slice(value: &str, start: i64, end: i64) -> Outcome {
+    let start = usize::try_from(start).map_err(|_| "negative slice start")?;
+    let end = usize::try_from(end).map_err(|_| "negative slice end")?;
+    if start > end || end > value.chars().count() {
+        return Err("slice out of bounds".into());
+    }
+    string(value.chars().skip(start).take(end-start).collect())
+}
+fn replace(value: &str, from: &str, to: &str) -> Outcome {
+    if from.is_empty() { return Err("empty search string".into()); }
+    let count = value.matches(from).count();
+    let size = value.len()-count*from.len();
+    if count.checked_mul(to.len()).and_then(|n| size.checked_add(n)).is_none_or(|n| n > 1_048_576) {
+        return Err("replacement exceeds size limit".into());
+    }
+    string(value.replace(from,to))
+}
+
+pub static BUILTINS: &[Builtin] = &[
+    Builtin {
+        name: "math.abs",
+        params: &[Type::Float],
+        result: Type::Float,
+        description: "f64 abs; invalid/non-finite results error.",
+        run: |a| {
+            let x = float(a, 0)?;
+            finite(x.abs())
+        },
+    },
+    Builtin {
+        name: "math.sqrt",
+        params: &[Type::Float],
+        result: Type::Float,
+        description: "f64 sqrt; invalid/non-finite results error.",
+        run: |a| {
+            let x = float(a, 0)?;
+            finite(x.sqrt())
+        },
+    },
+    Builtin {
+        name: "math.cbrt",
+        params: &[Type::Float],
+        result: Type::Float,
+        description: "f64 cbrt; invalid/non-finite results error.",
+        run: |a| {
+            let x = float(a, 0)?;
+            finite(x.cbrt())
+        },
+    },
+    Builtin {
+        name: "math.exp",
+        params: &[Type::Float],
+        result: Type::Float,
+        description: "f64 exp; invalid/non-finite results error.",
+        run: |a| {
+            let x = float(a, 0)?;
+            finite(x.exp())
+        },
+    },
+    Builtin {
+        name: "math.exp2",
+        params: &[Type::Float],
+        result: Type::Float,
+        description: "f64 exp2; invalid/non-finite results error.",
+        run: |a| {
+            let x = float(a, 0)?;
+            finite(x.exp2())
+        },
+    },
+    Builtin {
+        name: "math.expm1",
+        params: &[Type::Float],
+        result: Type::Float,
+        description: "f64 expm1; invalid/non-finite results error.",
+        run: |a| {
+            let x = float(a, 0)?;
+            finite(x.exp_m1())
+        },
+    },
+    Builtin {
+        name: "math.ln",
+        params: &[Type::Float],
+        result: Type::Float,
+        description: "f64 ln; invalid/non-finite results error.",
+        run: |a| {
+            let x = float(a, 0)?;
+            finite(x.ln())
+        },
+    },
+    Builtin {
+        name: "math.log2",
+        params: &[Type::Float],
+        result: Type::Float,
+        description: "f64 log2; invalid/non-finite results error.",
+        run: |a| {
+            let x = float(a, 0)?;
+            finite(x.log2())
+        },
+    },
+    Builtin {
+        name: "math.log10",
+        params: &[Type::Float],
+        result: Type::Float,
+        description: "f64 log10; invalid/non-finite results error.",
+        run: |a| {
+            let x = float(a, 0)?;
+            finite(x.log10())
+        },
+    },
+    Builtin {
+        name: "math.log1p",
+        params: &[Type::Float],
+        result: Type::Float,
+        description: "f64 log1p; invalid/non-finite results error.",
+        run: |a| {
+            let x = float(a, 0)?;
+            finite(x.ln_1p())
+        },
+    },
+    Builtin {
+        name: "math.sin",
+        params: &[Type::Float],
+        result: Type::Float,
+        description: "f64 sin; invalid/non-finite results error.",
+        run: |a| {
+            let x = float(a, 0)?;
+            finite(x.sin())
+        },
+    },
+    Builtin {
+        name: "math.cos",
+        params: &[Type::Float],
+        result: Type::Float,
+        description: "f64 cos; invalid/non-finite results error.",
+        run: |a| {
+            let x = float(a, 0)?;
+            finite(x.cos())
+        },
+    },
+    Builtin {
+        name: "math.tan",
+        params: &[Type::Float],
+        result: Type::Float,
+        description: "f64 tan; invalid/non-finite results error.",
+        run: |a| {
+            let x = float(a, 0)?;
+            finite(x.tan())
+        },
+    },
+    Builtin {
+        name: "math.asin",
+        params: &[Type::Float],
+        result: Type::Float,
+        description: "f64 asin; invalid/non-finite results error.",
+        run: |a| {
+            let x = float(a, 0)?;
+            finite(x.asin())
+        },
+    },
+    Builtin {
+        name: "math.acos",
+        params: &[Type::Float],
+        result: Type::Float,
+        description: "f64 acos; invalid/non-finite results error.",
+        run: |a| {
+            let x = float(a, 0)?;
+            finite(x.acos())
+        },
+    },
+    Builtin {
+        name: "math.atan",
+        params: &[Type::Float],
+        result: Type::Float,
+        description: "f64 atan; invalid/non-finite results error.",
+        run: |a| {
+            let x = float(a, 0)?;
+            finite(x.atan())
+        },
+    },
+    Builtin {
+        name: "math.sinh",
+        params: &[Type::Float],
+        result: Type::Float,
+        description: "f64 sinh; invalid/non-finite results error.",
+        run: |a| {
+            let x = float(a, 0)?;
+            finite(x.sinh())
+        },
+    },
+    Builtin {
+        name: "math.cosh",
+        params: &[Type::Float],
+        result: Type::Float,
+        description: "f64 cosh; invalid/non-finite results error.",
+        run: |a| {
+            let x = float(a, 0)?;
+            finite(x.cosh())
+        },
+    },
+    Builtin {
+        name: "math.tanh",
+        params: &[Type::Float],
+        result: Type::Float,
+        description: "f64 tanh; invalid/non-finite results error.",
+        run: |a| {
+            let x = float(a, 0)?;
+            finite(x.tanh())
+        },
+    },
+    Builtin {
+        name: "math.asinh",
+        params: &[Type::Float],
+        result: Type::Float,
+        description: "f64 asinh; invalid/non-finite results error.",
+        run: |a| {
+            let x = float(a, 0)?;
+            finite(x.asinh())
+        },
+    },
+    Builtin {
+        name: "math.acosh",
+        params: &[Type::Float],
+        result: Type::Float,
+        description: "f64 acosh; invalid/non-finite results error.",
+        run: |a| {
+            let x = float(a, 0)?;
+            finite(x.acosh())
+        },
+    },
+    Builtin {
+        name: "math.atanh",
+        params: &[Type::Float],
+        result: Type::Float,
+        description: "f64 atanh; invalid/non-finite results error.",
+        run: |a| {
+            let x = float(a, 0)?;
+            finite(x.atanh())
+        },
+    },
+    Builtin {
+        name: "math.floor",
+        params: &[Type::Float],
+        result: Type::Float,
+        description: "f64 floor; invalid/non-finite results error.",
+        run: |a| {
+            let x = float(a, 0)?;
+            finite(x.floor())
+        },
+    },
+    Builtin {
+        name: "math.ceil",
+        params: &[Type::Float],
+        result: Type::Float,
+        description: "f64 ceil; invalid/non-finite results error.",
+        run: |a| {
+            let x = float(a, 0)?;
+            finite(x.ceil())
+        },
+    },
+    Builtin {
+        name: "math.round",
+        params: &[Type::Float],
+        result: Type::Float,
+        description: "f64 round; invalid/non-finite results error.",
+        run: |a| {
+            let x = float(a, 0)?;
+            finite(x.round())
+        },
+    },
+    Builtin {
+        name: "math.trunc",
+        params: &[Type::Float],
+        result: Type::Float,
+        description: "f64 trunc; invalid/non-finite results error.",
+        run: |a| {
+            let x = float(a, 0)?;
+            finite(x.trunc())
+        },
+    },
+    Builtin {
+        name: "math.fract",
+        params: &[Type::Float],
+        result: Type::Float,
+        description: "f64 fract; invalid/non-finite results error.",
+        run: |a| {
+            let x = float(a, 0)?;
+            finite(x.fract())
+        },
+    },
+    Builtin {
+        name: "math.degrees",
+        params: &[Type::Float],
+        result: Type::Float,
+        description: "f64 degrees; invalid/non-finite results error.",
+        run: |a| {
+            let x = float(a, 0)?;
+            finite(x.to_degrees())
+        },
+    },
+    Builtin {
+        name: "math.radians",
+        params: &[Type::Float],
+        result: Type::Float,
+        description: "f64 radians; invalid/non-finite results error.",
+        run: |a| {
+            let x = float(a, 0)?;
+            finite(x.to_radians())
+        },
+    },
+    Builtin {
+        name: "math.reciprocal",
+        params: &[Type::Float],
+        result: Type::Float,
+        description: "f64 reciprocal; invalid/non-finite results error.",
+        run: |a| {
+            let x = float(a, 0)?;
+            finite(x.recip())
+        },
+    },
+    Builtin {
+        name: "math.sign",
+        params: &[Type::Float],
+        result: Type::Float,
+        description: "f64 sign; invalid/non-finite results error.",
+        run: |a| {
+            let x = float(a, 0)?;
+            finite(x.signum())
+        },
+    },
+    Builtin {
+        name: "math.pow",
+        params: &[Type::Float, Type::Float],
+        result: Type::Float,
+        description: "Two-argument pow.",
+        run: |a| {
+            let x = float(a, 0)?;
+            let y = float(a, 1)?;
+            finite(x.powf(y))
+        },
+    },
+    Builtin {
+        name: "math.log",
+        params: &[Type::Float, Type::Float],
+        result: Type::Float,
+        description: "Two-argument log.",
+        run: |a| {
+            let x = float(a, 0)?;
+            let y = float(a, 1)?;
+            finite(x.log(y))
+        },
+    },
+    Builtin {
+        name: "math.atan2",
+        params: &[Type::Float, Type::Float],
+        result: Type::Float,
+        description: "Two-argument atan2.",
+        run: |a| {
+            let x = float(a, 0)?;
+            let y = float(a, 1)?;
+            finite(x.atan2(y))
+        },
+    },
+    Builtin {
+        name: "math.hypot",
+        params: &[Type::Float, Type::Float],
+        result: Type::Float,
+        description: "Two-argument hypot.",
+        run: |a| {
+            let x = float(a, 0)?;
+            let y = float(a, 1)?;
+            finite(x.hypot(y))
+        },
+    },
+    Builtin {
+        name: "math.min",
+        params: &[Type::Float, Type::Float],
+        result: Type::Float,
+        description: "Two-argument min.",
+        run: |a| {
+            let x = float(a, 0)?;
+            let y = float(a, 1)?;
+            finite(x.min(y))
+        },
+    },
+    Builtin {
+        name: "math.max",
+        params: &[Type::Float, Type::Float],
+        result: Type::Float,
+        description: "Two-argument max.",
+        run: |a| {
+            let x = float(a, 0)?;
+            let y = float(a, 1)?;
+            finite(x.max(y))
+        },
+    },
+    Builtin {
+        name: "math.mod",
+        params: &[Type::Float, Type::Float],
+        result: Type::Float,
+        description: "Two-argument mod.",
+        run: |a| {
+            let x = float(a, 0)?;
+            let y = float(a, 1)?;
+            finite(x.rem_euclid(y))
+        },
+    },
+    Builtin {
+        name: "math.copy_sign",
+        params: &[Type::Float, Type::Float],
+        result: Type::Float,
+        description: "Two-argument copy_sign.",
+        run: |a| {
+            let x = float(a, 0)?;
+            let y = float(a, 1)?;
+            finite(x.copysign(y))
+        },
+    },
+    Builtin {
+        name: "math.pi",
+        params: &[],
+        result: Type::Float,
+        description: "π constant.",
+        run: |_| {
+            finite(std::f64::consts::PI)
+        },
+    },
+    Builtin {
+        name: "math.e",
+        params: &[],
+        result: Type::Float,
+        description: "Euler constant.",
+        run: |_| {
+            finite(std::f64::consts::E)
+        },
+    },
+    Builtin {
+        name: "math.tau",
+        params: &[],
+        result: Type::Float,
+        description: "2π.",
+        run: |_| {
+            finite(std::f64::consts::TAU)
+        },
+    },
+    Builtin {
+        name: "math.clamp",
+        params: &[Type::Float, Type::Float, Type::Float],
+        result: Type::Float,
+        description: "Clamp value to ordered bounds.",
+        run: |a| {
+            let x = float(a, 0)?;
+            let y = float(a, 1)?;
+            let z = float(a, 2)?;
+            if y > z { Err("invalid bounds".into()) } else { finite(x.clamp(y,z)) }
+        },
+    },
+    Builtin {
+        name: "math.lerp",
+        params: &[Type::Float, Type::Float, Type::Float],
+        result: Type::Float,
+        description: "Linear interpolation (allows extrapolation).",
+        run: |a| {
+            let x = float(a, 0)?;
+            let y = float(a, 1)?;
+            let z = float(a, 2)?;
+            finite(x*(1.0-z)+y*z)
+        },
+    },
+    Builtin {
+        name: "math.fma",
+        params: &[Type::Float, Type::Float, Type::Float],
+        result: Type::Float,
+        description: "Fused multiply-add.",
+        run: |a| {
+            let x = float(a, 0)?;
+            let y = float(a, 1)?;
+            let z = float(a, 2)?;
+            finite(x.mul_add(y,z))
+        },
+    },
+    Builtin {
+        name: "math.approx",
+        params: &[Type::Float, Type::Float, Type::Float],
+        result: Type::Bool,
+        description: "Absolute tolerance comparison.",
+        run: |a| {
+            let x = float(a, 0)?;
+            let y = float(a, 1)?;
+            let z = float(a, 2)?;
+            if z < 0.0 { Err("negative tolerance".into()) } else { Ok(Value::Bool((x-y).abs() <= z)) }
+        },
+    },
+    Builtin {
+        name: "math.square",
+        params: &[Type::Float],
+        result: Type::Float,
+        description: "Square.",
+        run: |a| {
+            let x = float(a, 0)?;
+            finite(x*x)
+        },
+    },
+    Builtin {
+        name: "math.cube",
+        params: &[Type::Float],
+        result: Type::Float,
+        description: "Cube.",
+        run: |a| {
+            let x = float(a, 0)?;
+            finite(x*x*x)
+        },
+    },
+    Builtin {
+        name: "math.percent",
+        params: &[Type::Float, Type::Float],
+        result: Type::Float,
+        description: "Percentage of value.",
+        run: |a| {
+            let x = float(a, 0)?;
+            let y = float(a, 1)?;
+            finite(x*y/100.0)
+        },
+    },
+    Builtin {
+        name: "math.normalize",
+        params: &[Type::Float, Type::Float, Type::Float],
+        result: Type::Float,
+        description: "Map input from range to normalized coordinate.",
+        run: |a| {
+            let x = float(a, 0)?;
+            let y = float(a, 1)?;
+            let z = float(a, 2)?;
+            if y >= z { Err("invalid range".into()) } else { finite((x-y)/(z-y)) }
+        },
+    },
+    Builtin {
+        name: "math.smoothstep",
+        params: &[Type::Float, Type::Float, Type::Float],
+        result: Type::Float,
+        description: "Cubic interpolation with clamped coordinate.",
+        run: |a| {
+            let x = float(a, 0)?;
+            let y = float(a, 1)?;
+            let z = float(a, 2)?;
+            if y >= z { Err("invalid bounds".into()) } else { let t = ((x-y)/(z-y)).clamp(0.0,1.0); finite(t*t*(3.0-2.0*t)) }
+        },
+    },
+    Builtin {
+        name: "int.abs",
+        params: &[Type::Int],
+        result: Type::Int,
+        description: "Checked integer operation.",
+        run: |a| {
+            let x = integer(a, 0)?;
+            checked(x.checked_abs())
+        },
+    },
+    Builtin {
+        name: "int.neg",
+        params: &[Type::Int],
+        result: Type::Int,
+        description: "Checked integer operation.",
+        run: |a| {
+            let x = integer(a, 0)?;
+            checked(x.checked_neg())
+        },
+    },
+    Builtin {
+        name: "int.add",
+        params: &[Type::Int, Type::Int],
+        result: Type::Int,
+        description: "Checked integer operation; overflow/zero divisor errors.",
+        run: |a| {
+            let x = integer(a, 0)?;
+            let y = integer(a, 1)?;
+            checked(x.checked_add(y))
+        },
+    },
+    Builtin {
+        name: "int.sub",
+        params: &[Type::Int, Type::Int],
+        result: Type::Int,
+        description: "Checked integer operation; overflow/zero divisor errors.",
+        run: |a| {
+            let x = integer(a, 0)?;
+            let y = integer(a, 1)?;
+            checked(x.checked_sub(y))
+        },
+    },
+    Builtin {
+        name: "int.mul",
+        params: &[Type::Int, Type::Int],
+        result: Type::Int,
+        description: "Checked integer operation; overflow/zero divisor errors.",
+        run: |a| {
+            let x = integer(a, 0)?;
+            let y = integer(a, 1)?;
+            checked(x.checked_mul(y))
+        },
+    },
+    Builtin {
+        name: "int.div",
+        params: &[Type::Int, Type::Int],
+        result: Type::Int,
+        description: "Checked integer operation; overflow/zero divisor errors.",
+        run: |a| {
+            let x = integer(a, 0)?;
+            let y = integer(a, 1)?;
+            checked(x.checked_div(y))
+        },
+    },
+    Builtin {
+        name: "int.rem",
+        params: &[Type::Int, Type::Int],
+        result: Type::Int,
+        description: "Checked integer operation; overflow/zero divisor errors.",
+        run: |a| {
+            let x = integer(a, 0)?;
+            let y = integer(a, 1)?;
+            checked(x.checked_rem(y))
+        },
+    },
+    Builtin {
+        name: "int.div_euclid",
+        params: &[Type::Int, Type::Int],
+        result: Type::Int,
+        description: "Checked integer operation; overflow/zero divisor errors.",
+        run: |a| {
+            let x = integer(a, 0)?;
+            let y = integer(a, 1)?;
+            checked(x.checked_div_euclid(y))
+        },
+    },
+    Builtin {
+        name: "int.rem_euclid",
+        params: &[Type::Int, Type::Int],
+        result: Type::Int,
+        description: "Checked integer operation; overflow/zero divisor errors.",
+        run: |a| {
+            let x = integer(a, 0)?;
+            let y = integer(a, 1)?;
+            checked(x.checked_rem_euclid(y))
+        },
+    },
+    Builtin {
+        name: "int.min",
+        params: &[Type::Int, Type::Int],
+        result: Type::Int,
+        description: "Integer minimum.",
+        run: |a| {
+            let x = integer(a, 0)?;
+            let y = integer(a, 1)?;
+            Ok(Value::Int(x.min(y)))
+        },
+    },
+    Builtin {
+        name: "int.max",
+        params: &[Type::Int, Type::Int],
+        result: Type::Int,
+        description: "Integer maximum.",
+        run: |a| {
+            let x = integer(a, 0)?;
+            let y = integer(a, 1)?;
+            Ok(Value::Int(x.max(y)))
+        },
+    },
+    Builtin {
+        name: "int.pow",
+        params: &[Type::Int, Type::Int],
+        result: Type::Int,
+        description: "Checked nonnegative integer power.",
+        run: |a| {
+            let x = integer(a, 0)?;
+            let y = integer(a, 1)?;
+            checked(x.checked_pow(u32::try_from(y).map_err(|_| "invalid exponent")?))
+        },
+    },
+    Builtin {
+        name: "int.gcd",
+        params: &[Type::Int, Type::Int],
+        result: Type::Int,
+        description: "Greatest common divisor.",
+        run: |a| {
+            let x = integer(a, 0)?;
+            let y = integer(a, 1)?;
+            checked(i64::try_from(gcd(x.unsigned_abs(), y.unsigned_abs())).ok())
+        },
+    },
+    Builtin {
+        name: "int.lcm",
+        params: &[Type::Int, Type::Int],
+        result: Type::Int,
+        description: "Least common multiple.",
+        run: |a| {
+            let x = integer(a, 0)?;
+            let y = integer(a, 1)?;
+            lcm(x,y)
+        },
+    },
+    Builtin {
+        name: "int.factorial",
+        params: &[Type::Int],
+        result: Type::Int,
+        description: "Checked factorial, 0..20.",
+        run: |a| {
+            let x = integer(a, 0)?;
+            factorial(x)
+        },
+    },
+    Builtin {
+        name: "int.fibonacci",
+        params: &[Type::Int],
+        result: Type::Int,
+        description: "Checked Fibonacci, 0..92.",
+        run: |a| {
+            let x = integer(a, 0)?;
+            fibonacci(x)
+        },
+    },
+    Builtin {
+        name: "int.binomial",
+        params: &[Type::Int, Type::Int],
+        result: Type::Int,
+        description: "Checked combination count; n at most 10000.",
+        run: |a| {
+            let x = integer(a, 0)?;
+            let y = integer(a, 1)?;
+            binomial(x,y)
+        },
+    },
+    Builtin {
+        name: "int.is_prime",
+        params: &[Type::Int],
+        result: Type::Bool,
+        description: "Deterministic primality test for nonnegative i64.",
+        run: |a| {
+            let x = integer(a, 0)?;
+            Ok(Value::Bool(x >= 2 && prime(x as u64)))
+        },
+    },
+    Builtin {
+        name: "int.is_even",
+        params: &[Type::Int],
+        result: Type::Bool,
+        description: "Parity.",
+        run: |a| {
+            let x = integer(a, 0)?;
+            Ok(Value::Bool(x % 2 == 0))
+        },
+    },
+    Builtin {
+        name: "int.is_odd",
+        params: &[Type::Int],
+        result: Type::Bool,
+        description: "Parity.",
+        run: |a| {
+            let x = integer(a, 0)?;
+            Ok(Value::Bool(x % 2 != 0))
+        },
+    },
+    Builtin {
+        name: "bits.and",
+        params: &[Type::Int, Type::Int],
+        result: Type::Int,
+        description: "Bitwise signed 64-bit.",
+        run: |a| {
+            let x = integer(a, 0)?;
+            let y = integer(a, 1)?;
+            Ok(Value::Int(x & y))
+        },
+    },
+    Builtin {
+        name: "bits.or",
+        params: &[Type::Int, Type::Int],
+        result: Type::Int,
+        description: "Bitwise signed 64-bit.",
+        run: |a| {
+            let x = integer(a, 0)?;
+            let y = integer(a, 1)?;
+            Ok(Value::Int(x | y))
+        },
+    },
+    Builtin {
+        name: "bits.xor",
+        params: &[Type::Int, Type::Int],
+        result: Type::Int,
+        description: "Bitwise signed 64-bit.",
+        run: |a| {
+            let x = integer(a, 0)?;
+            let y = integer(a, 1)?;
+            Ok(Value::Int(x ^ y))
+        },
+    },
+    Builtin {
+        name: "bits.not",
+        params: &[Type::Int],
+        result: Type::Int,
+        description: "Bitwise complement.",
+        run: |a| {
+            let x = integer(a, 0)?;
+            Ok(Value::Int(!x))
+        },
+    },
+    Builtin {
+        name: "bits.count_ones",
+        params: &[Type::Int],
+        result: Type::Int,
+        description: "Count bits.",
+        run: |a| {
+            let x = integer(a, 0)?;
+            Ok(Value::Int(i64::from(x.count_ones())))
+        },
+    },
+    Builtin {
+        name: "bits.leading_zeros",
+        params: &[Type::Int],
+        result: Type::Int,
+        description: "Count bits.",
+        run: |a| {
+            let x = integer(a, 0)?;
+            Ok(Value::Int(i64::from(x.leading_zeros())))
+        },
+    },
+    Builtin {
+        name: "bits.trailing_zeros",
+        params: &[Type::Int],
+        result: Type::Int,
+        description: "Count bits.",
+        run: |a| {
+            let x = integer(a, 0)?;
+            Ok(Value::Int(i64::from(x.trailing_zeros())))
+        },
+    },
+    Builtin {
+        name: "bits.shl",
+        params: &[Type::Int, Type::Int],
+        result: Type::Int,
+        description: "Bitwise left shift; shift 0..63 (bits may be discarded).",
+        run: |a| {
+            let x = integer(a, 0)?;
+            let y = integer(a, 1)?;
+            checked(x.checked_shl(u32::try_from(y).map_err(|_| "invalid shift")?))
+        },
+    },
+    Builtin {
+        name: "bits.shr",
+        params: &[Type::Int, Type::Int],
+        result: Type::Int,
+        description: "Arithmetic right shift; shift 0..63.",
+        run: |a| {
+            let x = integer(a, 0)?;
+            let y = integer(a, 1)?;
+            checked(x.checked_shr(u32::try_from(y).map_err(|_| "invalid shift")?))
+        },
+    },
+    Builtin {
+        name: "convert.float",
+        params: &[Type::Int],
+        result: Type::Float,
+        description: "Convert i64 to f64 (large integers may round).",
+        run: |a| {
+            let x = integer(a, 0)?;
+            finite(x as f64)
+        },
+    },
+    Builtin {
+        name: "convert.int",
+        params: &[Type::Float],
+        result: Type::Int,
+        description: "Truncate f64 to i64 with range check.",
+        run: |a| {
+            let x = float(a, 0)?;
+            float_to_int(x)
+        },
+    },
+    Builtin {
+        name: "convert.parse_int",
+        params: &[Type::String],
+        result: Type::Int,
+        description: "Parse signed decimal integer.",
+        run: |a| {
+            let x = text(a, 0)?;
+            x.parse::<i64>().map(Value::Int).map_err(|_| "invalid integer".into())
+        },
+    },
+    Builtin {
+        name: "convert.parse_float",
+        params: &[Type::String],
+        result: Type::Float,
+        description: "Parse finite float.",
+        run: |a| {
+            let x = text(a, 0)?;
+            finite(x.parse::<f64>().map_err(|_| "invalid float")?)
+        },
+    },
+    Builtin {
+        name: "convert.int_string",
+        params: &[Type::Int],
+        result: Type::String,
+        description: "Format integer.",
+        run: |a| {
+            let x = integer(a, 0)?;
+            string(x.to_string())
+        },
+    },
+    Builtin {
+        name: "convert.float_string",
+        params: &[Type::Float],
+        result: Type::String,
+        description: "Format float.",
+        run: |a| {
+            let x = float(a, 0)?;
+            string(x.to_string())
+        },
+    },
+    Builtin {
+        name: "list.len",
+        params: &[Type::Floats],
+        result: Type::Int,
+        description: "Vector length.",
+        run: |a| {
+            let x = floats(a, 0)?;
+            Ok(Value::Int(x.len() as i64))
+        },
+    },
+    Builtin {
+        name: "list.get",
+        params: &[Type::Floats, Type::Int],
+        result: Type::Float,
+        description: "Get zero-based element.",
+        run: |a| {
+            let x = floats(a, 0)?;
+            let y = integer(a, 1)?;
+            finite(*x.get(usize::try_from(y).map_err(|_| "negative index")?).ok_or("index out of bounds")?)
+        },
+    },
+    Builtin {
+        name: "list.sum",
+        params: &[Type::Floats],
+        result: Type::Float,
+        description: "Compensated sum.",
+        run: |a| {
+            let x = floats(a, 0)?;
+            finite(sum(x)?)
+        },
+    },
+    Builtin {
+        name: "list.product",
+        params: &[Type::Floats],
+        result: Type::Float,
+        description: "Product (empty = 1).",
+        run: |a| {
+            let x = floats(a, 0)?;
+            finite(x.iter().product())
+        },
+    },
+    Builtin {
+        name: "list.min",
+        params: &[Type::Floats],
+        result: Type::Float,
+        description: "Minimum, error on empty.",
+        run: |a| {
+            let x = floats(a, 0)?;
+            finite(extreme(x, false)?)
+        },
+    },
+    Builtin {
+        name: "list.max",
+        params: &[Type::Floats],
+        result: Type::Float,
+        description: "Maximum, error on empty.",
+        run: |a| {
+            let x = floats(a, 0)?;
+            finite(extreme(x, true)?)
+        },
+    },
+    Builtin {
+        name: "list.sort",
+        params: &[Type::Floats],
+        result: Type::Floats,
+        description: "Sorted copy.",
+        run: |a| {
+            let x = floats(a, 0)?;
+            let mut a = x.to_vec(); a.sort_by(f64::total_cmp); vector(a)
+        },
+    },
+    Builtin {
+        name: "list.reverse",
+        params: &[Type::Floats],
+        result: Type::Floats,
+        description: "Reversed copy.",
+        run: |a| {
+            let x = floats(a, 0)?;
+            vector(x.iter().rev().copied().collect())
+        },
+    },
+    Builtin {
+        name: "list.push",
+        params: &[Type::Floats, Type::Float],
+        result: Type::Floats,
+        description: "Append to copy.",
+        run: |a| {
+            let x = floats(a, 0)?;
+            let y = float(a, 1)?;
+            let mut a=x.to_vec(); a.push(y); vector(a)
+        },
+    },
+    Builtin {
+        name: "list.concat",
+        params: &[Type::Floats, Type::Floats],
+        result: Type::Floats,
+        description: "Concatenate copies.",
+        run: |a| {
+            let x = floats(a, 0)?;
+            let y = floats(a, 1)?;
+            vector(x.iter().chain(y).copied().collect())
+        },
+    },
+    Builtin {
+        name: "list.scale",
+        params: &[Type::Floats, Type::Float],
+        result: Type::Floats,
+        description: "Scale each element.",
+        run: |a| {
+            let x = floats(a, 0)?;
+            let y = float(a, 1)?;
+            vector(x.iter().map(|v| v*y).collect())
+        },
+    },
+    Builtin {
+        name: "list.add",
+        params: &[Type::Floats, Type::Floats],
+        result: Type::Floats,
+        description: "Element-wise addition.",
+        run: |a| {
+            let x = floats(a, 0)?;
+            let y = floats(a, 1)?;
+            same_len(x,y)?; vector(x.iter().zip(y).map(|(a,b)| a+b).collect())
+        },
+    },
+    Builtin {
+        name: "list.sub",
+        params: &[Type::Floats, Type::Floats],
+        result: Type::Floats,
+        description: "Element-wise subtraction.",
+        run: |a| {
+            let x = floats(a, 0)?;
+            let y = floats(a, 1)?;
+            same_len(x,y)?; vector(x.iter().zip(y).map(|(a,b)| a-b).collect())
+        },
+    },
+    Builtin {
+        name: "list.dot",
+        params: &[Type::Floats, Type::Floats],
+        result: Type::Float,
+        description: "Dot product.",
+        run: |a| {
+            let x = floats(a, 0)?;
+            let y = floats(a, 1)?;
+            same_len(x,y)?; finite(sum(&x.iter().zip(y).map(|(a,b)| a*b).collect::<Vec<_>>())?)
+        },
+    },
+    Builtin {
+        name: "list.norm",
+        params: &[Type::Floats],
+        result: Type::Float,
+        description: "Euclidean norm.",
+        run: |a| {
+            let x = floats(a, 0)?;
+            finite(x.iter().fold(0.0_f64, |a,b| a.hypot(*b)))
+        },
+    },
+    Builtin {
+        name: "list.range",
+        params: &[Type::Float, Type::Float, Type::Float],
+        result: Type::Floats,
+        description: "Half-open floating range; nonzero step, capped 4096.",
+        run: |a| {
+            let x = float(a, 0)?;
+            let y = float(a, 1)?;
+            let z = float(a, 2)?;
+            range(x,y,z)
+        },
+    },
+    Builtin {
+        name: "stats.mean",
+        params: &[Type::Floats],
+        result: Type::Float,
+        description: "Arithmetic mean.",
+        run: |a| {
+            let x = floats(a, 0)?;
+            finite(mean(x)?)
+        },
+    },
+    Builtin {
+        name: "stats.median",
+        params: &[Type::Floats],
+        result: Type::Float,
+        description: "Median.",
+        run: |a| {
+            let x = floats(a, 0)?;
+            finite(quantile(x, 0.5)?)
+        },
+    },
+    Builtin {
+        name: "stats.quantile",
+        params: &[Type::Floats, Type::Float],
+        result: Type::Float,
+        description: "Linear interpolated quantile q in [0,1].",
+        run: |a| {
+            let x = floats(a, 0)?;
+            let y = float(a, 1)?;
+            finite(quantile(x,y)?)
+        },
+    },
+    Builtin {
+        name: "stats.variance",
+        params: &[Type::Floats],
+        result: Type::Float,
+        description: "Population variance.",
+        run: |a| {
+            let x = floats(a, 0)?;
+            finite(variance(x,false)?)
+        },
+    },
+    Builtin {
+        name: "stats.sample_variance",
+        params: &[Type::Floats],
+        result: Type::Float,
+        description: "Sample variance.",
+        run: |a| {
+            let x = floats(a, 0)?;
+            finite(variance(x,true)?)
+        },
+    },
+    Builtin {
+        name: "stats.stddev",
+        params: &[Type::Floats],
+        result: Type::Float,
+        description: "Population standard deviation.",
+        run: |a| {
+            let x = floats(a, 0)?;
+            finite(variance(x,false)?.sqrt())
+        },
+    },
+    Builtin {
+        name: "stats.sample_stddev",
+        params: &[Type::Floats],
+        result: Type::Float,
+        description: "Sample standard deviation.",
+        run: |a| {
+            let x = floats(a, 0)?;
+            finite(variance(x,true)?.sqrt())
+        },
+    },
+    Builtin {
+        name: "stats.range",
+        params: &[Type::Floats],
+        result: Type::Float,
+        description: "Max minus min.",
+        run: |a| {
+            let x = floats(a, 0)?;
+            finite(extreme(x,true)?-extreme(x,false)?)
+        },
+    },
+    Builtin {
+        name: "stats.rms",
+        params: &[Type::Floats],
+        result: Type::Float,
+        description: "Root mean square.",
+        run: |a| {
+            let x = floats(a, 0)?;
+            nonempty(x)?; finite(x.iter().fold(0.0_f64, |a,b| a.hypot(*b))/(x.len() as f64).sqrt())
+        },
+    },
+    Builtin {
+        name: "stats.covariance",
+        params: &[Type::Floats, Type::Floats],
+        result: Type::Float,
+        description: "Population covariance.",
+        run: |a| {
+            let x = floats(a, 0)?;
+            let y = floats(a, 1)?;
+            finite(covariance(x,y)?)
+        },
+    },
+    Builtin {
+        name: "stats.correlation",
+        params: &[Type::Floats, Type::Floats],
+        result: Type::Float,
+        description: "Pearson correlation; nonzero variances.",
+        run: |a| {
+            let x = floats(a, 0)?;
+            let y = floats(a, 1)?;
+            let sx=variance(x,false)?.sqrt(); let sy=variance(y,false)?.sqrt(); finite(covariance(x,y)?/sx/sy)
+        },
+    },
+    Builtin {
+        name: "stats.weighted_mean",
+        params: &[Type::Floats, Type::Floats],
+        result: Type::Float,
+        description: "Nonnegative weighted mean (positive total weight).",
+        run: |a| {
+            let x = floats(a, 0)?;
+            let y = floats(a, 1)?;
+            same_len(x,y)?; if y.iter().any(|w| *w < 0.0) { return Err("negative weight".into()); } finite(sum(&x.iter().zip(y).map(|(a,b)| a*b).collect::<Vec<_>>())?/sum(y)?)
+        },
+    },
+    Builtin {
+        name: "stats.geometric_mean",
+        params: &[Type::Floats],
+        result: Type::Float,
+        description: "Geometric mean for positive values.",
+        run: |a| {
+            let x = floats(a, 0)?;
+            nonempty(x)?; if x.iter().any(|v| *v <= 0.0) { return Err("positive values required".into()); } finite((sum(&x.iter().map(|v| v.ln()).collect::<Vec<_>>())?/x.len() as f64).exp())
+        },
+    },
+    Builtin {
+        name: "stats.harmonic_mean",
+        params: &[Type::Floats],
+        result: Type::Float,
+        description: "Harmonic mean for positive values.",
+        run: |a| {
+            let x = floats(a, 0)?;
+            nonempty(x)?; if x.iter().any(|v| *v <= 0.0) { return Err("positive values required".into()); } finite(x.len() as f64 / sum(&x.iter().map(|v| v.recip()).collect::<Vec<_>>())?)
+        },
+    },
+    Builtin {
+        name: "geometry.circle_area",
+        params: &[Type::Float],
+        result: Type::Float,
+        description: "Circle area; radius ≥ 0.",
+        run: |a| {
+            let x = float(a, 0)?;
+            nonnegative(&[x])?; finite(std::f64::consts::PI*x*x)
+        },
+    },
+    Builtin {
+        name: "geometry.circle_perimeter",
+        params: &[Type::Float],
+        result: Type::Float,
+        description: "Circle circumference.",
+        run: |a| {
+            let x = float(a, 0)?;
+            nonnegative(&[x])?; finite(std::f64::consts::TAU*x)
+        },
+    },
+    Builtin {
+        name: "geometry.rectangle_area",
+        params: &[Type::Float, Type::Float],
+        result: Type::Float,
+        description: "Rectangle area.",
+        run: |a| {
+            let x = float(a, 0)?;
+            let y = float(a, 1)?;
+            nonnegative(&[x,y])?; finite(x*y)
+        },
+    },
+    Builtin {
+        name: "geometry.rectangle_perimeter",
+        params: &[Type::Float, Type::Float],
+        result: Type::Float,
+        description: "Rectangle perimeter.",
+        run: |a| {
+            let x = float(a, 0)?;
+            let y = float(a, 1)?;
+            nonnegative(&[x,y])?; finite(2.0*(x+y))
+        },
+    },
+    Builtin {
+        name: "geometry.triangle_area",
+        params: &[Type::Float, Type::Float],
+        result: Type::Float,
+        description: "Triangle area from base/height.",
+        run: |a| {
+            let x = float(a, 0)?;
+            let y = float(a, 1)?;
+            nonnegative(&[x,y])?; finite(0.5*x*y)
+        },
+    },
+    Builtin {
+        name: "geometry.sphere_volume",
+        params: &[Type::Float],
+        result: Type::Float,
+        description: "Sphere volume.",
+        run: |a| {
+            let x = float(a, 0)?;
+            nonnegative(&[x])?; finite(4.0/3.0*std::f64::consts::PI*x*x*x)
+        },
+    },
+    Builtin {
+        name: "geometry.sphere_area",
+        params: &[Type::Float],
+        result: Type::Float,
+        description: "Sphere surface area.",
+        run: |a| {
+            let x = float(a, 0)?;
+            nonnegative(&[x])?; finite(4.0*std::f64::consts::PI*x*x)
+        },
+    },
+    Builtin {
+        name: "geometry.cylinder_volume",
+        params: &[Type::Float, Type::Float],
+        result: Type::Float,
+        description: "Cylinder volume.",
+        run: |a| {
+            let x = float(a, 0)?;
+            let y = float(a, 1)?;
+            nonnegative(&[x,y])?; finite(std::f64::consts::PI*x*x*y)
+        },
+    },
+    Builtin {
+        name: "geometry.cone_volume",
+        params: &[Type::Float, Type::Float],
+        result: Type::Float,
+        description: "Cone volume.",
+        run: |a| {
+            let x = float(a, 0)?;
+            let y = float(a, 1)?;
+            nonnegative(&[x,y])?; finite(std::f64::consts::PI*x*x*y/3.0)
+        },
+    },
+    Builtin {
+        name: "geometry.box_volume",
+        params: &[Type::Float, Type::Float, Type::Float],
+        result: Type::Float,
+        description: "Rectangular prism volume.",
+        run: |a| {
+            let x = float(a, 0)?;
+            let y = float(a, 1)?;
+            let z = float(a, 2)?;
+            nonnegative(&[x,y,z])?; finite(x*y*z)
+        },
+    },
+    Builtin {
+        name: "geometry.distance2",
+        params: &[Type::Float, Type::Float, Type::Float, Type::Float],
+        result: Type::Float,
+        description: "2D point distance.",
+        run: |a| {
+            let x = float(a, 0)?;
+            let y = float(a, 1)?;
+            let z = float(a, 2)?;
+            let w = float(a, 3)?;
+            finite((x-z).hypot(y-w))
+        },
+    },
+    Builtin {
+        name: "geometry.heron",
+        params: &[Type::Float, Type::Float, Type::Float],
+        result: Type::Float,
+        description: "Triangle area from valid sides.",
+        run: |a| {
+            let x = float(a, 0)?;
+            let y = float(a, 1)?;
+            let z = float(a, 2)?;
+            nonnegative(&[x,y,z])?; if x+y <= z || x+z <= y || y+z <= x { return Err("invalid triangle".into()); } let s=(x+y+z)/2.0; finite((s*(s-x)*(s-y)*(s-z)).sqrt())
+        },
+    },
+    Builtin {
+        name: "finance.simple_interest",
+        params: &[Type::Float, Type::Float, Type::Float],
+        result: Type::Float,
+        description: "Interest principal × decimal rate × periods.",
+        run: |a| {
+            let x = float(a, 0)?;
+            let y = float(a, 1)?;
+            let z = float(a, 2)?;
+            nonnegative(&[x,z])?; finite(x*y*z)
+        },
+    },
+    Builtin {
+        name: "finance.future_value",
+        params: &[Type::Float, Type::Float, Type::Float],
+        result: Type::Float,
+        description: "Compound future value, decimal per-period rate.",
+        run: |a| {
+            let x = float(a, 0)?;
+            let y = float(a, 1)?;
+            let z = float(a, 2)?;
+            nonnegative(&[x,z])?; if y <= -1.0 { return Err("rate must exceed -1".into()); } finite(x*(1.0+y).powf(z))
+        },
+    },
+    Builtin {
+        name: "finance.present_value",
+        params: &[Type::Float, Type::Float, Type::Float],
+        result: Type::Float,
+        description: "Discounted present value.",
+        run: |a| {
+            let x = float(a, 0)?;
+            let y = float(a, 1)?;
+            let z = float(a, 2)?;
+            nonnegative(&[x,z])?; if y <= -1.0 { return Err("rate must exceed -1".into()); } finite(x/(1.0+y).powf(z))
+        },
+    },
+    Builtin {
+        name: "finance.payment",
+        params: &[Type::Float, Type::Float, Type::Float],
+        result: Type::Float,
+        description: "Fixed-period payment, rate decimal; positive whole periods.",
+        run: |a| {
+            let x = float(a, 0)?;
+            let y = float(a, 1)?;
+            let z = float(a, 2)?;
+            payment(x,y,z)
+        },
+    },
+    Builtin {
+        name: "finance.npv",
+        params: &[Type::Float, Type::Floats],
+        result: Type::Float,
+        description: "NPV with first cash flow at time zero.",
+        run: |a| {
+            let x = float(a, 0)?;
+            let y = floats(a, 1)?;
+            if x <= -1.0 { return Err("rate must exceed -1".into()); } finite(sum(&y.iter().enumerate().map(|(i,v)| v/(1.0+x).powi(i as i32)).collect::<Vec<_>>())?)
+        },
+    },
+    Builtin {
+        name: "finance.return_rate",
+        params: &[Type::Float, Type::Float],
+        result: Type::Float,
+        description: "Simple fractional return.",
+        run: |a| {
+            let x = float(a, 0)?;
+            let y = float(a, 1)?;
+            finite((y-x)/x)
+        },
+    },
+    Builtin {
+        name: "finance.percent_change",
+        params: &[Type::Float, Type::Float],
+        result: Type::Float,
+        description: "Percentage change.",
+        run: |a| {
+            let x = float(a, 0)?;
+            let y = float(a, 1)?;
+            finite((y-x)/x*100.0)
+        },
+    },
+    Builtin {
+        name: "units.c_to_f",
+        params: &[Type::Float],
+        result: Type::Float,
+        description: "Unit conversion; temperature conversions are algebraic.",
+        run: |a| {
+            let x = float(a, 0)?;
+            finite(x*1.8+32.0)
+        },
+    },
+    Builtin {
+        name: "units.f_to_c",
+        params: &[Type::Float],
+        result: Type::Float,
+        description: "Unit conversion; temperature conversions are algebraic.",
+        run: |a| {
+            let x = float(a, 0)?;
+            finite((x-32.0)/1.8)
+        },
+    },
+    Builtin {
+        name: "units.c_to_k",
+        params: &[Type::Float],
+        result: Type::Float,
+        description: "Unit conversion; temperature conversions are algebraic.",
+        run: |a| {
+            let x = float(a, 0)?;
+            finite(x+273.15)
+        },
+    },
+    Builtin {
+        name: "units.km_to_miles",
+        params: &[Type::Float],
+        result: Type::Float,
+        description: "Unit conversion; temperature conversions are algebraic.",
+        run: |a| {
+            let x = float(a, 0)?;
+            finite(x/1.609344)
+        },
+    },
+    Builtin {
+        name: "units.miles_to_km",
+        params: &[Type::Float],
+        result: Type::Float,
+        description: "Unit conversion; temperature conversions are algebraic.",
+        run: |a| {
+            let x = float(a, 0)?;
+            finite(x*1.609344)
+        },
+    },
+    Builtin {
+        name: "units.kg_to_lb",
+        params: &[Type::Float],
+        result: Type::Float,
+        description: "Unit conversion; temperature conversions are algebraic.",
+        run: |a| {
+            let x = float(a, 0)?;
+            finite(x/0.45359237)
+        },
+    },
+    Builtin {
+        name: "units.lb_to_kg",
+        params: &[Type::Float],
+        result: Type::Float,
+        description: "Unit conversion; temperature conversions are algebraic.",
+        run: |a| {
+            let x = float(a, 0)?;
+            finite(x*0.45359237)
+        },
+    },
+    Builtin {
+        name: "text.len",
+        params: &[Type::String],
+        result: Type::Int,
+        description: "Unicode scalar count (not grapheme count).",
+        run: |a| {
+            let x = text(a, 0)?;
+            Ok(Value::Int(x.chars().count() as i64))
+        },
+    },
+    Builtin {
+        name: "text.bytes",
+        params: &[Type::String],
+        result: Type::Int,
+        description: "UTF-8 byte count.",
+        run: |a| {
+            let x = text(a, 0)?;
+            Ok(Value::Int(x.len() as i64))
+        },
+    },
+    Builtin {
+        name: "text.upper",
+        params: &[Type::String],
+        result: Type::String,
+        description: "Unicode uppercase.",
+        run: |a| {
+            let x = text(a, 0)?;
+            string(x.to_uppercase())
+        },
+    },
+    Builtin {
+        name: "text.lower",
+        params: &[Type::String],
+        result: Type::String,
+        description: "Unicode lowercase.",
+        run: |a| {
+            let x = text(a, 0)?;
+            string(x.to_lowercase())
+        },
+    },
+    Builtin {
+        name: "text.trim",
+        params: &[Type::String],
+        result: Type::String,
+        description: "Trim whitespace.",
+        run: |a| {
+            let x = text(a, 0)?;
+            string(x.trim().into())
+        },
+    },
+    Builtin {
+        name: "text.contains",
+        params: &[Type::String, Type::String],
+        result: Type::Bool,
+        description: "Substring presence.",
+        run: |a| {
+            let x = text(a, 0)?;
+            let y = text(a, 1)?;
+            Ok(Value::Bool(x.contains(y)))
+        },
+    },
+    Builtin {
+        name: "text.starts_with",
+        params: &[Type::String, Type::String],
+        result: Type::Bool,
+        description: "Prefix test.",
+        run: |a| {
+            let x = text(a, 0)?;
+            let y = text(a, 1)?;
+            Ok(Value::Bool(x.starts_with(y)))
+        },
+    },
+    Builtin {
+        name: "text.ends_with",
+        params: &[Type::String, Type::String],
+        result: Type::Bool,
+        description: "Suffix test.",
+        run: |a| {
+            let x = text(a, 0)?;
+            let y = text(a, 1)?;
+            Ok(Value::Bool(x.ends_with(y)))
+        },
+    },
+    Builtin {
+        name: "text.repeat",
+        params: &[Type::String, Type::Int],
+        result: Type::String,
+        description: "Repeat text with size check.",
+        run: |a| {
+            let x = text(a, 0)?;
+            let y = integer(a, 1)?;
+            repeat(x,y)
+        },
+    },
+    Builtin {
+        name: "text.slice",
+        params: &[Type::String, Type::Int, Type::Int],
+        result: Type::String,
+        description: "Half-open Unicode scalar slice.",
+        run: |a| {
+            let x = text(a, 0)?;
+            let y = integer(a, 1)?;
+            let z = integer(a, 2)?;
+            slice(x,y,z)
+        },
+    },
+    Builtin {
+        name: "text.replace",
+        params: &[Type::String, Type::String, Type::String],
+        result: Type::String,
+        description: "Replace nonempty needle with size check.",
+        run: |a| {
+            let x = text(a, 0)?;
+            let y = text(a, 1)?;
+            let z = text(a, 2)?;
+            replace(x,y,z)
+        },
+    },
+    Builtin {
+        name: "text.reverse",
+        params: &[Type::String],
+        result: Type::String,
+        description: "Reverse Unicode scalars.",
+        run: |a| {
+            let x = text(a, 0)?;
+            string(x.chars().rev().collect())
+        },
+    },
+];
+
