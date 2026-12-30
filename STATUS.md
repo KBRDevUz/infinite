@@ -156,3 +156,5 @@ or production isolation.
 Author direct verified scalar IR to Linux x86-64 ELF emitter, fixed internal calling convention, checked arithmetic/resource limits and buffered output. Author a local typed transactional UI session with explicit handlers, browser-native semantic controls and loopback bearer bridge. New cross-engine, ELF and real TCP tests authored; Rust CI pending. No OS-native widget toolkit, PE/COFF/Mach-O, general register allocator, or public sandbox. Keep PR #5 release gate unchanged; do not merge this branch into the release candidate.
 
 Add deterministic whole-function hot-local allocation to three private callee-saved registers with compact spills, preserving caller state across recursion/calls; extend native fixture with five-argument nested call. Advanced liveness-based allocator remains future work.
+
+Initial Linux strict run 52771019061 at 7877004: format/Clippy and four direct compiler tests (including real ELF execution), typed rollback and validation passed; real TCP UI test exposed connection reset on early rejection. Correct bounded graceful connection close/drain and re-test, do not count the whole run as passing.

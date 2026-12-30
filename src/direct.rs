@@ -244,7 +244,7 @@ pub fn emit_linux_x64(module: &Module) -> Result<Vec<u8>> {
         code.emit(&[0x49, 0xff, 0xce]); // decrement remaining depth
         code.fail_if(&[0x0f, 0x88])?;
         code.emit(&[0x55, 0x48, 0x89, 0xe5]); // push rbp; mov rbp,rsp
-        // Save private callee-preserved registers below RBP.
+                                              // Save private callee-preserved registers below RBP.
         code.emit(&[0x53, 0x41, 0x52, 0x41, 0x53]);
         let (locations, spills) = allocate(f);
         code.stack_adjust(true, spills);

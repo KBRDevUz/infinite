@@ -430,6 +430,22 @@ pub fn serve_ui(
             Err(status) => Response::error(status),
         };
         let _ = response.write_policy(&mut stream, true);
+        // A rejected header may leave request bytes unread. Close the write
+        // side gracefully and drain a strictly bounded amount before dropping
+        // the socket, so the client can read its error status without a reset.
+        if response.status >= 400 {
+            let _ = stream.shutdown(std::net::Shutdown::Write);
+            let deadline = Instant::now() + Duration::from_millis(100);
+            let mut remaining = MAX_HEAD + MAX_BODY;
+            let mut scratch = [0u8; 4096];
+            while remaining > 0 {
+                let capacity = scratch.len().min(remaining);
+                match read_timed(&mut stream, &mut scratch[..capacity], deadline) {
+                    Ok(0) | Err(_) => break,
+                    Ok(n) => remaining -= n,
+                }
+            }
+        }
     }
     Ok(())
 }
