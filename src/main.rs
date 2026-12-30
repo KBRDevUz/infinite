@@ -17,7 +17,12 @@ fn read_source(path: &Path) -> Result<String, String> {
 }
 
 fn doctor() -> String {
-    let rust = match infinite::native::compiler().and_then(|compiler| Command::new(compiler).arg("--version").output().map_err(|e| e.to_string())) {
+    let rust = match infinite::native::compiler().and_then(|compiler| {
+        Command::new(compiler)
+            .arg("--version")
+            .output()
+            .map_err(|e| e.to_string())
+    }) {
         Ok(output) if output.status.success() => {
             String::from_utf8_lossy(&output.stdout).trim().to_owned()
         }

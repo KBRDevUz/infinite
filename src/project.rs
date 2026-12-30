@@ -580,12 +580,7 @@ pub fn new_project(path: &Path) -> PResult<()> {
 /// The caller supplies previously verified bytes. Existing dependency aliases
 /// and directories are never replaced. The root manifest and lock are updated
 /// only for a checked graph; an invalid library is rolled back.
-pub fn install_library(
-    path: &Path,
-    alias: &str,
-    manifest_text: &str,
-    source: &str,
-) -> PResult<()> {
+pub fn install_library(path: &Path, alias: &str, manifest_text: &str, source: &str) -> PResult<()> {
     if !ident(alias) || reserved_alias(alias) {
         return Err("invalid or reserved dependency alias".into());
     }

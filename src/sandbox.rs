@@ -57,9 +57,13 @@ pub fn run(source: &Path) -> Result<(), String> {
             "/program.inf",
         ])
         .status()
-        .map_err(|e| format!("sandbox unavailable (requires timeout, prlimit and bubblewrap): {e}"))?;
+        .map_err(|e| {
+            format!("sandbox unavailable (requires timeout, prlimit and bubblewrap): {e}")
+        })?;
     if !status.success() {
-        return Err(format!("sandbox failed or exceeded resource limits ({status}); no unsandboxed fallback"));
+        return Err(format!(
+            "sandbox failed or exceeded resource limits ({status}); no unsandboxed fallback"
+        ));
     }
     Ok(())
 }

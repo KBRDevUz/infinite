@@ -18,7 +18,9 @@ pub fn verify_hash(bytes: &[u8], expected: &str) -> Result<(), String> {
 
 fn download(url: &str, max: usize, expected: &str) -> Result<String, String> {
     if !url.starts_with("https://")
-        || url.bytes().any(|b| b.is_ascii_whitespace() || b.is_ascii_control())
+        || url
+            .bytes()
+            .any(|b| b.is_ascii_whitespace() || b.is_ascii_control())
     {
         return Err("package download requires an HTTPS URL".into());
     }

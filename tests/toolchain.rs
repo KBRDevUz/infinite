@@ -1,12 +1,22 @@
-use infinite::{packages, project::{self, Project}};
-use std::{fs, path::PathBuf, process::Command, sync::atomic::{AtomicU64, Ordering}};
+use infinite::{
+    packages,
+    project::{self, Project},
+};
+use std::{
+    fs,
+    path::PathBuf,
+    process::Command,
+    sync::atomic::{AtomicU64, Ordering},
+};
 
 static NEXT: AtomicU64 = AtomicU64::new(0);
 struct Temp(PathBuf);
 impl Temp {
     fn new() -> Self {
         let path = std::env::temp_dir().join(format!(
-            "inf-toolchain-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)
+            "inf-toolchain-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
         ));
         fs::create_dir(&path).unwrap();
         Self(path)
@@ -40,7 +50,11 @@ fn native_check_does_not_publish_executable() {
         .args(["check-native", "examples/hello.inf"])
         .output()
         .unwrap();
-    assert!(result.status.success(), "{}", String::from_utf8_lossy(&result.stderr));
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
     assert!(String::from_utf8_lossy(&result.stdout).contains("generated Rust checked"));
 }
 
@@ -52,7 +66,9 @@ fn bundled_libraries_install_and_execute_with_locked_dependencies() {
     for name in packages::BUNDLED {
         packages::builtin(&root, name).unwrap();
     }
-    fs::write(root.join("src/main.inf"), r#"fn main(){
+    fs::write(
+        root.join("src/main.inf"),
+        r#"fn main(){
         print(mathx.distance2(0.0,0.0,3.0,4.0));
         print(mathx.sigmoid(0.0));
         print(mathx.midpoint(2.0,4.0));
@@ -65,12 +81,17 @@ fn bundled_libraries_install_and_execute_with_locked_dependencies() {
         print(statsx.zscore(2.0,[1.0,2.0,3.0]));
         print(statsx.cosine_similarity([1.0,0.0],[1.0,0.0]));
         print(statsx.rmse([1.0],[1.0]));
-    }"#).unwrap();
+    }"#,
+    )
+    .unwrap();
     let p = Project::load(&root).unwrap();
     let actual = p.run().unwrap();
     assert_eq!(actual, p.run_vm(false).unwrap());
     assert_eq!(actual, p.run_vm(true).unwrap());
-    assert_eq!(actual, "5\n0.5\n3\n273.15\nhi\n[a]\ntrue\ntrue\n0\n0\n1\n0\n");
+    assert_eq!(
+        actual,
+        "5\n0.5\n3\n273.15\nhi\n[a]\ntrue\ntrue\n0\n0\n1\n0\n"
+    );
     assert!(packages::builtin(&root, "mathx").is_err());
     fs::write(root.join("vendor/mathx/src/lib.inf"), "fn changed(){}").unwrap();
     assert!(Project::load(&root).is_err());
@@ -78,7 +99,11 @@ fn bundled_libraries_install_and_execute_with_locked_dependencies() {
 
 #[test]
 fn package_hash_and_invalid_install_rejected() {
-    assert!(packages::verify_hash(b"abc", "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad").is_ok());
+    assert!(packages::verify_hash(
+        b"abc",
+        "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+    )
+    .is_ok());
     assert!(packages::verify_hash(b"abc", &"0".repeat(64)).is_err());
     assert!(packages::verify_hash(b"abc", "wrong").is_err());
     let temp = Temp::new();

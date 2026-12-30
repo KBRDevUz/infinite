@@ -302,9 +302,14 @@ pub fn compiler() -> std::result::Result<std::ffi::OsString, String> {
     let output = Command::new(&compiler)
         .arg("--version")
         .output()
-        .map_err(|e| format!("Rust compiler unavailable: {e}. Install Rust via rustup and run inf doctor."))?;
+        .map_err(|e| {
+            format!("Rust compiler unavailable: {e}. Install Rust via rustup and run inf doctor.")
+        })?;
     if !output.status.success() || !output.stdout.starts_with(b"rustc ") {
-        return Err("Rust compiler unavailable or invalid; install Rust via rustup and run inf doctor".into());
+        return Err(
+            "Rust compiler unavailable or invalid; install Rust via rustup and run inf doctor"
+                .into(),
+        );
     }
     Ok(compiler)
 }
@@ -317,14 +322,24 @@ pub fn check_rust(rust: &str) -> std::result::Result<(), String> {
     let input = temp.0.join("program.rs");
     fs::write(&input, rust).map_err(|e| format!("write generated Rust: {e}"))?;
     let result = Command::new(compiler)
-        .args(["--edition=2021", "--crate-name", "infinite_native", "--emit=metadata", "--color", "never"])
+        .args([
+            "--edition=2021",
+            "--crate-name",
+            "infinite_native",
+            "--emit=metadata",
+            "--color",
+            "never",
+        ])
         .arg(&input)
         .arg("-o")
         .arg(temp.0.join("program.rmeta"))
         .output()
         .map_err(|e| format!("start Rust checker: {e}"))?;
     if !result.status.success() {
-        return Err(format!("Rust check failed: {}", String::from_utf8_lossy(&result.stderr)));
+        return Err(format!(
+            "Rust check failed: {}",
+            String::from_utf8_lossy(&result.stderr)
+        ));
     }
     Ok(())
 }
