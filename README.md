@@ -10,6 +10,7 @@ cargo run -- run examples/hello.inf
 cargo run -- run examples/science.inf
 cargo run -- check examples/science.inf
 cargo run -- builtins
+cargo run -- ir examples/science.inf
 cargo install --path .
 ```
 
@@ -30,5 +31,5 @@ The standard library provides 154 functions in ten namespaces: math, int, bits, 
 
 The checker validates all function definitions, call signatures, scoped names, mutability, operators and return paths without executing programs. Runtime domain errors occur only during execution. Functions, recursion, if/else, while, mutable bindings and floating vectors are supported. Execution resources have bounds but the runtime is not a security sandbox.
 
-See [language specification](docs/LANGUAGE.md), [architecture](ARCHITECTURE.md), [status](STATUS.md), [tasks](TASKS.md) and [roadmap](ROADMAP.md). Native code generation, proof of ownership/borrowing, package management, hosted runtimes and mobile SDKs remain future work.
+See [language specification](docs/LANGUAGE.md), [architecture](ARCHITECTURE.md), [status](STATUS.md), [tasks](TASKS.md) and [roadmap](ROADMAP.md). The experimental typed stack IR is generated and verified with inf ir; the AST interpreter remains the execution engine. Native code generation, proof of ownership/borrowing, package management, hosted runtimes and mobile SDKs remain future work.
 

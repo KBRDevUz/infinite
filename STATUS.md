@@ -8,5 +8,5 @@ Current iteration: modular frontend, static type checking, typed functions/contr
 
 Local Rust compiler unavailable. Native code generation, ownership and borrowing, packages, PHP/Python runtimes, generic collections and mobile platforms not complete.
 
-Next: verify new CI, resolve real failures, require strict formatting, then implement typed intermediate representation and conformance. No overall completion percentage claimed.
+Typed IR lowering and stack/control-flow verification added, with `inf ir` and seven IR tests. New head CI pending. Next: verified IR execution and differential conformance. No overall completion percentage claimed.
 

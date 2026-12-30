@@ -15,3 +15,4 @@
 - Add 154 built-ins across ten namespaces, scientific example, generated library documentation, builtin catalog, and per-function tests plus language and CLI regressions.
 - Add Linux, Windows and macOS CI matrix; verify outcome before claiming platform support.
 
+- Add typed stack IR lowering and verifier for scoped locals, calls, jumps, return types, stack joins and initialization; expose `inf ir` and dedicated tests.

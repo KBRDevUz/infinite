@@ -27,3 +27,5 @@ No implicit int/float conversions. Equality accepts same non-unit type; ordering
 
 Native backend, arbitrary precision decimal, generic arrays, user modules, ownership, references, async, and PHP/Python parity remain unsupported.
 
+
+`inf ir file.inf` parses/checks and lowers the program into verified typed stack instructions including source positions. The IR is an inspection and compiler-development interface, not native code and not yet executable.

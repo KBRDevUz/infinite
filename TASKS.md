@@ -7,7 +7,8 @@
 - [!] Local Rust toolchain unavailable.
 - [ ] Verify the new Linux/Windows/macOS CI matrix and fix actual failures.
 - [ ] Commit rustfmt-normalized sources and enforce formatting check; this iteration's CI currently formats before testing.
-- [ ] Lower checked AST into typed IR; test control flow, calls, spans and differential behavior.
+- [~] Typed stack IR lowering and verifier with source spans, calls, branches, stack joins, definite initialization and seven tests; CI pending.
+- [ ] Implement independent IR executor and AST/IR differential tests.
 - [ ] Investigate native backend, ownership/borrowing and generic data structures.
 - [ ] Expand stdlib to exact decimal/big integers, matrices, IO and packages with explicit permissions and limits.
 - [ ] Implement project manifest, lockfile and CLI doctor.

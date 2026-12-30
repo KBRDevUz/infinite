@@ -1,5 +1,6 @@
 pub mod ast;
 mod checker;
+pub mod ir;
 pub mod lexer;
 pub mod parser;
 mod runtime;
