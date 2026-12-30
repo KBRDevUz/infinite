@@ -110,6 +110,31 @@ fn invoke_observed(
     args: Vec<Value>,
     mut observer: Option<DebugObserver<'_>>,
 ) -> Result<(Value, String)> {
+    let mut machine = Machine::new(module, entry, args)?;
+    loop {
+        if let Some(callback) = observer.as_mut() {
+            machine.observe(callback)?;
+        }
+        if let Some(done) = machine.step()? {
+            return Ok(done);
+        }
+    }
+}
+
+/// Shared checked value and call-frame runtime. Native helper blocks drive
+/// this one instruction at a time; the VM still owns its own dispatch loop.
+pub(crate) struct Machine<'a> {
+    module: &'a Module,
+    source: Span,
+    indices: HashMap<&'a str, usize>,
+    frames: Vec<Frame>,
+    remaining: usize,
+    work: stdlib::BuiltinBudget,
+    output: String,
+}
+
+impl<'a> Machine<'a> {
+    pub(crate) fn new(module: &'a Module, entry: &str, args: Vec<Value>) -> Result<Self> {
     module.verify()?;
     let source = Span { line: 1, column: 1 };
     let indices: HashMap<_, _> = module
@@ -121,33 +146,41 @@ fn invoke_observed(
     let entry = *indices
         .get(entry)
         .ok_or_else(|| Diagnostic::new(source, "missing entry function"))?;
-    let mut frames = vec![Frame::new(module, entry, args, source)?];
-    let mut remaining = MAX_STEPS;
-    let mut work = stdlib::BuiltinBudget::new();
-    let mut output = String::new();
-    loop {
-        if let Some(callback) = observer.as_mut() {
-            let active = frames.last().expect("active frame");
-            let current = &module.functions[active.function];
+        Ok(Self {
+            module, source, indices,
+            frames: vec![Frame::new(module, entry, args, source)?],
+            remaining: MAX_STEPS,
+            work: stdlib::BuiltinBudget::new(),
+            output: String::new(),
+        })
+    }
+
+    pub(crate) fn position(&self) -> Option<(usize, usize)> {
+        self.frames.last().map(|f| (f.function, f.pc))
+    }
+
+    fn observe(&self, callback: &mut dyn for<'view> FnMut(DebugView<'view>) -> Result<()>) -> Result<()> {
+            let active = self.frames.last().expect("active frame");
+            let current = &self.module.functions[active.function];
             let span = current
                 .code
                 .get(active.pc)
-                .ok_or_else(|| Diagnostic::new(source, "IR program counter out of bounds"))?
+                .ok_or_else(|| Diagnostic::new(self.source, "IR program counter out of bounds"))?
                 .span;
-            let views = frames
+            let views = self.frames
                 .iter()
                 .enumerate()
                 .rev()
                 .map(|(index, frame)| {
-                    let function = &module.functions[frame.function];
-                    let pc = if index + 1 == frames.len() {
+                    let function = &self.module.functions[frame.function];
+                    let pc = if index + 1 == self.frames.len() {
                         frame.pc
                     } else {
                         frame.pc.saturating_sub(1)
                     };
                     DebugFrame {
                         function: &function.name,
-                        span: function.code.get(pc).map_or(source, |inst| inst.span),
+                        span: function.code.get(pc).map_or(self.source, |inst| inst.span),
                         names: &function.local_names,
                         locals: &frame.locals,
                     }
@@ -158,7 +191,13 @@ fn invoke_observed(
                 pc: active.pc,
                 frames: views,
             })?;
-        }
+
+        Ok(())
+    }
+
+    pub(crate) fn step(&mut self) -> Result<Option<(Value, String)>> {
+        let Self { module, source, indices, frames, remaining, work, output } = self;
+        let source = *source;
         macro_rules! recover {
             ($result:expr) => {
                 match $result {
@@ -177,7 +216,7 @@ fn invoke_observed(
                                     frame.stack.push(Value::String(error.message.into()));
                                 }
                                 frame.pc = target;
-                                continue;
+                                return Ok(None);
                             }
                         }
                         return Err(error);
@@ -192,7 +231,7 @@ fn invoke_observed(
             .get(frame.pc)
             .ok_or_else(|| Diagnostic::new(source, "IR program counter out of bounds"))?;
         let span = instruction.span;
-        remaining = remaining
+        *remaining = remaining
             .checked_sub(1)
             .ok_or_else(|| Diagnostic::new(span, "execution step limit exceeded"))?;
         frame.pc += 1;
@@ -292,7 +331,7 @@ fn invoke_observed(
                 let args = frame.take_args(span, params)?;
                 if let Some((builtin, recovering)) = stdlib::resolve(name) {
                     let value =
-                        recover!(stdlib::invoke(builtin, recovering, args, &mut work, span));
+                        recover!(stdlib::invoke(builtin, recovering, args, work, span));
                     if value.ty() != *result {
                         return Err(Diagnostic::new(span, "IR built-in result mismatch"));
                     }
@@ -350,12 +389,13 @@ fn invoke_observed(
                 if let Some(caller) = frames.last_mut() {
                     caller.stack.push(value);
                 } else {
-                    return Ok((value, output));
+                    return Ok(Some((value, std::mem::take(output))));
                 }
             }
             Kind::Unreachable => {
                 return Err(Diagnostic::new(span, "reached unreachable IR instruction"))
             }
         }
+        Ok(None)
     }
 }

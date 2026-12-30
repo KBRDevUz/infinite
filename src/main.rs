@@ -308,7 +308,14 @@ fn bridge(source: &str, name: &str, value: infinite::value::Value) -> Result<Str
 
 fn cli(args: &[String]) -> Result<String, String> {
     match args.get(1).map(String::as_str){
-        None|Some("help"|"--help")=>Ok("INFINITE experimental toolchain\nUsage:\n  inf <run|run-ir|run-opt|check|ir|ir-opt|emit-rust> [file.inf|project]\n  inf build [file.inf|project] -o <output.infapp> [--engine auto|infinite|rust] [--ui auto|monochrome|none] [--kind app|game|large]\n  inf build [file.inf|project] -o <native-executable> (legacy Rust AOT)\n  inf app-run <app-directory> [--no-open]\n  inf build-direct <file.inf|project> -o <executable> [--target linux-x86_64|windows-x86_64|macos-aarch64]\n  inf emit-direct-object <file.inf|project> -o <file.o> [--target macos-aarch64]\n  inf ui-serve <source.inf> <port> <state-type> <initial> <view> --token-env NAME --event ID HANDLER TYPE LABEL [--max-requests N] [--layout tree] [--html FILE] [--style CSS|SCSS] [--sass EXE] [--script JS]\n  inf web-build <entry.inf|entry.html> <style.css|style.scss> -o <directory> [--script app.js] [--sass executable]\n  inf serve <source.inf> <port> --route GET /path handler text [--route ...] [--token-env NAME] [--max-requests N]\n  inf ui-window <port> --mode tk|webview --python PATH --token-env NAME\n  inf new <directory>\n  inf lock [project]\n  inf source-map [project]\n  inf check-native [file.inf|project]\n  inf sandbox <file.inf> (Linux)\n  inf pkg list | installed <project> | builtin <project> <name> | add <project> <alias> <library-dir> | update-local <project> <alias> <library-dir> | remove <project> <alias> | install|update <project> <alias> <https-base-url> <manifest-sha256> <source-sha256> | registry <index> <index-sha256> | fetch|fetch-update <project> <alias> <index> <index-sha256> <name> <version>\n  inf debug <file.inf> [--machine]\n  inf check-stdin\n  inf parallel <file.inf> <export> <workers> <int>...\n  inf fs <root> <list|text|hex|stat|mkdir> <relative>\n  inf file-write <file.inf> <export> <root> <new-relative>\n  inf file-run <file.inf> <export> <root> <list|text|hex> <relative>\n  inf ffi-run <file.inf> <export> --trust-native <absolute-library> <symbol> <i64|f64> <value>\n  inf doctor | inf builtins | inf version\n".into()),
+        None|Some("help"|"--help")=>Ok("INFINITE experimental toolchain\nUsage:\n  inf <run|run-ir|run-opt|check|ir|ir-opt|emit-rust> [file.inf|project]\n  inf build [file.inf|project] -o <output.infapp> [--engine auto|infinite|rust] [--ui auto|monochrome|none] [--kind app|game|large]\n  inf build [file.inf|project] -o <native-executable> (legacy Rust AOT)\n  inf app-run <app-directory> [--no-open]\n  inf build-native <file.inf|project> -o <host-executable> (all concrete types; no rustc)\n  inf build-direct <file.inf|project> -o <executable> [--target linux-x86_64|windows-x86_64|macos-aarch64]\n  inf emit-direct-object <file.inf|project> -o <file.o> [--target macos-aarch64]\n  inf ui-serve <source.inf> <port> <state-type> <initial> <view> --token-env NAME --event ID HANDLER TYPE LABEL [--max-requests N] [--layout tree] [--html FILE] [--style CSS|SCSS] [--sass EXE] [--script JS]\n  inf web-build <entry.inf|entry.html> <style.css|style.scss> -o <directory> [--script app.js] [--sass executable]\n  inf serve <source.inf> <port> --route GET /path handler text [--route ...] [--token-env NAME] [--max-requests N]\n  inf ui-window <port> --mode tk|webview --python PATH --token-env NAME\n  inf new <directory>\n  inf lock [project]\n  inf source-map [project]\n  inf check-native [file.inf|project]\n  inf sandbox <file.inf> (Linux)\n  inf pkg list | installed <project> | builtin <project> <name> | add <project> <alias> <library-dir> | update-local <project> <alias> <library-dir> | remove <project> <alias> | install|update <project> <alias> <https-base-url> <manifest-sha256> <source-sha256> | registry <index> <index-sha256> | fetch|fetch-update <project> <alias> <index> <index-sha256> <name> <version>\n  inf debug <file.inf> [--machine]\n  inf check-stdin\n  inf parallel <file.inf> <export> <workers> <int>...\n  inf fs <root> <list|text|hex|stat|mkdir> <relative>\n  inf file-write <file.inf> <export> <root> <new-relative>\n  inf file-run <file.inf> <export> <root> <list|text|hex> <relative>\n  inf ffi-run <file.inf> <export> --trust-native <absolute-library> <symbol> <i64|f64> <value>\n  inf doctor | inf builtins | inf version\n".into()),
+        Some("build-native") if args.len() == 5 && args[3] == "-o" => {
+            let path = Path::new(&args[2]);
+            let module = if project_target(path) { Project::load(path)?.ir()? } else { infinite::ir::compile(&read_source(path)?).map_err(|e| e.to_string())? };
+            let (module, _) = infinite::optimizer::optimize(&module).map_err(|e| e.to_string())?;
+            infinite::native_image::build(&module, Path::new(&args[4]))?;
+            Ok("Built host native runtime-assisted executable (no rustc)\n".into())
+        }
         Some("build-direct" | "emit-direct-object") if args.len() == 5 || args.len() == 7 => {
             if args[3] != "-o" || (args.len() == 7 && args[5] != "--target") {
                 return Err("usage: inf build-direct INPUT -o OUTPUT [--target linux-x86_64|windows-x86_64|macos-aarch64]".into());
@@ -508,8 +515,11 @@ fn cli(args: &[String]) -> Result<String, String> {
 }
 
 fn main() {
-    let args: Vec<String> = env::args().collect();
-    match cli(&args) {
+    let result = infinite::native_image::embedded().unwrap_or_else(|| {
+        let args: Vec<String> = env::args().collect();
+        cli(&args)
+    });
+    match result {
         Ok(output) => print!("{output}"),
         Err(error) => {
             eprintln!("error: {error}");

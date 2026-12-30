@@ -1,0 +1,37 @@
+class Sample {
+    title: string;
+    number: bigint;
+    measurements: array<float>;
+    fn changed(self: Sample) -> Sample {
+        let mut result = self;
+        result.title = result.title + "!";
+        return result;
+    }
+}
+fn factorial(n: int) -> int {
+    if n == 0 { return 1; }
+    return n * factorial(n - 1);
+}
+fn identity<T>(value: T) -> T { return value; }
+fn main() {
+    print(factorial(9));
+    print(3.0 / 2.0);
+    print(true);
+    print("Unicode: O‘zbekiston");
+    print([1.0, 2.0, 3.0]);
+    let big = bigint.parse("123456789012345678901234567890");
+    print(big * big);
+    print(decimal.parse("19.99") * decimal.from_int(3));
+    print(matrix.new(2, 2, [2.0, 1.0, 1.0, 3.0]));
+    print(rational.from_int(1, 3) + rational.from_int(2, 5));
+    print(complex.new(1.0, 2.0) * complex.new(3.0, 4.0));
+    let list = array.new::<float>(2.5, 4.0, 8.0);
+    print(array.reverse::<float>(list));
+    let sample = Sample("measure", big, list);
+    let changed = Sample.changed(sample);
+    print(changed);
+    print(identity::<string>("generic"));
+    print(try { 1 / 0 } catch { 42 });
+    let mut i = 0;
+    while i < 3 { print(i); i = i + 1; }
+}
