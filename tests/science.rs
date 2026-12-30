@@ -339,7 +339,7 @@ fn signal_magnitude() {
 fn signal_phase() {
     vector(
         "signal.phase([3.0,4.0,0.0,-2.0])",
-        &[0.9272952180016122, -1.5707963267948966],
+        &[0.9272952180016122, -std::f64::consts::FRAC_PI_2],
     );
 }
 
