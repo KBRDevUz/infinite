@@ -185,3 +185,7 @@ Allow only explicit managed updates at the fixed install root. Stage payload, re
 ## Alpha.2.1.1 candidate
 
 New project build, source packages, separate editor artifacts, selectable location, and verified updater. Local documentation, VSIX, packaging and installer-format checks passed. Hosted strict Rust, native widgets, installer and independent verification are required before release. No real signing credentials, full unboxed optimizer or audited multi-tenant sandbox are claimed.
+
+## Developer portal and shared UI
+
+Generate static routes from the existing immutable release history plus localized portal labels. Source library signatures are read from package manifests and INFINITE sources; no fabricated APIs or benchmarks. Keep locale home pages and Markdown deterministic and tracked, generate the remaining routes and public CSS/JSON assets in the Pages build. Use the same MIT CSS source in the portal and INFINITE web-build demos; native Win32, GTK3 and AppKit widgets are separate and not CSS-based. Obsolete HTML behavior is not enabled. Preserve accessible native select/forms, reduced motion and normal focus behavior.

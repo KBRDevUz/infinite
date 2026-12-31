@@ -204,3 +204,7 @@ Published v0.1.0-alpha.2.1 at 0aff1b52581db045e192c7dbeb378a05c3dc9877 on 2026-1
 ## Alpha.2.1.1 candidate
 
 New project build, source packages, separate editor artifacts, selectable location, and verified updater. Local documentation, VSIX, packaging and installer-format checks passed. Hosted strict Rust, native widgets, installer and independent verification are required before release. No real signing credentials, full unboxed optimizer or audited multi-tenant sandbox are claimed.
+
+## Developer portal redesign (post-alpha.2.1.1)
+
+Local Node generation and offline tests passed for 181 HTML pages (18 routes × 10 languages plus root), all local links, locale selects, installer and editor download links, 28 source libraries, shared CSS/JSON, and immutable New rollover. Browser QA and native INFINITE web-build coverage are authored for hosted CI. Chromium executable and Rust toolchain are unavailable locally; hosted results and live Pages deployment must be verified. No new toolchain release is requested or tagged.

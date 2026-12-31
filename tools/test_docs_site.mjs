@@ -10,34 +10,71 @@ const model=JSON.parse(fs.readFileSync(path.join(root,'docs/content.json'),'utf8
 const ids=Object.keys(model.locales);
 assert.equal(ids.length,10);
 const localFiles=['README.md','GUIDE.md','START.md','NEW.md','SYSTEMS.md'];
-for(const id of ids){
- for(const p of localFiles)assert.ok(fs.existsSync(path.join(root,'docs',id,p)),id+'/'+p);
- const html=fs.readFileSync(path.join(root,'page',id,'index.html'),'utf8');
- assert.ok(html.includes('<html lang="'+id+'" dir="'+model.locales[id].dir+'"'));
- assert.equal((html.match(/hreflang=/g)||[]).length,10);
- assert.equal((html.match(/class="checksum"/g)||[]).length,3);
- assert.ok(html.includes('id="license"'));
- assert.ok(html.includes('id="new"'));
- const editors=JSON.parse(fs.readFileSync(path.join(root,'Extension/extensions.json'),'utf8')).editors;
- for(const e of editors)assert.ok(html.includes('/releases/download/'+e.tag+'/'+e.asset),'missing editor download link');
- for(const m of html.matchAll(/href="([^"]+)"/g)){
-  const link=m[1];
-  if(link.startsWith('https://'))continue;
-  if(link.startsWith('#')){assert.ok(html.includes('id="'+link.slice(1)+'"'),'missing anchor '+link);continue;}
-  const target=path.resolve(root,'page',id,link);
-  assert.ok(target.startsWith(path.join(root,'page')+path.sep)||target===path.join(root,'page'));
-  assert.ok(fs.existsSync(target),'broken local link '+link);
+import {routes,highlight} from './portal.mjs';
+import {libraryCatalog} from './portal-libraries.mjs';
+for(const id of ids)for(const p of localFiles)assert.ok(fs.existsSync(path.join(root,'docs',id,p)),id+'/'+p);
+assert.ok(highlight('fn main() { print("<script>"); }','inf').includes('tok-keyword'));
+assert.ok(!highlight('fn main() { print("<script>"); }','inf').includes('<script>'));
+assert.ok(highlight('inf check --help','sh').includes('tok-type'));
+function checkPortal(dir) {
+ const page=path.join(dir,'page');
+ const editors=JSON.parse(fs.readFileSync(path.join(dir,'Extension/extensions.json'),'utf8')).editors;
+ const targetHtml=(file,href)=>{
+  const [link,fragment]=href.split('#');
+  const target=link?path.resolve(path.dirname(file),link):file;
+  assert.ok(target===page||target.startsWith(page+path.sep),'link escapes Pages: '+href);
+  assert.ok(fs.existsSync(target),'missing local target '+href+' in '+file);
+  const dest=fs.statSync(target).isDirectory()?path.join(target,'index.html'):target;
+  assert.ok(fs.existsSync(dest),'missing index '+dest);
+  if(fragment)assert.ok(fs.readFileSync(dest,'utf8').includes('id="'+fragment+'"'),'missing fragment '+href);
+ };
+ for(const [id,route,file] of [['en','home',path.join(page,'index.html')],...ids.flatMap(id=>routes.map(route=>[id,route,path.join(page,id,route==='home'?'':route,'index.html')]))]){
+  const html=fs.readFileSync(file,'utf8');
+  assert.ok(html.includes('<html lang="'+id+'" dir="'+model.locales[id].dir+'"'),file);
+  assert.equal((html.match(/hreflang=/g)||[]).length,10);
+  const select=html.match(/<select id="site-language"[^>]*>([\s\S]*?)<\/select>/)?.[1];
+  assert.ok(select,'missing language select '+file);
+  assert.equal((select.match(/<option /g)||[]).length,10);
+  assert.equal((select.match(/ selected>/g)||[]).length,1);
+  assert.ok(html.includes('https://github.com/KBRDevUz/infinite/fork'));
+  assert.ok(html.includes('assets/uilibs/infinite.css'));
+  assert.ok(html.includes('assets/portal.js'));
+  const domIds=Array.from(html.matchAll(/\sid="([^"]+)"/g),m=>m[1]);
+  assert.equal(new Set(domIds).size,domIds.length,'duplicate ids '+file);
+  for(const m of html.matchAll(/(?:href|src)="([^"]+)"/g)){
+   if(m[1].startsWith('https://'))continue;
+   targetHtml(file,m[1]);
+  }
+  for(const m of select.matchAll(/value="([^"]+)"/g))targetHtml(file,m[1]);
+  if(['home','downloads','installation'].includes(route))assert.equal((html.match(/class="checksum"/g)||[]).length,3);
+  if(route==='home'){assert.ok(html.includes('id="license"'));assert.ok(html.includes('id="new"'));}
+  if(['editors','installation','downloads'].includes(route))for(const e of editors)assert.ok(html.includes('/releases/download/'+e.tag+'/'+e.asset),'missing editor download '+file);
+  if(route==='libs'){
+   for(const lib of libraryCatalog(dir))assert.ok(html.includes('pkg builtin demo '+lib.name),'missing catalog '+lib.name);
+   assert.ok(html.includes('id="lib-search"'));
+  }
+  if(route==='uilibs'){assert.ok(html.includes('tokens.json'));assert.ok(html.includes('components.json'));assert.ok(html.includes('type="password"'));assert.ok(html.includes('<textarea'));assert.ok(html.includes('legacy-plaintext'));}
  }
+ for(const f of ['infinite.css','tokens.json','components.json','example.html','example.inf','README.md'])assert.equal(fs.readFileSync(path.join(page,'assets/uilibs',f),'utf8'),fs.readFileSync(path.join(dir,'uilibs',f),'utf8'),'shared asset differs '+f);
+ const libs=JSON.parse(fs.readFileSync(path.join(page,'assets/libraries.json'),'utf8'));
+ assert.deepEqual(libs,libraryCatalog(dir));
+ assert.equal(libs.length,28);
+ const css=fs.readFileSync(path.join(dir,'uilibs/infinite.css'),'utf8');
+ const tokens=JSON.parse(fs.readFileSync(path.join(dir,'uilibs/tokens.json'),'utf8'));
+ for(const colors of Object.values(tokens.colors))for(const [key,value] of Object.entries(colors))assert.ok(css.includes('--ui-'+key+': '+value+';'),'token mismatch '+key);
+ for(const feature of ['::selection','scrollbar-color','prefers-reduced-motion','focus-visible','--ui-cursor','--ui-pointer'])assert.ok(css.includes(feature),feature);
+ console.log('Verified '+(ids.length*routes.length+1)+' localized pages, links, selects, checksums, '+libs.length+' real libraries and shared UI assets.');
 }
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'infinite-docs-'));
 try{
  const cp=p=>{const dest=path.join(tmp,p);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.copyFileSync(path.join(root,p),dest)};
- for(const p of ['tools/docs-site.mjs','docs/content.json','Cargo.toml','LICENSE','Extension/extensions.json'])cp(p);
+ for(const p of ['tools/docs-site.mjs','tools/portal.mjs','tools/portal-locales.mjs','tools/portal-libraries.mjs','docs/content.json','Cargo.toml','LICENSE','Extension/extensions.json','page/style.css','page/icon.svg','page/assets/appearance.js','page/assets/portal.js','uilibs/infinite.css','uilibs/tokens.json','uilibs/components.json','uilibs/example.html','uilibs/example.inf','uilibs/README.md'])cp(p);
+ for(const lib of libraryCatalog(root)){cp(lib.source);cp('packages/'+lib.name+'/inf.toml');}
  const run=(args=[],ok=true)=>{
   const r=spawnSync(process.execPath,['tools/docs-site.mjs',...args],{cwd:tmp,encoding:'utf8'});
   assert.equal(r.status===0,ok,r.stdout+'\n'+r.stderr);
  };
- run();run(['--check']);
+ run();run(['--check']);checkPortal(tmp);
  fs.appendFileSync(path.join(tmp,'README.md'),'\nstale');run(['--check'],false);run();
  const original=JSON.parse(fs.readFileSync(path.join(tmp,'docs/content.json'),'utf8'));
  const put=d=>fs.writeFileSync(path.join(tmp,'docs/content.json'),JSON.stringify(d,null,2)+'\n');

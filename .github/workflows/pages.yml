@@ -8,6 +8,10 @@ on:
       - 'README.md'
       - 'LICENSE'
       - 'tools/docs-site.mjs'
+      - 'tools/portal*.mjs'
+      - 'uilibs/**'
+      - 'packages/**'
+      - 'Extension/extensions.json'
       - 'tools/test_docs_site.mjs'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
@@ -26,6 +30,7 @@ jobs:
           node-version: '22'
       - run: node tools/docs-site.mjs --check
       - run: node tools/test_docs_site.mjs
+      - run: node tools/docs-site.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: page
