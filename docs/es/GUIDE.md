@@ -9,6 +9,7 @@ INFINITE es un lenguaje experimental y un conjunto de herramientas en Rust para 
 ## New — Novedades — v0.1.0-alpha.2.1.2
 
 - Cambio incompatible de extensiones: .infy es la principal, .infinite es equivalente y .inf se rechaza. Renombra los archivos y actualiza entry en inf.toml. Hasta su publicación, esta versión es candidata; Alpha 2.1.1 publicada usa el formato anterior.
+- INFINITE UI 1.2: sustitutos seguros de HTML antiguo, SVG/MathML nativos, ejemplos HTML/CSS/INFINITE, galería de dos columnas, barra lateral ajustable, calendario localizado, chat de voz y archivos e iconos de marca con licencia.
 
 ## Sistemas existentes
 
@@ -165,7 +166,7 @@ inf run-opt demo
 
 ## Escritorio, web y backend
 
-Formularios nativos Win32, GTK3 o AppKit sin Python ni HTTP. Eventos tipados validan entradas y revierten el estado al fallar; árbol limitado con grupos, texto, acciones y progreso. No es un sistema completo de widgets/accesibilidad. ui-serve solo loopback y token bearer aleatorio; HTML/CSS/SCSS/JS local de confianza. web-build empaqueta recursos estáticos. serve rutas locales tipadas explícitas; POST exige token de entorno. .infapp es visor local de resultados, no servidor de producción ni motor de juegos.
+Formularios nativos Win32, GTK3 o AppKit sin Python ni HTTP. Eventos tipados validan entradas y revierten el estado al fallar; árbol limitado con grupos, texto, acciones y progreso. No es un sistema completo de widgets/accesibilidad. ui-serve solo loopback y token bearer aleatorio; HTML/CSS/SCSS/JS local de confianza. web-build empaqueta recursos estáticos. serve rutas locales tipadas explícitas; POST exige token de entorno. .infapp es visor local de resultados, no servidor de producción ni motor de juegos. Se están desarrollando adaptadores para alojamiento compartido PHP y alojamiento Python. El backend local no garantiza que INFINITE funcione en todos los alojamientos.
 
 ~~~sh
 inf ui-native examples/ui_tree.infy int 0 view --event increment add int "Change counter"

@@ -1,5 +1,12 @@
 # INFINITE development status
 
+## 2026-12-31 — UI 1.2 and source migration, PR #12 (unreleased)
+
+- Source migration and strict LSP alias acceptance verified by push CI 52934184292 at e8da7477a184bfde575f999958fe0681991af76b (docs, Chromium, Rust and installer/package verification on Linux, Windows and macOS).
+- UI 1.2 candidate implements the handoff checklist: balanced two-column cards, shared scrollbars, local licensed brand SVGs, localized calendar, file and form controls, icon-based media, HTML/CSS/INFINITE examples, persistent resizable sidebar, local chat/voice/file samples and searchable legacy/modern element catalog.
+- Local docs generator and comprehensive docs/portal static test pass: 357 generated files, 181 localized pages, ten locales, 28 actual libraries, alias sample coverage and release history.
+- Real browser and cross-platform candidate CI still required. Local Chromium executable is unavailable; hosted Playwright is the verification gate. PHP/Python hosting adapters remain planned. No release or main deployment yet.
+
 ## 2026-12-31 — Unreleased source migration candidate
 
 Source extensions are `.infy` and `.infinite`; old `.inf` is rejected. Candidate 0.1.0-alpha.2.1.2; published 2.1.1 is unchanged. CI verification required before merge or release.

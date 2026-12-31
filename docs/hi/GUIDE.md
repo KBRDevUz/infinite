@@ -9,6 +9,7 @@ INFINITE Rust में बनी प्रयोगात्मक प्रो
 ## New — नई सुविधाएँ — v0.1.0-alpha.2.1.2
 
 - स्रोत फ़ाइल एक्सटेंशन में असंगत बदलाव: .infy मुख्य है, .infinite समान है और .inf अस्वीकृत है। फ़ाइलों के नाम और inf.toml की entry बदलें। प्रकाशन तक यह विकास उम्मीदवार है; प्रकाशित Alpha 2.1.1 पुराना प्रारूप उपयोग करता है।
+- INFINITE UI 1.2: पुराने HTML के सुरक्षित विकल्प, नेटिव SVG/MathML, HTML/CSS/INFINITE उदाहरण, दो-कॉलम गैलरी, आकार बदलने योग्य साइडबार, स्थानीय कैलेंडर, वॉइस व फ़ाइल चैट और लाइसेंस वाले ब्रांड आइकन।
 
 ## मौजूदा सिस्टम
 
@@ -165,7 +166,7 @@ inf run-opt demo
 
 ## डेस्कटॉप, वेब और बैकएंड
 
-नेटिव फॉर्म Win32, GTK3 या AppKit का उपयोग करते हैं, Python/HTTP नहीं। टाइपयुक्त event इनपुट जाँचता है, त्रुटि पर state rollback; सीमित tree में text, group, action, progress। पूरा widget/accessibility सिस्टम नहीं। ui-serve केवल loopback तथा यादृच्छिक bearer token; HTML/CSS/SCSS/JS विश्वसनीय स्थानीय सामग्री। web-build स्थिर संसाधन पैक करता है। serve स्पष्ट टाइपयुक्त स्थानीय route; POST के लिए environment token। .infapp स्थानीय आउटपुट viewer है, production server/game engine नहीं।
+नेटिव फॉर्म Win32, GTK3 या AppKit का उपयोग करते हैं, Python/HTTP नहीं। टाइपयुक्त event इनपुट जाँचता है, त्रुटि पर state rollback; सीमित tree में text, group, action, progress। पूरा widget/accessibility सिस्टम नहीं। ui-serve केवल loopback तथा यादृच्छिक bearer token; HTML/CSS/SCSS/JS विश्वसनीय स्थानीय सामग्री। web-build स्थिर संसाधन पैक करता है। serve स्पष्ट टाइपयुक्त स्थानीय route; POST के लिए environment token। .infapp स्थानीय आउटपुट viewer है, production server/game engine नहीं। सामान्य PHP साझा होस्टिंग और Python होस्टिंग के अडैप्टर विकसित किए जा रहे हैं। स्थानीय बैकएंड का अर्थ हर साझा होस्ट पर INFINITE चलना नहीं है।
 
 ~~~sh
 inf ui-native examples/ui_tree.infy int 0 view --event increment add int "Change counter"

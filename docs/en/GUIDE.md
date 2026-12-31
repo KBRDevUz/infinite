@@ -9,6 +9,7 @@ INFINITE is an experimental programming language and Rust-based toolchain for le
 ## New — v0.1.0-alpha.2.1.2
 
 - Breaking source filename migration: .infy is the primary extension, .infinite is equivalent, and .inf is rejected. Rename files and update inf.toml entries. This version is a development candidate until its release is published; existing Alpha 2.1.1 binaries use the old format.
+- INFINITE UI 1.2: safe historical HTML replacements, native SVG/MathML, full HTML/CSS/INFINITE examples, two-column component gallery, resizeable sidebar, localized calendar, voice and file chat demo, and licensed brand icons.
 
 ## Existing systems
 
@@ -165,7 +166,7 @@ inf run-opt demo
 
 ## Desktop, web and backend
 
-Native desktop forms use Win32, GTK3 or AppKit, not Python or HTTP. UI events validate typed input and roll back on failure; bounded trees support text, groups, actions and progress. Width-dependent layouts are not a complete widget/accessibility system. Browser ui-serve needs a random bearer token and loopback only; custom HTML/CSS/SCSS/JS is trusted local content. web-build packages static assets. serve exposes explicitly declared typed loopback routes; POST requires an environment bearer token. A .infapp bundle provides a local browser output viewer, not a production server or game engine.
+Native desktop forms use Win32, GTK3 or AppKit, not Python or HTTP. UI events validate typed input and roll back on failure; bounded trees support text, groups, actions and progress. Width-dependent layouts are not a complete widget/accessibility system. Browser ui-serve needs a random bearer token and loopback only; custom HTML/CSS/SCSS/JS is trusted local content. web-build packages static assets. serve exposes explicitly declared typed loopback routes; POST requires an environment bearer token. A .infapp bundle provides a local browser output viewer, not a production server or game engine. PHP shared hosting and Python hosting adapters are being developed. Existing local backend capabilities do not mean all shared hosts can run INFINITE.
 
 ~~~sh
 inf ui-native examples/ui_tree.infy int 0 view --event increment add int "Change counter"

@@ -1,0 +1,1 @@
+Font Awesome Free 6.7.2 Brands by Fonticons, Inc. SVG icons are CC BY 4.0. Source: https://github.com/FortAwesome/Font-Awesome/tree/6.7.2/svgs/brands . Brand marks identify platforms and are not an endorsement. See LICENSE.txt.

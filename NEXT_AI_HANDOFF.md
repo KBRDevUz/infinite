@@ -7,13 +7,17 @@
 **Live component gallery:** https://kbrdevuz.github.io/infinite/uz/uilibs/  
 **Date:** 2026-12-31 (Asia/Tashkent)
 
+## Current checkpoint — owner resumed work
+
+Continue PR #12, branch `feature/source-extensions-infy-infinite-20261231`. The source-extension migration including the LSP fix passed push CI 52934184292 at `e8da7477a184bfde575f999958fe0681991af76b`. UI 1.2 implementation now covers sections 1–9 and 11 in code (catalog, safe modern replacements, icons, localized temporal pickers, actual local chat recording, source downloads, sidebar, hosting status). The 10-locale docs generator and static portal checks passed: 357 generated files and 181 localized pages. Expanded Chromium and full candidate CI still pending; local Chromium binary unavailable. Use hosted verification. No release or merge to main yet. Preserve published Alpha 2.1.1 until the owner approves the new release.
+
 ## Start here — important
 
-The maintainer asked the next AI to implement the work below because their current usage limit is nearly exhausted. This document records **pending tasks, not completed features**. Read AGENTS.md, HANDOFF.md, GOAL.md, STATUS.md, TASKS.md, ROADMAP.md, DECISIONS.md and docs/lang/LANGUAGE.md. Fetch the actual newest main and inspect CI before editing. Continue from the current implementation; do not start the site over. Work in one focused branch/PR from latest main. Preserve user code and existing tests.
+The maintainer asked the next AI to implement the work below because their current usage limit is nearly exhausted. This document records the original requirements and the checkpoint below; distinguish implemented code from verified features. Read AGENTS.md, HANDOFF.md, GOAL.md, STATUS.md, TASKS.md, ROADMAP.md, DECISIONS.md and docs/lang/LANGUAGE.md. Fetch the actual newest main and inspect CI before editing. Continue from the current implementation; do not start the site over. Work in one focused branch/PR from latest main. Preserve user code and existing tests.
 
 **Do not replace the original INFINITE UI.** It was restored in PR #11: warm white `#fafaf8`, near-black slightly olive `#111210`, monochrome infinity brand, existing original geometry and accent system. Keep the original light/dark design, ten fully localized portal languages, RTL Arabic, 181 routes/pages, download links, release history, New-to-existing rollover, shared CSS/JS and real code samples. Do not return to the blue design. Keep Japanese installer locale and existing translations. Do not publish a new toolchain release without explicit owner authorization.
 
-Verified baseline: branch Actions #179 (run 52916707152) and #180 (run 52916712961) passed documentation/Chromium and Linux, Windows, macOS Rust jobs; independent package verification passed on push. Main Actions #181 (52917310382) passed all required jobs. Pages #5 (52917310345) built and deployed successfully. Browser confirmed both exact palette values, 69 download links, and both original 5-second test media assets loading with duration 5. These results apply to the previous baseline only. No new fixes listed below have been implemented yet.
+Verified baseline: branch Actions #179 (run 52916707152) and #180 (run 52916712961) passed documentation/Chromium and Linux, Windows, macOS Rust jobs; independent package verification passed on push. Main Actions #181 (52917310382) passed all required jobs. Pages #5 (52917310345) built and deployed successfully. Browser confirmed both exact palette values, 69 download links, and both original 5-second test media assets loading with duration 5. These results apply to the previous baseline only. That is historical baseline evidence; see the current checkpoint before acting.
 
 ## 1. Home / navigation card layout — screenshot 1 (P0)
 

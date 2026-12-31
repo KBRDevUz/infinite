@@ -9,6 +9,7 @@ INFINITE 是基于 Rust 的实验性编程语言和工具链，面向学习、�
 ## New — 新功能 — v0.1.0-alpha.2.1.2
 
 - 源文件扩展名的不兼容变更：.infy 为主要扩展名，.infinite 完全等效，拒绝 .inf。请重命名文件并更新 inf.toml 的 entry。发布前此版本为开发候选版，已发布的 Alpha 2.1.1 仍使用旧格式。
+- INFINITE UI 1.2：安全的旧 HTML 替代、原生 SVG/MathML、HTML/CSS/INFINITE 示例、双列组件库、可调整侧栏、本地化日历、语音与文件聊天示例及授权品牌图标。
 
 ## 现有系统
 
@@ -165,7 +166,7 @@ inf run-opt demo
 
 ## 桌面、网页与后端
 
-原生窗体采用 Win32、GTK3 或 AppKit，无需 Python 或 HTTP；类型化事件验证输入并在错误时回滚。有限组件树支持文本、分组、动作和进度，尚非完整控件/无障碍系统。ui-serve 仅回环地址且需随机 bearer token；可信本地 HTML/CSS/SCSS/JS。web-build 打包静态资源。serve 提供显式类型化本地路由，POST 需要环境令牌。.infapp 是本地输出查看器，不是生产服务器或游戏引擎。
+原生窗体采用 Win32、GTK3 或 AppKit，无需 Python 或 HTTP；类型化事件验证输入并在错误时回滚。有限组件树支持文本、分组、动作和进度，尚非完整控件/无障碍系统。ui-serve 仅回环地址且需随机 bearer token；可信本地 HTML/CSS/SCSS/JS。web-build 打包静态资源。serve 提供显式类型化本地路由，POST 需要环境令牌。.infapp 是本地输出查看器，不是生产服务器或游戏引擎。 正在开发普通 PHP 共享托管和 Python 托管适配器。现有本地后端功能不代表 INFINITE 可在所有共享托管运行。
 
 ~~~sh
 inf ui-native examples/ui_tree.infy int 0 view --event increment add int "Change counter"

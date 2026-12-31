@@ -34,6 +34,7 @@ INFINITE — o‘rganish, ilmiy hisoblash, lokal vositalar va kichik ilovalar uc
 ## New — Yangiliklar — v0.1.0-alpha.2.1.2
 
 - Manba fayllari uchun moslikni buzuvchi o‘zgarish: .infy asosiy, .infinite teng muqobil, .inf rad etiladi. Fayllarni qayta nomlang va inf.toml yozuvlarini yangilang. Reliz eʼlon qilinmaguncha bu ishlab chiqish nomzodi; Alpha 2.1.1 binarlari eski formatdan foydalanadi.
+- INFINITE UI 1.2: eski HTML teglarining xavfsiz muqobillari, nativ SVG/MathML, HTML/CSS/INFINITE kod namunalari, ikki ustunli galereya, o‘lchami o‘zgaradigan yon panel, mahalliylashtirilgan kalendar, ovozli va faylli chat namunalari, litsenziyali brend ikonkalari.
 
 ## Mavjud tizimlar
 

@@ -1,5 +1,15 @@
 # INFINITE task tracker
 
+## UI 1.2 checkpoint (PR #12)
+- [x] Implement old-design card/gallery reflow, shared custom scrollbars, SVG controls and licensed brand marks.
+- [x] Implement localized temporal UI, field alignment, media controls and three visible/downloadable sample sources.
+- [x] Implement sidebar collapse/resize, advanced fields, tabs, status controls and local attachment/voice chat.
+- [x] Cover the complete user-requested obsolete/modern tag list with safe alternatives, native examples and searchable inventory.
+- [x] Add PHP/Python hosting development status to all ten locale guides.
+- [x] Source migration and installer checks passed at e8da747, run 52934184292.
+- [ ] Verify the expanded UI candidate in hosted Chromium and all cross-platform CI; confirm layout screenshots and browser limitations.
+- [ ] Await owner authorization for release and live Pages deployment.
+
 ## Source-extension migration
 
 - [x] Migrate repository source paths and shared source validation; update editor associations and documentation.

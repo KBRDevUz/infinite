@@ -9,6 +9,7 @@ INFINITE est un langage expérimental et une chaîne d’outils en Rust pour l�
 ## New — Nouveautés — v0.1.0-alpha.2.1.2
 
 - Changement incompatible des extensions : .infy est principale, .infinite est équivalente et .inf est refusée. Renommez les fichiers et modifiez entry dans inf.toml. Avant publication, cette version est candidate ; Alpha 2.1.1 publiée utilise l’ancien format.
+- INFINITE UI 1.2 : équivalents HTML historiques sûrs, SVG/MathML natifs, exemples HTML/CSS/INFINITE, galerie à deux colonnes, panneau redimensionnable, calendrier localisé, chat vocal et fichiers et icônes de marque sous licence.
 
 ## Systèmes existants
 
@@ -165,7 +166,7 @@ inf run-opt demo
 
 ## Bureau, web et backend
 
-Fenêtres natives Win32, GTK3 ou AppKit sans Python ni HTTP. Événements typés et annulation d’état sur erreur ; arbre borné avec groupes, texte, actions et progression. Pas un système complet de widgets/accessibilité. ui-serve reste sur loopback avec jeton bearer aléatoire ; HTML/CSS/SCSS/JS locaux de confiance. web-build rassemble les ressources statiques. serve expose des routes typées locales explicites ; POST exige un jeton d’environnement. .infapp est un visualiseur local et non un serveur de production/moteur de jeu.
+Fenêtres natives Win32, GTK3 ou AppKit sans Python ni HTTP. Événements typés et annulation d’état sur erreur ; arbre borné avec groupes, texte, actions et progression. Pas un système complet de widgets/accessibilité. ui-serve reste sur loopback avec jeton bearer aléatoire ; HTML/CSS/SCSS/JS locaux de confiance. web-build rassemble les ressources statiques. serve expose des routes typées locales explicites ; POST exige un jeton d’environnement. .infapp est un visualiseur local et non un serveur de production/moteur de jeu. Des adaptateurs pour hébergement mutualisé PHP et hébergement Python sont en développement. Le backend local ne signifie pas qu’INFINITE fonctionne sur tous les hébergements.
 
 ~~~sh
 inf ui-native examples/ui_tree.infy int 0 view --event increment add int "Change counter"

@@ -12,11 +12,15 @@ assert.equal(ids.length,10);
 const localFiles=['README.md','GUIDE.md','START.md','NEW.md','SYSTEMS.md'];
 import {routes,highlight} from './portal.mjs';
 import {sampleDefinitions,buildSamples} from './portal-ui-samples.mjs';
+import {compatibilityInventory,compatibilityGroups} from './portal-legacy.mjs';
+import {extraLocale} from './portal-extra.mjs';
 import {libraryCatalog} from './portal-libraries.mjs';
 for(const id of ids)for(const p of localFiles)assert.ok(fs.existsSync(path.join(root,'docs',id,p)),id+'/'+p);
 assert.ok(highlight('fn main() { print("<script>"); }','inf').includes('tok-keyword'));
 assert.ok(!highlight('fn main() { print("<script>"); }','inf').includes('<script>'));
 assert.ok(highlight('inf check --help','sh').includes('tok-type'));
+assert.ok(highlight('<ruby>漢<rt>かん</rt></ruby>','html').includes('tok-keyword'));
+assert.ok(!highlight('<plaintext>','html').includes('<plaintext>'));
 function checkPortal(dir) {
  const page=path.join(dir,'page');
  const editors=JSON.parse(fs.readFileSync(path.join(dir,'Extension/extensions.json'),'utf8')).editors;
@@ -44,6 +48,7 @@ function checkPortal(dir) {
   assert.equal(new Set(domIds).size,domIds.length,'duplicate ids '+file);
   for(const m of html.matchAll(/(?:href|src)="([^"]+)"/g)){
    if(m[1].startsWith('https://'))continue;
+   if(m[1].startsWith('data:image/svg+xml,')){const decoded=decodeURIComponent(m[1].slice(19));assert.ok(!/script|onload|javascript:|foreignObject/i.test(decoded));continue;}
    targetHtml(file,m[1]);
   }
   for(const m of select.matchAll(/value="([^"]+)"/g))targetHtml(file,m[1]);
@@ -54,9 +59,19 @@ function checkPortal(dir) {
    for(const lib of libraryCatalog(dir))assert.ok(html.includes('pkg builtin demo '+lib.name),'missing catalog '+lib.name);
    assert.ok(html.includes('id="lib-search"'));
   }
-  if(route==='uilibs'){assert.ok(html.includes('tokens.json'));assert.ok(html.includes('components.json'));assert.ok(html.includes('type="password"'));assert.ok(html.includes('<textarea'));assert.ok(html.includes('legacy-plaintext'));for(const key of Object.keys(sampleDefinitions)){assert.ok(html.includes('/samples/'+key+'.css'));assert.ok(html.includes('/samples/'+key+'.infy'));assert.ok(html.includes('/samples/'+key+'.html'));}for(const x of ['data-ui-chat','data-ui-media','data-ui-loading','data-ui-clock','data-show-toast','data-demo-frame','data-demo-canvas'])assert.ok(html.includes(x),x);}
+  if(route==='uilibs'){assert.ok(html.includes('tokens.json'));assert.ok(html.includes('components.json'));assert.ok(html.includes('type="password"'));assert.ok(html.includes('<textarea'));assert.ok(html.includes('legacy-plaintext'));for(const key of Object.keys(sampleDefinitions)){assert.ok(html.includes('/samples/'+key+'.css'));assert.ok(html.includes('/samples/'+key+'.infy'));assert.ok(html.includes('/samples/'+key+'.infinite'));assert.ok(html.includes('/samples/'+key+'.html'));}for(const x of ['data-ui-chat','data-ui-media','data-ui-loading','data-ui-clock','data-show-toast','data-demo-frame','data-demo-canvas'])assert.ok(html.includes(x),x);}
+  if(route==='uilibs'){
+   const required='acronym abbr strike s del tt code kbd samp var listing xmp pre dir ul ol menu frame applet iframe canvas object bgsound audio video nextid rb rtc button dialog menuitem command ruby noembed embed plaintext spacer multicol blink marquee nobr center big font basefont keygen isindex noframes frameset layer ilayer nolayer param svg math'.split(' ');
+   const covered=new Set(Array.from(html.matchAll(/data-legacy-tags="([^"]+)"/g)).flatMap(m=>m[1].split(' ')));
+   for(const tag of required)assert.ok(covered.has(tag),id+' missing legacy/native demo '+tag);
+   assert.ok(!/<(?:plaintext|xmp|frameset|frame|applet|keygen|bgsound|blink|marquee)(?:[ >])/i.test(html),'unsafe legacy markup');
+   assert.ok(html.includes('id="legacy-search"'));assert.ok(html.includes('data-sidebar-resize'));assert.ok(html.includes('<math display="block"'));assert.ok(html.includes('data-chat-mic'));assert.ok(html.includes('data-chat-attach'));
+  }
+  if(route==='applications'||route==='roadmap')assert.ok(html.includes(extraLocale(id).hosting),id+' hosting status');
+
  }
  for(const f of ['infinite.css','tokens.json','components.json','example.html','example.infy','infinite-css.infy','controls.js','README.md'])assert.equal(fs.readFileSync(path.join(page,'assets/uilibs',f),'utf8'),fs.readFileSync(path.join(dir,'uilibs',f),'utf8'),'shared asset differs '+f);
+ const inventory=JSON.parse(fs.readFileSync(path.join(page,'assets/uilibs/components.json'),'utf8'));assert.deepEqual(inventory.compatibility,compatibilityInventory);
  const libs=JSON.parse(fs.readFileSync(path.join(page,'assets/libraries.json'),'utf8'));
  assert.deepEqual(libs,libraryCatalog(dir));
  assert.equal(libs.length,28);
@@ -80,6 +95,8 @@ const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'infinite-docs-'));
 try{
  const cp=p=>{const dest=path.join(tmp,p);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.copyFileSync(path.join(root,p),dest)};
  for(const p of ['tools/docs-site.mjs','tools/portal.mjs','tools/portal-locales.mjs','tools/portal-libraries.mjs','tools/portal-ui-samples.mjs','docs/content.json','Cargo.toml','LICENSE','Extension/extensions.json','page/style.css','page/icon.svg','page/assets/appearance.js','page/assets/portal.js','page/assets/media/test-tone.wav','page/assets/media/preview.webm','uilibs/infinite.css','uilibs/tokens.json','uilibs/components.json','uilibs/example.html','uilibs/example.infy','uilibs/infinite-css.infy','uilibs/controls.js','uilibs/README.md'])cp(p);
+ for(const p of ['portal-legacy.mjs','portal-extra.mjs'])cp('tools/'+p);
+ for(const p of fs.readdirSync(path.join(root,'page/assets/brands')))cp('page/assets/brands/'+p);
  for(const lib of libraryCatalog(root)){cp(lib.source);cp('packages/'+lib.name+'/inf.toml');}
  const run=(args=[],ok=true)=>{
   const r=spawnSync(process.execPath,['tools/docs-site.mjs',...args],{cwd:tmp,encoding:'utf8'});

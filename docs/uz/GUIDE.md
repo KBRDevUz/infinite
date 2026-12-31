@@ -9,6 +9,7 @@ INFINITE — o‘rganish, ilmiy hisoblash, lokal vositalar va kichik ilovalar uc
 ## New — Yangiliklar — v0.1.0-alpha.2.1.2
 
 - Manba fayllari uchun moslikni buzuvchi o‘zgarish: .infy asosiy, .infinite teng muqobil, .inf rad etiladi. Fayllarni qayta nomlang va inf.toml yozuvlarini yangilang. Reliz eʼlon qilinmaguncha bu ishlab chiqish nomzodi; Alpha 2.1.1 binarlari eski formatdan foydalanadi.
+- INFINITE UI 1.2: eski HTML teglarining xavfsiz muqobillari, nativ SVG/MathML, HTML/CSS/INFINITE kod namunalari, ikki ustunli galereya, o‘lchami o‘zgaradigan yon panel, mahalliylashtirilgan kalendar, ovozli va faylli chat namunalari, litsenziyali brend ikonkalari.
 
 ## Mavjud tizimlar
 
@@ -165,7 +166,7 @@ inf run-opt demo
 
 ## Desktop, web va backend
 
-Native desktop Win32, GTK3 yoki AppKit ishlatadi; Python va HTTP talab qilmaydi. UI hodisalari tiplangan qiymatni tekshiradi, xatoda holatni qaytaradi; daraxtda matn, guruh, tugma va progress bor. Moslashuvchan joylashuv hali to‘liq widget/accessibility tizimi emas. Browser ui-serve faqat loopback va tasodifiy bearer token bilan; custom HTML/CSS/SCSS/JS ishonchli lokal kontent. web-build statik assetlarni yig‘adi. serve oshkor tipli loopback route, POST uchun environment token talab qiladi. .infapp lokal brauzer natija ko‘ruvchisi, production server yoki o‘yin dvigateli emas.
+Native desktop Win32, GTK3 yoki AppKit ishlatadi; Python va HTTP talab qilmaydi. UI hodisalari tiplangan qiymatni tekshiradi, xatoda holatni qaytaradi; daraxtda matn, guruh, tugma va progress bor. Moslashuvchan joylashuv hali to‘liq widget/accessibility tizimi emas. Browser ui-serve faqat loopback va tasodifiy bearer token bilan; custom HTML/CSS/SCSS/JS ishonchli lokal kontent. web-build statik assetlarni yig‘adi. serve oshkor tipli loopback route, POST uchun environment token talab qiladi. .infapp lokal brauzer natija ko‘ruvchisi, production server yoki o‘yin dvigateli emas. Oddiy PHP hosting va Python hosting uchun adapterlar ishlab chiqilmoqda. Mavjud mahalliy backend barcha hostinglarda INFINITE ishlashini anglatmaydi.
 
 ~~~sh
 inf ui-native examples/ui_tree.infy int 0 view --event increment add int "Change counter"

@@ -1,5 +1,7 @@
 # Application and backend foundation (experimental)
 
+**Hosting status:** adapters for ordinary/shared PHP hosting and Python hosting are under development. The current loopback HTTP backend is separate; compatibility with all shared hosts is not guaranteed, and production multi-user execution remains unsupported.
+
 ## Static UI
 
 The native INFINITE UI composition API generates standard HTML text:

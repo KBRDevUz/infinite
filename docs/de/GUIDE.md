@@ -9,6 +9,7 @@ INFINITE ist eine experimentelle Rust-basierte Programmiersprache und Werkzeugke
 ## New — Neuigkeiten — v0.1.0-alpha.2.1.2
 
 - Inkompatible Änderung der Dateiendungen: .infy ist primär, .infinite gleichwertig; .inf wird abgelehnt. Dateien umbenennen und entry in inf.toml ändern. Bis zur Veröffentlichung ist dies ein Entwicklungskandidat; die veröffentlichte Alpha 2.1.1 nutzt das alte Format.
+- INFINITE UI 1.2: sichere historische HTML-Ersatzlösungen, natives SVG/MathML, HTML/CSS/INFINITE-Beispiele, zweispaltige Galerie, anpassbare Seitenleiste, lokalisierter Kalender, Sprach-/Datei-Chat und lizenzierte Marken-Icons.
 
 ## Bestehende Systeme
 
@@ -165,7 +166,7 @@ inf run-opt demo
 
 ## Desktop, Web und Backend
 
-Native Formulare über Win32, GTK3 oder AppKit ohne Python/HTTP. Typisierte Ereignisse prüfen Eingaben, Zustand wird bei Fehler zurückgesetzt; begrenzter Baum mit Text, Gruppen, Aktionen und Fortschritt. Kein vollständiges Widget-/Barrierefreiheitssystem. ui-serve nur Loopback mit zufälligem Bearer-Token; vertrauenswürdige lokale HTML/CSS/SCSS/JS. web-build bündelt statische Ressourcen. serve explizite typisierte lokale Routen, POST mit Umgebungstoken. .infapp ist lokaler Ausgabeviewer, kein Produktionsserver oder Spiele-Engine.
+Native Formulare über Win32, GTK3 oder AppKit ohne Python/HTTP. Typisierte Ereignisse prüfen Eingaben, Zustand wird bei Fehler zurückgesetzt; begrenzter Baum mit Text, Gruppen, Aktionen und Fortschritt. Kein vollständiges Widget-/Barrierefreiheitssystem. ui-serve nur Loopback mit zufälligem Bearer-Token; vertrauenswürdige lokale HTML/CSS/SCSS/JS. web-build bündelt statische Ressourcen. serve explizite typisierte lokale Routen, POST mit Umgebungstoken. .infapp ist lokaler Ausgabeviewer, kein Produktionsserver oder Spiele-Engine. Adapter für gewöhnliches PHP-Shared-Hosting und Python-Hosting werden entwickelt. Das lokale Backend bedeutet nicht, dass INFINITE auf jedem Shared-Host läuft.
 
 ~~~sh
 inf ui-native examples/ui_tree.infy int 0 view --event increment add int "Change counter"
