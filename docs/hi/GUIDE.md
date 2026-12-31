@@ -6,13 +6,14 @@ INFINITE Rust में बनी प्रयोगात्मक प्रो
 
 [English](https://github.com/KBRDevUz/infinite/tree/main/docs/en) · [O‘zbekcha](https://github.com/KBRDevUz/infinite/tree/main/docs/uz) · [Русский](https://github.com/KBRDevUz/infinite/tree/main/docs/ru) · [简体中文](https://github.com/KBRDevUz/infinite/tree/main/docs/zh) · [Español](https://github.com/KBRDevUz/infinite/tree/main/docs/es) · [हिन्दी](https://github.com/KBRDevUz/infinite/tree/main/docs/hi) · [العربية](https://github.com/KBRDevUz/infinite/tree/main/docs/ar) · [Français](https://github.com/KBRDevUz/infinite/tree/main/docs/fr) · [Português](https://github.com/KBRDevUz/infinite/tree/main/docs/pt) · [Deutsch](https://github.com/KBRDevUz/infinite/tree/main/docs/de)
 
-## New — नई सुविधाएँ — v0.1.0-alpha.2.1
+## New — नई सुविधाएँ — v0.1.0-alpha.2.1.1
 
-- सेटअप और अनइंस्टॉलर का इंटरफ़ेस ग्यारह भाषाओं में, स्थानीय पुष्टि और पठनीय पथ।
-- प्रबंधित फ़ाइलों का स्पष्ट यथास्थान अपडेट व मरम्मत, बैकअप, रोलबैक और बाधित अपडेट की पुनर्प्राप्ति; प्रोजेक्ट व निजी स्थिति सुरक्षित।
-- Cursor उपनामों की दोहराव पहचान; अनुमति पर --force से एक्सटेंशन अपडेट, सीमित समय और स्थानीय परिणाम।
-- नए INFINITE फ़ाइल और एक्सटेंशन आइकन, सिंटैक्स रंग, वैकल्पिक हल्की/गहरी थीम और स्निपेट।
-- परिभाषा पर जाएँ, स्कोप-आधारित लेक्सिकल सुझाव, होवर, हस्ताक्षर, दस्तावेज़ प्रतीक, प्रोजेक्ट जाँच और स्पष्ट कंपाइलर कमांड।
+- जाँचे गए प्रोजेक्ट स्नैपशॉट से बिल्ड: inf build-project demo -o demo-build --profile release --backend native; inf verify-build demo-build आर्टिफैक्ट जाँचता है। debug और direct/Rust विकल्प स्पष्ट हैं।
+- INFINITE में लिखी आठ लाइब्रेरी: buildx, validatex, algox, timex, budgetx, geometryx, layoutx और logx; कुल 28।
+- --dir PATH से स्थापना फ़ोल्डर चुनें। Windows में डिफ़ॉल्ट उपयोगकर्ता Programs फ़ोल्डर है और प्रबंधित पुराने C:\infinite को पहचानता है।
+- VS Code, Cursor, VSCodium, Sublime Text, Vim, Neovim, Emacs और Notepad++ के आठ अलग रिलीज़। सेटअप केवल सहमति और निर्धारित हैश वाला पैकेज डाउनलोड करता है; पहले तीन VSIX CLI से, बाकी मैन्युअल सक्रिय करें।
+- inf update check, inf update download EXISTING-DIRECTORY और inf menu का उपयोग करें। सत्यापित डाउनलोड अपने आप नहीं चलते; रंगीन ब्रेल एनीमेशन केवल इंटरैक्टिव टर्मिनल में।
+- नेटिव लेआउट सीमाएँ और ओवरलैप जाँचता है; Linux को GTK3 और डिस्प्ले चाहिए। अतिरिक्त Linux नेमस्पेस सीमाएँ ऑडिटेड प्रोडक्शन सैंडबॉक्स नहीं हैं। हस्ताक्षर नहीं है; पूर्ण unboxed ऑप्टिमाइज़र और alpha.1 संगतता की गारंटी नहीं।
 
 ## मौजूदा सिस्टम
 
@@ -30,6 +31,14 @@ INFINITE Rust में बनी प्रयोगात्मक प्रो
 - अलग प्रक्रियाओं वाला स्थायी shell, IR निरीक्षण, AST/VM/native तुलना व स्थानीय संशोधित crash रिपोर्ट।
 - हैश-पिन offline cache, आठ नई लाइब्रेरी (कुल 20); uninstall के बाद state सुरक्षित।
 
+### v0.1.0-alpha.2.1
+
+- सेटअप और अनइंस्टॉलर का इंटरफ़ेस ग्यारह भाषाओं में, स्थानीय पुष्टि और पठनीय पथ।
+- प्रबंधित फ़ाइलों का स्पष्ट यथास्थान अपडेट व मरम्मत, बैकअप, रोलबैक और बाधित अपडेट की पुनर्प्राप्ति; प्रोजेक्ट व निजी स्थिति सुरक्षित।
+- Cursor उपनामों की दोहराव पहचान; अनुमति पर --force से एक्सटेंशन अपडेट, सीमित समय और स्थानीय परिणाम।
+- नए INFINITE फ़ाइल और एक्सटेंशन आइकन, सिंटैक्स रंग, वैकल्पिक हल्की/गहरी थीम और स्निपेट।
+- परिभाषा पर जाएँ, स्कोप-आधारित लेक्सिकल सुझाव, होवर, हस्ताक्षर, दस्तावेज़ प्रतीक, प्रोजेक्ट जाँच और स्पष्ट कंपाइलर कमांड।
+
 ## त्वरित शुरुआत
 
 ~~~sh
@@ -43,13 +52,13 @@ inf shell
 
 ## इंस्टॉल और अनइंस्टॉल
 
-एक ही रिलीज़ से इंस्टॉलर और SHA-256 डाउनलोड करें और चलाने से पहले हैश मिलाएँ। Windows x64: C:\infinite, infinite.cmd और uninstall.exe; Linux x64 और macOS Apple Silicon: ~/.local/share/infinite, infinite.sh और uninstall। Unix पर chmod +x आवश्यक हो सकता है। INFINITE के चल रहे प्रोग्राम बंद करें और नए इंस्टॉलर में प्रबंधित फ़ाइलों को बदलने की पुष्टि करें। मौन अपडेट: --yes --upgrade --lang hi --no-editor। रुकावट के बाद अन्य सेटअप बंद करें और --yes --recover --lang hi चलाएँ। अन्य फ़ाइलें अधिलेखित नहीं होतीं। एक दस्तावेज़ भाषा चुनें; VS Code, VSCodium या Cursor VSIX केवल सहमति से। बिना संवाद: --yes --lang hi --no-editor। Linux नेटिव UI के लिए GTK3 और डिस्प्ले। इंस्टॉलर हस्ताक्षरित नहीं, macOS notarized नहीं; OS सुरक्षा नियम मानें। Alpha.2.1 में दस पूर्ण मैनुअल और जापानी शुरुआती गाइड शामिल हैं। अनइंस्टॉल के लिए भाषा याद रहती है; एक्सटेंशन अपडेट को अलग अनुमति चाहिए। examples/ कमांड repo या इंस्टॉल टूलचेन रूट से चलाएँ; निजी प्रोजेक्ट बाहर बनाएँ।
+एक ही रिलीज़ से इंस्टॉलर और SHA-256 डाउनलोड करें और चलाने से पहले हैश मिलाएँ। Windows x64: %LOCALAPPDATA%\Programs\INFINITE, infinite.cmd और uninstall.exe; Linux x64 और macOS Apple Silicon: ~/.local/share/infinite, infinite.sh और uninstall। Unix पर chmod +x आवश्यक हो सकता है। INFINITE के चल रहे प्रोग्राम बंद करें और नए इंस्टॉलर में प्रबंधित फ़ाइलों को बदलने की पुष्टि करें। मौन अपडेट: --yes --upgrade --lang hi --no-editor। रुकावट के बाद अन्य सेटअप बंद करें और --yes --recover --lang hi चलाएँ। अन्य फ़ाइलें अधिलेखित नहीं होतीं। एक दस्तावेज़ भाषा चुनें; VS Code, VSCodium या Cursor VSIX केवल सहमति से। बिना संवाद: --yes --lang hi --no-editor। Linux नेटिव UI के लिए GTK3 और डिस्प्ले। इंस्टॉलर हस्ताक्षरित नहीं, macOS notarized नहीं; OS सुरक्षा नियम मानें। Alpha.2.1.1 में दस पूर्ण मैनुअल और जापानी शुरुआती गाइड शामिल हैं। अनइंस्टॉल के लिए भाषा याद रहती है; एक्सटेंशन अपडेट को अलग अनुमति चाहिए। examples/ कमांड repo या इंस्टॉल टूलचेन रूट से चलाएँ; निजी प्रोजेक्ट बाहर बनाएँ। --dir PATH से स्थापना फ़ोल्डर चुनें। Windows में डिफ़ॉल्ट उपयोगकर्ता Programs फ़ोल्डर है और प्रबंधित पुराने C:\infinite को पहचानता है। VS Code, Cursor, VSCodium, Sublime Text, Vim, Neovim, Emacs और Notepad++ के आठ अलग रिलीज़। सेटअप केवल सहमति और निर्धारित हैश वाला पैकेज डाउनलोड करता है; पहले तीन VSIX CLI से, बाकी मैन्युअल सक्रिय करें।
 
 | OS | डाउनलोड | चेकसम |
 |---|---|---|
-| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-windows-x64-setup.exe.sha256) |
-| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-linux-x64.run.sha256) |
-| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-macos-arm64.command.sha256) |
+| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.1/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.1/infinite-windows-x64-setup.exe.sha256) |
+| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.1/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.1/infinite-linux-x64.run.sha256) |
+| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.1/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.1/infinite-macos-arm64.command.sha256) |
 
 ### Windows x64
 
@@ -137,7 +146,7 @@ fn main() {
 
 ## प्रोजेक्ट और पैकेज
 
-inf new inf.toml बनाता है; inf.lock निर्भरताओं के सटीक हैश रखता है। alias.function से कॉल और lock सोचकर अपडेट करें। pkg list/pkg builtin से 20 स्रोत लाइब्रेरी। दूरस्थ leaf पैकेज के लिए HTTPS/curl और manifest/source के अलग SHA-256; हैश प्रकाशक की पहचान नहीं। केंद्रीय registry, मनमाना TOML, नेटिव स्क्रिप्ट या स्वचालित SemVer resolver नहीं। प्रोजेक्ट इंस्टॉल फ़ोल्डर से बाहर रखें।
+inf new inf.toml बनाता है; inf.lock निर्भरताओं के सटीक हैश रखता है। alias.function से कॉल और lock सोचकर अपडेट करें। pkg list/pkg builtin से 20 स्रोत लाइब्रेरी। दूरस्थ leaf पैकेज के लिए HTTPS/curl और manifest/source के अलग SHA-256; हैश प्रकाशक की पहचान नहीं। केंद्रीय registry, मनमाना TOML, नेटिव स्क्रिप्ट या स्वचालित SemVer resolver नहीं। प्रोजेक्ट इंस्टॉल फ़ोल्डर से बाहर रखें। जाँचे गए प्रोजेक्ट स्नैपशॉट से बिल्ड: inf build-project demo -o demo-build --profile release --backend native; inf verify-build demo-build आर्टिफैक्ट जाँचता है। debug और direct/Rust विकल्प स्पष्ट हैं। INFINITE में लिखी आठ लाइब्रेरी: buildx, validatex, algox, timex, budgetx, geometryx, layoutx और logx; कुल 28।
 
 ~~~sh
 inf new demo
@@ -164,7 +173,7 @@ inf serve examples/backend/main.inf 8080 --route GET /health health text --max-r
 
 ## डेवलपर टूल, कैश और निदान
 
-inf shell त्रुटि के बाद भी खुला रहता है; pwd, cd, exit। doctor टूल जाँचता है, inspect IR बदलाव, verify AST/raw/optimized और वैकल्पिक native की तुलना। debug breakpoint/step; Python LSP वैकल्पिक, VSIX Marketplace पर नहीं। State: Windows %LOCALAPPDATA%\INFINITE-data; Linux $XDG_STATE_HOME/infinite या ~/.local/state/infinite; macOS ~/Library/Application Support/INFINITE। Cache online/offline/refresh/off सटीक हैश, लक्ष्य 64 MiB/256 वस्तु, executable नहीं। स्थानीय रिपोर्ट panic सामग्री हटाती हैं; Windows minidump स्पष्ट opt-in और निजी डेटा हो सकता है। टेलीमेट्री नहीं; uninstall state बचाता है। नए INFINITE फ़ाइल और एक्सटेंशन आइकन, सिंटैक्स रंग, वैकल्पिक हल्की/गहरी थीम और स्निपेट। परिभाषा पर जाएँ, स्कोप-आधारित लेक्सिकल सुझाव, होवर, हस्ताक्षर, दस्तावेज़ प्रतीक, प्रोजेक्ट जाँच और स्पष्ट कंपाइलर कमांड।
+inf shell त्रुटि के बाद भी खुला रहता है; pwd, cd, exit। doctor टूल जाँचता है, inspect IR बदलाव, verify AST/raw/optimized और वैकल्पिक native की तुलना। debug breakpoint/step; Python LSP वैकल्पिक, VSIX Marketplace पर नहीं। State: Windows %LOCALAPPDATA%\INFINITE-data; Linux $XDG_STATE_HOME/infinite या ~/.local/state/infinite; macOS ~/Library/Application Support/INFINITE। Cache online/offline/refresh/off सटीक हैश, लक्ष्य 64 MiB/256 वस्तु, executable नहीं। स्थानीय रिपोर्ट panic सामग्री हटाती हैं; Windows minidump स्पष्ट opt-in और निजी डेटा हो सकता है। टेलीमेट्री नहीं; uninstall state बचाता है। नए INFINITE फ़ाइल और एक्सटेंशन आइकन, सिंटैक्स रंग, वैकल्पिक हल्की/गहरी थीम और स्निपेट। परिभाषा पर जाएँ, स्कोप-आधारित लेक्सिकल सुझाव, होवर, हस्ताक्षर, दस्तावेज़ प्रतीक, प्रोजेक्ट जाँच और स्पष्ट कंपाइलर कमांड। VS Code, Cursor, VSCodium, Sublime Text, Vim, Neovim, Emacs और Notepad++ के आठ अलग रिलीज़। सेटअप केवल सहमति और निर्धारित हैश वाला पैकेज डाउनलोड करता है; पहले तीन VSIX CLI से, बाकी मैन्युअल सक्रिय करें। inf update check, inf update download EXISTING-DIRECTORY और inf menu का उपयोग करें। सत्यापित डाउनलोड अपने आप नहीं चलते; रंगीन ब्रेल एनीमेशन केवल इंटरैक्टिव टर्मिनल में।
 
 ~~~sh
 inf paths --init
@@ -179,11 +188,22 @@ inf supervise examples/hello.inf
 inf debug examples/hello.inf
 ~~~
 
+| Extension | डाउनलोड | SHA-256 |
+|---|---|---|
+| VS Code · vsc.0.2.2 | [infinite-language.vsix](https://github.com/KBRDevUz/infinite/releases/download/vsc.0.2.2/infinite-language.vsix) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/vsc.0.2.2/infinite-language.vsix.sha256) |
+| Cursor · cursor.0.2.2 | [infinite-language.vsix](https://github.com/KBRDevUz/infinite/releases/download/cursor.0.2.2/infinite-language.vsix) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/cursor.0.2.2/infinite-language.vsix.sha256) |
+| VSCodium · vscodium.0.2.2 | [infinite-language.vsix](https://github.com/KBRDevUz/infinite/releases/download/vscodium.0.2.2/infinite-language.vsix) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/vscodium.0.2.2/infinite-language.vsix.sha256) |
+| Sublime Text · sublime.0.1.0 | [Infinite.sublime-package](https://github.com/KBRDevUz/infinite/releases/download/sublime.0.1.0/Infinite.sublime-package) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/sublime.0.1.0/Infinite.sublime-package.sha256) |
+| Vim · vim.0.1.0 | [infinite-vim.zip](https://github.com/KBRDevUz/infinite/releases/download/vim.0.1.0/infinite-vim.zip) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/vim.0.1.0/infinite-vim.zip.sha256) |
+| Neovim · nvim.0.1.0 | [infinite-neovim.zip](https://github.com/KBRDevUz/infinite/releases/download/nvim.0.1.0/infinite-neovim.zip) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/nvim.0.1.0/infinite-neovim.zip.sha256) |
+| Emacs · emacs.0.1.0 | [infinite-mode.el](https://github.com/KBRDevUz/infinite/releases/download/emacs.0.1.0/infinite-mode.el) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/emacs.0.1.0/infinite-mode.el.sha256) |
+| Notepad++ · notepadpp.0.1.0 | [infinite-udl.xml](https://github.com/KBRDevUz/infinite/releases/download/notepadpp.0.1.0/infinite-udl.xml) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/notepadpp.0.1.0/infinite-udl.xml.sha256) |
+
 [DEVELOPER_TOOLS.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/DEVELOPER_TOOLS.md) · [STATE.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/STATE.md)
 
 ## सीमाएँ और सुरक्षा
 
-केवल विश्वसनीय कोड, लाइब्रेरी और UI। संसाधन सीमा sandbox नहीं; नेटिव के पास host अधिकार हैं। FS/FFI स्पष्ट विश्वसनीय bridge। production multi-user server, mobile/WASM SDK या पूर्ण lifetime checker नहीं। accessibility और editor GUI परीक्षण शेष हैं। uninstall गैर-पंजीकृत प्रोजेक्ट और state रखता है। MIT नोटिस के साथ उपयोग, संशोधन और वितरण की अनुमति देता है; कोई वारंटी नहीं।
+केवल विश्वसनीय कोड, लाइब्रेरी और UI। संसाधन सीमा sandbox नहीं; नेटिव के पास host अधिकार हैं। FS/FFI स्पष्ट विश्वसनीय bridge। production multi-user server, mobile/WASM SDK या पूर्ण lifetime checker नहीं। accessibility और editor GUI परीक्षण शेष हैं। uninstall गैर-पंजीकृत प्रोजेक्ट और state रखता है। MIT नोटिस के साथ उपयोग, संशोधन और वितरण की अनुमति देता है; कोई वारंटी नहीं। नेटिव लेआउट सीमाएँ और ओवरलैप जाँचता है; Linux को GTK3 और डिस्प्ले चाहिए। अतिरिक्त Linux नेमस्पेस सीमाएँ ऑडिटेड प्रोडक्शन सैंडबॉक्स नहीं हैं। हस्ताक्षर नहीं है; पूर्ण unboxed ऑप्टिमाइज़र और alpha.1 संगतता की गारंटी नहीं।
 
 ~~~sh
 inf cache prune
@@ -194,8 +214,9 @@ inf diagnostics prune
 
 ## रिलीज़ इतिहास
 
-- [v0.1.0-alpha.2.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1)
+- [v0.1.0-alpha.2.1.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.1)
 - [v0.1.0-alpha.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2)
+- [v0.1.0-alpha.2.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1)
 
 ## पूरा तकनीकी संदर्भ
 

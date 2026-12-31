@@ -5,9 +5,8 @@ import os
 from pathlib import Path
 import sys
 import tomllib
-import zipfile
-import io
 from installer_format import LANGS, read_installer
+from package_extensions import verify as verify_extensions
 
 ROOT = Path(__file__).resolve().parents[1]
 PLATFORMS = {
@@ -28,9 +27,11 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def verify_assets(directory, version, commit):
+def verify_assets(directory, version, commit, extensions=None):
     expected = set(PLATFORMS) | {name + ".sha256" for name in PLATFORMS}
     require({p.name for p in directory.iterdir()} == expected, "Missing or unexpected release assets")
+    require(extensions is not None, "External extension artifact directory required")
+    first_pins = None
     for name, (system, architecture, suffix) in PLATFORMS.items():
         archive = directory / name
         checksum = (directory / (name + ".sha256")).read_text(encoding="ascii").split()
@@ -59,20 +60,20 @@ def verify_assets(directory, version, commit):
         require(report["native_ui_widget_smoke_test"] == "passed", f"Native widget smoke missing: {name}")
         require(report["https_registry_smoke_test"] == ("passed" if system == "Linux" else "linux-only"),
                 f"HTTPS registry smoke missing: {name}")
-        for key in ("terminal_smoke_test", "locale_smoke_test", "new_library_smoke_test", "editor_consent_smoke_test", "toolchain_verify_smoke_test", "state_cache_smoke_test", "diagnostic_smoke_test", "installer_upgrade_smoke_test", "installer_i18n_smoke_test", "editor_assets_smoke_test"):
+        for key in ("terminal_smoke_test", "locale_smoke_test", "new_library_smoke_test", "editor_consent_smoke_test", "toolchain_verify_smoke_test", "state_cache_smoke_test", "diagnostic_smoke_test", "installer_upgrade_smoke_test", "installer_i18n_smoke_test", "editor_assets_smoke_test", "external_extension_smoke_test", "custom_destination_smoke_test", "project_build_smoke_test", "alpha1_examples_smoke_test", "project_direct_debug_smoke_test"):
             require(report[key] == "passed", f"Missing {key}: {name}")
         require(report["windows_minidump_smoke_test"] == ("passed" if suffix else "windows-only"), "Windows minidump smoke missing")
         require(report["installer_format"] == "INFINITE-SETUP-1", "Unexpected installer format")
         required = {f"inf{suffix}", f"uninstall{suffix}", "tools/generate_registry.py",
-                    "LICENSE", "scripts/BUILTINS.txt", "editors/infinite-language.vsix",
-                    "docs/en/REFERENCE.md", "editors/vscode/extension.js"}
+                    "LICENSE", "scripts/BUILTINS.txt", "Extension/REGISTRY.tsv",
+                    "docs/en/REFERENCE.md", "Extension/README.md"}
         required |= {f"docs/{language}/START.md" for language in LANGS}
         required |= {f"docs/{language}/{name}" for language in LANGS if language != "ja"
                      for name in ("README.md", "GUIDE.md", "NEW.md", "SYSTEMS.md")}
         required |= {f"packages/{package}/{file}" for package in
                      ("anglesx", "colorx", "combinx", "decimalx", "geomx", "integerx", "interpx",
                       "mathx", "metricx", "motionx", "physicsx", "probx", "rangesx", "scalex",
-                      "seriesx", "statsx", "textx", "unitsx", "vec2x", "vectorx")
+                      "seriesx", "statsx", "textx", "unitsx", "vec2x", "vectorx", "buildx", "validatex", "algox", "timex", "budgetx", "geometryx", "layoutx", "logx")
                      for file in ("inf.toml", "src/lib.inf")}
         require(required <= files, f"Missing installed content: {name}")
         require({path.split("/")[1] for path in files if path.startswith("docs/")} == set(LANGS),
@@ -84,21 +85,12 @@ def verify_assets(directory, version, commit):
         for path, checksum in report["sha256"].items():
             require(digest(read(path)) == checksum, f"Binary/asset hash mismatch: {name}:{path}")
         require("README.md" not in files and "START-HERE.txt" not in files, "Unexpected root documentation")
-        with zipfile.ZipFile(io.BytesIO(read("editors/infinite-language.vsix"))) as vsix:
-            require(vsix.testzip() is None and "extension.vsixmanifest" in vsix.namelist()
-                    and vsix.read("extension/package.json") == read("editors/vscode/package.json"),
-                    "Bundled editor extension invalid")
-            assets = {"extension/" + path.removeprefix("editors/vscode/") for path in files if path.startswith("editors/vscode/")}
-            bundled = {path for path in vsix.namelist() if path.startswith("extension/")}
-            require(bundled == assets, "VSIX assets do not match installed editor directory")
-            for asset in bundled:
-                require(vsix.read(asset) == read("editors/vscode/" + asset.removeprefix("extension/")), f"VSIX asset mismatch: {asset}")
-            require(vsix.read("extension/catalog.txt") == read("scripts/BUILTINS.txt"), "Stale extension API catalog")
-            for size in (32, 128):
-                png = vsix.read(f"extension/icons/infinite-{size}.png")
-                require(png.startswith(b"\x89PNG\r\n\x1a\n") and int.from_bytes(png[16:20], "big") == size
-                        and int.from_bytes(png[20:24], "big") == size, "Invalid extension icon")
-            require(all(f"extension/package.nls.{lang}.json" in bundled for lang in LANGS if lang != "en"), "Missing VSIX locale")
+        require(not any(p.startswith("editors/") or p.lower().endswith((".vsix",".sublime-package",".el",".vim")) for p in files), "Editor extension bytes unexpectedly bundled")
+        pins = read("Extension/REGISTRY.tsv")
+        if first_pins is None:
+            first_pins = pins
+        require(pins == first_pins, "Host extension pins differ")
+        verify_extensions(extensions, pins, read("scripts/BUILTINS.txt"))
         catalog = read("scripts/BUILTINS.txt").decode("utf-8").splitlines()
         reference = read("docs/en/REFERENCE.md").decode("utf-8")
         signatures = {line.split("`")[1] for line in reference.splitlines()
@@ -116,4 +108,4 @@ def cargo_version():
 
 
 if __name__ == "__main__":
-    verify_assets(Path(sys.argv[1]), cargo_version(), os.environ["GITHUB_SHA"])
+    verify_assets(Path(sys.argv[1]), cargo_version(), os.environ["GITHUB_SHA"], Path(sys.argv[2]))

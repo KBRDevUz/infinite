@@ -31,9 +31,10 @@ fn doctor() -> String {
     };
     let curl = match Command::new("curl").arg("--version").output() {
         Ok(output) if output.status.success() => "available",
-        _ => "missing (required only for remote packages)",
+        _ => "missing (required for remote packages and release downloads)",
     };
-    format!("INFINITE {}\nHost: {} {}\nInterpreter: available\nIR VM: available\nOptimizer: available\nLegacy Rust AOT: {rust}\nRuntime-assisted native compiler: built in (host target)\nPackages: local and HTTPS hash-pinned leaf libraries\nHTTPS downloader (curl): {curl}\n",env!("CARGO_PKG_VERSION"),env::consts::OS,env::consts::ARCH)
+    let desktop = infinite::native_ui::availability();
+    format!("INFINITE {}\nHost: {} {}\nInterpreter: available\nIR VM: available\nOptimizer: available\nLegacy Rust AOT: {rust}\nRuntime-assisted native compiler: built in (host target)\nPackages: local and HTTPS hash-pinned leaf libraries\nHTTPS downloader (curl): {curl}\nNative desktop: {desktop}\n",env!("CARGO_PKG_VERSION"),env::consts::OS,env::consts::ARCH)
 }
 
 fn execute(command: &str, path: &Path) -> Result<String, String> {
@@ -401,7 +402,15 @@ fn verify_cli(args: &[String]) -> Result<String, String> {
 
 fn cli(args: &[String]) -> Result<String, String> {
     match args.get(1).map(String::as_str){
-        None|Some("help"|"--help")=>Ok("INFINITE experimental toolchain\nUsage:\n  inf <run|run-ir|run-opt|check|ir|ir-opt|emit-rust> [file.inf|project]\n  inf build [file.inf|project] -o <output.infapp> [--engine auto|infinite|rust] [--ui auto|monochrome|none] [--kind app|game|large]\n  inf build [file.inf|project] -o <native-executable> (legacy Rust AOT)\n  inf app-run <app-directory> [--no-open]\n  inf build-native <file.inf|project> -o <host-executable> (all concrete types; no rustc)\n  inf build-direct <file.inf|project> -o <executable> [--target linux-x86_64|windows-x86_64|macos-aarch64]\n  inf emit-direct-object <file.inf|project> -o <file.o> [--target macos-aarch64]\n  inf ui-serve <source.inf> <port> <state-type> <initial> <view> --token-env NAME --event ID HANDLER TYPE LABEL [--max-requests N] [--layout tree] [--html FILE] [--style CSS|SCSS] [--sass EXE] [--script JS]\n  inf web-build <entry.inf|entry.html> <style.css|style.scss> -o <directory> [--script app.js] [--sass executable]\n  inf serve <source.inf> <port> --route GET /path handler text [--route ...] [--token-env NAME] [--max-requests N]\n  inf ui-native <source.inf> <state-type> <initial> <view> --event ID HANDLER TYPE LABEL [--width N] [--describe|--smoke]\n  inf ui-window <port> --mode tk|webview --python PATH --token-env NAME\n  inf new <directory>\n  inf lock [project]\n  inf source-map [project]\n  inf check-native [file.inf|project]\n  inf sandbox <file.inf> (Linux)\n  inf pkg list | installed <project> | builtin <project> <name> | add <project> <alias> <library-dir> | update-local <project> <alias> <library-dir> | remove <project> <alias> | install|update <project> <alias> <https-base-url> <manifest-sha256> <source-sha256> | registry <index> <index-sha256> | fetch|fetch-update <project> <alias> <index> <index-sha256> <name> <version>\n  inf debug <file.inf> [--machine]\n  inf check-stdin\n  inf parallel <file.inf> <export> <workers> <int>...\n  inf fs <root> <list|text|hex|stat|mkdir> <relative>\n  inf file-write <file.inf> <export> <root> <new-relative>\n  inf file-run <file.inf> <export> <root> <list|text|hex> <relative>\n  inf ffi-run <file.inf> <export> --trust-native <absolute-library> <symbol> <i64|f64> <value>\n  inf shell (process-isolated terminal; pwd, cd, exit)\n  inf verify <file.inf|project> [--native]\n  inf inspect <file.inf|project>\n  inf supervise <file.inf|project>\n  inf paths [--init]\n  inf cache status|list|verify|prune|clear --yes|import FILE SHA256\n  inf diagnostics status|list|report|show NAME|prune|clear --yes|dump --consent\n  inf doctor | inf builtins | inf version\n".into()),
+        None|Some("help"|"--help")=>Ok("INFINITE experimental toolchain\nUsage:\n  inf <run|run-ir|run-opt|check|ir|ir-opt|emit-rust> [file.inf|project]\n  inf build [file.inf|project] -o <output.infapp> [--engine auto|infinite|rust] [--ui auto|monochrome|none] [--kind app|game|large]\n  inf build [file.inf|project] -o <native-executable> (legacy Rust AOT)\n  inf build-project PROJECT -o NEW-DIRECTORY [--profile debug|release] [--backend native|direct|rust] [--target TARGET]\n  inf verify-build BUILD-DIRECTORY\n  inf app-run <app-directory> [--no-open]\n  inf build-native <file.inf|project> -o <host-executable> (all concrete types; no rustc)\n  inf build-direct <file.inf|project> -o <executable> [--target linux-x86_64|windows-x86_64|macos-aarch64]\n  inf emit-direct-object <file.inf|project> -o <file.o> [--target macos-aarch64]\n  inf ui-serve <source.inf> <port> <state-type> <initial> <view> --token-env NAME --event ID HANDLER TYPE LABEL [--max-requests N] [--layout tree] [--html FILE] [--style CSS|SCSS] [--sass EXE] [--script JS]\n  inf web-build <entry.inf|entry.html> <style.css|style.scss> -o <directory> [--script app.js] [--sass executable]\n  inf serve <source.inf> <port> --route GET /path handler text [--route ...] [--token-env NAME] [--max-requests N]\n  inf ui-native <source.inf> <state-type> <initial> <view> --event ID HANDLER TYPE LABEL [--width N] [--describe|--smoke]\n  inf ui-window <port> --mode tk|webview --python PATH --token-env NAME\n  inf new <directory>\n  inf lock [project]\n  inf source-map [project]\n  inf check-native [file.inf|project]\n  inf sandbox <file.inf> (Linux)\n  inf pkg list | installed <project> | builtin <project> <name> | add <project> <alias> <library-dir> | update-local <project> <alias> <library-dir> | remove <project> <alias> | install|update <project> <alias> <https-base-url> <manifest-sha256> <source-sha256> | registry <index> <index-sha256> | fetch|fetch-update <project> <alias> <index> <index-sha256> <name> <version>\n  inf debug <file.inf> [--machine]\n  inf check-stdin\n  inf parallel <file.inf> <export> <workers> <int>...\n  inf fs <root> <list|text|hex|stat|mkdir> <relative>\n  inf file-write <file.inf> <export> <root> <new-relative>\n  inf file-run <file.inf> <export> <root> <list|text|hex> <relative>\n  inf ffi-run <file.inf> <export> --trust-native <absolute-library> <symbol> <i64|f64> <value>\n  inf shell (process-isolated terminal; pwd, cd, exit)\n  inf verify <file.inf|project> [--native]\n  inf inspect <file.inf|project>\n  inf supervise <file.inf|project>\n  inf paths [--init]\n  inf cache status|list|verify|prune|clear --yes|import FILE SHA256\n  inf diagnostics status|list|report|show NAME|prune|clear --yes|dump --consent\n  inf update check | inf update download EXISTING-DIRECTORY [--version TAG]\n  inf menu | inf compatibility FILE-OR-PROJECT | inf doctor | inf builtins | inf version\n".into()),
+        Some("menu") if args.len() == 2 => terminal_menu(),
+        Some("compatibility") if args.len() == 3 => {
+            verified_module(Path::new(&args[2]))?;
+            Ok(format!("Compatible with current syntax and verified IR ({})\nNo automatic source migration was performed.\n", env!("CARGO_PKG_VERSION")))
+        },
+        Some("update") => infinite::distribution::command(&args[2..]),
+        Some("build-project") => infinite::build_project::command(&args[2..]),
+        Some("verify-build") if args.len()==3 => infinite::build_project::verify(Path::new(&args[2])),
         Some("paths") => infinite::tooling::paths(&args[2..]),
         Some("cache") => infinite::tooling::cache(&args[2..]),
         Some("diagnostics") => infinite::tooling::diagnostics(&args[2..]),
@@ -686,7 +695,12 @@ fn shell() -> Result<String, String> {
         env!("CARGO_PKG_VERSION")
     );
     loop {
-        print!("inf> ");
+        if interactive && infinite::console::enabled() {
+            eprint!("\x1b[36minf> \x1b[0m");
+            io::stderr().flush().map_err(|e| e.to_string())?;
+        } else {
+            print!("inf> ");
+        }
         io::stdout().flush().map_err(|e| e.to_string())?;
         // Release the stdin lock before spawning a command.
         let bytes = match shell_line(&mut input.lock()) {
@@ -715,7 +729,7 @@ fn shell() -> Result<String, String> {
         match words.first().map(String::as_str) {
             None => continue,
             Some("exit" | "quit") if words.len() == 1 => break,
-            Some("shell" | "check-stdin") => {
+            Some("shell" | "menu" | "check-stdin") => {
                 eprintln!("Use this command outside the interactive terminal.");
             }
             Some("pwd" | "cd") if words.len() == 1 => match env::current_dir() {
@@ -732,6 +746,49 @@ fn shell() -> Result<String, String> {
                 Ok(status) => eprintln!("Command failed ({status}); shell remains open."),
                 Err(error) => eprintln!("error: {error}"),
             },
+        }
+    }
+    Ok(String::new())
+}
+
+fn terminal_menu() -> Result<String, String> {
+    let input = io::stdin();
+    if !input.is_terminal() || !io::stdout().is_terminal() {
+        return Err("menu requires an interactive terminal; use inf help for scripts".into());
+    }
+    loop {
+        println!("\nINFINITE {}\n[1] Check for updates\n[2] Download a verified update\n[3] Doctor\n[4] State and cache paths\n[0] Exit", env!("CARGO_PKG_VERSION"));
+        print!("> ");
+        io::stdout().flush().map_err(|e| e.to_string())?;
+        let Some(line) = shell_line(&mut input.lock()).map_err(|e| e.to_string())? else {
+            break;
+        };
+        let line = String::from_utf8(line).map_err(|e| e.to_string())?;
+        let result = match line.trim() {
+            "1" => infinite::distribution::command(&["check".into()]),
+            "2" => {
+                print!("Existing download directory (empty to cancel): ");
+                io::stdout().flush().map_err(|e| e.to_string())?;
+                let Some(dir) = shell_line(&mut input.lock()).map_err(|e| e.to_string())? else {
+                    break;
+                };
+                let dir = String::from_utf8(dir).map_err(|e| e.to_string())?;
+                if dir.trim().is_empty() {
+                    continue;
+                }
+                infinite::distribution::command(&["download".into(), dir.trim().into()])
+            }
+            "3" => Ok(doctor()),
+            "4" => infinite::tooling::paths(&[]),
+            "0" => break,
+            _ => {
+                eprintln!("Choose 0–4.");
+                continue;
+            }
+        };
+        match result {
+            Ok(output) => print!("{output}"),
+            Err(error) => eprintln!("error: {error}"),
         }
     }
     Ok(String::new())

@@ -121,6 +121,19 @@ def read_installer(path, system):
     return files
 
 
+def deterministic_entry(archive, name, data):
+    info = zipfile.ZipInfo(name, (1980, 1, 1, 0, 0, 0))
+    info.create_system = 3
+    info.external_attr = 0o100644 << 16
+    info.compress_type = zipfile.ZIP_STORED
+    archive.writestr(info, data)
+
+
+def normalized_asset(path):
+    data = path.read_bytes()
+    return data if path.suffix == ".png" else data.decode("utf-8").replace("\r\n", "\n").encode("utf-8")
+
+
 def make_vsix(source, output):
     """Package a local extension as an offline VSIX (no npm/network at install)."""
     import json
@@ -146,9 +159,9 @@ def make_vsix(source, output):
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
 <Default Extension="json" ContentType="application/json"/><Default Extension="js" ContentType="application/javascript"/>
 <Default Extension="png" ContentType="image/png"/><Default Extension="txt" ContentType="text/plain"/><Default Extension="vsixmanifest" ContentType="text/xml"/></Types>"""
-    with zipfile.ZipFile(output, "x", zipfile.ZIP_DEFLATED) as archive:
-        archive.writestr("extension.vsixmanifest", text)
-        archive.writestr("[Content_Types].xml", types)
+    with zipfile.ZipFile(output, "x", zipfile.ZIP_STORED) as archive:
+        deterministic_entry(archive, "extension.vsixmanifest", text.encode("utf-8"))
+        deterministic_entry(archive, "[Content_Types].xml", types.encode("utf-8"))
         names = ["package.json", "extension.js", "editor-tools.js", "language-configuration.json",
                  "syntax.json", "catalog.txt", "package.nls.json",
                  "icons/infinite-128.png", "icons/infinite-32.png", "snippets/infinite.json",
@@ -158,4 +171,4 @@ def make_vsix(source, output):
             asset = source / name
             if not asset.is_file() or asset.is_symlink():
                 raise ValueError(f"Missing or unsafe VSIX asset: {name}")
-            archive.write(asset, f"extension/{name}")
+            deterministic_entry(archive, f"extension/{name}", normalized_asset(asset))

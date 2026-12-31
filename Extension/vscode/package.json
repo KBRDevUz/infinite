@@ -2,7 +2,7 @@
   "name": "infinite-language",
   "displayName": "%extension.name%",
   "publisher": "KBRDevUz",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "engines": {
     "vscode": "^1.85.0"
   },

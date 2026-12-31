@@ -18,6 +18,8 @@ for(const id of ids){
  assert.equal((html.match(/class="checksum"/g)||[]).length,3);
  assert.ok(html.includes('id="license"'));
  assert.ok(html.includes('id="new"'));
+ const editors=JSON.parse(fs.readFileSync(path.join(root,'Extension/extensions.json'),'utf8')).editors;
+ for(const e of editors)assert.ok(html.includes('/releases/download/'+e.tag+'/'+e.asset),'missing editor download link');
  for(const m of html.matchAll(/href="([^"]+)"/g)){
   const link=m[1];
   if(link.startsWith('https://'))continue;
@@ -30,7 +32,7 @@ for(const id of ids){
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'infinite-docs-'));
 try{
  const cp=p=>{const dest=path.join(tmp,p);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.copyFileSync(path.join(root,p),dest)};
- for(const p of ['tools/docs-site.mjs','docs/content.json','Cargo.toml','LICENSE'])cp(p);
+ for(const p of ['tools/docs-site.mjs','docs/content.json','Cargo.toml','LICENSE','Extension/extensions.json'])cp(p);
  const run=(args=[],ok=true)=>{
   const r=spawnSync(process.execPath,['tools/docs-site.mjs',...args],{cwd:tmp,encoding:'utf8'});
   assert.equal(r.status===0,ok,r.stdout+'\n'+r.stderr);

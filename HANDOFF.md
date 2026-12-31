@@ -184,3 +184,7 @@ Documentation follow-up: one ten-language source (docs/content.json), generated 
 Published v0.1.0-alpha.2.1 at 0aff1b52581db045e192c7dbeb378a05c3dc9877 on 2026-12-31 at 09:33 Asia/Tashkent. Exact branch push 52900866344 and PR 52900870824 passed all three strict hosts plus documentation; push independent verify-packages passed. Exact main push 52901497788 passed all three host jobs, documentation, verify-packages and release. Public prerelease and tag verified; six uploaded assets (3 installers and 3 SHA-256 files). 626 Rust tests on each host at branch head. The actual editor GUI remains manually unverified. Pages build succeeded but deploy failed because repository Pages is disabled; enable GitHub Actions in Settings > Pages.
 
 Do not overwrite this tag/assets. Next: manually test actual VS Code/Cursor/VSCodium GUI; enable GitHub Pages through repository settings. This is an experimental prerelease, not a stability or 20x-speed claim.
+
+## Alpha.2.1.1 candidate
+
+New project build, source packages, separate editor artifacts, selectable location, and verified updater. Local documentation, VSIX, packaging and installer-format checks passed. Hosted strict Rust, native widgets, installer and independent verification are required before release. No real signing credentials, full unboxed optimizer or audited multi-tenant sandbox are claimed.

@@ -122,3 +122,7 @@ Documentation follow-up: one ten-language source (docs/content.json), generated 
 - [x] Pass exact three-host strict Rust, real installation/recovery/upgrade, packaging and independent verification.
 - [x] Merge with exact release title, verify new main CI and six published assets.
 - [ ] Manually test actual VS Code/Cursor/VSCodium GUI.
+
+## Alpha.2.1.1 candidate
+
+New project build, source packages, separate editor artifacts, selectable location, and verified updater. Local documentation, VSIX, packaging and installer-format checks passed. Hosted strict Rust, native widgets, installer and independent verification are required before release. No real signing credentials, full unboxed optimizer or audited multi-tenant sandbox are claimed.

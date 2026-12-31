@@ -52,7 +52,23 @@ fn text_height(text: &str, width: i32, glyph_width: i32, line_height: i32) -> i3
     let columns = (width / glyph_width).max(1) as usize;
     let lines: usize = text
         .split('\n')
-        .map(|line| line.chars().count().div_ceil(columns).max(1))
+        .map(|line| {
+            line.chars()
+                .map(|ch| match ch as u32 {
+                    0x1100..=0x115f
+                    | 0x2e80..=0xa4cf
+                    | 0xac00..=0xd7af
+                    | 0xf900..=0xfaff
+                    | 0xfe10..=0xfe6f
+                    | 0xff00..=0xff60
+                    | 0x1f300..=0x1faff
+                    | 0x20000..=0x3ffff => 2usize,
+                    _ => 1,
+                })
+                .sum::<usize>()
+                .div_ceil(columns)
+                .max(1)
+        })
         .sum();
     ((lines.min(512) as i32) * line_height + 8).max(line_height + 8)
 }
@@ -201,6 +217,23 @@ impl Form {
             bottom += height + 8;
         }
         form.height = bottom + 16;
+        for (i, a) in form.controls.iter().enumerate() {
+            if a.x < 0
+                || a.y < 0
+                || a.w <= 0
+                || a.h <= 0
+                || a.x + a.w > form.width
+                || a.y + a.h > form.height
+            {
+                return Err("native control exceeds form bounds".into());
+            }
+            if form.controls[..i]
+                .iter()
+                .any(|b| a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h)
+            {
+                return Err("native controls overlap".into());
+            }
+        }
         Ok(form)
     }
     pub fn describe(&self) -> String {
@@ -225,6 +258,26 @@ mod platform;
 mod platform {
     pub fn present(_: &super::Form, _: bool) -> super::Result<Option<(usize, String)>> {
         Err("no native desktop adapter for this host".into())
+    }
+}
+
+/// Headless dependency probe; never creates a window.
+pub fn availability() -> &'static str {
+    #[cfg(target_os = "linux")]
+    {
+        platform::availability()
+    }
+    #[cfg(target_os = "windows")]
+    {
+        "Win32 adapter built in (interactive desktop required)"
+    }
+    #[cfg(target_os = "macos")]
+    {
+        "AppKit adapter built in (interactive desktop required)"
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "windows", target_os = "macos")))]
+    {
+        "native desktop adapter unavailable; CLI and web UI remain available"
     }
 }
 

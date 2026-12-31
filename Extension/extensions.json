@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "editors": [
+    {"id": "code", "tag": "vsc.0.2.2", "asset": "infinite-language.vsix", "kind": "vsix", "source": "vscode"},
+    {"id": "cursor", "tag": "cursor.0.2.2", "asset": "infinite-language.vsix", "kind": "vsix", "source": "vscode"},
+    {"id": "codium", "tag": "vscodium.0.2.2", "asset": "infinite-language.vsix", "kind": "vsix", "source": "vscode"},
+    {"id": "subl", "tag": "sublime.0.1.0", "asset": "Infinite.sublime-package", "kind": "zip", "source": "sublime"},
+    {"id": "vim", "tag": "vim.0.1.0", "asset": "infinite-vim.zip", "kind": "zip", "source": "vim"},
+    {"id": "nvim", "tag": "nvim.0.1.0", "asset": "infinite-neovim.zip", "kind": "zip", "source": "nvim"},
+    {"id": "emacs", "tag": "emacs.0.1.0", "asset": "infinite-mode.el", "kind": "single", "source": "emacs"},
+    {"id": "notepad++", "tag": "notepadpp.0.1.0", "asset": "infinite-udl.xml", "kind": "single", "source": "notepadpp"}
+  ]
+}

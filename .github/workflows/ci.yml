@@ -19,7 +19,7 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: node tools/docs-site.mjs --check --base-ref "$BASE_SHA"
       - run: node tools/test_docs_site.mjs
-      - run: node --check editors/vscode/extension.js
+      - run: node --check Extension/vscode/extension.js
       - run: node tools/test_vscode_extension.mjs
   rust:
     strategy:
@@ -70,6 +70,7 @@ jobs:
           python-version: '3.12'
       - name: Test installer format and unsafe payload rejection
         run: python tools/test_installer_format.py
+      - run: python tools/test_extensions.py
       - name: Verify generated API reference
         if: github.event_name == 'push'
         run: python tools/generate_reference.py --check
@@ -88,6 +89,14 @@ jobs:
             dist/*.sha256
           if-no-files-found: error
           retention-days: 30
+      - name: Upload independently versioned editor packages
+        if: github.event_name == 'push' && runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: infinite-editor-packages
+          path: dist/extension-artifacts/
+          if-no-files-found: error
+          retention-days: 30
   verify-packages:
     if: github.event_name == 'push'
     needs: [rust, documentation]
@@ -102,7 +111,11 @@ jobs:
           pattern: infinite-engines-*
           path: release-assets
           merge-multiple: true
-      - run: python tools/verify_release.py release-assets
+      - uses: actions/download-artifact@v4
+        with:
+          name: infinite-editor-packages
+          path: extension-assets
+      - run: python tools/verify_release.py release-assets extension-assets
   release:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Release INFINITE v')
     needs: verify-packages
@@ -119,7 +132,15 @@ jobs:
           pattern: infinite-engines-*
           path: release-assets
           merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: infinite-editor-packages
+          path: extension-assets
+      - name: Publish independently versioned editor packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/publish_extensions.py release-assets extension-assets
       - name: Publish verified prerelease for the exact commit
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python tools/publish_release.py release-assets
+        run: python tools/publish_release.py release-assets extension-assets

@@ -1,0 +1,15 @@
+fn remaining(limit: int, consumed: int) -> int {
+    if limit < 0 || consumed < 0 { throw { "negative budget" }; }
+    if consumed >= limit { return 0; } return limit - consumed;
+}
+fn allows(limit: int, consumed: int, requested: int) -> bool {
+    if limit < 0 || consumed < 0 || requested < 0 { throw { "negative budget" }; }
+    return consumed <= limit && requested <= limit - consumed;
+}
+fn kibibytes(bytes: int) -> int {
+    if bytes < 0 { throw { "negative byte count" }; } if bytes == 0 { return 0; } return 1 + (bytes - 1) / 1024;
+}
+fn capped_add(value: int, delta: int, cap: int) -> int {
+    if value < 0 || delta < 0 || cap < 0 || value > cap { throw { "invalid cap" }; }
+    if delta > cap - value { return cap; } return value + delta;
+}

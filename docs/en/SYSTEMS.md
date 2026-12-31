@@ -16,4 +16,12 @@
 - Persistent isolated-command shell, IR inspection, AST/VM/native output verification and local redacted crash diagnostics.
 - Hash-pinned offline package cache and eight additional bundled libraries (20 total); private state survives uninstall.
 
+### v0.1.0-alpha.2.1
+
+- Setup and uninstaller interface in all eleven languages, with local confirmation responses and readable paths.
+- Explicit in-place upgrade and repair of managed files, staged backup, rollback and interrupted-update recovery; projects and private state remain.
+- Cursor aliases are deduplicated; consented extension updates use --force, bounded execution and localized results.
+- New INFINITE file and extension icons, syntax highlighting, optional light/dark themes and code snippets.
+- Editor navigation, scope-aware lexical completion, hover, signature help, document symbols, project checks and explicit compiler commands.
+
 [New](NEW.md) · [Documentation](GUIDE.md)

@@ -1,17 +1,16 @@
-# INFINITE installation (alpha.2.1)
+# INFINITE installation (alpha.2.1.1)
 
 Download the installer for your host and its .sha256 file from GitHub Releases.
 Verify the SHA-256 before execution; no externally distributed ZIP/tar extraction.
 
 | Platform | Installer | Installation | Removal |
 |---|---|---|---|
-| Windows x64 | infinite-windows-x64-setup.exe | C:\infinite | uninstall.exe |
+| Windows x64 | infinite-windows-x64-setup.exe | %LOCALAPPDATA%\Programs\INFINITE | uninstall.exe |
 | Linux x64 | infinite-linux-x64.run | ~/.local/share/infinite | uninstall |
 | macOS ARM64 | infinite-macos-arm64.command | ~/.local/share/infinite | uninstall |
 
-Windows: run setup.exe, select a locale and confirm the fixed destination.
-No arbitrary destination; recognized managed installations can now be updated in place. Use the current account; if the OS
-denies access to C:\, setup reports that error. Run infinite.cmd or inf shell;
+Windows: run setup.exe, select a locale and choose the absolute installation folder at the prompt or pass `--dir PATH`.
+Managed legacy C:\infinite installs are recognized. The default is per-user; permission errors are reported without elevation. Run infinite.cmd or inf shell;
 errors do not close the command prompt. The user PATH is registered when possible.
 
 Linux/macOS: downloads may require chmod +x. Launch the .run/.command file or
@@ -24,9 +23,7 @@ to the detected OS language, falling back to English. Only one docs/<locale>
 is installed. The canonical detailed reference is in English; Uzbek also
 includes the earlier guide and error reference. Alpha.2.1 packages extended user guides in ten languages under docs/<locale>/GUIDE.md; Japanese retains its start guide. Setup and uninstall interface are fully localized in all eleven choices, including native yes responses, prompts, progress labels, extension results and errors. Operating-system or compiler technical details may retain their original language. The signature-level technical catalog remains canonical in English.
 
-Setup detects VS Code, VSCodium and Cursor CLI candidates and asks for
-permission to install or update the bundled offline VSIX with --force. Cursor aliases are grouped as one editor; editor-generated startup diagnostics are not printed in setup. Other editors do not get
-an unsupported extension. Silent setup: --yes --lang uz --no-editor.
+Setup detects VS Code, VSCodium, Cursor, Sublime Text, Vim, Neovim, Emacs and Notepad++ candidates and asks for consent to download the independently released package. The registry pins the exact version, SHA-256 and byte size. The VSIX family uses --force to install/update; other detected editors receive verified files and manual activation instructions. Cursor aliases are grouped; editor diagnostics are not printed in setup. Silent setup: --yes --lang uz --no-editor.
 Actual editor installation needs the editor's compatible CLI; no automatic
 editor download. Extensions already installed by consent remain after uninstall.
 
@@ -59,7 +56,7 @@ Windows removal may take several seconds; the temporary executable can remain
 in the user's temporary directory.
 
 Root contains the CLI and terminal/uninstall launchers, scripts/, examples/,
-packages/, language-specific docs/, editors/, tools/ and the MIT LICENSE.
+packages/, language-specific docs/, Extension/, tools/ and the MIT LICENSE.
 No root README is required. Scripts implement actual workflows; do not inflate
 scripts to an arbitrary size. `inf build-native` needs no rustc. Legacy
 `inf build` Rust AOT requires rustc, optional editor LSP currently uses Python.
@@ -88,3 +85,20 @@ state directory. Uninstall retains both directories so upgrades remain possible.
 Use `inf cache clear --yes` or `inf diagnostics clear --yes` only if you want
 to erase the corresponding managed data. See [STATE](STATE.md). The terminal
 now dispatches commands into separate INFINITE child processes.
+
+
+## Update from the terminal
+
+```sh
+inf update check
+inf update download /existing/download/directory
+inf menu
+inf compatibility examples/hello.inf
+```
+
+Use an existing absolute folder for the download; on Windows quote paths with spaces.
+Download does not execute the installer. Review the checksum and publisher trust, close running INFINITE processes, then explicitly launch the installer and confirm replacement.
+The install location is remembered in private state; the uninstaller uses its own managed root.
+The download requires curl and HTTPS. Installer and native artifacts remain unsigned; SHA-256 is integrity, not publisher identity. Authenticode signing requires a real owner-controlled trusted certificate and timestamping and macOS notarization requires a valid Developer ID and Apple credentials. Do not disable antivirus/security controls. No certificate or credentials were supplied.
+
+Linux: `inf doctor` probes GTK3 and the display environment without creating a window; `inf ui-native ... --describe` can calculate the layout headlessly. Use the existing `inf ui-serve` browser-based UI or `inf web-build` if a native GTK session is unavailable. The three native adapters are fixed-size at creation with width-specific reflow rather than promising unsupported continuous drag-resizing.

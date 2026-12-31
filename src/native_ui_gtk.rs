@@ -65,6 +65,16 @@ fn text(s: &str) -> CString {
     CString::new(s.replace('\0', "�")).expect("NUL removed")
 }
 
+pub fn availability() -> &'static str {
+    if Api::load().is_err() {
+        return "GTK3 unavailable; CLI and web UI remain available";
+    }
+    if std::env::var_os("DISPLAY").is_none() && std::env::var_os("WAYLAND_DISPLAY").is_none() {
+        return "GTK3 available; no display environment detected";
+    }
+    "GTK3 available; display configured (use ui-native --smoke to test connection)"
+}
+
 pub fn present(form: &Form, smoke: bool) -> Result<Option<(usize, String)>> {
     static API: std::sync::OnceLock<Result<Api>> = std::sync::OnceLock::new();
     let a = API.get_or_init(Api::load).as_ref().map_err(Clone::clone)?;

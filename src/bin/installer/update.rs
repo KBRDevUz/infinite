@@ -252,6 +252,7 @@ pub fn upgrade(root: &Path, records: &[(&str, &[u8])], language: Lang) -> Result
     let tx = create_transaction(root)?;
     let pending = tx.join("new");
     let backup = tx.join("old");
+    let mut locked = false;
     let prepare = (|| {
         install_files(&pending, records, language)?;
         fs::create_dir(&backup).map_err(|e| e.to_string())?;
@@ -273,12 +274,17 @@ pub fn upgrade(root: &Path, records: &[(&str, &[u8])], language: Lang) -> Result
                 .ok_or("Invalid transaction name")?
                 .as_bytes(),
         )?;
+        locked = true;
+        if managed_names(root)? != old {
+            return Err("Installation changed during staging; retry update".into());
+        }
+        validate_installation(root, &old, &next)?;
         Ok::<Vec<String>, String>(next)
     })();
     let next = match prepare {
         Ok(next) => next,
         Err(error) => {
-            if !has_lock(root) {
+            if !locked || fs::remove_file(root.join(LOCK)).is_ok() {
                 let _ = fs::remove_dir_all(&tx);
             }
             return Err(error);

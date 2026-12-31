@@ -14,15 +14,15 @@ include out-of-scope/uninitialized/moved storage, not a full lexical evaluator.
 Source-line stops in a one-line loop may require instruction stepping.
 
 VS Code, Cursor and VSCodium: accept installer consent to install/update the
-bundled offline VSIX or install `editors/infinite-language.vsix` manually.
-Version 0.2.1 includes an INFINITE file/extension icon, TextMate syntax
+separately downloaded, SHA-256-pinned VSIX, or install a package from the corresponding editor release manually. See [Extension guide](../../Extension/README.md).
+Version 0.2.2 includes an INFINITE file/extension icon, TextMate syntax
 highlighting, optional INFINITE Dark and INFINITE Light themes, snippets,
 scope-aware lexical completion, hover, go to definition, document symbols and
 signature help. Select themes with Preferences: Color Theme; the syntax works
 with existing themes as well. Change `infinite.locale` (auto or any of the
 eleven setup languages), `infinite.diagnostics`, and machine-level
 `infinite.executable` in Settings. The default CLI fallback recognizes the
-installed fixed path when PATH has not yet refreshed.
+remembered custom install path and managed legacy path when PATH has not yet refreshed.
 
 Open an .inf file or a project with inf.toml. Saved projects receive real
 project checking; unsaved standalone files receive check-stdin diagnostics.

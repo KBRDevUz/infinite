@@ -108,6 +108,20 @@ fn fold_blocks(code: &mut Vec<Instruction>, stats: &mut OptimizationStats) {
             floor = next.len();
         }
         let available = next.len() - floor;
+        // Propagate an immediately stored primitive without deleting the store:
+        // the local remains initialized and no ownership/move semantics change.
+        if available >= 2 {
+            if let (Kind::Load(slot), Kind::Store(stored)) =
+                (&inst.kind, &next[next.len() - 1].kind)
+            {
+                if slot == stored {
+                    if let Some(value) = push_value(&next[next.len() - 2]) {
+                        inst.kind = Kind::Push(value);
+                        stats.constants_folded += 1;
+                    }
+                }
+            }
+        }
         let last = if available > 0 {
             next.last().and_then(push_value)
         } else {
@@ -198,4 +212,19 @@ pub fn optimize(module: &Module) -> Result<(Module, OptimizationStats)> {
     }
     stats.instructions_after = result.functions.iter().map(|f| f.code.len()).sum();
     Ok((result, stats))
+}
+
+#[cfg(test)]
+mod local_tests {
+    #[test]
+    fn adjacent_primitive_load_preserves_output() {
+        let source = "fn main() { let x: int = 3; print(x + 4); }";
+        let module = crate::ir::compile(source).unwrap();
+        let (optimized, stats) = super::optimize(&module).unwrap();
+        assert!(stats.constants_folded > 0);
+        assert_eq!(
+            crate::vm::execute(&optimized).unwrap(),
+            crate::run(source).unwrap()
+        );
+    }
 }

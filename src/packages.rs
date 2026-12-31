@@ -293,9 +293,34 @@ impl Registry {
 }
 
 pub const BUNDLED: &[&str] = &[
-    "anglesx", "colorx", "combinx", "decimalx", "geomx", "integerx", "interpx", "mathx", "metricx",
-    "motionx", "physicsx", "probx", "rangesx", "scalex", "seriesx", "statsx", "textx", "unitsx",
-    "vec2x", "vectorx",
+    "anglesx",
+    "colorx",
+    "combinx",
+    "decimalx",
+    "geomx",
+    "integerx",
+    "interpx",
+    "mathx",
+    "metricx",
+    "motionx",
+    "physicsx",
+    "probx",
+    "rangesx",
+    "scalex",
+    "seriesx",
+    "statsx",
+    "textx",
+    "unitsx",
+    "vec2x",
+    "vectorx",
+    "buildx",
+    "validatex",
+    "algox",
+    "timex",
+    "budgetx",
+    "geometryx",
+    "layoutx",
+    "logx",
 ];
 
 pub fn builtin(root: &Path, name: &str) -> Result<(), String> {
@@ -379,6 +404,38 @@ pub fn builtin(root: &Path, name: &str) -> Result<(), String> {
         "vec2x" => (
             include_str!("../packages/vec2x/inf.toml"),
             include_str!("../packages/vec2x/src/lib.inf"),
+        ),
+        "buildx" => (
+            include_str!("../packages/buildx/inf.toml"),
+            include_str!("../packages/buildx/src/lib.inf"),
+        ),
+        "validatex" => (
+            include_str!("../packages/validatex/inf.toml"),
+            include_str!("../packages/validatex/src/lib.inf"),
+        ),
+        "algox" => (
+            include_str!("../packages/algox/inf.toml"),
+            include_str!("../packages/algox/src/lib.inf"),
+        ),
+        "timex" => (
+            include_str!("../packages/timex/inf.toml"),
+            include_str!("../packages/timex/src/lib.inf"),
+        ),
+        "budgetx" => (
+            include_str!("../packages/budgetx/inf.toml"),
+            include_str!("../packages/budgetx/src/lib.inf"),
+        ),
+        "geometryx" => (
+            include_str!("../packages/geometryx/inf.toml"),
+            include_str!("../packages/geometryx/src/lib.inf"),
+        ),
+        "layoutx" => (
+            include_str!("../packages/layoutx/inf.toml"),
+            include_str!("../packages/layoutx/src/lib.inf"),
+        ),
+        "logx" => (
+            include_str!("../packages/logx/inf.toml"),
+            include_str!("../packages/logx/src/lib.inf"),
         ),
         _ => return Err("unknown bundled package; use inf pkg list".into()),
     };

@@ -1,0 +1,12 @@
+fn columns(width: int, min_cell: int, gap: int, maximum: int) -> int {
+    if width < 1 || min_cell < 1 || gap < 0 || maximum < 1 || width > 1000000 || min_cell > 1000000 || gap > 1000000 { throw { "invalid layout bounds" }; }
+    let n = (width + gap) / (min_cell + gap);
+    if n < 1 { return 1; } if n > maximum { return maximum; } return n;
+}
+fn cell_width(width: int, count: int, gap: int) -> int {
+    if width < 1 || count < 1 || gap < 0 || count > 1000 || width > 1000000 || gap > 1000000 { throw { "invalid layout bounds" }; }
+    let space = width - (count - 1) * gap; if space < count { throw { "cells do not fit" }; } return space / count;
+}
+fn rows(items: int, columns: int) -> int {
+    if items < 0 || columns < 1 { throw { "invalid item count" }; } if items == 0 { return 0; } return 1 + (items - 1) / columns;
+}
