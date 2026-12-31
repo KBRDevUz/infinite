@@ -1,0 +1,45 @@
+name: Recover verified INFINITE Alpha 2.1.2
+on:
+  push:
+    branches:
+      - release-recovery/alpha212-52952541615
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: infinite-alpha212-release-recovery
+  cancel-in-progress: false
+jobs:
+  recover:
+    if: github.repository == 'KBRDevUz/infinite'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ae021288a670c0190ae62c4b677f156973a7fd7f
+          path: source
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 52952541615
+          github-token: ${{ github.token }}
+          pattern: infinite-engines-*
+          path: release-assets
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 52952541615
+          github-token: ${{ github.token }}
+          name: infinite-editor-packages
+          path: extension-assets
+      - name: Reverify exact artifacts and recover matching CI drafts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/recover_alpha212.py
