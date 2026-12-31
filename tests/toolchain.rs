@@ -29,19 +29,47 @@ impl Drop for Temp {
 }
 
 #[test]
-fn missing_rust_fails_before_creating_native_output() {
+fn explicit_rust_engine_fails_before_creating_output_without_rustc() {
     let temp = Temp::new();
     let output = temp.0.join("test.exe");
     let result = Command::new(env!("CARGO_BIN_EXE_inf"))
         .env("RUSTC", temp.0.join("missing-rustc"))
         .args(["build", "examples/hello.infy", "-o"])
         .arg(&output)
+        .args(["--engine", "rust"])
         .output()
         .unwrap();
     assert!(!result.status.success());
     assert!(String::from_utf8_lossy(&result.stderr).contains("Rust compiler unavailable"));
     assert!(!output.exists());
     assert_eq!(fs::read_dir(&temp.0).unwrap().count(), 0);
+}
+
+#[test]
+fn default_build_executes_without_rust_toolchain() {
+    let temp = Temp::new();
+    let output = temp.0.join("hello.exe");
+    let cli = env!("CARGO_BIN_EXE_inf");
+    let result = Command::new(cli)
+        .env("RUSTC", temp.0.join("missing-rustc"))
+        .env("CARGO", temp.0.join("missing-cargo"))
+        .env("PATH", "")
+        .args(["build", "examples/hello.infy", "-o"])
+        .arg(&output)
+        .output()
+        .unwrap();
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    let expected = Command::new(cli)
+        .args(["run", "examples/hello.infy"])
+        .output()
+        .unwrap();
+    let actual = Command::new(output).env("PATH", "").output().unwrap();
+    assert!(expected.status.success() && actual.status.success());
+    assert_eq!(expected.stdout, actual.stdout);
 }
 
 #[test]
