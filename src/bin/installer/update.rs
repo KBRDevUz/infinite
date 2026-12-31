@@ -42,7 +42,11 @@ fn parse(text: &str) -> Result<Vec<String>, String> {
     let names: Vec<String> = lines.map(str::to_owned).collect();
     let mut seen = BTreeSet::new();
     let cli = if cfg!(windows) { "inf.exe" } else { "inf" };
-    let uninstaller = if cfg!(windows) { "uninstall.exe" } else { "uninstall" };
+    let uninstaller = if cfg!(windows) {
+        "uninstall.exe"
+    } else {
+        "uninstall"
+    };
     if names.len() > 10000
         || !names.iter().any(|name| name == cli)
         || !names.iter().any(|name| name == uninstaller)
@@ -92,8 +96,7 @@ fn write_new(path: &Path, bytes: &[u8]) -> Result<(), String> {
 }
 
 fn make_parent(path: &Path) -> Result<(), String> {
-    fs::create_dir_all(path.parent().ok_or("Missing parent directory")?)
-        .map_err(|e| e.to_string())
+    fs::create_dir_all(path.parent().ok_or("Missing parent directory")?).map_err(|e| e.to_string())
 }
 
 fn move_file(from: &Path, to: &Path) -> Result<(), String> {
@@ -140,12 +143,17 @@ fn transaction_path(root: &Path) -> Result<PathBuf, String> {
     let name = text.trim();
     if !name.starts_with(PREFIX)
         || name.len() > 100
-        || !name[PREFIX.len()..].bytes().all(|b| b.is_ascii_digit() || b == b'-')
+        || !name[PREFIX.len()..]
+            .bytes()
+            .all(|b| b.is_ascii_digit() || b == b'-')
         || name[PREFIX.len()..].is_empty()
     {
         return Err("Invalid recovery transaction name".into());
     }
-    let path = root.parent().ok_or("Missing installation parent")?.join(name);
+    let path = root
+        .parent()
+        .ok_or("Missing installation parent")?
+        .join(name);
     if unsafe_node(&path) || !path.is_dir() {
         return Err(format!("Recovery directory is missing: {}", path.display()));
     }
@@ -192,7 +200,11 @@ fn recover_transaction(root: &Path, tx: &Path) -> Result<(), String> {
     if !file_exists(&restoring)? {
         if file_exists(&check_path(tx, "publish")?)? {
             // Publication uses exclusive hard links; remove only known staged bytes.
-            for name in next.iter().map(String::as_str).chain(std::iter::once(MARKER)) {
+            for name in next
+                .iter()
+                .map(String::as_str)
+                .chain(std::iter::once(MARKER))
+            {
                 let destination = check_path(root, name)?;
                 let source = check_path(&pending, name)?;
                 if file_exists(&destination)? {
@@ -210,7 +222,11 @@ fn recover_transaction(root: &Path, tx: &Path) -> Result<(), String> {
         // After this marker recovery only restores remaining backups; it is idempotent.
         write_new(&restoring, b"restore\n")?;
     }
-    for name in old.iter().map(String::as_str).chain(std::iter::once(MARKER)) {
+    for name in old
+        .iter()
+        .map(String::as_str)
+        .chain(std::iter::once(MARKER))
+    {
         let source = check_path(&backup, name)?;
         if file_exists(&source)? {
             move_file(&source, &check_path(root, name)?)?;
@@ -228,11 +244,7 @@ pub fn recover(root: &Path) -> Result<(), String> {
     recover_transaction(root, &path).map_err(|error| format!("{error}; backup: {}", path.display()))
 }
 
-pub fn upgrade(
-    root: &Path,
-    records: &[(&str, &[u8])],
-    language: Lang,
-) -> Result<(), String> {
+pub fn upgrade(root: &Path, records: &[(&str, &[u8])], language: Lang) -> Result<(), String> {
     let old = managed_names(root)?;
     if has_lock(root) {
         return Err("An update transaction already exists".into());
@@ -245,12 +257,21 @@ pub fn upgrade(
         fs::create_dir(&backup).map_err(|e| e.to_string())?;
         let next = managed_names(&pending)?;
         validate_installation(root, &old, &next)?;
-        write_new(&tx.join("old-list"), read_small(&root.join(MARKER))?.as_bytes())?;
-        write_new(&tx.join("new-list"), read_small(&pending.join(MARKER))?.as_bytes())?;
+        write_new(
+            &tx.join("old-list"),
+            read_small(&root.join(MARKER))?.as_bytes(),
+        )?;
+        write_new(
+            &tx.join("new-list"),
+            read_small(&pending.join(MARKER))?.as_bytes(),
+        )?;
         let lock = check_path(root, LOCK)?;
         write_new(
             &lock,
-            tx.file_name().and_then(|n| n.to_str()).ok_or("Invalid transaction name")?.as_bytes(),
+            tx.file_name()
+                .and_then(|n| n.to_str())
+                .ok_or("Invalid transaction name")?
+                .as_bytes(),
         )?;
         Ok::<Vec<String>, String>(next)
     })();
@@ -264,14 +285,22 @@ pub fn upgrade(
         }
     };
     let publish = (|| {
-        for name in old.iter().map(String::as_str).chain(std::iter::once(MARKER)) {
+        for name in old
+            .iter()
+            .map(String::as_str)
+            .chain(std::iter::once(MARKER))
+        {
             let source = check_path(root, name)?;
             if file_exists(&source)? {
                 move_file(&source, &check_path(&backup, name)?)?;
             }
         }
         write_new(&tx.join("publish"), b"publish\n")?;
-        for name in next.iter().map(String::as_str).chain(std::iter::once(MARKER)) {
+        for name in next
+            .iter()
+            .map(String::as_str)
+            .chain(std::iter::once(MARKER))
+        {
             link_file(&check_path(&pending, name)?, &check_path(root, name)?)?;
         }
         write_new(&tx.join("committed"), b"commit\n")
@@ -294,7 +323,10 @@ mod tests {
     use super::*;
 
     fn root() -> PathBuf {
-        let time = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
+        let time = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
         let base = std::env::temp_dir().join(format!("inf-upgrade-{}-{time}", process::id()));
         fs::create_dir(&base).unwrap();
         base.join("infinite")
@@ -302,7 +334,11 @@ mod tests {
 
     fn records(data: &[u8]) -> Vec<(&'static str, &[u8])> {
         let cli = if cfg!(windows) { "inf.exe" } else { "inf" };
-        let uninstaller = if cfg!(windows) { "uninstall.exe" } else { "uninstall" };
+        let uninstaller = if cfg!(windows) {
+            "uninstall.exe"
+        } else {
+            "uninstall"
+        };
         vec![
             (cli, data),
             (uninstaller, b"remove"),
@@ -334,7 +370,10 @@ mod tests {
         fs::write(root.join("docs/ru/START.md"), b"unmanaged").unwrap();
         assert!(upgrade(&root, &records(b"new"), 2).is_err());
         assert_eq!(existing_language(&root), Some(1));
-        assert_eq!(fs::read(root.join("docs/ru/START.md")).unwrap(), b"unmanaged");
+        assert_eq!(
+            fs::read(root.join("docs/ru/START.md")).unwrap(),
+            b"unmanaged"
+        );
         assert_eq!(fs::read(root.join("scripts/test.txt")).unwrap(), b"old");
         assert!(!has_lock(&root));
         fs::remove_dir_all(root.parent().unwrap()).unwrap();
@@ -349,14 +388,35 @@ mod tests {
         let backup = tx.join("old");
         install_files(&pending, &records(b"new"), 2).unwrap();
         fs::create_dir(&backup).unwrap();
-        write_new(&tx.join("old-list"), read_small(&root.join(MARKER)).unwrap().as_bytes()).unwrap();
-        write_new(&tx.join("new-list"), read_small(&pending.join(MARKER)).unwrap().as_bytes()).unwrap();
-        write_new(&root.join(LOCK), tx.file_name().unwrap().to_str().unwrap().as_bytes()).unwrap();
-        for name in managed_names(&root).unwrap().iter().map(String::as_str).chain(std::iter::once(MARKER)) {
+        write_new(
+            &tx.join("old-list"),
+            read_small(&root.join(MARKER)).unwrap().as_bytes(),
+        )
+        .unwrap();
+        write_new(
+            &tx.join("new-list"),
+            read_small(&pending.join(MARKER)).unwrap().as_bytes(),
+        )
+        .unwrap();
+        write_new(
+            &root.join(LOCK),
+            tx.file_name().unwrap().to_str().unwrap().as_bytes(),
+        )
+        .unwrap();
+        for name in managed_names(&root)
+            .unwrap()
+            .iter()
+            .map(String::as_str)
+            .chain(std::iter::once(MARKER))
+        {
             move_file(&root.join(name), &backup.join(name)).unwrap();
         }
         write_new(&tx.join("publish"), b"publish\n").unwrap();
-        link_file(&pending.join("scripts/test.txt"), &root.join("scripts/test.txt")).unwrap();
+        link_file(
+            &pending.join("scripts/test.txt"),
+            &root.join("scripts/test.txt"),
+        )
+        .unwrap();
         recover(&root).unwrap();
         assert_eq!(existing_language(&root), Some(1));
         assert_eq!(fs::read(root.join("scripts/test.txt")).unwrap(), b"old");

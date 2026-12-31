@@ -195,7 +195,12 @@ fn display_path(path: &Path) -> String {
 }
 
 fn print_detail(language: Lang, message: Msg, error: impl std::fmt::Display) {
-    eprintln!("{} {}: {}", tr(language, message), tr(language, Msg::Technical), error);
+    eprintln!(
+        "{} {}: {}",
+        tr(language, message),
+        tr(language, Msg::Technical),
+        error
+    );
 }
 
 fn install_root() -> Result<PathBuf, String> {
@@ -298,8 +303,7 @@ fn install_files(root: &Path, records: &[(&str, &[u8])], language: usize) -> Res
             .create_new(true)
             .open(root.join(MARKER))
             .map_err(|e| e.to_string())?;
-        write!(manifest, "INFINITE setup 1\n{}\n", names.join("\n"))
-            .map_err(|e| e.to_string())?;
+        write!(manifest, "INFINITE setup 1\n{}\n", names.join("\n")).map_err(|e| e.to_string())?;
         manifest.sync_all().map_err(|e| e.to_string())
     })();
     if result.is_err() {
@@ -314,17 +318,23 @@ fn install_files(root: &Path, records: &[(&str, &[u8])], language: usize) -> Res
 fn prune_dirs(root: &Path, names: &[&str]) {
     let mut directories = BTreeSet::new();
     for name in names {
-        let Ok(path) = check_path(root, name) else { continue; };
+        let Ok(path) = check_path(root, name) else {
+            continue;
+        };
         let mut parent = path.parent();
         while let Some(dir) = parent {
-            if dir == root { break; }
+            if dir == root {
+                break;
+            }
             directories.insert(dir.to_path_buf());
             parent = dir.parent();
         }
     }
     let mut dirs: Vec<_> = directories.into_iter().collect();
     dirs.sort_by_key(|dir| std::cmp::Reverse(dir.components().count()));
-    for dir in dirs { let _ = fs::remove_dir(dir); }
+    for dir in dirs {
+        let _ = fs::remove_dir(dir);
+    }
 }
 
 fn remove_files(root: &Path, names: &[&str]) -> Result<(), String> {
@@ -389,7 +399,11 @@ fn configure_path(root: &Path, remove: bool, language: Lang) -> Result<(), Strin
             .map_err(|e| e.to_string())?;
         if fs::symlink_metadata(&link).is_ok() {
             if !fs::read_link(&link).is_ok_and(|value| value == target) {
-                println!("{}: {}", tr(language, Msg::ExistingPath), display_path(&link));
+                println!(
+                    "{}: {}",
+                    tr(language, Msg::ExistingPath),
+                    display_path(&link)
+                );
             }
         } else {
             std::os::unix::fs::symlink(target, link).map_err(|e| e.to_string())?;
@@ -430,7 +444,11 @@ fn uninstall(root: &Path, worker: bool, language: Lang) -> Result<(), String> {
             .stderr(stderr)
             .spawn()
             .map_err(|e| e.to_string())?;
-        println!("{}: {}", tr(language, Msg::UninstallStarted), display_path(&log_path));
+        println!(
+            "{}: {}",
+            tr(language, Msg::UninstallStarted),
+            display_path(&log_path)
+        );
         return Ok(());
     }
     #[cfg(not(windows))]
@@ -465,7 +483,15 @@ fn editor_candidates(name: &str) -> Vec<PathBuf> {
         for key in ["LOCALAPPDATA", "ProgramFiles", "ProgramFiles(x86)"] {
             if let Some(base) = env::var_os(key) {
                 let base = PathBuf::from(base);
-                for app in ["Microsoft VS Code", "VSCodium", "Cursor", "Notepad++", "Sublime Text", "Vim", "Neovim"] {
+                for app in [
+                    "Microsoft VS Code",
+                    "VSCodium",
+                    "Cursor",
+                    "Notepad++",
+                    "Sublime Text",
+                    "Vim",
+                    "Neovim",
+                ] {
                     for dir in [base.join(app), base.join("Programs").join(app)] {
                         paths.push(dir.join("bin"));
                         paths.push(dir.join("resources/app/bin"));
@@ -497,10 +523,18 @@ fn editor_family(path: &Path, requested: &'static str) -> &'static str {
     let native = fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
     for location in [path, native.as_path()] {
         let value = location.to_string_lossy().to_ascii_lowercase();
-        if value.split(['/', '\\']).any(|part| matches!(part, "cursor" | "cursor.app" | "cursor.exe")) {
+        if value
+            .split(['/', '\\'])
+            .any(|part| matches!(part, "cursor" | "cursor.app" | "cursor.exe"))
+        {
             return "cursor";
         }
-        if value.split(['/', '\\']).any(|part| matches!(part, "vscodium" | "vscodium.app" | "vscodium.exe" | "codium")) {
+        if value.split(['/', '\\']).any(|part| {
+            matches!(
+                part,
+                "vscodium" | "vscodium.app" | "vscodium.exe" | "codium"
+            )
+        }) {
             return "codium";
         }
     }
@@ -519,10 +553,17 @@ fn compatible_editors() -> Vec<(&'static str, PathBuf)> {
         }
     }
     let mut seen = BTreeSet::new();
-    found.into_iter().filter_map(|(family, (_, path))| {
-        let identity = fs::canonicalize(&path).unwrap_or_else(|_| path.clone());
-        if seen.insert(identity) { Some((family, path)) } else { None }
-    }).collect()
+    found
+        .into_iter()
+        .filter_map(|(family, (_, path))| {
+            let identity = fs::canonicalize(&path).unwrap_or_else(|_| path.clone());
+            if seen.insert(identity) {
+                Some((family, path))
+            } else {
+                None
+            }
+        })
+        .collect()
 }
 
 fn install_extension(path: &Path, extension: &Path) -> bool {
@@ -555,12 +596,20 @@ fn editors(root: &Path, language: Lang) -> Result<(), String> {
     let extension = root.join("editors/infinite-language.vsix");
     let found = compatible_editors();
     for (name, path) in &found {
-        println!("{}: {name} ({})", tr(language, Msg::Detect), display_path(path));
+        println!(
+            "{}: {name} ({})",
+            tr(language, Msg::Detect),
+            display_path(path)
+        );
         if extension.is_file() && yes(language, Msg::Editor)? {
             if install_extension(path, &extension) {
                 println!("{}: {name}", tr(language, Msg::ExtensionOk));
             } else {
-                eprintln!("{}: {name} ({})", tr(language, Msg::ExtensionFail), display_path(&extension));
+                eprintln!(
+                    "{}: {name} ({})",
+                    tr(language, Msg::ExtensionFail),
+                    display_path(&extension)
+                );
             }
         } else {
             println!("{}", tr(language, Msg::NoEditor));
@@ -568,7 +617,11 @@ fn editors(root: &Path, language: Lang) -> Result<(), String> {
     }
     for name in ["vim", "nvim", "subl", "notepad++", "idea"] {
         if !editor_candidates(name).is_empty() {
-            println!("{}: {name}. {}", tr(language, Msg::Detect), tr(language, Msg::Unsupported));
+            println!(
+                "{}: {name}. {}",
+                tr(language, Msg::Detect),
+                tr(language, Msg::Unsupported)
+            );
         }
     }
     if found.is_empty() {
@@ -586,7 +639,8 @@ fn run(language: &mut Lang) -> Result<(), String> {
     let upgrade = args.iter().any(|x| x == "--upgrade");
     let recover = args.iter().any(|x| x == "--recover");
     let root = install_root()?;
-    *language = update::existing_language(&root).unwrap_or_else(|| locale_index(&os_locale()).unwrap_or(0));
+    *language =
+        update::existing_language(&root).unwrap_or_else(|| locale_index(&os_locale()).unwrap_or(0));
     let mut explicit = None;
     let mut payload_path = None;
     let mut index = 0;
@@ -595,7 +649,8 @@ fn run(language: &mut Lang) -> Result<(), String> {
             "--yes" | "--no-editor" | "--uninstall-worker" | "--upgrade" | "--recover" => {}
             "--lang" if explicit.is_none() && index + 1 < args.len() => {
                 index += 1;
-                explicit = Some(locale_index(&args[index]).ok_or(tr(*language, Msg::InvalidLanguage))?);
+                explicit =
+                    Some(locale_index(&args[index]).ok_or(tr(*language, Msg::InvalidLanguage))?);
                 *language = explicit.unwrap_or(*language);
             }
             "--payload" if payload_path.is_none() && index + 1 < args.len() => {
@@ -625,7 +680,11 @@ fn run(language: &mut Lang) -> Result<(), String> {
         for (i, name) in NAMES.iter().enumerate() {
             println!("{}: {} ({})", i + 1, name, LANGUAGES[i]);
         }
-        let choice = input(&format!("{} [{}]:", tr(*language, Msg::Language), LANGUAGES[*language]))?;
+        let choice = input(&format!(
+            "{} [{}]:",
+            tr(*language, Msg::Language),
+            LANGUAGES[*language]
+        ))?;
         if !choice.is_empty() {
             *language = choice
                 .parse::<usize>()
@@ -637,7 +696,12 @@ fn run(language: &mut Lang) -> Result<(), String> {
         }
     }
     let lang = *language;
-    println!("INFINITE {} — {}: {}", env!("CARGO_PKG_VERSION"), tr(lang, Msg::Target), display_path(&root));
+    println!(
+        "INFINITE {} — {}: {}",
+        env!("CARGO_PKG_VERSION"),
+        tr(lang, Msg::Target),
+        display_path(&root)
+    );
     if recover {
         if noninteractive || yes(lang, Msg::Recover)? {
             if let Err(error) = update::recover(&root) {
@@ -676,7 +740,11 @@ fn run(language: &mut Lang) -> Result<(), String> {
         }
     }
     let data = fs::read(payload_path.as_ref().unwrap_or(&current)).map_err(|e| e.to_string())?;
-    let records = payload(if payload_path.is_some() { &data } else { embedded(&data)? })?;
+    let records = payload(if payload_path.is_some() {
+        &data
+    } else {
+        embedded(&data)?
+    })?;
     if existing {
         if let Err(error) = update::upgrade(&root, &records, lang) {
             if update::has_lock(&root) {
@@ -697,16 +765,31 @@ fn run(language: &mut Lang) -> Result<(), String> {
         Ok(paths) => {
             println!("{}: {}", tr(lang, Msg::State), display_path(&paths.root));
             println!("{}: {}", tr(lang, Msg::Cache), display_path(&paths.cache));
-            println!("{}: {}", tr(lang, Msg::Dumps), display_path(&paths.crashdumps));
+            println!(
+                "{}: {}",
+                tr(lang, Msg::Dumps),
+                display_path(&paths.crashdumps)
+            );
         }
         Err(error) => print_detail(lang, Msg::StateFail, error),
     }
     if let Err(error) = configure_path(&root, false, lang) {
         print_detail(lang, Msg::PathFail, error);
     }
-    println!("{}", tr(lang, if existing { Msg::Upgraded } else { Msg::Done }));
+    println!(
+        "{}",
+        tr(lang, if existing { Msg::Upgraded } else { Msg::Done })
+    );
     println!("{}", tr(lang, Msg::AlreadyCurrent));
-    println!("{}: {}", tr(lang, Msg::Terminal), display_path(&root.join(if cfg!(windows) { "infinite.cmd" } else { "infinite.sh" })));
+    println!(
+        "{}: {}",
+        tr(lang, Msg::Terminal),
+        display_path(&root.join(if cfg!(windows) {
+            "infinite.cmd"
+        } else {
+            "infinite.sh"
+        }))
+    );
     if !noninteractive && !args.iter().any(|x| x == "--no-editor") {
         editors(&root, lang)?;
     } else {
@@ -753,10 +836,18 @@ mod tests {
     #[test]
     fn cursor_alias_is_not_a_second_code_editor() {
         assert_eq!(
-            editor_family(Path::new("C:/Users/user/AppData/Local/Programs/cursor/resources/app/codeBin/code.cmd"), "code"),
+            editor_family(
+                Path::new(
+                    "C:/Users/user/AppData/Local/Programs/cursor/resources/app/codeBin/code.cmd"
+                ),
+                "code"
+            ),
             "cursor"
         );
-        assert_eq!(editor_family(Path::new("/opt/VSCodium/bin/code"), "code"), "codium");
+        assert_eq!(
+            editor_family(Path::new("/opt/VSCodium/bin/code"), "code"),
+            "codium"
+        );
         assert_eq!(editor_family(Path::new("/usr/bin/code"), "code"), "code");
     }
 

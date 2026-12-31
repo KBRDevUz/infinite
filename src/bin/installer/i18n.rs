@@ -548,7 +548,22 @@ mod tests {
     use super::*;
     #[test]
     fn all_locales_have_local_yes_and_complete_interface() {
-        for (index, answer) in ["yes", "ha", "да", "是", "sí", "हाँ", "نعم", "oui", "sim", "ja", "はい"].iter().enumerate() {
+        for (index, answer) in [
+            "yes",
+            "ha",
+            "да",
+            "是",
+            "sí",
+            "हाँ",
+            "نعم",
+            "oui",
+            "sim",
+            "ja",
+            "はい",
+        ]
+        .iter()
+        .enumerate()
+        {
             assert!(affirmative(index, answer));
             assert!(!affirmative(index, ""));
             assert!(!affirmative(index, "n"));
