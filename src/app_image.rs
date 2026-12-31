@@ -10,16 +10,98 @@ use crate::{
     ui_session::{self, Session},
 };
 use std::{
-    fs::{self, File, OpenOptions},
-    io::{Read, Seek, SeekFrom, Write},
+    fs::{self, File},
+    io::{Read, Seek, SeekFrom},
     path::Path,
 };
+
+#[cfg(not(target_os = "macos"))]
+use std::{fs::OpenOptions, io::Write};
 
 type Result<T> = std::result::Result<T, String>;
 const MAGIC: &[u8; 16] = b"INF_APP_IMAGE_V1";
 const FOOTER: usize = 16 + 8 + 64;
 const CONFIG_CAP: usize = 32_768;
 const CAP: usize = codec::MAX_BYTES + CONFIG_CAP + 4;
+pub const HOST_MARKER: &str = concat!("INF_GUI_HOST_V2:", env!("CARGO_PKG_VERSION"));
+pub const MAC_SLOT_MARK: &[u8] = b"INF_MAC_GUI_PAYLOAD_SLOT_V2!";
+pub const MAC_SLOT_CAP: usize = CAP + 72;
+
+pub fn host_name() -> &'static str {
+    if cfg!(windows) {
+        "inf-app-host.exe"
+    } else {
+        "inf-app-host"
+    }
+}
+
+fn template(current: &Path) -> Result<std::path::PathBuf> {
+    let path = current.with_file_name(host_name());
+    match fs::symlink_metadata(&path) {
+        Ok(meta) if meta.file_type().is_file() && meta.len() <= 128 * 1024 * 1024 => {
+            let image = fs::read(&path).map_err(ioerr)?;
+            if !image
+                .windows(HOST_MARKER.len())
+                .any(|w| w == HOST_MARKER.as_bytes())
+            {
+                return Err(
+                    "desktop runtime version mismatch; rebuild or reinstall INFINITE".into(),
+                );
+            }
+            Ok(path)
+        }
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound && !cfg!(target_os = "macos") => {
+            // Compatibility with development builds that only compile the CLI.
+            Ok(current.to_path_buf())
+        }
+        _ => Err("missing or invalid inf-app-host; build all INFINITE binaries".into()),
+    }
+}
+
+/// A Mach-O host contains a read-only payload slot inside its signed image.
+/// Re-sign after patching it; never append bytes beyond the code signature.
+#[cfg(target_os = "macos")]
+fn build_macos(runtime: &Path, data: &[u8], output: &Path) -> Result<()> {
+    let mut image = fs::read(runtime).map_err(ioerr)?;
+    let mut offsets = image
+        .windows(MAC_SLOT_MARK.len())
+        .enumerate()
+        .filter_map(|(i, w)| {
+            let start = i + MAC_SLOT_MARK.len();
+            (w == MAC_SLOT_MARK
+                && image
+                    .get(start..start + MAC_SLOT_CAP)
+                    .is_some_and(|slot| slot.iter().all(|&b| b == 0)))
+            .then_some(start)
+        });
+    let start = offsets.next().ok_or("macOS desktop payload slot missing")?;
+    if offsets.next().is_some() {
+        return Err("duplicate desktop payload slot".into());
+    }
+    image[start..start + 8].copy_from_slice(&(data.len() as u64).to_le_bytes());
+    image[start + 8..start + 72].copy_from_slice(sha256(data).as_bytes());
+    image[start + 72..start + 72 + data.len()].copy_from_slice(data);
+    crate::native_image::publish(&image, output)
+}
+
+pub fn run_mac_slot(slot: &[u8], args: &[String]) -> Option<Result<String>> {
+    if slot.len() != MAC_SLOT_CAP {
+        return Some(Err("invalid desktop runtime slot".into()));
+    }
+    let len = u64::from_le_bytes(slot[..8].try_into().unwrap());
+    if len == 0 {
+        return None;
+    }
+    if len < 4 || len > CAP as u64 {
+        return Some(Err("invalid application slot length".into()));
+    }
+    let bytes = &slot[72..72 + len as usize];
+    if sha256(bytes).as_bytes() != &slot[8..72] {
+        return Some(Err("application image checksum mismatch".into()));
+    }
+    Some(run(bytes, args))
+}
+
 fn ioerr(e: std::io::Error) -> String {
     e.to_string()
 }
@@ -91,6 +173,7 @@ fn read_payload(file: &mut File) -> Result<Option<Vec<u8>>> {
 /// Windows copies the precompiled CLI image, but desktop applications must
 /// use the GUI subsystem. Patching only the validated PE optional header
 /// preserves the runtime and leaves ordinary CLI executables unchanged.
+#[cfg(not(target_os = "macos"))]
 fn gui_pe(file: &mut File) -> Result<()> {
     let end = file.seek(SeekFrom::End(0)).map_err(ioerr)?;
     let mut dos = [0u8; 64];
@@ -127,12 +210,29 @@ fn gui_pe(file: &mut File) -> Result<()> {
 /// Emit one executable on the current Windows/Linux host. No child compiler,
 /// temp source, browser, runtime installation or GUI invocation is required.
 pub fn build(module: &Module, config: &str, output: &Path) -> Result<()> {
-    if !cfg!(any(target_os = "windows", target_os = "linux")) {
-        return Err("standalone native UI images currently support Windows and Linux hosts".into());
+    if !cfg!(any(
+        target_os = "windows",
+        target_os = "linux",
+        target_os = "macos"
+    )) {
+        return Err("standalone native UI images are unsupported on this host".into());
     }
     let data = payload(module, config)?;
     let current = std::env::current_exe().map_err(ioerr)?;
-    let mut runtime = File::open(&current).map_err(ioerr)?;
+    let runtime_path = template(&current)?;
+    #[cfg(target_os = "macos")]
+    {
+        build_macos(&runtime_path, &data, output)
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        build_overlay(&runtime_path, &data, output)
+    }
+}
+
+#[cfg(not(target_os = "macos"))]
+fn build_overlay(runtime_path: &Path, data: &[u8], output: &Path) -> Result<()> {
+    let mut runtime = File::open(runtime_path).map_err(ioerr)?;
     if read_payload(&mut runtime)?.is_some() {
         return Err("cannot use an application as compiler".into());
     }
@@ -149,11 +249,11 @@ pub fn build(module: &Module, config: &str, output: &Path) -> Result<()> {
         if cfg!(windows) {
             gui_pe(&mut file)?;
         }
-        file.write_all(&data).map_err(ioerr)?;
+        file.write_all(data).map_err(ioerr)?;
         file.write_all(MAGIC).map_err(ioerr)?;
         file.write_all(&(data.len() as u64).to_le_bytes())
             .map_err(ioerr)?;
-        file.write_all(sha256(&data).as_bytes()).map_err(ioerr)?;
+        file.write_all(sha256(data).as_bytes()).map_err(ioerr)?;
         file.sync_all().map_err(ioerr)?;
         drop(file);
         fs::set_permissions(output, permissions).map_err(ioerr)

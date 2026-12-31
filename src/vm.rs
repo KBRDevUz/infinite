@@ -133,6 +133,38 @@ fn run_machine(
 pub(crate) struct PreparedModule {
     module: Module,
     indices: HashMap<String, usize>,
+    calls: Vec<Vec<Option<CallTarget>>>,
+}
+
+#[derive(Clone, Copy)]
+enum CallTarget {
+    User(usize),
+    Builtin(&'static stdlib::Builtin, bool),
+}
+fn prepare_calls(
+    module: &Module,
+    indices: &HashMap<String, usize>,
+) -> Vec<Vec<Option<CallTarget>>> {
+    module
+        .functions
+        .iter()
+        .map(|f| {
+            f.code
+                .iter()
+                .map(|inst| {
+                    if let Kind::Call(name, _, _) = &inst.kind {
+                        Some(if let Some((builtin, recovering)) = stdlib::resolve(name) {
+                            CallTarget::Builtin(builtin, recovering)
+                        } else {
+                            CallTarget::User(indices[name])
+                        })
+                    } else {
+                        None
+                    }
+                })
+                .collect()
+        })
+        .collect()
 }
 
 fn index(module: &Module) -> HashMap<String, usize> {
@@ -148,7 +180,12 @@ impl PreparedModule {
     pub(crate) fn new(module: Module) -> Result<Self> {
         module.verify()?;
         let indices = index(&module);
-        Ok(Self { module, indices })
+        let calls = prepare_calls(&module, &indices);
+        Ok(Self {
+            module,
+            indices,
+            calls,
+        })
     }
 
     pub(crate) fn module(&self) -> &Module {
@@ -157,7 +194,13 @@ impl PreparedModule {
 
     pub(crate) fn invoke(&self, entry: &str, args: Vec<Value>) -> Result<(Value, String)> {
         run_machine(
-            Machine::start(&self.module, Cow::Borrowed(&self.indices), entry, args)?,
+            Machine::start(
+                &self.module,
+                Cow::Borrowed(&self.indices),
+                Some(&self.calls),
+                entry,
+                args,
+            )?,
             None,
         )
     }
@@ -169,6 +212,7 @@ pub(crate) struct Machine<'a> {
     module: &'a Module,
     source: Span,
     indices: Cow<'a, HashMap<String, usize>>,
+    calls: Option<&'a [Vec<Option<CallTarget>>]>,
     frames: Vec<Frame>,
     remaining: usize,
     work: stdlib::BuiltinBudget,
@@ -178,12 +222,13 @@ pub(crate) struct Machine<'a> {
 impl<'a> Machine<'a> {
     pub(crate) fn new(module: &'a Module, entry: &str, args: Vec<Value>) -> Result<Self> {
         module.verify()?;
-        Self::start(module, Cow::Owned(index(module)), entry, args)
+        Self::start(module, Cow::Owned(index(module)), None, entry, args)
     }
 
     fn start(
         module: &'a Module,
         indices: Cow<'a, HashMap<String, usize>>,
+        calls: Option<&'a [Vec<Option<CallTarget>>]>,
         entry: &str,
         args: Vec<Value>,
     ) -> Result<Self> {
@@ -195,6 +240,7 @@ impl<'a> Machine<'a> {
             module,
             source,
             indices,
+            calls,
             frames: vec![Frame::new(module, entry, args, source)?],
             remaining: MAX_STEPS,
             work: stdlib::BuiltinBudget::new(),
@@ -251,6 +297,7 @@ impl<'a> Machine<'a> {
             module,
             source,
             indices,
+            calls,
             frames,
             remaining,
             work,
@@ -388,7 +435,15 @@ impl<'a> Machine<'a> {
             }
             Kind::Call(name, params, result) => {
                 let args = frame.take_args(span, params)?;
-                if let Some((builtin, recovering)) = stdlib::resolve(name) {
+                let target = calls
+                    .and_then(|table| table[frame.function][frame.pc - 1])
+                    .or_else(|| {
+                        stdlib::resolve(name)
+                            .map(|(builtin, recovering)| CallTarget::Builtin(builtin, recovering))
+                            .or_else(|| indices.get(name.as_str()).copied().map(CallTarget::User))
+                    })
+                    .ok_or_else(|| Diagnostic::new(span, "unknown IR function"))?;
+                if let CallTarget::Builtin(builtin, recovering) = target {
                     let value = recover!(stdlib::invoke(builtin, recovering, args, work, span));
                     if value.ty() != *result {
                         return Err(Diagnostic::new(span, "IR built-in result mismatch"));
@@ -398,9 +453,9 @@ impl<'a> Machine<'a> {
                     if frames.len() >= MAX_FRAMES {
                         return Err(Diagnostic::new(span, "call depth limit exceeded"));
                     }
-                    let target = *indices
-                        .get(name.as_str())
-                        .ok_or_else(|| Diagnostic::new(span, "unknown IR function"))?;
+                    let CallTarget::User(target) = target else {
+                        unreachable!("resolved call")
+                    };
                     frames.push(Frame::new(module, target, args, span)?);
                 }
             }

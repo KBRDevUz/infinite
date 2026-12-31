@@ -76,20 +76,18 @@ jobs:
       - name: Smoke native setup and no-rustc desktop examples
         shell: bash
         run: |
-          cargo build --bin inf --bin inf-setup
+          cargo build --bin inf --bin inf-setup --bin inf-app-host
           setup=target/debug/inf-setup
           cli=target/debug/inf
           if [[ "$RUNNER_OS" == "Windows" ]]; then setup="$setup.exe"; cli="$cli.exe"; fi
           if [[ "$RUNNER_OS" == "Linux" ]]; then xvfb-run -a "$setup" --gui --native-smoke; else "$setup" --gui --native-smoke; fi
-          if [[ "$RUNNER_OS" != "macOS" ]]; then
-            for demo in calculator block-shift typing-practice; do
+          for demo in calculator block-shift typing-practice; do
               program="demo-$demo"
               if [[ "$RUNNER_OS" == "Windows" ]]; then program="$program.exe"; fi
               RUSTC=nonexistent "$cli" build "examples/desktop/$demo/main.infy" -o "$program" --engine infinite --ui native
               "./$program" --describe
               if [[ "$RUNNER_OS" == "Linux" ]]; then xvfb-run -a "./$program" --smoke; else "./$program" --smoke; fi
-            done
-          fi
+          done
       - run: cargo run -- run examples/hello.infy
       - run: cargo run -- run examples/hello.infinite
       - run: cargo run -- check examples/science.infy
@@ -116,7 +114,7 @@ jobs:
           cargo run --quiet -- run uilibs/infinite-css.infy > test-ui-emitted.css
           cmp uilibs/infinite.css test-ui-emitted.css
       - run: cargo run -- check examples/backend/main.infy
-      - run: cargo build --locked --release
+      - run: cargo build --locked --release --bins
       - name: Set up packaging Python
         uses: actions/setup-python@v5
         with:

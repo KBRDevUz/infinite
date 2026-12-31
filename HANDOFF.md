@@ -1,5 +1,10 @@
 # INFINITE — continuation handoff (2026-12-30)
 
+## Compact UI host continuation
+
+The owner explicitly authorizes merge only after exact hosted tests and independent package verification; do not publish a release or a release-trigger commit. Inspect latest PR #17 head. Build all binaries for local development (`cargo build --bins`), including inf-app-host. The new Mac host uses a fixed integrity-checked slot and local ad-hoc signing, not notarization. Watchdog asks about the external compiler only; no inference of temperature or proof of application freeze.
+
+
 ## Current alpha.2.1.3 candidate
 
 See STATUS.md, TASKS.md, docs/lang/BUILD.md and examples/desktop/. Native apps embed verified IR with the precompiled runtime. Default build does not invoke Rust, but the implementation is not self-hosted. Verify exact hosted CI, then use the owner-authorized release commit; never replace previous tags.

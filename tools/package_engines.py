@@ -60,6 +60,12 @@ def main():
         payload.mkdir()
         cli = payload / source.name
         shutil.copy2(source, cli)
+        gui_host = payload / f"inf-app-host{SUFFIX}"
+        shutil.copy2(ROOT / "target" / "release" / gui_host.name, gui_host)
+        if gui_host.stat().st_size >= cli.stat().st_size:
+            raise RuntimeError("Dedicated GUI host must be smaller than the full CLI")
+        if not run(stage, gui_host, "--host-info").startswith(b"INF_GUI_HOST_V2:"):
+            raise RuntimeError("Invalid dedicated GUI host")
         for name in ("README.md", "LICENSE", "ARCHITECTURE.md"):
             shutil.copy2(ROOT / name, stage / name)
         for name in ("docs", "examples", "packages"):
@@ -287,6 +293,7 @@ def main():
         installed_stage = Path(temp) / "install-content"
         installed_stage.mkdir()
         shutil.copy2(cli, installed_stage / cli.name)
+        shutil.copy2(gui_host, installed_stage / gui_host.name)
         setup_runtime = ROOT / "target" / "release" / f"inf-setup{SUFFIX}"
         shutil.copy2(setup_runtime, installed_stage / f"uninstall{SUFFIX}")
         shutil.copy2(ROOT / "LICENSE", installed_stage / "LICENSE")
@@ -409,6 +416,8 @@ def main():
             if not SUFFIX and (home / ".local/bin/inf").resolve() != (root / "inf").resolve():
                 raise RuntimeError("Install command link missing")
             installed = root / cli.name
+            if not (root / gui_host.name).is_file():
+                raise RuntimeError("Installer omitted dedicated GUI host")
             if run(stage, installed, "--version") != run(stage, cli, "--version"):
                 raise RuntimeError("Installed CLI version mismatch")
             if {p.name for p in (root / "docs").iterdir()} != {language}:

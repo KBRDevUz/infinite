@@ -1,5 +1,10 @@
 # Architecture decisions
 
+## Compact runtime and responsive native adapters
+
+Keep a separate GUI binary template alongside the trusted installed compiler. The host exposes only the bounded GUI application data path, checks payload integrity, and does not include CLI commands. The template marker is a version check, not a publisher signature. On ARM64 macOS patch within a reserved signed Mach-O slot and verify ad-hoc signature. Windows/Linux use an appended verified payload. Do not embed the full CLI in native bundles. Preserve headless diagnostics and optional Rust AOT. Reuse native window/control identities with geometry updates; AppKit uses fixed selectors and a native target/delegate. No false pixel-exact claim for browser-only APIs. Use stage-based progress, not speculative time percentages. Only the compiler child launched by the build may be stopped after explicit consent; silence is not thermal or GPU measurement.
+
+
 ## Native incremental UI maintenance
 
 Cache only independently verified immutable IR and its name index; each invocation still creates fresh frames and budgets. Preserve top-level Win32/GTK windows and compatible child identities, with content-only rebuilds for structural changes. Do not rerender equal state. Keep platform-native adapters and web CSS separate; the INFINITE library emits checked UI tree primitives and shares generated palette and metrics, not an unsupported CSS interpreter.

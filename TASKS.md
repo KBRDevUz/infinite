@@ -1,5 +1,15 @@
 # INFINITE task tracker
 
+## Compact native UI and build follow-up
+
+- [x] Retain the AppKit window, inline button layout, palette, text and control updates.
+- [x] Reconcile panel geometry and compatible control identity on Win32/GTK.
+- [x] Separate slim host and signed macOS payload; avoid duplicate native bundle runtime.
+- [x] Pre-link reactive calls, index built-ins, stage-based progress, separate external compiler cancellation confirmation.
+- [ ] Exact Windows/Linux/macOS CI, independent package verification and authorized merge (no release).
+- [ ] Complete remaining browser-only native component parity and custom cross-platform chrome; hardware telemetry and application recovery.
+
+
 ## Reactive native UI follow-up
 
 - [x] Share palette and metrics with importable INFINITE builders.

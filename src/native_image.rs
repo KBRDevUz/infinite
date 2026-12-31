@@ -268,12 +268,12 @@ pub fn build(module: &Module, output: &Path) -> Result<()> {
 }
 
 #[cfg(not(target_os = "macos"))]
-fn publish(image: &[u8], output: &Path) -> Result<()> {
+pub(crate) fn publish(image: &[u8], output: &Path) -> Result<()> {
     crate::direct::write_image(image, output)
 }
 
 #[cfg(target_os = "macos")]
-fn publish(image: &[u8], output: &Path) -> Result<()> {
+pub(crate) fn publish(image: &[u8], output: &Path) -> Result<()> {
     use std::{
         fs,
         process::Command,

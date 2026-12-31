@@ -1,5 +1,10 @@
 # INFINITE development status
 
+## Compact native UI and build follow-up (candidate)
+
+Retained AppKit, compact desktop host, checked macOS standalone image, geometry reconciliation, built-in/call indexes, stage progress and explicit external-compiler cancellation are implemented. Exact hosted test and packaging gates must pass before merge. No release authorized. Full CSS/HTML/browser-only parity, hardware thermal telemetry, independent application hang recovery and custom GTK/AppKit chrome remain incomplete.
+
+
 ## Reactive native UI follow-up (alpha.2.1.3 candidate)
 
 Win32/GTK retained-window rendering, incremental browser updates, GUI PE subsystem, prepared IR, INFINITE native kit and calculator fixes implemented. Portal generation and static validation pass; hosted Rust and interaction checks are required. AppKit still uses its previous modal adapter, native controls are not pixel-identical to CSS, and no release is published by this maintenance change.

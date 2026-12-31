@@ -161,6 +161,7 @@ const DEFAULT_UI: &str = "<!doctype html><html lang=\"en\"><meta charset=\"utf-8
 
 /// Build a launchable directory. No guest source is executed at build time.
 pub fn build(input: &Path, output: &Path, engine: Engine, ui: Ui, kind: &str) -> Result<String> {
+    let mut progress = crate::console::BuildStages::new(4);
     if kind != "app" {
         return Err(
             "INFINITE small-app build does not support games or large applications; use Rust"
@@ -246,6 +247,7 @@ pub fn build(input: &Path, output: &Path, engine: Engine, ui: Ui, kind: &str) ->
     if engine == Engine::Rust {
         native::compiler()?;
     }
+    progress.done("Source, configuration and assets checked");
     fs::create_dir(output).map_err(|e| format!("create app directory: {e}"))?;
     let result = (|| -> Result<String> {
         for (path, bytes) in files {
@@ -255,13 +257,16 @@ pub fn build(input: &Path, output: &Path, engine: Engine, ui: Ui, kind: &str) ->
         if project {
             Project::load(&output.join("project"))?.ir()?;
         }
-        let runtime = output.join("runtime").join(executable());
-        fs::create_dir(output.join("runtime")).map_err(|e| e.to_string())?;
-        fs::copy(
-            std::env::current_exe().map_err(|e| e.to_string())?,
-            &runtime,
-        )
-        .map_err(|e| e.to_string())?;
+        progress.done("Source snapshot staged and validated");
+        if !native {
+            let runtime = output.join("runtime").join(executable());
+            fs::create_dir(output.join("runtime")).map_err(|e| e.to_string())?;
+            fs::copy(
+                std::env::current_exe().map_err(|e| e.to_string())?,
+                &runtime,
+            )
+            .map_err(|e| e.to_string())?;
+        }
         if native || engine == Engine::Rust {
             let target = output.join(native_file());
             if let Some(config) = &native_config {
@@ -286,6 +291,7 @@ pub fn build(input: &Path, output: &Path, engine: Engine, ui: Ui, kind: &str) ->
                 )?;
             }
         }
+        progress.done("Application runtime and executable prepared");
         let engine_name = if engine == Engine::Rust {
             "rust"
         } else {
@@ -322,10 +328,20 @@ pub fn build(input: &Path, output: &Path, engine: Engine, ui: Ui, kind: &str) ->
             )?;
         }
         if cfg!(windows) {
-            file(&output.join("run.cmd"), CMD.as_bytes())?;
+            let launcher = if native {
+                "@echo off\r\nif \"%~1\"==\"--no-open\" (\r\n  \"%~dp0program.exe\" --describe\r\n) else (\r\n  \"%~dp0program.exe\" %*\r\n)\r\nexit /b %errorlevel%\r\n"
+            } else {
+                CMD
+            };
+            file(&output.join("run.cmd"), launcher.as_bytes())?;
         } else {
             let launcher = output.join("run.sh");
-            file(&launcher, SHELL.as_bytes())?;
+            let script = if native {
+                "#!/bin/sh\nset -eu\nROOT=$(CDPATH= cd -- \"$(dirname -- \"$0\")\" && pwd)\nif [ \"${1:-}\" = --no-open ]; then exec \"$ROOT/program\" --describe; fi\nexec \"$ROOT/program\" \"$@\"\n"
+            } else {
+                SHELL
+            };
+            file(&launcher, script.as_bytes())?;
             #[cfg(unix)]
             {
                 use std::os::unix::fs::PermissionsExt;
@@ -333,6 +349,7 @@ pub fn build(input: &Path, output: &Path, engine: Engine, ui: Ui, kind: &str) ->
                     .map_err(|e| e.to_string())?;
             }
         }
+        progress.done("Bundle completed");
         Ok(format!(
             "Built {engine_name} application ({ui_name} UI): {}\n",
             output.display()
@@ -353,6 +370,7 @@ pub fn build_executable(
     ui: Ui,
     kind: &str,
 ) -> Result<String> {
+    let mut progress = crate::console::BuildStages::new(3);
     if kind != "app" {
         return Err(
             "only bounded small applications are supported; use Rust for large/game engines".into(),
@@ -386,6 +404,7 @@ pub fn build_executable(
             base,
         )
     };
+    progress.done("Source compiled and verified");
     let native_path = base.join("ui/native.conf");
     let native = ui == Ui::Native
         || (ui == Ui::Auto
@@ -403,11 +422,13 @@ pub fn build_executable(
         }
         let config = web_build::read_bounded(&native_path)?;
         count(&mut total, config.len())?;
+        progress.done("Native UI configuration loaded");
         if engine == Engine::Rust {
             native::build_ui(&module, &config, output)?;
         } else {
             crate::app_image::build(&module, &config, output)?;
         }
+        progress.done("Standalone executable written and checked");
         return Ok(format!(
             "Built {} standalone native UI: {}\n",
             if engine == Engine::Rust {
@@ -421,12 +442,14 @@ pub fn build_executable(
     if ui == Ui::Monochrome || (ui == Ui::Auto && base.join("ui/index.html").exists()) {
         return Err("HTML/monochrome web UI needs an .infapp directory; use --ui native with ui/native.conf for standalone GUI or --ui none for console".into());
     }
+    progress.done("Console backend selected");
     if engine == Engine::Rust {
         native::build_module(&module, output)?;
     } else {
         let (optimized, _) = crate::optimizer::optimize(&module).map_err(|e| e.to_string())?;
         crate::native_image::build(&optimized, output)?;
     }
+    progress.done("Standalone executable written");
     Ok(format!(
         "Built {} executable: {}\n",
         if engine == Engine::Rust {

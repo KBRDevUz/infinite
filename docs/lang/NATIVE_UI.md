@@ -15,21 +15,23 @@ inf app-run counter.infapp --no-open
 inf emit-ui-rust examples/native_counter/main.infy examples/native_counter/ui/native.conf > counter.rs
 ```
 
-On Linux use a filename without .exe. A checked project, .infinite or .infy
+On Linux and macOS use a filename without .exe. A checked project, .infinite or .infy
 source works. Put UTF-8 ui/native.conf next to the source or in the project
 root's ui directory. Auto selects native if the config exists and no web
 entry exists; explicit native selection overrides web UI. The default
 INFINITE engine creates a single host executable containing verified optimized
-IR, native UI config, and precompiled runtime. No rustc, Cargo, browser,
-HTTP, Python or source files are needed at build/run time. Windows/Linux
-are the supported standalone UI hosts; Linux needs GTK3. Explicit
-`--engine rust` retains Rust AOT as an alternative, including macOS.
+IR, native UI config, and the dedicated precompiled `inf-app-host`. No rustc,
+Cargo, browser, HTTP, Python or source files are needed to build/run an
+individual app. Windows, Linux and Apple Silicon macOS are supported host
+targets; Linux needs GTK3, macOS locally ad-hoc signs the image with the system
+codesign tool (not notarization). Build all binaries with cargo build --bins
+when developing INFINITE itself. Explicit `--engine rust` retains Rust AOT.
 
 `--describe` prints the form headlessly; `--event ID VALUE` runs a single
 event; `--events ID VALUE ...` runs a sequence, and `--smoke` creates actual
 native widgets and closes. State and events are checked, with transactional
 updates and fresh quotas. The reactive entry invokes the declared view and
-handlers, not main(). Build does not execute guest code. Rebuild existing Windows applications to receive the GUI subsystem (no extra console). Windows and GTK keep the native window alive while applying events; unchanged state does not rerender, and compatible widgets retain their identity. AppKit still uses its modal adapter.
+handlers, not main(). Build does not execute guest code. Rebuild existing Windows applications to receive the GUI subsystem (no extra console). Win32, GTK and AppKit keep their native windows alive while applying events; unchanged state does not rerender, and compatible widgets retain their identity even when panel geometry changes. Structural changes rebuild content only. AppKit uses inline buttons inside a scrollable NSWindow.
 
 ## Manifest
 
@@ -65,7 +67,7 @@ dragging, minimize, maximize/restore, close, and configurable button labels.
 Close remains available. The title bar stays separate from scrolling content.
 System chrome remains on other platforms. On Windows, maximizing expands
 the viewport but does not yet continuously reflow the fixed-width form.
-Window recreation after events remains a limitation.
+Native controls remain fixed-width; arbitrary responsive browser layout is not implemented.
 
 ## Components
 
@@ -90,10 +92,9 @@ The tree uses literal TAB separators. It is shared across all renderers.
 | color | String event ID, #RRGGBB |
 
 The UI session rejects invalid widget payloads before invoking user handlers.
-Input fields use an Apply action; views are rebuilt from state after dispatch.
+Input fields use an Apply action; compatible controls are patched after validated dispatch.
 The underlying OS controls are Win32, GTK 3, AppKit; system metrics vary.
-Windows and GTK provide native button variants and panel surfaces; macOS
-uses system alert buttons and shared label/surface colors. GTK time uses a
+All three adapters use shared button roles and panel surfaces; Mac buttons are inline native controls with generated palette styling. GTK time uses a
 validated text field; Windows/macOS switch uses a checkbox.
 
 ## Native catalog and design parity

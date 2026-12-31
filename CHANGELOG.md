@@ -1,5 +1,14 @@
 # INFINITE changelog
 
+## Compact native host and retained AppKit (unreleased)
+
+- AppKit uses a retained scrollable NSWindow with inline controls, shared palette roles and incremental widget updates; Win32/GTK retain compatible widgets when panel geometry changes.
+- Native applications use a dedicated version-matched GUI host; native bundles do not duplicate the CLI. macOS uses a checked fixed payload slot and local ad-hoc signing.
+- Resolve built-in names through a shared index and pre-link call sites in prepared reactive modules.
+- Build progress reports completed stages. An interactive prolonged external compiler phase opens a separate permission dialog; only explicit cancellation stops the compiler.
+- Release binaries strip symbols; debug builds retain debugging support.
+
+
 ## Native reactive UI maintenance (alpha.2.1.3 candidate)
 
 - Keep Win32/GTK windows open across UI events; patch compatible controls and skip no-op renders.

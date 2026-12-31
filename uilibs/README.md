@@ -45,12 +45,12 @@ Copyright 2026 KBRDevUz and INFINITE contributors — [MIT](../LICENSE).
 
 Native desktop programs can import the INFINITE [uilibx](native-kit/) package. Its composable tree builders and theme tokens are generated from the same JSON design contract as the renderer’s [native-theme.rs](native-theme.rs) and [native-tokens.rs](native-tokens.rs).
 
-`inf pkg add path/to/project uilibx path/to/uilibs/native-kit` attaches the local package. Use `uilibx.start()`, `uilibx.card(...)`, `uilibx.heading(...)` and `uilibx.button(event, role)` to compose views. Win32/GTK retain the window and update compatible controls; AppKit retains the previous modal adapter. Rebuilt Windows GUI EXEs launch without a console window; CLI binaries stay console-enabled.
+`inf pkg add path/to/project uilibx path/to/uilibs/native-kit` attaches the local package. Use `uilibx.start()`, `uilibx.card(...)`, `uilibx.heading(...)` and `uilibx.button(event, role)` to compose views. Win32, GTK and AppKit retain the window and update compatible controls, including panel geometry. AppKit uses inline palette-styled buttons. Rebuilt Windows GUI EXEs launch without a console window; CLI binaries stay console-enabled.
 The stylesheet stays web-only. No browser stylesheet is embedded in native executables.
 The [native catalog](native-samples/catalog.json) lists 39 buildable examples and
 explicit partial/web-only status for all 50 entries. In each native folder,
 copy main.infy and ui/native.conf or download them from the gallery.
-System widgets and layout differ from the CSS preview.
+System widgets and layout differ from the CSS preview; browser-only components are explicitly listed.
 The supported subset is listed in [native-components.json](native-components.json).
 The existing HTML/CSS/JS gallery remains fully available.
 

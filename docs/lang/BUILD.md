@@ -15,11 +15,19 @@ inf build main.infy -o app.infapp --engine infinite --ui native
 inf build main.infy -o app-rust.infapp --engine rust --ui native
 ```
 
-Use .exe on Windows and an executable filename on Linux. Build on the
+Use .exe on Windows and an executable filename on Linux or macOS. Build on the
 destination OS and architecture. A single native GUI executable embeds verified
-IR, UI configuration and the runtime; no source/config or installed INFINITE
-is required to run it. Linux needs GTK3 and a graphical session. For native UI,
+IR, UI configuration and a dedicated minimal GUI host; no source/config or installed INFINITE
+is required to run it. A native .infapp bundle no longer stores a second copy of the CLI. Linux needs GTK3 and a graphical session; Apple Silicon macOS builds use local ad-hoc code signing, not notarization. For native UI,
 `--describe`, `--smoke` and `--events ID VALUE ...` support automation.
+Build progress uses actual completed-stage counts (not estimated duration percentages).
+When interactive, an external Rust compiler silent for 90 seconds may open
+a separate native window asking whether to keep waiting or cancel that
+compiler. Continuing or closing the confirmation keeps the build running.
+Set INFINITE_BUILD_WATCH=off to disable it. INFINITE_LANG=uz or ru selects
+the confirmation language; otherwise the OS locale or English is used.
+This is not a GPU/CPU temperature sensor or a system-wide hang detector.
+
 The optional Rust AOT backend still invokes host rustc. For CLI-only standalone
 programs the default uses the runtime-assisted native backend.
 

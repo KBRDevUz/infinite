@@ -1,4 +1,4 @@
-#![cfg(any(target_os = "windows", target_os = "linux"))]
+#![cfg(any(target_os = "windows", target_os = "linux", target_os = "macos"))]
 use std::{
     fs,
     path::{Path, PathBuf},
@@ -112,6 +112,14 @@ fn desktop_examples_single_file_with_no_rustc_or_source() {
                 "desktop image must use Windows GUI subsystem"
             );
         }
+        #[cfg(not(target_os = "macos"))]
+        {
+            let host = fs::metadata(env!("CARGO_BIN_EXE_inf-app-host"))
+                .unwrap()
+                .len();
+            assert!(fs::metadata(&image).unwrap().len() >= host);
+            assert!(fs::metadata(&image).unwrap().len() < host + 2_200_000);
+        }
         fs::remove_dir_all(&project).unwrap();
         assert!(ok(run(&image, &["--describe"])).contains("Native form"));
         assert!(ok(run(&image, &args)).contains(expected), "{name}");
@@ -134,13 +142,23 @@ fn desktop_examples_single_file_with_no_rustc_or_source() {
                 ]
             ))
             .contains("Error"));
-            let mut bytes = fs::read(&image).unwrap();
-            let n = bytes.len();
-            bytes[n - 89] ^= 1;
-            fs::write(&image, bytes).unwrap();
-            let failed = run(&image, &["--describe"]);
-            assert!(!failed.status.success());
-            assert!(String::from_utf8_lossy(&failed.stderr).contains("checksum"));
+            #[cfg(not(target_os = "macos"))]
+            {
+                let mut bytes = fs::read(&image).unwrap();
+                let n = bytes.len();
+                bytes[n - 89] ^= 1;
+                fs::write(&image, bytes).unwrap();
+                let failed = run(&image, &["--describe"]);
+                assert!(!failed.status.success());
+                assert!(String::from_utf8_lossy(&failed.stderr).contains("checksum"));
+            }
+            #[cfg(target_os = "macos")]
+            assert!(Command::new("/usr/bin/codesign")
+                .args(["--verify", "--strict"])
+                .arg(&image)
+                .status()
+                .unwrap()
+                .success());
         }
     }
 }
@@ -163,6 +181,10 @@ fn bundle_defaults_to_infinite_native_and_rejects_bad_signature() {
         .unwrap())
     .contains("infinite application (native UI)"));
     assert!(!bundle.join("ui/index.html").exists());
+    assert!(
+        !bundle.join("runtime").exists(),
+        "native bundle must not duplicate the full CLI"
+    );
     assert!(ok(run(
         &bundle.join(filename("program")),
         &["--event", "increment", "true"]

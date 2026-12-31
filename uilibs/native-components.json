@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "renderer": "INFINITE precompiled IR runtime with Win32 or GTK 3; optional Rust AOT with Win32, GTK 3 or AppKit system widgets",
+  "renderer": "INFINITE compact precompiled IR runtime with Win32, GTK 3 or AppKit; optional Rust AOT",
   "source": "INFINITE-UI 1",
   "config": "INFINITE-NATIVE 1",
   "components": {
@@ -40,7 +40,7 @@
     "source": "tokens.json → INFINITE native-kit/src/lib.infy and native-tokens.rs, verified against infinite.css at development time",
     "windows": "palette, native inputs, progress, owner-drawn buttons and panels",
     "linux": "GTK widget styling generated from Rust palette; no web stylesheet",
-    "macos": "shared label colors, surfaces and system appearance; system widgets differ"
+    "macos": "retained NSWindow, inline palette-styled buttons, shared labels, surfaces and system appearance; system widgets differ"
   },
   "window": {
     "system": [
@@ -83,6 +83,6 @@
     "single select without multiple/optgroup",
     "checkbox without indeterminate/radio",
     "GTK time via text input",
-    "macOS system button placement"
+    "system-native picker and focus presentation"
   ]
 }
