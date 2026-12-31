@@ -1,5 +1,11 @@
 # Architecture decisions
 
+## 2026-12-31 — UI 1.3, original identity and modal date/time
+
+- Keep original neutral design tokens; no Material or ReUI framework dependency. Port the Apache-licensed Material Web elevation formula and adapt free MIT ReUI pattern sources into vanilla components with notices.
+- Temporal controls use browser top-layer dialogs with independent scroll and fixed action region. Explicit Gregorian month/weekday dictionaries prevent browser ICU fallback to M01. Keep native input values and editable numerical time fields as accessible alternatives to the clock dial.
+
+
 ## 2026-12-31 — UI 1.2, compatibility demonstrations
 Keep the original colors and identity; use native backing controls and progressive enhancement rather than redesign. Safe semantic equivalents are shown for obsolete browser/plugin tags; no raw parser-breaking HTML, plugin execution, autoplay, or key generation. Chat demos keep files and consent-based voice in local memory only. Font Awesome Free Brands SVGs are local with upstream license. PHP/Python adapters are explicitly under development, not supported production targets. Keep the candidate on PR #12 until exact checks and owner-authorized release.
 

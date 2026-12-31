@@ -1,5 +1,14 @@
 # INFINITE task tracker
 
+## UI 1.3 component kit
+
+- [x] Analog clock and localized calendar; always-visible temporal footer.
+- [x] Component gallery: 27 interactive families with HTML/CSS/INFINITE downloads, 10 localized label sets.
+- [x] Independent sidebar scroll and resize handle; retain existing theme.
+- [x] Preserve upstream Apache/MIT licenses and source attribution.
+- [ ] Verify exact candidate with hosted Chromium, cross-platform CI and deployed Pages.
+
+
 ## UI 1.2 checkpoint (PR #12)
 - [x] Implement old-design card/gallery reflow, shared custom scrollbars, SVG controls and licensed brand marks.
 - [x] Implement localized temporal UI, field alignment, media controls and three visible/downloadable sample sources.

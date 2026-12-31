@@ -1,9 +1,10 @@
-# INFINITE UI 1.2
+# INFINITE UI 1.3
 
 MIT-licensed, dependency-free web design system using the original warm white / near-black INFINITE palette. The same CSS and progressive controls script power all ten portal locales. The default authenticated local INFINITE web UI session embeds this exact shared CSS at compile time and layers its own small layout stylesheet on top; existing native controls, CSP and authenticated event transport are preserved. Native Win32/GTK/AppKit widgets use their own renderers, not CSS.
 
 - `infinite.css`: full light/dark design system, including HTML controls, typography, responsive layouts, accessible states, custom scrollbars and legacy compatibility.
 - `controls.js`: single-select option popup with keyboard navigation, number steps, color and temporal pickers, range, media controls, local echo chat with multiline composer, explicit microphone recording and local file attachments, spinner/progress, local clock and dismissible notification. Native form controls remain the underlying values.
+- **Component kit:** 27 downloadable, interactive sample families: button variants, groups, icon/segmented/split buttons, FABs and FAB menu, chips, search, sliders, temporal picker, navigation bar/rail/drawer, app bars, toolbars, menus, cards, carousel, bottom/side sheets, dialogs, lists/dividers, badges, five loaders, snackbar and tooltips. The custom calendar uses explicit month and weekday names for ten locales; the time dialog supports a 24-hour analog dial and exact keyboard input. Dialog actions stay visible on small screens.
 - `tokens.json`, `components.json`: theme contract and component inventory.
 - `example.html`, `example.infy`: complete HTML and equivalent real INFINITE source.
 - `infinite-css.infy`: actual INFINITE program emitting the exact shared CSS.
@@ -20,5 +21,7 @@ inf run uilibs/infinite-css.infy > infinite.css
 For an individual downloadable `sample.infy`, use `inf web-build sample.infy infinite.css -o sample-demo --script controls.js`. CSS excerpts require the shared base stylesheet. Media and historical media examples additionally need the original `test-tone.wav` and `preview.webm` beside the resulting HTML; download them from the gallery. These are independent source examples, not a new native UI syntax or compiler.
 
 Open the generated index.html. Themes follow the OS by default; set `data-theme="light"` or `data-theme="dark"` on HTML to override. All examples run locally without a backend. Chat is a local echo demonstration, not AI or a network service. Voice requires a secure context, explicit microphone permission and MediaRecorder; recording is capped at 60 seconds and 8 MiB. Files are limited to five, 8 MiB each, and remain on the device. Enter sends; Shift+Enter inserts a newline. File picker and browser-owned UI remain native; legacy examples are safe modern replacements, not obsolete scripting or plugin activation. The JSON compatibility catalog maps each old tag to its modern equivalent; SVG and MathML render natively where available. Never execute raw plaintext, xmp, framesets, applets or keygen as active obsolete markup. Never inject untrusted HTML.
+
+Selected Material Web elevation code (Apache-2.0) and ReUI patterns (MIT) are adapted to the original INFINITE design. See [third-party notices](third-party/NOTICE.md) and preserved source/license files. No third-party runtime dependencies are required.
 
 Copyright 2026 KBRDevUz and INFINITE contributors — [MIT](../LICENSE).
