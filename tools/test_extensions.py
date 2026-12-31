@@ -1,5 +1,6 @@
 import tempfile
 import json
+import zipfile
 import xml.etree.ElementTree as ET
 import unittest
 from pathlib import Path
@@ -33,6 +34,14 @@ class ExtensionTests(unittest.TestCase):
                 if p.is_file():
                     self.assertEqual(p.read_bytes(),(b/p.relative_to(a)).read_bytes())
             self.assertEqual(len(verify(a,first,catalog)),8)
+            # Mixed-case new Sublime snippets must not change archive order
+            # when pathlib uses Windows' case-insensitive native comparison.
+            config=json.loads((ROOT/"Extension/extensions.json").read_text(encoding="utf-8"))["editors"]
+            for row in config:
+                if row["kind"]=="zip":
+                    with zipfile.ZipFile(a/row["tag"]/row["asset"]) as archive:
+                        names=archive.namelist()
+                        self.assertEqual(names,sorted(n for n in names if n!="LICENSE")+["LICENSE"])
             p=a/"vsc.0.2.4"/"infinite-language.vsix"
             p.write_bytes(b"corrupt")
             with self.assertRaises(ValueError):

@@ -53,7 +53,9 @@ def registry(root, directory, catalog):
                 asset.write_bytes(normalized_asset(source/row["asset"]))
             else:
                 with zipfile.ZipFile(asset,"x",zipfile.ZIP_STORED) as archive:
-                    for f in sorted(source.rglob("*")):
+                    # Native WindowsPath ordering case-folds names; ZIP member
+                    # order must instead be identical on every runner.
+                    for f in sorted(source.rglob("*"), key=lambda p:p.relative_to(source).as_posix()):
                         if f.is_file():
                             if f.is_symlink():
                                 raise ValueError("Linked extension asset")
