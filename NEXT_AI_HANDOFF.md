@@ -1,5 +1,9 @@
 # INFINITE — next AI engineering handoff
 
+## 2026-12-31 — UI 1.5 graphical installer candidate
+
+The new `src/bin/installer/gui.rs` embeds the local wizard from `src/bin/installer/ui/` and the exact shared CSS/runtime. No-argument launch uses GUI; `--gui --no-open` emits a private local URL for headless tests. Explicit terminal flags still work. Keep all existing package/extension/recovery safeguards. Verify formatting, compilation, actual packaged graphical install/upgrade/remove (including Windows temporary worker), real browser behavior and deployed portal. Do not publish a compiler release without authorization.
+
 ## 2026-12-31 — UI 1.4 component catalog
 
 The canonical mapping and localized category labels live in `tools/portal-catalog.mjs`. Generated portal routes are `/<locale>/uilibs/<category>/`, with singular `uilib/` redirects. Update the manifest, sample generator and browser/static tests together for any new component. Preserve one canonical gallery per sample, stable historical download aliases, palette, localized picker semantics, and motion accessibility. Verify exact CI and GitHub Pages revision; do not publish a binary release for website-only updates.

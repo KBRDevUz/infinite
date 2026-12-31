@@ -311,3 +311,12 @@ main>section{scroll-margin-top:95px}
 @container(max-width:680px){.ui-catalog-categories{grid-template-columns:1fr}}
 @media(max-width:650px){.ui-catalog-categories{grid-template-columns:1fr}.ui-catalog-category{padding:13px}.ui-catalog-result{flex-wrap:wrap}.ui-catalog-result small{font-size:.72rem}}
 @media(prefers-reduced-motion:reduce){.ui-catalog-category,.ui-catalog-component,.ui-catalog-section .ui-code-samples[open]>:not(summary){animation:none!important;transition:none!important}.ui-catalog-category:hover{transform:none}}
+
+/* Portal uses the shared INFINITE application surface components. */
+.top-nav.ui-navigation-surface a{padding:9px 10px;border-radius:var(--ui-radius-md);transition:background-color var(--ui-duration) var(--ui-ease)}
+.top-nav.ui-navigation-surface a[aria-current],.top-nav.ui-navigation-surface a:hover{background:var(--ui-raised);color:var(--ui-text)}
+.page-main>.ui-page-heading{padding-block-end:22px;border-block-end:1px solid var(--ui-line);margin-block-end:28px}
+.route-card.ui-surface-link{align-items:flex-start;min-height:84px}
+.route-card.ui-surface-link .route-arrow{align-self:center}
+.ui-catalog-category.ui-surface-link:hover{translate:none}
+@media(prefers-reduced-motion:no-preference){.page-main>.ui-page-heading{animation:catalog-enter .25s ease backwards}}

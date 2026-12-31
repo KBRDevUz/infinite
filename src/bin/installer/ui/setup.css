@@ -1,0 +1,38 @@
+body{margin:0;min-height:100vh;background:var(--ui-bg)}
+.setup-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--ui-line);padding:14px clamp(16px,4vw,56px);background:var(--ui-surface)}
+.setup-brand{display:inline-flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.12em;color:var(--ui-text);text-decoration:none}
+.setup-brand svg{width:34px;height:25px}.setup-bar .ui-row{flex-wrap:wrap;justify-content:flex-end}
+.setup-bar select{max-width:160px;min-width:104px}
+.setup-shell{display:grid;grid-template-columns:210px minmax(0,1fr);gap:24px;max-width:1000px;margin:clamp(20px,6vh,80px) auto;padding:0 20px}
+.setup-nav{padding:20px 0}.setup-nav ol{display:grid;gap:6px;list-style:none;padding:0;margin:0}
+.setup-nav li{display:flex;align-items:center;gap:12px;border-radius:12px;padding:12px;color:var(--ui-muted)}
+.setup-nav li span{display:grid;place-items:center;width:32px;height:32px;border:1px solid var(--ui-line);border-radius:50%;flex:none}.setup-nav li[aria-current=step]{background:var(--ui-raised);color:var(--ui-text)}
+.setup-nav li[aria-current=step] span,.setup-nav li[data-complete] span{color:var(--ui-on-accent);background:var(--ui-accent);border-color:var(--ui-accent)}
+.setup-card{min-width:0;padding:clamp(20px,4vw,40px);box-shadow:0 18px 70px #0002;animation:ui-motion-slide .25s ease-out}
+.setup-card h1{font-size:clamp(1.65rem,3.5vw,2.5rem);line-height:1.15;margin-top:0;letter-spacing:-.035em}
+.setup-card h2{font-size:1.3rem}.setup-card fieldset{margin-block:18px}.setup-card input[type=text]{width:100%}
+.setup-path{overflow-wrap:anywhere;background:var(--ui-code-bg);border:1px solid var(--ui-line);border-radius:12px;padding:15px;font-family:var(--ui-mono)}
+.setup-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;border-top:1px solid var(--ui-line);margin-top:25px;padding-top:20px}
+.setup-actions button{min-width:116px}.setup-log{max-height:230px;overflow:auto;padding-inline-start:24px;overflow-wrap:anywhere}
+#progress progress{width:100%;margin-block:18px}#progress .ui-x-loader-ring{display:block;margin-block:20px}
+.setup-result{font-size:2rem;width:56px;height:56px;display:grid;place-items:center;border:1px solid var(--ui-line);border-radius:17px;background:var(--ui-raised)}
+[hidden]{display:none!important}
+@media(max-width:700px){.setup-shell{grid-template-columns:1fr;gap:12px;margin-top:10px}.setup-nav{padding:0}.setup-nav ol{display:flex;overflow:auto}.setup-nav li{flex:1;min-width:92px;flex-direction:column;font-size:.8rem;text-align:center}.setup-nav p{display:none}.setup-bar{flex-wrap:wrap}.setup-actions button{min-width:96px}.setup-card{padding:20px}}
+@media(prefers-reduced-motion:reduce){.setup-card{animation:none}}
+
+.setup-result svg{width:32px;height:32px;display:none}.setup-result[data-result=success] .success-icon,.setup-result[data-result=error] .error-icon{display:block}
+.setup-bar .ui-select{width:max-content;min-width:112px;max-width:180px}
+.setup-bar .ui-select-button{width:100%;min-width:112px}
+/* Keep intrinsic wizard steps/selects from widening the page on narrow screens. */
+.setup-shell{width:min(100%,1000px);box-sizing:border-box}
+.setup-nav,.setup-nav ol,.setup-card,.setup-bar .ui-row{min-width:0;max-width:100%}
+.setup-nav li b{overflow-wrap:anywhere}
+@media(max-width:700px){
+ .setup-shell{grid-template-columns:minmax(0,1fr)}
+ .setup-nav ol{width:100%;overflow-x:auto;overscroll-behavior-inline:contain}
+ .setup-nav li{flex:0 0 min(25%,104px);min-width:0;max-width:104px;padding:9px 4px}
+ .setup-bar .ui-row{flex:1 1 100%;justify-content:flex-start}
+ .setup-bar .ui-select{min-width:0;max-width:calc(50% - 8px);flex:1 1 0}
+ .setup-bar .ui-select-button{min-width:0}
+ .setup-actions button{min-width:0;flex:1 1 auto}
+}

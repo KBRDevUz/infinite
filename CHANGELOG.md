@@ -1,5 +1,11 @@
 # INFINITE changelog
 
+## Unreleased — INFINITE UI 1.5
+
+- Shared application surfaces for the portal and installer: app bar, navigation, action bar, cards and page headings.
+- Graphical installer/uninstaller with localized language/path selection, explicit operation and extension consent, progress and completion; preserve terminal automation.
+- Private offline loopback control, per-launch capability, and managed install/upgrade/recover/remove operations.
+
 ## Unreleased — INFINITE UI 1.4
 
 - Split the single UI gallery into 17 dedicated categories in every documentation locale.

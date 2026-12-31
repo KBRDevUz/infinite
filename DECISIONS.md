@@ -1,5 +1,9 @@
 # Architecture decisions
 
+## 2026-12-31 — graphical installer and reusable application shell
+
+Reuse checked installer functions; no parallel file-management implementation. Ship a local HTML/CSS/JS wizard and launch it via Edge app mode on Windows if available or the OS browser. Keep automation and existing scripted tests on the terminal path. No remote UI, listener binds a random loopback port, state/actions require a 256-bit OS-generated capability, same strict Host/origin parser; authorizing a request never changes the explicitly reviewed operation. Windows removal UI runs from a private temporary copy to unlock the installed executable. This is not a native embedded WebView and requires an available browser; existing security/installation limitations still apply.
+
 ## 2026-12-31 — UI 1.4 catalog
 
 Keep `uilibs/` canonical and add singular compatibility redirects rather than break existing URLs. Each component family has exactly one catalog category; old source download aliases are compatibility assets only. Generate the search index from the same canonical manifest, use no external search service, and preserve original theme tokens and native input semantics. Runtime and sample assets remain content-addressed; motion honors OS reduced-motion settings.

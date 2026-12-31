@@ -678,3 +678,19 @@ math{color:var(--ui-text);max-width:100%}
 @keyframes ui-motion-flip{0%,100%{transform:rotateY(0)}50%{transform:rotateY(180deg)}}
 @keyframes ui-motion-shimmer{to{background-position:-200% 0}}
 @media(prefers-reduced-motion:reduce){.ui-animation-shape{animation:none!important}}
+
+/* Shared application surfaces: the documentation portal and graphical
+   installer consume these exact components, with only layout-specific CSS. */
+.ui-appbar{background:var(--ui-surface);border-block-end:1px solid var(--ui-line);color:var(--ui-text)}
+.ui-navigation-surface{color:var(--ui-text)}
+.ui-navigation-link{border-radius:var(--ui-radius-md);transition:background-color var(--ui-duration) var(--ui-ease),color var(--ui-duration) var(--ui-ease)}
+.ui-navigation-link[aria-current]{background:var(--ui-raised);color:var(--ui-text)}
+.ui-command-bar{display:flex;align-items:center;gap:.625rem}
+.ui-icon-action{border:1px solid var(--ui-line);border-radius:var(--ui-radius-md);background:var(--ui-surface);color:var(--ui-text)}
+.ui-icon-action:hover,.ui-icon-action:focus-visible{background:var(--ui-raised)}
+.ui-surface{background:var(--ui-surface);border:1px solid var(--ui-line);border-radius:var(--ui-radius-lg)}
+.ui-surface-link{background:var(--ui-surface);border:1px solid var(--ui-line);border-radius:var(--ui-radius-md);text-decoration:none;color:var(--ui-text);transition:background-color var(--ui-duration) var(--ui-ease),border-color var(--ui-duration) var(--ui-ease),translate var(--ui-duration) var(--ui-ease)}
+.ui-surface-link:hover{background:var(--ui-raised);border-color:var(--ui-muted);translate:0 -2px}
+.ui-page-heading h1{letter-spacing:-.035em;text-wrap:balance}
+.ui-layout-grid{display:grid;gap:1rem;min-width:0}
+@media(prefers-reduced-motion:reduce){.ui-surface-link:hover{translate:none}.ui-surface-link,.ui-navigation-link{transition:none!important}}

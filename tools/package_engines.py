@@ -12,6 +12,7 @@ import time
 from installer_format import LANGS, encode, make_installer, read_installer
 from package_extensions import registry as extension_registry
 from test_editor import check as check_editor
+from test_installer_gui import check as check_installer_gui
 from test_registry_https import check as check_https
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -459,6 +460,7 @@ def main():
             unmanaged.unlink()
             if root.exists():
                 root.rmdir()
+        check_installer_gui(archive_path, home / "Graphical INFINITE", env, SUFFIX)
         checksum_path.write_text(f"{sha256(archive_path)}  {archive_path.name}\n", encoding="ascii")
         print(f"Packaged and smoke-tested {archive_path.name}: {archive_path.stat().st_size} bytes")
 

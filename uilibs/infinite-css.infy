@@ -680,4 +680,20 @@ fn main() {
     print("@keyframes ui-motion-flip{0%,100%{transform:rotateY(0)}50%{transform:rotateY(180deg)}}");
     print("@keyframes ui-motion-shimmer{to{background-position:-200% 0}}");
     print("@media(prefers-reduced-motion:reduce){.ui-animation-shape{animation:none!important}}");
+    print("");
+    print("/* Shared application surfaces: the documentation portal and graphical");
+    print("   installer consume these exact components, with only layout-specific CSS. */");
+    print(".ui-appbar{background:var(--ui-surface);border-block-end:1px solid var(--ui-line);color:var(--ui-text)}");
+    print(".ui-navigation-surface{color:var(--ui-text)}");
+    print(".ui-navigation-link{border-radius:var(--ui-radius-md);transition:background-color var(--ui-duration) var(--ui-ease),color var(--ui-duration) var(--ui-ease)}");
+    print(".ui-navigation-link[aria-current]{background:var(--ui-raised);color:var(--ui-text)}");
+    print(".ui-command-bar{display:flex;align-items:center;gap:.625rem}");
+    print(".ui-icon-action{border:1px solid var(--ui-line);border-radius:var(--ui-radius-md);background:var(--ui-surface);color:var(--ui-text)}");
+    print(".ui-icon-action:hover,.ui-icon-action:focus-visible{background:var(--ui-raised)}");
+    print(".ui-surface{background:var(--ui-surface);border:1px solid var(--ui-line);border-radius:var(--ui-radius-lg)}");
+    print(".ui-surface-link{background:var(--ui-surface);border:1px solid var(--ui-line);border-radius:var(--ui-radius-md);text-decoration:none;color:var(--ui-text);transition:background-color var(--ui-duration) var(--ui-ease),border-color var(--ui-duration) var(--ui-ease),translate var(--ui-duration) var(--ui-ease)}");
+    print(".ui-surface-link:hover{background:var(--ui-raised);border-color:var(--ui-muted);translate:0 -2px}");
+    print(".ui-page-heading h1{letter-spacing:-.035em;text-wrap:balance}");
+    print(".ui-layout-grid{display:grid;gap:1rem;min-width:0}");
+    print("@media(prefers-reduced-motion:reduce){.ui-surface-link:hover{translate:none}.ui-surface-link,.ui-navigation-link{transition:none!important}}");
 }
