@@ -1,5 +1,12 @@
 # INFINITE changelog
 
+## Unreleased — INFINITE UI 1.3
+
+- Added 27 interactive component sample families: button groups, variants, FABs, chips, navigation, sheets, cards, carousel, menus, badges, five load indicators, snackbar, tooltips and input patterns. Each includes standalone HTML, CSS and real INFINITE source downloads.
+- Fixed clipped temporal popups, numbered month names, and sidebar scroll/resize position; added 24-hour clock dial with keyboard editing and ten localized label sets.
+- Added upstream Material Web Apache-2.0 and ReUI MIT notices; preserved dependency-free warm monochrome identity.
+
+
 ## Unreleased — v0.1.0-alpha.2.1.2
 
 - Prevent mixed-generation GitHub Pages UI by serving matching content-addressed CSS, scripts, inventory and downloadable samples; keep stable asset URLs for existing links.

@@ -67,6 +67,35 @@ const server=http.createServer((req,res)=>{
   const color=page.locator('input[type=color]').first();await color.locator('..').locator('.ui-color-button').click();await color.locator('..').getByRole('button',{name:'#355b88',exact:true}).click();assert.equal(await color.inputValue(),'#355b88');await color.locator('..').locator('.ui-picker-actions .ui-primary').click();
   const date=page.locator('input[type=date]').first();const dateWrap=date.locator('../..');await dateWrap.locator('.ui-temporal>button').click();await dateWrap.getByRole('button',{name:'2026-12-15',exact:true}).click();await dateWrap.locator('.ui-primary').click();assert.equal(await date.inputValue(),'2026-12-15');
   const time=page.locator('input[type=time]').first(),timeWrap=time.locator('../..');await timeWrap.locator('.ui-temporal>button').click();await timeWrap.locator('.ui-time-fields input').first().fill('16');await timeWrap.locator('.ui-primary').click();assert.ok((await time.inputValue()).startsWith('16:'));
+  // Analog 24-hour dial: choose exact hour, minute, second; underlying form value stays native.
+  await timeWrap.locator('.ui-temporal>button').click();
+  await timeWrap.locator('.ui-clock-mark[data-clock-value="16"]').click();
+  await timeWrap.locator('.ui-clock-mark[data-clock-value="35"]').click();
+  await timeWrap.locator('.ui-clock-mark[data-clock-value="10"]').click();
+  assert.ok(await timeWrap.locator('dialog[open] .ui-picker-actions').isVisible());
+  await timeWrap.locator('.ui-picker-actions .ui-primary').click();assert.equal(await time.inputValue(),'16:35:10');
+  // Modal temporal controls cannot be clipped by card overflow or a short viewport.
+  await page.setViewportSize({width:390,height:460});
+  const shortDate=page.locator('input[type=datetime-local]').first().locator('../..');
+  await shortDate.locator('.ui-temporal>button').click();
+  const modal=shortDate.locator('dialog[open]');assert.ok(await modal.isVisible());
+  const footer=await modal.locator('.ui-picker-actions').boundingBox();assert.ok(footer.y>=0&&footer.y+footer.height<=460);
+  await modal.locator('.ui-picker-actions button').last().press('Escape');assert.equal(await modal.count(),0);
+  await page.setViewportSize({width:1440,height:960});
+  // Real component kit interactions. Each component keeps state within its own sample.
+  const kit=page.locator('#kit-actions');
+  const buttons=kit.locator('[data-x-group]').first();await buttons.locator('button').nth(1).click();assert.equal(await buttons.locator('button').nth(1).getAttribute('aria-pressed'),'true');
+  const chip=kit.locator('.ui-x-input-chip');await chip.locator('button').click();assert.equal(await chip.count(),0);
+  const fab=kit.locator('.ui-x-fab-menu');await fab.locator('[data-x-menu-trigger]').click();await fab.locator('[role=menuitem]').first().click();assert.equal(await fab.locator('[data-x-menu-trigger]').getAttribute('aria-expanded'),'false');
+  const split=kit.locator('.ui-x-split');await split.locator('[data-x-menu-trigger]').click();await split.locator('[role=menuitem]').first().press('Escape');assert.equal(await split.locator('[data-x-menu-trigger]').getAttribute('aria-expanded'),'false');
+  const search=page.locator('[data-x-search]');await search.locator('input').fill('INFINITE');assert.equal(await search.locator('[data-x-search-item]:visible').count(),1);await search.locator('input').fill('xyz');assert.ok(await search.locator('[data-x-empty]').isVisible());
+  const slider=page.locator('[data-x-range]').last();await slider.locator('input').first().fill('100');assert.equal(await slider.locator('output').textContent(),'80 – 80');
+  const carousel=page.locator('[data-x-carousel]');await carousel.locator('[data-x-next]').click();assert.equal(await carousel.locator('[data-x-carousel-output]').textContent(),'2 / 5');await carousel.locator('[data-x-dot="4"]').click();assert.equal(await carousel.locator('[data-x-carousel-output]').textContent(),'5 / 5');
+  for(const cls of ['ui-x-drawer','ui-x-bottom-sheet','ui-x-side-sheet','ui-x-alert-dialog']){const dialog=page.locator('dialog.'+cls),demo=dialog.locator('..');await demo.locator('[data-x-open]').click();assert.ok(await dialog.evaluate(x=>x.open));await dialog.locator('form button').last().click();assert.equal(await dialog.evaluate(x=>x.open),false)}
+  const nav=page.locator('.ui-x-nav-bar [data-x-option]');await nav.last().click();assert.equal(await nav.last().getAttribute('aria-pressed'),'true');
+  const loaders=page.locator('[data-x-loaders]');assert.equal(await loaders.locator(':scope > div').count(),5);await page.locator('[data-x-loading-toggle]').click();assert.equal(await loaders.getAttribute('aria-busy'),'false');
+  await page.locator('[data-x-snackbar]').click();assert.ok(await page.locator('.ui-x-snackbar').isVisible());await page.locator('[data-x-undo]').click();assert.equal(await page.locator('.ui-x-snackbar').isVisible(),false);
+  const tip=page.locator('.ui-x-tooltip').first();await tip.locator('button').focus();assert.equal(await tip.locator('[role=tooltip]').evaluate(x=>getComputedStyle(x).visibility),'visible');
   const chat=page.locator('[data-ui-chat]');assert.ok(await chat.evaluate(el=>{const card=el.closest('.ui-card').getBoundingClientRect(),button=el.querySelector('button').getBoundingClientRect();return button.right<=card.right&&button.left>=card.left}),'chat button exceeds card');await chat.locator('textarea').fill('Salom INFINITE');await chat.locator('button[type=submit]').click();assert.ok((await chat.locator('[data-chat-log]').textContent()).includes('Mahalliy aks-sado: Salom INFINITE'));
   await page.locator('[data-show-toast]').click();assert.equal(await page.locator('[data-toast-target] .ui-toast').isVisible(),true);await page.locator('[data-toast-target] button').click();assert.equal(await page.locator('[data-toast-target] .ui-toast').count(),0);
   await page.locator('[data-ui-loading] button').click();await page.waitForFunction(()=>document.querySelector('[data-ui-loading] progress').value>0);await page.locator('[data-ui-loading] button').click();
@@ -88,7 +117,7 @@ const server=http.createServer((req,res)=>{
 
   // Native source values, localized full month names and icon-only controls.
   const month=page.locator('input[type=month]').first(),monthWrap=month.locator('../..');await monthWrap.locator('.ui-temporal>button').click();
-  const january=await page.evaluate(()=>new Intl.DateTimeFormat('uz',{calendar:'gregory',month:'long'}).format(new Date(2026,0,1)));
+  const january='Yanvar';
   assert.equal(await monthWrap.locator('.ui-month-grid button').first().textContent(),january);
   await monthWrap.locator('.ui-month-grid button').first().click();await monthWrap.locator('.ui-primary').click();assert.equal(await month.inputValue(),'2026-01');
   assert.ok(await monthWrap.locator('.ui-temporal>button svg').count());
@@ -139,7 +168,7 @@ const server=http.createServer((req,res)=>{
    await page.goto(base+locale+'/uilibs/');
    const field=page.locator('input[type=month]').first(),wrap=field.locator('../..');
    await wrap.locator('.ui-temporal>button').click();
-   const expected=await page.evaluate(l=>new Intl.DateTimeFormat(l,{calendar:'gregory',month:'long'}).format(new Date(2026,0,1)),locale);
+   const expected={en:'January',uz:'Yanvar',ru:'Январь',zh:'一月',es:'enero',hi:'जनवरी',ar:'يناير',fr:'janvier',pt:'janeiro',de:'Januar'}[locale];
    assert.equal(await wrap.locator('.ui-month-grid button').first().textContent(),expected,'month name '+locale);
    await wrap.locator('.ui-month-grid button').first().click();await wrap.locator('.ui-primary').click();assert.equal(await field.inputValue(),'2026-01');
   }
@@ -159,6 +188,6 @@ const server=http.createServer((req,res)=>{
   await mobile.goto(base+'uz/comparison/');
   assert.equal(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   assert.deepEqual(errors,[]);
-  console.log('Chromium: original palette, options/keyboard, forms, localized month names (10), media playback/seek/rate/volume/fullscreen, sidebar resize, scrollbars, safe legacy tags, HTML/CSS/INFINITE samples, local chat attachments/recording, loading/clock/toast, license gap, clipboard, RTL and four responsive widths passed.');
+  console.log('Chromium: original palette, options/keyboard, forms, 24-hour clock, modal picker geometry, localized month names (10), component kit interactions, media playback/seek/rate/volume/fullscreen, sidebar resize, scrollbars, safe legacy tags, HTML/CSS/INFINITE samples, local chat attachments/recording, loading/clock/toast, license gap, clipboard, RTL and four responsive widths passed.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.close());

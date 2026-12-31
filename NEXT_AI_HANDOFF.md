@@ -1,5 +1,10 @@
 # INFINITE — next AI engineering handoff
 
+## 2026-12-31 — UI 1.3 continuation
+
+Current UI-only candidate adds 27 component sample families and replaces anchored temporal pickers with top-layer calendar/clock modals. Verify exact branch CI, particularly `tools/test_portal_browser.cjs` (analog clock, month names, short viewport footer, all new interaction groups). Do not release the toolchain for this documentation-only change. Preserve the original CSS tokens, native form values, `.infy`/`.infinite` suffixes and immutable Pages revisions. Material Web and ReUI attribution is in `uilibs/third-party/NOTICE.md`.
+
+
 **Owner:** KBRDevUz  
 **Latest verified website baseline:** `60de7bfcfd87fbf787966e43551aa1f49937c3ca` (PR #11)  
 **Repository:** https://github.com/KBRDevUz/infinite  
