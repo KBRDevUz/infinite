@@ -54,6 +54,15 @@ def find(tag):
     return matches[0] if matches else None
 
 
+def wait_release(tag, ready=lambda r: True):
+    for attempt in range(12):
+        r = find(tag)
+        if r is not None and ready(r):
+            return r
+        time.sleep(3)
+    raise RuntimeError(f'Release metadata did not become visible: {tag}')
+
+
 def tag_ref(tag):
     refs = api(f'git/matching-refs/tags/{tag}')
     matches = [r['object'] for r in refs if r['ref'] == 'refs/tags/' + tag]
@@ -99,7 +108,7 @@ def prepare(tag, title, notes, paths):
     if r is None:
         require(tag_ref(tag) is None, f'Tag already exists without release: {tag}')
         mutate('release', 'create', tag, '--target', COMMIT, '--title', title, '--notes', notes, '--draft', '--prerelease')
-        r = find(tag)
+        r = wait_release(tag)
     require(r is not None, f'Draft not found: {tag}')
     check_release(r, tag, title, notes)
     have = validate_assets(r, paths, complete=not r['draft'])
@@ -107,7 +116,7 @@ def prepare(tag, title, notes, paths):
         if p.name not in have:
             require(r['draft'], f'Cannot add asset to public release {tag}')
             mutate('release', 'upload', tag, str(p))
-    r = find(tag)
+    r = wait_release(tag, lambda r: {a['name'] for a in r['assets'] if a['state'] == 'uploaded'} >= {p.name for p in paths})
     check_release(r, tag, title, notes)
     validate_assets(r, paths, complete=True)
     print(f'Verified exact release assets: {tag}', flush=True)
@@ -121,7 +130,7 @@ def publish(spec):
     validate_assets(r, paths, complete=True)
     if r['draft']:
         mutate('release', 'edit', tag, '--draft=false', '--prerelease')
-    r = find(tag)
+    r = wait_release(tag, lambda r: not r['draft'])
     check_release(r, tag, title, notes)
     require(not r['draft'], f'Release still draft: {tag}')
     validate_assets(r, paths, complete=True)
