@@ -46,6 +46,7 @@ function checkPortal(dir) {
   assert.ok(html.includes('https://github.com/KBRDevUz/infinite/fork'));
   assert.ok(html.includes('assets/uilibs/infinite.css'));
   assert.ok(html.includes('assets/portal.js'));assert.ok(html.includes('assets/uilibs/controls.js'));
+  for(const component of ['ui-appbar','ui-command-bar','ui-navigation-surface','ui-icon-action'])assert.ok(html.includes(component),'shared shell '+component);
   const rev=html.match(/<meta name="infinite-ui-revision" content="([a-f0-9]{24})">/)?.[1];
   assert.ok(rev,'missing immutable UI revision '+file);
   const versioned='assets/revisions/'+rev+'/';

@@ -43,10 +43,18 @@ impl Mode {
 }
 fn mode(root: &Path, removing: bool) -> Mode {
     if update::has_lock(root) {
-        return if removing { Mode::Blocked } else { Mode::Recover };
+        return if removing {
+            Mode::Blocked
+        } else {
+            Mode::Recover
+        };
     }
     if update::managed_names(root).is_ok() {
-        return if removing { Mode::Remove } else { Mode::Upgrade };
+        return if removing {
+            Mode::Remove
+        } else {
+            Mode::Upgrade
+        };
     }
     if removing || fs::symlink_metadata(root).is_ok() {
         Mode::Blocked
@@ -89,7 +97,11 @@ const WORDS: [[&str; 10]; 11] = [
 
 fn labels(lang: Lang, removing: bool) -> String {
     let w = WORDS[lang];
-    let title = if removing { prompt(lang, Msg::Remove) } else { tr(lang, Msg::Title) };
+    let title = if removing {
+        prompt(lang, Msg::Remove)
+    } else {
+        tr(lang, Msg::Title)
+    };
     let values = [
         ("title", title),
         ("setup", w[0]),
@@ -114,7 +126,11 @@ fn labels(lang: Lang, removing: bool) -> String {
     ];
     format!(
         "{{{}}}",
-        values.iter().map(|(k,v)| format!("{}:{}",q(k),q(v))).collect::<Vec<_>>().join(",")
+        values
+            .iter()
+            .map(|(k, v)| format!("{}:{}", q(k), q(v)))
+            .collect::<Vec<_>>()
+            .join(",")
     )
 }
 
@@ -129,12 +145,17 @@ fn detected_editors() -> Vec<(&'static str, PathBuf)> {
 }
 fn configuration(root: &Path, lang: Lang, removing: bool, editors: &[(&str, PathBuf)]) -> String {
     let action = mode(root, removing);
-    let message = if action == Mode::Blocked && update::has_lock(root) {
+    let message = if matches!(action, Mode::Blocked | Mode::Recover) && update::has_lock(root) {
         tr(lang, Msg::Busy)
     } else {
         prompt(lang, action.prompt())
     };
-    let languages = LANGUAGES.iter().zip(NAMES).map(|(id,name)| format!("[{},{}]", q(id),q(name))).collect::<Vec<_>>().join(",");
+    let languages = LANGUAGES
+        .iter()
+        .zip(NAMES)
+        .map(|(id, name)| format!("[{},{}]", q(id), q(name)))
+        .collect::<Vec<_>>()
+        .join(",");
     format!(
         "{{\"root\":{},\"lang\":{},\"mode\":{},\"message\":{},\"removing\":{},\"version\":{},\"labels\":{},\"languages\":[{}],\"editors\":{}}}",
         q(&display_path(root)), q(LANGUAGES[lang]), q(action.key()), q(message),
@@ -149,7 +170,10 @@ struct Job {
 }
 type Shared = Arc<Mutex<Job>>;
 fn log(job: &Shared, message: impl Into<String>) {
-    job.lock().expect("installer state").log.push(message.into());
+    job.lock()
+        .expect("installer state")
+        .log
+        .push(message.into());
 }
 fn status(job: &Shared) -> String {
     let job = job.lock().expect("installer state");
@@ -194,7 +218,10 @@ fn perform(
     }
     let bytes = fs::read(source).map_err(|e| e.to_string())?;
     let records = payload(embedded(&bytes)?)?;
-    log(job, format!("{}: {}", tr(lang, Msg::Target), display_path(&root)));
+    log(
+        job,
+        format!("{}: {}", tr(lang, Msg::Target), display_path(&root)),
+    );
     if action == Mode::Upgrade {
         update::upgrade(&root, &records, lang)?;
         log(job, tr(lang, Msg::Upgraded));
@@ -207,7 +234,11 @@ fn perform(
     }
     match infinite::state::StatePaths::discover().and_then(|paths| paths.initialize()) {
         Ok(paths) => {
-            for (msg, path) in [(Msg::State, paths.root), (Msg::Cache, paths.cache), (Msg::Dumps, paths.crashdumps)] {
+            for (msg, path) in [
+                (Msg::State, paths.root),
+                (Msg::Cache, paths.cache),
+                (Msg::Dumps, paths.crashdumps),
+            ] {
                 log(job, format!("{}: {}", tr(lang, msg), display_path(&path)));
             }
         }
@@ -220,16 +251,45 @@ fn perform(
         match extensions::registry(&root) {
             Ok(registry) => {
                 for (name, path) in editors {
-                    if !selected_editors.iter().any(|n| n.as_str() == *name) { continue; }
+                    if !selected_editors.iter().any(|n| n.as_str() == *name) {
+                        continue;
+                    }
                     log(job, format!("{}: {name}", tr(lang, Msg::Detect)));
-                    let result = registry.get(*name).ok_or_else(|| "Missing pinned extension".to_owned())
-                        .and_then(|entry| extensions::download(entry, lang).map(|path| (entry, path)));
+                    let result = registry
+                        .get(*name)
+                        .ok_or_else(|| "Missing pinned extension".to_owned())
+                        .and_then(|entry| {
+                            extensions::download(entry, lang).map(|path| (entry, path))
+                        });
                     match result {
                         Ok((entry, file)) if entry.kind == "vsix" => {
-                            log(job, format!("{}: {name}", tr(lang, if install_extension(path, &file) { Msg::ExtensionOk } else { Msg::ExtensionFail })));
+                            log(
+                                job,
+                                format!(
+                                    "{}: {name}",
+                                    tr(
+                                        lang,
+                                        if install_extension(path, &file) {
+                                            Msg::ExtensionOk
+                                        } else {
+                                            Msg::ExtensionFail
+                                        }
+                                    )
+                                ),
+                            );
                         }
-                        Ok((_, file)) => log(job, format!("{}: {}", extensions::manual_ready(lang), display_path(&file))),
-                        Err(error) => log(job, format!("{}: {name}: {error}", tr(lang, Msg::ExtensionFail))),
+                        Ok((_, file)) => log(
+                            job,
+                            format!(
+                                "{}: {}",
+                                extensions::manual_ready(lang),
+                                display_path(&file)
+                            ),
+                        ),
+                        Err(error) => log(
+                            job,
+                            format!("{}: {name}: {error}", tr(lang, Msg::ExtensionFail)),
+                        ),
                     }
                 }
             }
@@ -244,15 +304,30 @@ fn capability() -> Result<String, String> {
     #[cfg(unix)]
     {
         use std::io::Read;
-        fs::File::open("/dev/urandom").and_then(|mut f| f.read_exact(&mut bytes)).map_err(|e| e.to_string())?;
+        fs::File::open("/dev/urandom")
+            .and_then(|mut f| f.read_exact(&mut bytes))
+            .map_err(|e| e.to_string())?;
     }
     #[cfg(windows)]
     {
         #[link(name = "bcrypt")]
         extern "system" {
-            fn BCryptGenRandom(algorithm: *mut std::ffi::c_void, buffer: *mut u8, length: u32, flags: u32) -> i32;
+            fn BCryptGenRandom(
+                algorithm: *mut std::ffi::c_void,
+                buffer: *mut u8,
+                length: u32,
+                flags: u32,
+            ) -> i32;
         }
-        if unsafe { BCryptGenRandom(std::ptr::null_mut(), bytes.as_mut_ptr(), bytes.len() as u32, 2) } != 0 {
+        if unsafe {
+            BCryptGenRandom(
+                std::ptr::null_mut(),
+                bytes.as_mut_ptr(),
+                bytes.len() as u32,
+                2,
+            )
+        } != 0
+        {
             return Err("Failed to generate setup session capability".into());
         }
     }
@@ -264,7 +339,14 @@ fn launch(url: &str) -> Result<(), String> {
     use std::ffi::c_void;
     #[link(name = "shell32")]
     extern "system" {
-        fn ShellExecuteW(hwnd: *mut c_void, verb: *const u16, file: *const u16, params: *const u16, directory: *const u16, show: i32) -> isize;
+        fn ShellExecuteW(
+            hwnd: *mut c_void,
+            verb: *const u16,
+            file: *const u16,
+            params: *const u16,
+            directory: *const u16,
+            show: i32,
+        ) -> isize;
     }
     #[link(name = "kernel32")]
     extern "system" {
@@ -275,19 +357,39 @@ fn launch(url: &str) -> Result<(), String> {
     extern "system" {
         fn ShowWindow(hwnd: *mut c_void, command: i32) -> i32;
     }
-    let wide = |s: &str| s.encode_utf16().chain(std::iter::once(0)).collect::<Vec<_>>();
+    let wide = |s: &str| {
+        s.encode_utf16()
+            .chain(std::iter::once(0))
+            .collect::<Vec<_>>()
+    };
     let verb = wide("open");
     let file = wide(url);
     let edge = ["ProgramFiles(x86)", "ProgramFiles"]
         .iter()
-        .filter_map(|key| env::var_os(key))
+        .filter_map(env::var_os)
         .map(|base| PathBuf::from(base).join("Microsoft/Edge/Application/msedge.exe"))
         .find(|path| path.is_file());
-    let app_opened = edge.is_some_and(|path| Command::new(path)
-        .arg(format!("--app={url}"))
-        .stdin(process::Stdio::null()).stdout(process::Stdio::null()).stderr(process::Stdio::null())
-        .spawn().is_ok());
-    if !app_opened && unsafe { ShellExecuteW(std::ptr::null_mut(), verb.as_ptr(), file.as_ptr(), std::ptr::null(), std::ptr::null(), 1) } <= 32 {
+    let app_opened = edge.is_some_and(|path| {
+        Command::new(path)
+            .arg(format!("--app={url}"))
+            .stdin(process::Stdio::null())
+            .stdout(process::Stdio::null())
+            .stderr(process::Stdio::null())
+            .spawn()
+            .is_ok()
+    });
+    if !app_opened
+        && unsafe {
+            ShellExecuteW(
+                std::ptr::null_mut(),
+                verb.as_ptr(),
+                file.as_ptr(),
+                std::ptr::null(),
+                std::ptr::null(),
+                1,
+            )
+        } <= 32
+    {
         return Err("Cannot open the local setup window".into());
     }
     // Hide only a console owned exclusively by the installer; never hide a
@@ -296,27 +398,50 @@ fn launch(url: &str) -> Result<(), String> {
     unsafe {
         if GetConsoleProcessList(pids.as_mut_ptr(), 2) == 1 {
             let window = GetConsoleWindow();
-            if !window.is_null() { ShowWindow(window, 0); }
+            if !window.is_null() {
+                ShowWindow(window, 0);
+            }
         }
     }
     Ok(())
 }
 #[cfg(not(windows))]
 fn launch(url: &str) -> Result<(), String> {
-    let opener = if cfg!(target_os = "macos") { "/usr/bin/open" } else { "xdg-open" };
-    Command::new(opener).arg(url).stdin(process::Stdio::null()).stdout(process::Stdio::null()).stderr(process::Stdio::null()).spawn().map(|_| ()).map_err(|e| e.to_string())
+    let opener = if cfg!(target_os = "macos") {
+        "/usr/bin/open"
+    } else {
+        "xdg-open"
+    };
+    Command::new(opener)
+        .arg(url)
+        .stdin(process::Stdio::null())
+        .stdout(process::Stdio::null())
+        .stderr(process::Stdio::null())
+        .spawn()
+        .map(|_| ())
+        .map_err(|e| e.to_string())
 }
 
 #[cfg(windows)]
-fn launch_remove_worker(current: &Path, root: &Path, lang: Lang, no_open: bool) -> Result<(), String> {
+fn launch_remove_worker(
+    current: &Path,
+    root: &Path,
+    lang: Lang,
+    no_open: bool,
+) -> Result<(), String> {
     use std::os::windows::process::CommandExt;
     let folder = env::temp_dir().join(format!("infinite-gui-remove-{}", capability()?));
     fs::create_dir(&folder).map_err(|e| e.to_string())?;
     let executable = folder.join("uninstall-gui.exe");
     fs::copy(current, &executable).map_err(|e| e.to_string())?;
     let mut cmd = Command::new(executable);
-    cmd.current_dir(folder).args(["--gui-uninstall-worker", "--lang", LANGUAGES[lang], "--dir"]).arg(root).creation_flags(0x08000000);
-    if no_open { cmd.arg("--no-open"); }
+    cmd.current_dir(folder)
+        .args(["--gui-uninstall-worker", "--lang", LANGUAGES[lang], "--dir"])
+        .arg(root)
+        .creation_flags(0x08000000);
+    if no_open {
+        cmd.arg("--no-open");
+    }
     cmd.spawn().map(|_| ()).map_err(|e| e.to_string())
 }
 
@@ -329,32 +454,50 @@ fn ok(body: String) -> (u16, &'static str, String, bool) {
 
 pub fn run(args: &[String]) -> Result<(), String> {
     let current = env::current_exe().map_err(|e| e.to_string())?;
-    let worker = args.first().is_some_and(|arg| arg == "--gui-uninstall-worker");
+    let worker = args
+        .first()
+        .is_some_and(|arg| arg == "--gui-uninstall-worker");
     let removing = worker || current.file_stem().is_some_and(|name| name == "uninstall");
     let mut root = if removing && !worker {
         location::validate(current.parent().ok_or("Missing install directory")?)?
-    } else { location::default_root()? };
-    let mut lang = update::existing_language(&root).unwrap_or_else(|| locale_index(&os_locale()).unwrap_or(0));
+    } else {
+        location::default_root()?
+    };
+    let mut lang =
+        update::existing_language(&root).unwrap_or_else(|| locale_index(&os_locale()).unwrap_or(0));
     let mut no_open = false;
-    let mut index = if args.first().is_some_and(|arg| matches!(arg.as_str(), "--gui" | "--gui-uninstall-worker")) { 1 } else { 0 };
+    let mut index = if args
+        .first()
+        .is_some_and(|arg| matches!(arg.as_str(), "--gui" | "--gui-uninstall-worker"))
+    {
+        1
+    } else {
+        0
+    };
     let mut explicit_root = false;
     while index < args.len() {
         match args[index].as_str() {
             "--no-open" => no_open = true,
             "--lang" if index + 1 < args.len() => {
-                index += 1; lang = locale_index(&args[index]).ok_or("Unsupported language")?;
+                index += 1;
+                lang = locale_index(&args[index]).ok_or("Unsupported language")?;
             }
             "--dir" if index + 1 < args.len() => {
                 index += 1;
                 let path = location::validate(Path::new(&args[index]))?;
-                if removing && !worker && path != root { return Err("Uninstaller cannot select another installation".into()); }
-                root = path; explicit_root = true;
+                if removing && !worker && path != root {
+                    return Err("Uninstaller cannot select another installation".into());
+                }
+                root = path;
+                explicit_root = true;
             }
             _ => return Err("Usage: setup --gui [--lang CODE] [--dir PATH] [--no-open]".into()),
         }
         index += 1;
     }
-    if worker && !explicit_root { return Err("Removal worker requires its root".into()); }
+    if worker && !explicit_root {
+        return Err("Removal worker requires its root".into());
+    }
     #[cfg(windows)]
     if removing && !worker {
         return launch_remove_worker(&current, &root, lang, no_open);
@@ -363,61 +506,113 @@ pub fn run(args: &[String]) -> Result<(), String> {
     let editors = detected_editors();
     let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).map_err(|e| e.to_string())?;
     let token = capability()?;
-    let url = format!("http://{}/#{}", listener.local_addr().map_err(|e| e.to_string())?, token);
+    let url = format!(
+        "http://{}/#{}",
+        listener.local_addr().map_err(|e| e.to_string())?,
+        token
+    );
     if no_open {
         println!("{url}");
         io::stdout().flush().map_err(|e| e.to_string())?;
     } else {
         launch(&url)?;
     }
-    let job = Arc::new(Mutex::new(Job { status: "idle", log: Vec::new() }));
+    let job = Arc::new(Mutex::new(Job {
+        status: "idle",
+        log: Vec::new(),
+    }));
     let activity = job.clone();
-    infinite::http::serve_installer_control(listener, &token, move |method, path, body| {
-        match (method, path) {
+    infinite::http::serve_installer_control(
+        listener,
+        &token,
+        move |method, path, body| match (method, path) {
             ("GET", "/") => (200, "text/html; charset=utf-8", HTML.into(), false),
             ("GET", "/infinite.css") => (200, "text/css; charset=utf-8", UI_CSS.into(), false),
             ("GET", "/setup.css") => (200, "text/css; charset=utf-8", CSS.into(), false),
-            ("GET", "/setup.js") => (200, "application/javascript; charset=utf-8", JS.into(), false),
-            ("GET", "/controls.js") => (200, "application/javascript; charset=utf-8", UI_JS.into(), false),
+            ("GET", "/setup.js") => (
+                200,
+                "application/javascript; charset=utf-8",
+                JS.into(),
+                false,
+            ),
+            ("GET", "/controls.js") => (
+                200,
+                "application/javascript; charset=utf-8",
+                UI_JS.into(),
+                false,
+            ),
             ("GET", "/config") => ok(configuration(&root, lang, removing, &editors)),
             ("GET", "/status") => ok(status(&job)),
             ("POST", "/inspect") => {
-                if job.lock().expect("installer state").status != "idle" { return json_error(400, tr(lang, Msg::Busy)); }
-                let Some((language, path)) = body.split_once('\n') else { return json_error(400,"Invalid setup selection"); };
-                let Some(new_lang) = locale_index(language) else { return json_error(400,"Unsupported language"); };
-                let new_root = match location::validate(Path::new(path)) { Ok(value) => value, Err(e) => return json_error(400,&e) };
-                if removing && new_root != removal_root { return json_error(403,"Uninstaller cannot select another installation"); }
-                root = new_root; lang = new_lang;
+                if job.lock().expect("installer state").status != "idle" {
+                    return json_error(400, tr(lang, Msg::Busy));
+                }
+                let Some((language, path)) = body.split_once('\n') else {
+                    return json_error(400, "Invalid setup selection");
+                };
+                let Some(new_lang) = locale_index(language) else {
+                    return json_error(400, "Unsupported language");
+                };
+                let new_root = match location::validate(Path::new(path)) {
+                    Ok(value) => value,
+                    Err(e) => return json_error(400, &e),
+                };
+                if removing && new_root != removal_root {
+                    return json_error(403, "Uninstaller cannot select another installation");
+                }
+                root = new_root;
+                lang = new_lang;
                 ok(configuration(&root, lang, removing, &editors))
             }
             ("POST", "/start") => {
                 let parts: Vec<_> = body.split('\n').collect();
-                let [language, requested, path, selected] = parts.as_slice() else { return json_error(400,"Invalid setup action"); };
+                let [language, requested, path, selected] = parts.as_slice() else {
+                    return json_error(400, "Invalid setup action");
+                };
                 let action = mode(&root, removing);
-                let names: Vec<String> = selected.split(',').filter(|s| !s.is_empty()).map(str::to_owned).collect();
+                let names: Vec<String> = selected
+                    .split(',')
+                    .filter(|s| !s.is_empty())
+                    .map(str::to_owned)
+                    .collect();
                 let valid = location::validate(Path::new(path)).is_ok_and(|p| p == root);
-                if *language != LANGUAGES[lang] || *requested != action.key() || !valid || action == Mode::Blocked
-                    || names.iter().any(|n| !editors.iter().any(|(name,_)| n.as_str() == *name)) || names.len() > 8
+                if *language != LANGUAGES[lang]
+                    || *requested != action.key()
+                    || !valid
+                    || action == Mode::Blocked
+                    || names
+                        .iter()
+                        .any(|n| !editors.iter().any(|(name, _)| n.as_str() == *name))
+                    || names.len() > 8
                     || (!names.is_empty() && !matches!(action, Mode::Install | Mode::Upgrade))
-                { return json_error(400,"Setup selection changed; review again"); }
+                {
+                    return json_error(400, "Setup selection changed; review again");
+                }
                 {
                     let mut state = job.lock().expect("installer state");
-                    if state.status != "idle" { return json_error(400,tr(lang, Msg::Busy)); }
-                    state.status = "running"; state.log.push(prompt(lang, action.prompt()).into());
+                    if state.status != "idle" {
+                        return json_error(400, tr(lang, Msg::Busy));
+                    }
+                    state.status = "running";
+                    state.log.push(prompt(lang, action.prompt()).into());
                 }
-                let (root, source, editors, job) = (root.clone(), current.clone(), editors.clone(), job.clone());
+                let (root, source, editors, job) =
+                    (root.clone(), current.clone(), editors.clone(), job.clone());
                 std::thread::spawn(move || {
                     let result = perform(&root, &source, action, lang, &editors, &names, &job);
                     let mut state = job.lock().expect("installer state");
                     state.status = if result.is_ok() { "success" } else { "error" };
-                    if let Err(error) = result { state.log.push(format!("{}: {error}", tr(lang, Msg::Error))); }
+                    if let Err(error) = result {
+                        state.log.push(format!("{}: {error}", tr(lang, Msg::Error)));
+                    }
                 });
                 ok("{\"accepted\":true}".into())
             }
             ("POST", "/close") if !active(&job) => (200, JSON, "{\"closed\":true}".into(), true),
             _ => json_error(404, "Unknown setup action"),
-        }
-    }, move || active(&activity))
+        },
+        move || active(&activity),
+    )
 }
 
 #[cfg(test)]

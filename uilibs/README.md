@@ -1,4 +1,4 @@
-# INFINITE UI 1.4
+# INFINITE UI 1.5
 
 MIT-licensed, dependency-free web design system using the original warm white / near-black INFINITE palette. The same CSS and progressive controls script power all ten portal locales. The default authenticated local INFINITE web UI session embeds this exact shared CSS at compile time and layers its own small layout stylesheet on top; existing native controls, CSP and authenticated event transport are preserved. Native Win32/GTK/AppKit widgets use their own renderers, not CSS.
 
@@ -9,6 +9,10 @@ MIT-licensed, dependency-free web design system using the original warm white / 
 - `example.html`, `example.infy`: complete HTML and equivalent real INFINITE source.
 - `infinite-css.infy`: actual INFINITE program emitting the exact shared CSS.
 - On each categorized portal UI Library page, each component example includes visible, copyable HTML/CSS/INFINITE source plus downloadable CSS, HTML, .infy and .infinite files.
+
+## Shared application shell
+
+The entire portal and installer use `ui-appbar`, `ui-navigation-surface`, `ui-navigation-link`, `ui-command-bar`, `ui-icon-action`, `ui-surface`, `ui-surface-link`, `ui-page-heading` and `ui-layout-grid` from the same CSS. The graphical installer bundles this exact stylesheet at compile time; its local control endpoint handles managed install/upgrade/recovery/removal and optional, explicitly selected editor downloads. No remote installer UI is loaded. Windows starts an Edge app window when available, otherwise the system browser; Linux/macOS use the system browser. Terminal automation retains the existing flags.
 
 ## Component catalog
 

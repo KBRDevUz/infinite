@@ -57,7 +57,7 @@ inf shell
 
 ## 安装与卸载
 
-从同一发行版下载安装器和 SHA-256 文件，运行前核对实际哈希。Windows x64 安装到 %LOCALAPPDATA%\Programs\INFINITE，使用 infinite.cmd 与 uninstall.exe；Linux x64、macOS Apple Silicon 使用 ~/.local/share/infinite、infinite.sh 与 uninstall。Unix 可能需要 chmod +x。关闭运行中的 INFINITE，启动新版安装器并确认替换受管文件。静默升级：--yes --upgrade --lang zh --no-editor。若更新中断，请关闭其他安装进程并执行 --yes --recover --lang zh。不会覆盖非受管文件。选择一种文档语言，VS Code、VSCodium、Cursor 的 VSIX 仅在同意后安装。静默安装：--yes --lang zh --no-editor。Linux 原生界面需要 GTK3 和显示环境。安装器未签名，macOS 未公证，请遵守系统信任策略。 Alpha.2.1.1 内含十语完整手册及日语入门指南。卸载保留所选语言；扩展更新需独立同意。examples/ 命令从仓库或安装根目录运行；个人项目请在其外创建。 通过 --dir PATH 选择安装目录。Windows 默认采用用户 Programs 目录，并识别受管理的旧 C:\infinite 安装。 八个独立编辑器发行版：VS Code、Cursor、VSCodium、Sublime Text、Vim、Neovim、Emacs 和 Notepad++。安装器只下载获准且固定哈希的包；前三者通过 VSIX CLI，其余手动启用。
+从同一发行版下载安装器和 SHA-256 文件，运行前核对实际哈希。Windows x64 安装到 %LOCALAPPDATA%\Programs\INFINITE，使用 infinite.cmd 与 uninstall.exe；Linux x64、macOS Apple Silicon 使用 ~/.local/share/infinite、infinite.sh 与 uninstall。Unix 可能需要 chmod +x。关闭运行中的 INFINITE，启动新版安装器并确认替换受管文件。静默升级：--yes --upgrade --lang zh --no-editor。若更新中断，请关闭其他安装进程并执行 --yes --recover --lang zh。不会覆盖非受管文件。选择一种文档语言，VS Code、VSCodium、Cursor 的 VSIX 仅在同意后安装。静默安装：--yes --lang zh --no-editor。Linux 原生界面需要 GTK3 和显示环境。安装器未签名，macOS 未公证，请遵守系统信任策略。 Alpha.2.1.1 内含十语完整手册及日语入门指南。卸载保留所选语言；扩展更新需独立同意。examples/ 命令从仓库或安装根目录运行；个人项目请在其外创建。 通过 --dir PATH 选择安装目录。Windows 默认采用用户 Programs 目录，并识别受管理的旧 C:\infinite 安装。 八个独立编辑器发行版：VS Code、Cursor、VSCodium、Sublime Text、Vim、Neovim、Emacs 和 Notepad++。安装器只下载获准且固定哈希的包；前三者通过 VSIX CLI，其余手动启用。 开发候选版：双击 setup 或 uninstall 可打开 INFINITE UI 图形向导。Windows 上优先使用 Edge 应用窗口，否则使用本地浏览器，离线运行。选择语言、路径和可选编辑器扩展，再明确确认安装、更新、恢复或卸载。保留终端自动化参数。旧版已发布安装器不包含此图形界面。
 
 | OS | 下载 | 校验和 |
 |---|---|---|

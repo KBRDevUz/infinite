@@ -336,9 +336,31 @@
         "ui-ruby-demo"
       ],
       "note": "Historical elements use safe modern substitutes; each mapping identifies native vs emulated. No obsolete plugin, key generation, forced flashing or raw plaintext/frame activation."
+    },
+    {
+      "name": "application-shell",
+      "elements": [
+        "header",
+        "nav",
+        "aside",
+        "main",
+        "footer",
+        "a"
+      ],
+      "classes": [
+        "ui-appbar",
+        "ui-navigation-surface",
+        "ui-navigation-link",
+        "ui-command-bar",
+        "ui-icon-action",
+        "ui-surface",
+        "ui-surface-link",
+        "ui-page-heading",
+        "ui-layout-grid"
+      ]
     }
   ],
-  "version": "1.4.0",
+  "version": "1.5.0",
   "compatibility": [
     {
       "sample": "legacyText",

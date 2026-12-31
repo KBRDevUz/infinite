@@ -1,12 +1,20 @@
 # INFINITE task tracker
 
+## UI 1.5 graphical setup and shared application shell
+
+- [x] Refactor portal surfaces and graphical wizard to consume common INFINITE UI CSS.
+- [x] Implement language/path, optional editor consent, confirm, progress and finish screens backed by managed install, update, recover and removal.
+- [x] Bind control service to loopback, require OS-generated per-launch bearer for state/actions; preserve CLI flags.
+- [ ] Verify packaged graphical transactions, GUI browser behavior and cross-platform compile.
+- [ ] Merge/deploy only after exact checks; no binary release without approval.
+
 ## UI 1.4 component catalog
 
 - [x] Generate 17 dedicated locale-preserving category routes and compatible singular redirects.
 - [x] Global search, keyboard navigation and canonical component mappings; retain historical download URLs.
 - [x] Add eight interactive animations with replay, pause and reduced-motion support.
 - [x] Verify canonical pages, links, manifests and immutable assets offline.
-- [ ] Verify hosted Chromium and exact candidate cross-platform checks; deploy Pages and verify live.
+- [x] Hosted Chromium and exact candidate cross-platform checks passed; PR #14 merged and Pages deployed.
 
 ## UI 1.3 component kit
 

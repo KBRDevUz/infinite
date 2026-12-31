@@ -1,5 +1,9 @@
 # INFINITE development status
 
+## 2026-12-31 — graphical installer and shared application shell candidate
+
+UI 1.4 PR #14 merged as 679186165d69760dc1ae6e071b8693fb40b87ef1, exact CI 52945241522 passed including Chromium, three OS packages and verification; Pages run 52945995998 succeeded. UI 1.5 candidate uses common appbar, navigation, action and card primitives throughout the portal and graphical setup. Setup/uninstall default launch a bundled offline local UI backed by the existing managed transaction functions; Windows app-mode Edge when available, browser fallback elsewhere. Explicit command-line automation remains. Graphical endpoint/package QA and native compilation pending; no new binary release.
+
 ## 2026-12-31 — UI 1.4 catalog candidate
 
 17 dedicated category routes in each of ten locales; 351 canonical portal pages, global keyboard-searchable component index, stable compatibility redirects, canonical non-duplicated gallery samples, eight replayable/pauseable CSS animations and reduced-motion support. Original palette and standalone source downloads preserved. Local static and content-addressed asset verification passed; hosted Chromium and exact candidate CI pending. No binary release.
