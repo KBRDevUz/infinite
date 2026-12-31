@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.0-alpha.2.1 — candidate (not yet published)
+
+- Localized installer and uninstaller UI in all eleven supported locales, local yes answers, human-readable paths, consent-only extension update and Cursor alias deduplication.
+- Managed in-place repair/update, stage-and-backup transaction, explicit interrupted operation recovery and collision rejection. Preserve unmanaged projects, cache and crash data.
+- VSIX 0.2.1: new INFINITE icon, syntax colors, optional themes, snippets, lexical scope, signature/navigation, project diagnostics and explicit compiler actions.
+- Ten complete localized guides and Pages content roll alpha.2 New into existing history; the installer keeps Japanese as an additional start locale.
+- Prerelease patch suffix supported without weakening the exact-commit and three-host publication safeguards.
+- Hosted strict Rust and real installer testing pending; local Node and Python tests do not substitute for it.
+
+
 ## 0.1.0 — experimental groundwork, 2026-12-30 (not released)
 
 - Added Rust lexical scanner, parser, AST, limited evaluator and `inf run` / `inf check` CLI.

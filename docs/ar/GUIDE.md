@@ -6,14 +6,13 @@ INFINITE لغة برمجة وأدوات تجريبية مبنية بلغة Rust 
 
 [English](https://github.com/KBRDevUz/infinite/tree/main/docs/en) · [O‘zbekcha](https://github.com/KBRDevUz/infinite/tree/main/docs/uz) · [Русский](https://github.com/KBRDevUz/infinite/tree/main/docs/ru) · [简体中文](https://github.com/KBRDevUz/infinite/tree/main/docs/zh) · [Español](https://github.com/KBRDevUz/infinite/tree/main/docs/es) · [हिन्दी](https://github.com/KBRDevUz/infinite/tree/main/docs/hi) · [العربية](https://github.com/KBRDevUz/infinite/tree/main/docs/ar) · [Français](https://github.com/KBRDevUz/infinite/tree/main/docs/fr) · [Português](https://github.com/KBRDevUz/infinite/tree/main/docs/pt) · [Deutsch](https://github.com/KBRDevUz/infinite/tree/main/docs/de)
 
-## New — الجديد — v0.1.0-alpha.2
+## New — الجديد — v0.1.0-alpha.2.1
 
-- AOT أصلي للمضيف لكل الأنواع المحسوسة عبر ABI مفحوص بلا مترجم Rust وقت التشغيل.
-- شفرة آلية قياسية مستقلة ELF64 وPE32+ وMach-O Apple Silicon؛ بقيت VM وRust AOT.
-- نماذج Win32 وGTK3 وAppKit بأحداث معاملات وتكيف عرض دون Python/HTTP.
-- مثبتات مباشرة ولغة توثيق واحدة وVSIX غير متصل بالموافقة وإزالة مدارة.
-- Shell مستمر بعمليات منفصلة وفحص IR ومقارنة AST/VM/native وتشخيص محلي منقح.
-- تخزين مؤقت غير متصل ببصمات مثبتة وثماني مكتبات إضافية (20 إجمالاً)؛ حفظ الحالة بعد الإزالة.
+- واجهة التثبيت والإزالة بإحدى عشرة لغة، مع إجابات تأكيد محلية ومسارات مقروءة.
+- تحديث وإصلاح صريحان للملفات المُدارة في مكانها، ونسخ احتياطي مرحلي وتراجع واسترداد التحديث المنقطع، مع حفظ المشاريع والحالة الخاصة.
+- إزالة تكرار أسماء Cursor البديلة؛ تحديث الإضافة بالموافقة باستخدام --force ومدة محدودة ونتائج مترجمة.
+- أيقونات INFINITE جديدة للملف والإضافة، وتلوين الصيغة، وسمتان فاتحة وداكنة، ومقاطع برمجية.
+- انتقال إلى التعريف وإكمال معجمي بحسب النطاق وتلميحات التوقيع والرموز وفحص المشاريع وأوامر مترجم صريحة.
 
 ## الأنظمة الموجودة
 
@@ -21,6 +20,15 @@ INFINITE لغة برمجة وأدوات تجريبية مبنية بلغة Rust 
 - AST محدود وVM مكدس وIR محسن وRust AOT وحزم .infapp صغيرة.
 - مكتبة علمية وحزم محلية وملفات قفل وفهارس HTTPS ببصمات مثبتة.
 - موارد ويب محلية وخادم بأنواع ومصحح وإضافة VS Code وLSP وقدرات مضيف صريحة.
+
+### v0.1.0-alpha.2
+
+- AOT أصلي للمضيف لكل الأنواع المحسوسة عبر ABI مفحوص بلا مترجم Rust وقت التشغيل.
+- شفرة آلية قياسية مستقلة ELF64 وPE32+ وMach-O Apple Silicon؛ بقيت VM وRust AOT.
+- نماذج Win32 وGTK3 وAppKit بأحداث معاملات وتكيف عرض دون Python/HTTP.
+- مثبتات مباشرة ولغة توثيق واحدة وVSIX غير متصل بالموافقة وإزالة مدارة.
+- Shell مستمر بعمليات منفصلة وفحص IR ومقارنة AST/VM/native وتشخيص محلي منقح.
+- تخزين مؤقت غير متصل ببصمات مثبتة وثماني مكتبات إضافية (20 إجمالاً)؛ حفظ الحالة بعد الإزالة.
 
 ## بداية سريعة
 
@@ -35,13 +43,13 @@ inf shell
 
 ## التثبيت والإزالة
 
-نزّل برنامج التثبيت وملف SHA-256 من الإصدار نفسه وقارن البصمة قبل التشغيل. Windows x64: C:\infinite و infinite.cmd و uninstall.exe؛ Linux x64 و macOS Apple Silicon: ~/.local/share/infinite و infinite.sh و uninstall. قد يلزم chmod +x على Unix. أزل الإصدار المُدار السابق أولاً. اختر لغة توثيق واحدة؛ تثبيت VSIX لـ VS Code أو VSCodium أو Cursor بعد موافقتك فقط. الوضع الصامت: --yes --lang ar --no-editor. واجهة Linux الأصلية تحتاج GTK3 وشاشة. المثبتات غير موقعة وmacOS غير موثق رسمياً؛ التزم بسياسة النظام. تحتوي مثبتات alpha.2 المنشورة على أدلة البدء السابقة؛ الأدلة الموسعة بعشر لغات متوفرة على الويب وفي بناء المثبتات اللاحق. شغّل أوامر examples/ من جذر المستودع أو الأدوات المثبتة وأنشئ مشاريعك خارجه.
+نزّل برنامج التثبيت وملف SHA-256 من الإصدار نفسه وقارن البصمة قبل التشغيل. Windows x64: C:\infinite و infinite.cmd و uninstall.exe؛ Linux x64 و macOS Apple Silicon: ~/.local/share/infinite و infinite.sh و uninstall. قد يلزم chmod +x على Unix. أغلق برامج INFINITE ثم وافق على استبدال الملفات المُدارة في المثبت الجديد. التحديث الصامت: --yes --upgrade --lang ar --no-editor. عند الانقطاع أغلق عمليات التثبيت الأخرى وشغّل --yes --recover --lang ar. لا تُستبدل الملفات غير المُدارة. اختر لغة توثيق واحدة؛ تثبيت VSIX لـ VS Code أو VSCodium أو Cursor بعد موافقتك فقط. الوضع الصامت: --yes --lang ar --no-editor. واجهة Linux الأصلية تحتاج GTK3 وشاشة. المثبتات غير موقعة وmacOS غير موثق رسمياً؛ التزم بسياسة النظام. يتضمن Alpha.2.1 عشرة أدلة كاملة ودليل بدء يابانياً. تُحفظ اللغة للإزالة؛ تحديث الإضافة يحتاج موافقة منفصلة. شغّل أوامر examples/ من جذر المستودع أو الأدوات المثبتة وأنشئ مشاريعك خارجه.
 
 | OS | تنزيل | قيم التحقق |
 |---|---|---|
-| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-windows-x64-setup.exe.sha256) |
-| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-linux-x64.run.sha256) |
-| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-macos-arm64.command.sha256) |
+| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-windows-x64-setup.exe.sha256) |
+| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-linux-x64.run.sha256) |
+| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-macos-arm64.command.sha256) |
 
 ### Windows x64
 
@@ -156,7 +164,7 @@ inf serve examples/backend/main.inf 8080 --route GET /health health text --max-r
 
 ## أدوات التطوير والتخزين المؤقت والتشخيص
 
-inf shell يبقى بعد خطأ الأمر؛ pwd وcd وexit. doctor يفحص الأدوات وinspect يعرض تحويلات IR وverify يقارن AST/raw/optimized وnative الاختياري. debug نقاط توقف وخطوات؛ Python LSP اختياري وVSIX غير منشور في Marketplace. الحالة: Windows %LOCALAPPDATA%\INFINITE-data؛ Linux $XDG_STATE_HOME/infinite أو ~/.local/state/infinite؛ macOS ~/Library/Application Support/INFINITE. التخزين online/offline/refresh/off ببصمات دقيقة، هدف 64 MiB/256 كائناً بلا ملفات تنفيذية. تقارير محلية تحذف نص panic؛ Windows minidump اختياري صراحة وقد يتضمن بيانات خاصة. لا قياس عن بعد؛ الإزالة تحفظ الحالة.
+inf shell يبقى بعد خطأ الأمر؛ pwd وcd وexit. doctor يفحص الأدوات وinspect يعرض تحويلات IR وverify يقارن AST/raw/optimized وnative الاختياري. debug نقاط توقف وخطوات؛ Python LSP اختياري وVSIX غير منشور في Marketplace. الحالة: Windows %LOCALAPPDATA%\INFINITE-data؛ Linux $XDG_STATE_HOME/infinite أو ~/.local/state/infinite؛ macOS ~/Library/Application Support/INFINITE. التخزين online/offline/refresh/off ببصمات دقيقة، هدف 64 MiB/256 كائناً بلا ملفات تنفيذية. تقارير محلية تحذف نص panic؛ Windows minidump اختياري صراحة وقد يتضمن بيانات خاصة. لا قياس عن بعد؛ الإزالة تحفظ الحالة. أيقونات INFINITE جديدة للملف والإضافة، وتلوين الصيغة، وسمتان فاتحة وداكنة، ومقاطع برمجية. انتقال إلى التعريف وإكمال معجمي بحسب النطاق وتلميحات التوقيع والرموز وفحص المشاريع وأوامر مترجم صريحة.
 
 ~~~sh
 inf paths --init
@@ -186,8 +194,8 @@ inf diagnostics prune
 
 ## سجل الإصدارات
 
+- [v0.1.0-alpha.2.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1)
 - [v0.1.0-alpha.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2)
-
 
 ## المرجع التقني الكامل
 

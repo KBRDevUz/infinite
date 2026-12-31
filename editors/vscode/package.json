@@ -1,22 +1,257 @@
 {
   "name": "infinite-language",
-  "displayName": "INFINITE Language",
+  "displayName": "%extension.name%",
   "publisher": "KBRDevUz",
-  "version": "0.1.0",
-  "engines": { "vscode": "^1.85.0" },
-  "categories": ["Programming Languages", "Debuggers"],
+  "version": "0.2.1",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Debuggers",
+    "Themes",
+    "Snippets"
+  ],
   "main": "./extension.js",
-  "capabilities": {"untrustedWorkspaces": {"supported": false}},
-  "activationEvents": ["onLanguage:infinite", "onDebug:infinite"],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    }
+  },
+  "activationEvents": [
+    "onLanguage:infinite",
+    "onDebug:infinite",
+    "onCommand:infinite.doctor",
+    "onCommand:infinite.shell",
+    "onCommand:infinite.docs",
+    "onCommand:infinite.settings"
+  ],
   "contributes": {
-    "languages": [{"id":"infinite","aliases":["INFINITE"],"extensions":[".inf"],"configuration":"./language-configuration.json"}],
-    "grammars": [{"language":"infinite","scopeName":"source.infinite","path":"./syntax.json"}],
-    "configuration": {"title":"INFINITE","properties":{"infinite.executable":{"type":"string","default":"inf","description":"Path to the trusted INFINITE CLI"}}},
-    "breakpoints": [{"language":"infinite"}],
-    "debuggers": [{
-      "type":"infinite","label":"INFINITE IR Debugger","languages":["infinite"],
-      "configurationAttributes":{"launch":{"required":["program"],"properties":{"program":{"type":"string","description":"Path to a .inf file"},"stopOnEntry":{"type":"boolean","default":true}}}},
-      "initialConfigurations":[{"type":"infinite","request":"launch","name":"Debug INFINITE file","program":"${file}","stopOnEntry":true}]
-    }]
-  }
+    "languages": [
+      {
+        "id": "infinite",
+        "aliases": [
+          "INFINITE"
+        ],
+        "extensions": [
+          ".inf"
+        ],
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "icons/infinite-32.png",
+          "dark": "icons/infinite-32.png"
+        },
+        "mimetypes": [
+          "text/x-infinite"
+        ]
+      }
+    ],
+    "grammars": [
+      {
+        "language": "infinite",
+        "scopeName": "source.infinite",
+        "path": "./syntax.json"
+      }
+    ],
+    "configuration": {
+      "title": "INFINITE",
+      "properties": {
+        "infinite.executable": {
+          "type": "string",
+          "default": "inf",
+          "scope": "machine",
+          "description": "%config.executable%"
+        },
+        "infinite.locale": {
+          "type": "string",
+          "default": "auto",
+          "enum": [
+            "auto",
+            "en",
+            "uz",
+            "ru",
+            "zh",
+            "es",
+            "hi",
+            "ar",
+            "fr",
+            "pt",
+            "de",
+            "ja"
+          ],
+          "description": "%config.locale%"
+        },
+        "infinite.diagnostics": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.diagnostics%"
+        }
+      }
+    },
+    "breakpoints": [
+      {
+        "language": "infinite"
+      }
+    ],
+    "debuggers": [
+      {
+        "type": "infinite",
+        "label": "INFINITE IR Debugger",
+        "languages": [
+          "infinite"
+        ],
+        "configurationAttributes": {
+          "launch": {
+            "required": [
+              "program"
+            ],
+            "properties": {
+              "program": {
+                "type": "string",
+                "description": "Path to a .inf file"
+              },
+              "stopOnEntry": {
+                "type": "boolean",
+                "default": true
+              }
+            }
+          }
+        },
+        "initialConfigurations": [
+          {
+            "type": "infinite",
+            "request": "launch",
+            "name": "Debug INFINITE file",
+            "program": "${file}",
+            "stopOnEntry": true
+          }
+        ]
+      }
+    ],
+    "snippets": [
+      {
+        "language": "infinite",
+        "path": "snippets/infinite.json"
+      }
+    ],
+    "themes": [
+      {
+        "label": "INFINITE Dark",
+        "uiTheme": "vs-dark",
+        "path": "themes/infinite-dark.json"
+      },
+      {
+        "label": "INFINITE Light",
+        "uiTheme": "vs",
+        "path": "themes/infinite-light.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "infinite.check",
+        "title": "%command.check%",
+        "category": "INFINITE",
+        "icon": "$(check)"
+      },
+      {
+        "command": "infinite.run",
+        "title": "%command.run%",
+        "category": "INFINITE",
+        "icon": "$(play)"
+      },
+      {
+        "command": "infinite.runOptimized",
+        "title": "%command.runOptimized%",
+        "category": "INFINITE"
+      },
+      {
+        "command": "infinite.verify",
+        "title": "%command.verify%",
+        "category": "INFINITE"
+      },
+      {
+        "command": "infinite.showIr",
+        "title": "%command.showIr%",
+        "category": "INFINITE"
+      },
+      {
+        "command": "infinite.buildNative",
+        "title": "%command.buildNative%",
+        "category": "INFINITE"
+      },
+      {
+        "command": "infinite.doctor",
+        "title": "%command.doctor%",
+        "category": "INFINITE"
+      },
+      {
+        "command": "infinite.shell",
+        "title": "%command.shell%",
+        "category": "INFINITE"
+      },
+      {
+        "command": "infinite.docs",
+        "title": "%command.docs%",
+        "category": "INFINITE"
+      },
+      {
+        "command": "infinite.settings",
+        "title": "%command.settings%",
+        "category": "INFINITE"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "infinite.run",
+          "when": "resourceLangId == infinite && isWorkspaceTrusted",
+          "group": "navigation@1"
+        },
+        {
+          "command": "infinite.check",
+          "when": "resourceLangId == infinite && isWorkspaceTrusted",
+          "group": "navigation@2"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "infinite.check",
+          "when": "editorLangId == infinite && isWorkspaceTrusted",
+          "group": "infinite@0"
+        },
+        {
+          "command": "infinite.run",
+          "when": "editorLangId == infinite && isWorkspaceTrusted",
+          "group": "infinite@1"
+        },
+        {
+          "command": "infinite.runOptimized",
+          "when": "editorLangId == infinite && isWorkspaceTrusted",
+          "group": "infinite@2"
+        },
+        {
+          "command": "infinite.verify",
+          "when": "editorLangId == infinite && isWorkspaceTrusted",
+          "group": "infinite@3"
+        },
+        {
+          "command": "infinite.showIr",
+          "when": "editorLangId == infinite && isWorkspaceTrusted",
+          "group": "infinite@4"
+        },
+        {
+          "command": "infinite.buildNative",
+          "when": "editorLangId == infinite && isWorkspaceTrusted",
+          "group": "infinite@5"
+        }
+      ]
+    }
+  },
+  "description": "%extension.description%",
+  "icon": "icons/infinite-128.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/KBRDevUz/infinite.git"
+  },
+  "license": "MIT"
 }

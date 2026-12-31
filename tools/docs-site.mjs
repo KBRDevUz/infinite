@@ -13,7 +13,7 @@ const canonical=repo+'/blob/main/docs/lang/';
 const data=JSON.parse(fs.readFileSync(path.join(root,source),'utf8'));
 const assert=(v,m)=>{if(!v)throw new Error(m)};
 const tag=v=>'v'+v;
-const versionPattern=/^\d+\.\d+\.\d+-(alpha|beta|rc)\.\d+$/;
+const versionPattern=/^\d+\.\d+\.\d+-(alpha|beta|rc)\.\d+(?:\.\d+)?$/;
 const assets=[
  ['Windows x64','infinite-windows-x64-setup.exe','Get-FileHash .\\infinite-windows-x64-setup.exe -Algorithm SHA256','windows'],
  ['Linux x64','infinite-linux-x64.run','sha256sum infinite-linux-x64.run\nchmod +x infinite-linux-x64.run\n./infinite-linux-x64.run','linux'],

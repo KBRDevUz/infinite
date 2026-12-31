@@ -16,7 +16,7 @@ def safe_path(name):
         re.fullmatch(r"[A-Za-z0-9._-]+", part)
         and part not in (".", "..") and not part.endswith(".")
         and not re.fullmatch(r"CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9]", part.split(".")[0], re.I)
-        for part in parts) and name != ".infinite-install")
+        for part in parts) and name.lower() not in (".infinite-install", ".infinite-transaction", ".infinite-path-added"))
 
 
 def encode(root):
@@ -129,21 +129,33 @@ def make_vsix(source, output):
     identity = escape(manifest["name"])
     publisher = escape(manifest["publisher"])
     version = escape(manifest["version"])
-    display = escape(manifest["displayName"])
+    messages = json.loads((source / "package.nls.json").read_text(encoding="utf-8"))
+    def resolve(value):
+        return messages[value[1:-1]] if value.startswith("%") and value.endswith("%") else value
+    display = escape(resolve(manifest["displayName"]))
+    description = escape(resolve(manifest["description"]))
     text = f"""<?xml version="1.0" encoding="utf-8"?>
 <PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011">
 <Metadata><Identity Language="en-US" Id="{identity}" Version="{version}" Publisher="{publisher}"/>
-<DisplayName>{display}</DisplayName><Description xml:space="preserve">INFINITE language tools</Description>
+<DisplayName>{display}</DisplayName><Description xml:space="preserve">{description}</Description>
 <Properties><Property Id="Microsoft.VisualStudio.Code.Engine" Value="{escape(manifest['engines']['vscode'])}"/></Properties></Metadata>
 <Installation><InstallationTarget Id="Microsoft.VisualStudio.Code"/></Installation>
-<Dependencies/><Assets><Asset Type="Microsoft.VisualStudio.Code.Manifest" Path="extension/package.json" Addressable="true"/></Assets>
+<Dependencies/><Assets><Asset Type="Microsoft.VisualStudio.Code.Manifest" Path="extension/package.json" Addressable="true"/><Asset Type="Microsoft.VisualStudio.Services.Icons.Default" Path="extension/icons/infinite-128.png" Addressable="true"/></Assets>
 </PackageManifest>"""
     types = """<?xml version="1.0" encoding="utf-8"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
 <Default Extension="json" ContentType="application/json"/><Default Extension="js" ContentType="application/javascript"/>
-<Default Extension="vsixmanifest" ContentType="text/xml"/></Types>"""
+<Default Extension="png" ContentType="image/png"/><Default Extension="txt" ContentType="text/plain"/><Default Extension="vsixmanifest" ContentType="text/xml"/></Types>"""
     with zipfile.ZipFile(output, "x", zipfile.ZIP_DEFLATED) as archive:
         archive.writestr("extension.vsixmanifest", text)
         archive.writestr("[Content_Types].xml", types)
-        for name in ("package.json", "extension.js", "language-configuration.json", "syntax.json"):
-            archive.write(source / name, f"extension/{name}")
+        names = ["package.json", "extension.js", "editor-tools.js", "language-configuration.json",
+                 "syntax.json", "catalog.txt", "package.nls.json",
+                 "icons/infinite-128.png", "icons/infinite-32.png", "snippets/infinite.json",
+                 "themes/infinite-dark.json", "themes/infinite-light.json"]
+        names.extend(f"package.nls.{lang}.json" for lang in LANGS if lang != "en")
+        for name in names:
+            asset = source / name
+            if not asset.is_file() or asset.is_symlink():
+                raise ValueError(f"Missing or unsafe VSIX asset: {name}")
+            archive.write(asset, f"extension/{name}")

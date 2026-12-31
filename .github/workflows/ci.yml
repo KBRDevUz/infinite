@@ -19,6 +19,8 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: node tools/docs-site.mjs --check --base-ref "$BASE_SHA"
       - run: node tools/test_docs_site.mjs
+      - run: node --check editors/vscode/extension.js
+      - run: node tools/test_vscode_extension.mjs
   rust:
     strategy:
       fail-fast: false

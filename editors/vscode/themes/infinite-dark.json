@@ -1,0 +1,107 @@
+{
+  "name": "INFINITE Dark",
+  "type": "dark",
+  "colors": {
+    "editor.background": "#101724",
+    "editor.foreground": "#DDE8F5",
+    "editorCursor.foreground": "#43DCFF",
+    "editorLineNumber.foreground": "#66778F",
+    "editor.selectionBackground": "#244765",
+    "editor.lineHighlightBackground": "#172438"
+  },
+  "tokenColors": [
+    {
+      "scope": [
+        "comment"
+      ],
+      "settings": {
+        "foreground": "#8296A9",
+        "fontStyle": "italic"
+      }
+    },
+    {
+      "scope": [
+        "keyword.control",
+        "storage.type.function",
+        "storage.type.class"
+      ],
+      "settings": {
+        "foreground": "#C9A4FF",
+        "fontStyle": "bold"
+      }
+    },
+    {
+      "scope": [
+        "keyword.operator",
+        "punctuation"
+      ],
+      "settings": {
+        "foreground": "#92B1D3"
+      }
+    },
+    {
+      "scope": [
+        "storage.modifier",
+        "storage.type"
+      ],
+      "settings": {
+        "foreground": "#8DB7FF"
+      }
+    },
+    {
+      "scope": [
+        "entity.name.function",
+        "entity.name.function.call",
+        "support.function"
+      ],
+      "settings": {
+        "foreground": "#48D9FF"
+      }
+    },
+    {
+      "scope": [
+        "entity.name.type",
+        "support.type"
+      ],
+      "settings": {
+        "foreground": "#70E0C7"
+      }
+    },
+    {
+      "scope": [
+        "variable.parameter",
+        "variable.other.definition"
+      ],
+      "settings": {
+        "foreground": "#FFE0AD"
+      }
+    },
+    {
+      "scope": [
+        "string.quoted"
+      ],
+      "settings": {
+        "foreground": "#A9E7A1"
+      }
+    },
+    {
+      "scope": [
+        "constant.character.escape",
+        "constant.language.boolean",
+        "constant.numeric"
+      ],
+      "settings": {
+        "foreground": "#FFB47D"
+      }
+    },
+    {
+      "scope": [
+        "invalid.illegal"
+      ],
+      "settings": {
+        "foreground": "#FF5D75",
+        "fontStyle": "underline"
+      }
+    }
+  ]
+}

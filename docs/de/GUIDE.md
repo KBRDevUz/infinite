@@ -6,14 +6,13 @@ INFINITE ist eine experimentelle Rust-basierte Programmiersprache und Werkzeugke
 
 [English](https://github.com/KBRDevUz/infinite/tree/main/docs/en) · [O‘zbekcha](https://github.com/KBRDevUz/infinite/tree/main/docs/uz) · [Русский](https://github.com/KBRDevUz/infinite/tree/main/docs/ru) · [简体中文](https://github.com/KBRDevUz/infinite/tree/main/docs/zh) · [Español](https://github.com/KBRDevUz/infinite/tree/main/docs/es) · [हिन्दी](https://github.com/KBRDevUz/infinite/tree/main/docs/hi) · [العربية](https://github.com/KBRDevUz/infinite/tree/main/docs/ar) · [Français](https://github.com/KBRDevUz/infinite/tree/main/docs/fr) · [Português](https://github.com/KBRDevUz/infinite/tree/main/docs/pt) · [Deutsch](https://github.com/KBRDevUz/infinite/tree/main/docs/de)
 
-## New — Neuigkeiten — v0.1.0-alpha.2
+## New — Neuigkeiten — v0.1.0-alpha.2.1
 
-- Host-native AOT aller konkreten Typen mit geprüfter Werte-ABI, ohne Rust-Compiler zur Laufzeit.
-- Unabhängiger skalarer ELF64-, PE32+- und Apple-Silicon-Mach-O-Code; VM und Rust AOT bleiben.
-- Win32-, GTK3- und AppKit-Formulare mit typisierten Transaktionen und Breitenanpassung ohne Python/HTTP.
-- Ausführbare Installer, eine Dokumentsprache, Offline-VSIX nach Zustimmung und verwaltete Deinstallation.
-- Persistente Shell mit getrennten Prozessen, IR-Inspektion, AST/VM/native-Vergleich und lokale redigierte Diagnosen.
-- Hash-fixierter Offline-Cache und acht neue Bibliotheken (20 insgesamt); Zustand bleibt erhalten.
+- Installations- und Deinstallationsoberfläche in elf Sprachen mit lokalen Bestätigungen und lesbaren Pfaden.
+- Explizites direktes Update und Reparatur verwalteter Dateien, Sicherung, Rückrollback und Wiederherstellung unterbrochener Updates; Projekte und privater Zustand bleiben.
+- Deduplizierte Cursor-Aliase; genehmigte Erweiterungsupdates mit --force, Zeitlimit und lokalisierten Ergebnissen.
+- Neue INFINITE-Datei-/Erweiterungssymbole, Syntaxfarben, optionale helle/dunkle Themes und Snippets.
+- Definitionsnavigation, lexikalische Vervollständigung nach Gültigkeitsbereich, Hover, Signaturhilfe, Dokumentsymbole, Projektprüfung und explizite Compilerbefehle.
 
 ## Bestehende Systeme
 
@@ -21,6 +20,15 @@ INFINITE ist eine experimentelle Rust-basierte Programmiersprache und Werkzeugke
 - Begrenzte AST- und Stack-VM-Engine, optimiertes IR, Rust AOT und .infapp.
 - Wissenschaftsbibliothek, lokale Pakete, Lockfiles und hash-fixierte HTTPS-Kataloge.
 - Lokale Web-Ressourcen, typisiertes Backend, Debugger, VS Code, LSP und explizite Host-Funktionen.
+
+### v0.1.0-alpha.2
+
+- Host-native AOT aller konkreten Typen mit geprüfter Werte-ABI, ohne Rust-Compiler zur Laufzeit.
+- Unabhängiger skalarer ELF64-, PE32+- und Apple-Silicon-Mach-O-Code; VM und Rust AOT bleiben.
+- Win32-, GTK3- und AppKit-Formulare mit typisierten Transaktionen und Breitenanpassung ohne Python/HTTP.
+- Ausführbare Installer, eine Dokumentsprache, Offline-VSIX nach Zustimmung und verwaltete Deinstallation.
+- Persistente Shell mit getrennten Prozessen, IR-Inspektion, AST/VM/native-Vergleich und lokale redigierte Diagnosen.
+- Hash-fixierter Offline-Cache und acht neue Bibliotheken (20 insgesamt); Zustand bleibt erhalten.
 
 ## Schnellstart
 
@@ -35,13 +43,13 @@ inf shell
 
 ## Installation und Deinstallation
 
-Installer und SHA-256 aus derselben Veröffentlichung laden und vor Ausführung vergleichen. Windows x64: C:\infinite, infinite.cmd und uninstall.exe; Linux x64/macOS Apple Silicon: ~/.local/share/infinite, infinite.sh und uninstall. Unter Unix ggf. chmod +x. Alte verwaltete Installation zuerst entfernen. Eine Dokumentsprache wählen; VSIX für VS Code, VSCodium oder Cursor nur nach Zustimmung. Unbeaufsichtigt: --yes --lang de --no-editor. Linux-Fenster benötigen GTK3 und Anzeige. Installer unsigniert, macOS nicht notarisiert; Betriebssystemregeln einhalten. Die veröffentlichten alpha.2-Installer enthalten die bisherigen Startanleitungen; die erweiterten zehnsprachigen Handbücher stehen online und in späteren Installer-Builds bereit. examples/-Befehle aus Repository- oder Werkzeugketten-Wurzel ausführen, eigene Projekte außerhalb erstellen.
+Installer und SHA-256 aus derselben Veröffentlichung laden und vor Ausführung vergleichen. Windows x64: C:\infinite, infinite.cmd und uninstall.exe; Linux x64/macOS Apple Silicon: ~/.local/share/infinite, infinite.sh und uninstall. Unter Unix ggf. chmod +x. INFINITE-Programme schließen und Ersetzen verwalteter Dateien bestätigen. Unbeaufsichtigtes Update: --yes --upgrade --lang de --no-editor. Nach Abbruch andere Installer beenden und --yes --recover --lang de ausführen. Fremde Dateien werden nicht überschrieben. Eine Dokumentsprache wählen; VSIX für VS Code, VSCodium oder Cursor nur nach Zustimmung. Unbeaufsichtigt: --yes --lang de --no-editor. Linux-Fenster benötigen GTK3 und Anzeige. Installer unsigniert, macOS nicht notarisiert; Betriebssystemregeln einhalten. Alpha.2.1 enthält zehn vollständige Handbücher und einen japanischen Startleitfaden. Die Sprache bleibt bei der Deinstallation erhalten; Erweiterungsupdates erfordern separate Zustimmung. examples/-Befehle aus Repository- oder Werkzeugketten-Wurzel ausführen, eigene Projekte außerhalb erstellen.
 
 | OS | Herunterladen | Prüfsummen |
 |---|---|---|
-| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-windows-x64-setup.exe.sha256) |
-| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-linux-x64.run.sha256) |
-| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-macos-arm64.command.sha256) |
+| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-windows-x64-setup.exe.sha256) |
+| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-linux-x64.run.sha256) |
+| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-macos-arm64.command.sha256) |
 
 ### Windows x64
 
@@ -156,7 +164,7 @@ inf serve examples/backend/main.inf 8080 --route GET /health health text --max-r
 
 ## Werkzeuge, Cache und Diagnose
 
-inf shell bleibt nach Befehlsfehler offen; pwd, cd, exit. doctor prüft Tools, inspect zeigt IR-Transformationen, verify vergleicht AST/raw/optimized und optional native. debug Haltepunkte/Schritte, optionaler Python-LSP und kein Marketplace-VSIX. Zustand: Windows %LOCALAPPDATA%\INFINITE-data, Linux $XDG_STATE_HOME/infinite oder ~/.local/state/infinite, macOS ~/Library/Application Support/INFINITE. Cache online/offline/refresh/off mit exakten Pins, Ziel 64 MiB/256 Objekte, keine Programme. Lokale Berichte redigieren Panic-Inhalte; Windows-Minidump nur Opt-in, sensible Daten möglich. Keine Telemetrie; Deinstallation behält Zustand.
+inf shell bleibt nach Befehlsfehler offen; pwd, cd, exit. doctor prüft Tools, inspect zeigt IR-Transformationen, verify vergleicht AST/raw/optimized und optional native. debug Haltepunkte/Schritte, optionaler Python-LSP und kein Marketplace-VSIX. Zustand: Windows %LOCALAPPDATA%\INFINITE-data, Linux $XDG_STATE_HOME/infinite oder ~/.local/state/infinite, macOS ~/Library/Application Support/INFINITE. Cache online/offline/refresh/off mit exakten Pins, Ziel 64 MiB/256 Objekte, keine Programme. Lokale Berichte redigieren Panic-Inhalte; Windows-Minidump nur Opt-in, sensible Daten möglich. Keine Telemetrie; Deinstallation behält Zustand. Neue INFINITE-Datei-/Erweiterungssymbole, Syntaxfarben, optionale helle/dunkle Themes und Snippets. Definitionsnavigation, lexikalische Vervollständigung nach Gültigkeitsbereich, Hover, Signaturhilfe, Dokumentsymbole, Projektprüfung und explizite Compilerbefehle.
 
 ~~~sh
 inf paths --init
@@ -186,8 +194,8 @@ inf diagnostics prune
 
 ## Versionsverlauf
 
+- [v0.1.0-alpha.2.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1)
 - [v0.1.0-alpha.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2)
-
 
 ## Vollständige technische Referenz
 

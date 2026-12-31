@@ -6,14 +6,13 @@ INFINITE — o‘rganish, ilmiy hisoblash, lokal vositalar va kichik ilovalar uc
 
 [English](https://github.com/KBRDevUz/infinite/tree/main/docs/en) · [O‘zbekcha](https://github.com/KBRDevUz/infinite/tree/main/docs/uz) · [Русский](https://github.com/KBRDevUz/infinite/tree/main/docs/ru) · [简体中文](https://github.com/KBRDevUz/infinite/tree/main/docs/zh) · [Español](https://github.com/KBRDevUz/infinite/tree/main/docs/es) · [हिन्दी](https://github.com/KBRDevUz/infinite/tree/main/docs/hi) · [العربية](https://github.com/KBRDevUz/infinite/tree/main/docs/ar) · [Français](https://github.com/KBRDevUz/infinite/tree/main/docs/fr) · [Português](https://github.com/KBRDevUz/infinite/tree/main/docs/pt) · [Deutsch](https://github.com/KBRDevUz/infinite/tree/main/docs/de)
 
-## New — Yangiliklar — v0.1.0-alpha.2
+## New — Yangiliklar — v0.1.0-alpha.2.1
 
-- Barcha konkret turlar uchun host-native runtime-assisted AOT: mashina kodi tekshiriladi, bajarishda Rust kompilyatori kerak emas.
-- Mustaqil skalyar ELF64, PE32+ va Apple Silicon Mach-O mashina kodi; VM va Rust AOT saqlangan.
-- Win32, GTK3, AppKit native formalari: tiplangan tranzaksion hodisalar, kenglikka moslashish, Python/HTTP shart emas.
-- Bevosita ishga tushiriladigan native setup, bitta hujjat tili, rozilik asosidagi offline editor kengaytmasi va boshqariladigan uninstall.
-- Doimiy alohida jarayonli shell, IR inspect, AST/VM/native chiqishini tekshirish, lokal yashirilgan crash hisobotlari.
-- Xesh bilan pinlangan offline paket keshi, sakkizta yangi kutubxona (jami 20); private state uninstall’dan keyin saqlanadi.
+- O‘rnatuvchi va olib tashlash interfeysi 11 tilda, mahalliy tasdiqlash javoblari va tushunarli manzillar bilan.
+- Boshqariladigan fayllarni rozilik bilan ustidan yangilash va tuzatish, vaqtinchalik nusxa, orqaga qaytarish va uzilgan yangilashni tiklash; loyihalar va shaxsiy holat saqlanadi.
+- Cursor taxalluslari takrorlanmaydi; rozilik berilgan kengaytma --force orqali yangilanadi, bajarish vaqti cheklangan va natija tarjima qilinadi.
+- Yangi INFINITE fayl va kengaytma belgisi, rangli sintaksis, ixtiyoriy yorug‘ va qorong‘i tema, kod namunalari.
+- Kod ta’rifiga o‘tish, ko‘lamga mos leksik takliflar, hover, funksiya parametrlari, hujjat belgilar, loyiha tekshiruvi va aniq kompilyator buyruqlari.
 
 ## Mavjud tizimlar
 
@@ -21,6 +20,15 @@ INFINITE — o‘rganish, ilmiy hisoblash, lokal vositalar va kichik ilovalar uc
 - Chegaralangan AST, stek VM, optimallashtirilgan IR, eski host Rust AOT va kichik .infapp to‘plamlar.
 - Ilmiy standart kutubxona, lokal paketlar, lockfile va xesh-pinli HTTPS kataloglari.
 - Lokal web assetlar va tipli backend route, debugger, VS Code kengaytmasi, ixtiyoriy LSP va oshkor host imkoniyatlari.
+
+### v0.1.0-alpha.2
+
+- Barcha konkret turlar uchun host-native runtime-assisted AOT: mashina kodi tekshiriladi, bajarishda Rust kompilyatori kerak emas.
+- Mustaqil skalyar ELF64, PE32+ va Apple Silicon Mach-O mashina kodi; VM va Rust AOT saqlangan.
+- Win32, GTK3, AppKit native formalari: tiplangan tranzaksion hodisalar, kenglikka moslashish, Python/HTTP shart emas.
+- Bevosita ishga tushiriladigan native setup, bitta hujjat tili, rozilik asosidagi offline editor kengaytmasi va boshqariladigan uninstall.
+- Doimiy alohida jarayonli shell, IR inspect, AST/VM/native chiqishini tekshirish, lokal yashirilgan crash hisobotlari.
+- Xesh bilan pinlangan offline paket keshi, sakkizta yangi kutubxona (jami 20); private state uninstall’dan keyin saqlanadi.
 
 ## Tez boshlash
 
@@ -35,13 +43,13 @@ inf shell
 
 ## O‘rnatish va olib tashlash
 
-Bir relizdan o‘rnatuvchi va unga tegishli SHA-256 faylini yuklang. Ishga tushirishdan avval haqiqiy xeshni nazorat summasi bilan solishtiring. Windows x64: C:\infinite, infinite.cmd va uninstall.exe; Linux x64/macOS Apple Silicon: ~/.local/share/infinite, infinite.sh va uninstall. Unix fayllariga chmod +x kerak bo‘lishi mumkin. Yangisini o‘rnatishdan oldin avvalgi boshqariladigan versiyani olib tashlang. Bitta hujjat tilini tanlang; VS Code, VSCodium yoki Cursor uchun VSIX faqat rozilik bilan o‘rnatiladi. Avtomatik rejim: --yes --lang uz --no-editor. Linux native oynasi GTK3 va displeyni talab qiladi. O‘rnatuvchilar imzolanmagan, macOS notarizatsiya qilinmagan; OS xavfsizlik qoidalariga rioya qiling. Chop etilgan alpha.2 o‘rnatuvchilarida avvalgi boshlang‘ich yo‘riqnomalar bor; kengaytirilgan o‘n tilli qo‘llanmalar onlayn va keyingi installer buildlarida. examples/ buyruqlarini repo yoki o‘rnatilgan vositalar ildizidan bajaring. Shaxsiy loyihalarni undan tashqarida yarating.
+Bir relizdan o‘rnatuvchi va unga tegishli SHA-256 faylini yuklang. Ishga tushirishdan avval haqiqiy xeshni nazorat summasi bilan solishtiring. Windows x64: C:\infinite, infinite.cmd va uninstall.exe; Linux x64/macOS Apple Silicon: ~/.local/share/infinite, infinite.sh va uninstall. Unix fayllariga chmod +x kerak bo‘lishi mumkin. Yangilash uchun ishlayotgan INFINITE dasturlarini yoping va yangi installerda boshqariladigan fayllarni almashtirishni tasdiqlang. Avtomatik yangilash: --yes --upgrade --lang uz --no-editor. Uzilib qolsa boshqa setup jarayonlarini yoping va --yes --recover --lang uz ni ishga tushiring. Begona papka va fayllar ustidan yozilmaydi. Bitta hujjat tilini tanlang; VS Code, VSCodium yoki Cursor uchun VSIX faqat rozilik bilan o‘rnatiladi. Avtomatik rejim: --yes --lang uz --no-editor. Linux native oynasi GTK3 va displeyni talab qiladi. O‘rnatuvchilar imzolanmagan, macOS notarizatsiya qilinmagan; OS xavfsizlik qoidalariga rioya qiling. Alpha.2.1 o‘n tildagi to‘liq qo‘llanma va yaponcha boshlang‘ich hujjatni o‘z ichiga oladi. Olib tashlashda tanlangan til saqlanadi; kengaytmani yangilash uchun alohida rozilik kerak. examples/ buyruqlarini repo yoki o‘rnatilgan vositalar ildizidan bajaring. Shaxsiy loyihalarni undan tashqarida yarating.
 
 | OS | Yuklab olish | Nazorat summalari |
 |---|---|---|
-| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-windows-x64-setup.exe.sha256) |
-| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-linux-x64.run.sha256) |
-| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-macos-arm64.command.sha256) |
+| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-windows-x64-setup.exe.sha256) |
+| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-linux-x64.run.sha256) |
+| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-macos-arm64.command.sha256) |
 
 ### Windows x64
 
@@ -156,7 +164,7 @@ inf serve examples/backend/main.inf 8080 --route GET /health health text --max-r
 
 ## Dasturchi vositalari, kesh va diagnostika
 
-inf shell xato buyruqdan keyin ham ochiq qoladi; pwd, cd, exit ishlaydi. doctor vositalarni, inspect IR optimizatsiyasini ko‘rsatadi; verify AST, raw/optimized VM va ixtiyoriy native natijani solishtiradi. debug breakpoint va step beradi; Python LSP ixtiyoriy, VSIX Marketplace’da chiqarilmagan. Alohida holat papkasi Windows %LOCALAPPDATA%\INFINITE-data, Linux $XDG_STATE_HOME/infinite yoki ~/.local/state/infinite, macOS ~/Library/Application Support/INFINITE. Kesh online/offline/refresh/off, xesh bilan tekshiriladi, executable saqlamaydi; 64 MiB/256 obyekt maqsad. Lokal hisobotlarda panic matni yashiriladi; Windows minidump faqat opt-in, maxfiy ma’lumot saqlashi mumkin. Telemetriya yo‘q, uninstall holatni saqlaydi. Faqat ataylab boshqariladigan ma’lumotni tozalang.
+inf shell xato buyruqdan keyin ham ochiq qoladi; pwd, cd, exit ishlaydi. doctor vositalarni, inspect IR optimizatsiyasini ko‘rsatadi; verify AST, raw/optimized VM va ixtiyoriy native natijani solishtiradi. debug breakpoint va step beradi; Python LSP ixtiyoriy, VSIX Marketplace’da chiqarilmagan. Alohida holat papkasi Windows %LOCALAPPDATA%\INFINITE-data, Linux $XDG_STATE_HOME/infinite yoki ~/.local/state/infinite, macOS ~/Library/Application Support/INFINITE. Kesh online/offline/refresh/off, xesh bilan tekshiriladi, executable saqlamaydi; 64 MiB/256 obyekt maqsad. Lokal hisobotlarda panic matni yashiriladi; Windows minidump faqat opt-in, maxfiy ma’lumot saqlashi mumkin. Telemetriya yo‘q, uninstall holatni saqlaydi. Faqat ataylab boshqariladigan ma’lumotni tozalang. Yangi INFINITE fayl va kengaytma belgisi, rangli sintaksis, ixtiyoriy yorug‘ va qorong‘i tema, kod namunalari. Kod ta’rifiga o‘tish, ko‘lamga mos leksik takliflar, hover, funksiya parametrlari, hujjat belgilar, loyiha tekshiruvi va aniq kompilyator buyruqlari.
 
 ~~~sh
 inf paths --init
@@ -186,8 +194,8 @@ inf diagnostics prune
 
 ## Relizlar tarixi
 
+- [v0.1.0-alpha.2.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1)
 - [v0.1.0-alpha.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2)
-
 
 ## To‘liq texnik ma’lumotnoma
 

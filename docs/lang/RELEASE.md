@@ -9,12 +9,12 @@
 3. Push CI builds release-mode CLI and native installer on each host, retains all
    engine, application, native widget, HTTPS and editor smoke gates, tests the
    downloadable installer with two locale selections and actual uninstall,
-   and checks persistence after a terminal error. Each payload includes the
+   and checks persistence after a terminal error. Alpha.2.1 additionally tests localized setup, native yes, explicit managed overwrite, locale switch, collision refusal, private-data persistence, VSIX asset completeness and editor lexical/NLS tests. Each payload includes the
    offline VSIX, 20 bundled libraries and 11 start-guide locales. An independent
    job checks all three installer containers, complete payload SHA-256, CLI
    version, exact commit, platform, engine reports and documentation catalog.
 4. With explicit maintainer approval, merge the verified PR to main with the exact
-   first commit-message line `Release INFINITE vX.Y.Z-alpha.N` (or beta/rc).
+   first commit-message line `Release INFINITE vX.Y.Z-alpha.N` or `vX.Y.Z-alpha.N.P` (or beta/rc).
    The main push runs every check and package verification again, on the exact
    merged SHA, not artifacts from a different commit.
 5. The dedicated contents-write job runs only for an explicit release commit on

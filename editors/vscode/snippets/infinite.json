@@ -1,0 +1,94 @@
+{
+  "Main entry": {
+    "prefix": [
+      "main",
+      "infmain"
+    ],
+    "body": [
+      "fn main() {",
+      "\t$0",
+      "}"
+    ],
+    "description": "INFINITE main function"
+  },
+  "Typed function": {
+    "prefix": "fn",
+    "body": [
+      "fn ${1:name}(${2:value}: ${3:int}) -> ${4:int} {",
+      "\treturn ${5:value};",
+      "}"
+    ],
+    "description": "Typed function"
+  },
+  "Mutable binding": {
+    "prefix": "letmut",
+    "body": [
+      "let mut ${1:name}: ${2:int} = ${3:0};"
+    ],
+    "description": "Mutable variable"
+  },
+  "If else": {
+    "prefix": "ifelse",
+    "body": [
+      "if ${1:condition} {",
+      "\t$2",
+      "} else {",
+      "\t$0",
+      "}"
+    ],
+    "description": "Conditional"
+  },
+  "While": {
+    "prefix": "while",
+    "body": [
+      "while ${1:condition} {",
+      "\t$0",
+      "}"
+    ],
+    "description": "While loop"
+  },
+  "Generic identity": {
+    "prefix": "generic",
+    "body": [
+      "fn ${1:identity}<T>(value: T) -> T {",
+      "\treturn value;",
+      "}"
+    ],
+    "description": "Explicit generic function"
+  },
+  "Record": {
+    "prefix": "record",
+    "body": [
+      "record ${1:Item} {",
+      "\t${2:value}: ${3:int};",
+      "}"
+    ],
+    "description": "Nominal record"
+  },
+  "Typed recovery": {
+    "prefix": "trycatch",
+    "body": [
+      "let ${1:result} = try { ${2:expression} } catch (${3:error}) { ${4:0} };"
+    ],
+    "description": "Typed expression recovery"
+  },
+  "Science example": {
+    "prefix": "science",
+    "body": [
+      "let samples: floats = [1.0, 2.0, 3.0];",
+      "print(stats.mean(samples));",
+      "$0"
+    ],
+    "description": "Scientific standard library"
+  },
+  "Native UI entry": {
+    "prefix": "uiview",
+    "body": [
+      "fn view(state: int) -> string {",
+      "\treturn \"INFINITE-UI 1\\nheading\\tINFINITE\\ntext\\tReady\\n\";",
+      "}",
+      "fn main() {}"
+    ],
+    "description": "Declarative UI view template"
+  }
+}

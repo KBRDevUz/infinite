@@ -27,7 +27,7 @@ def main():
     require(os.environ.get("GITHUB_REF") == "refs/heads/main", "Release only from main")
     event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
     version = cargo_version()
-    require(re.fullmatch(r"\d+\.\d+\.\d+-(alpha|beta|rc)\.\d+", version), "Only explicit prerelease versions")
+    require(re.fullmatch(r"\d+\.\d+\.\d+-(alpha|beta|rc)\.\d+(?:\.\d+)?", version), "Only explicit prerelease versions")
     tag = "v" + version
     require(event["head_commit"]["message"].splitlines()[0] == f"Release INFINITE {tag}",
             "Release commit title must exactly match Cargo.toml version")

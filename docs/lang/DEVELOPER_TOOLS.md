@@ -13,17 +13,33 @@ available. Output is buffered until successful completion; displayed slots
 include out-of-scope/uninitialized/moved storage, not a full lexical evaluator.
 Source-line stops in a one-line loop may require instruction stepping.
 
-VS Code: open the shipped `editors/vscode` directory in VS Code and press F5
-to launch an extension development host. Set `infinite.executable` to the
-installed CLI path if it is not on PATH. Open a single .inf file and use
-language diagnostics, builtin completion, hover, launch debug type
-`infinite`, breakpoints, stack/locals, step/continue. The installer also bundles an offline VSIX and asks before installing it into a compatible editor. Host package tests exercise consent/decline with a fake editor; actual GUI integration remains unverified. This is not a published Marketplace extension.
+VS Code, Cursor and VSCodium: accept installer consent to install/update the
+bundled offline VSIX or install `editors/infinite-language.vsix` manually.
+Version 0.2.1 includes an INFINITE file/extension icon, TextMate syntax
+highlighting, optional INFINITE Dark and INFINITE Light themes, snippets,
+scope-aware lexical completion, hover, go to definition, document symbols and
+signature help. Select themes with Preferences: Color Theme; the syntax works
+with existing themes as well. Change `infinite.locale` (auto or any of the
+eleven setup languages), `infinite.diagnostics`, and machine-level
+`infinite.executable` in Settings. The default CLI fallback recognizes the
+installed fixed path when PATH has not yet refreshed.
+
+Open an .inf file or a project with inf.toml. Saved projects receive real
+project checking; unsaved standalone files receive check-stdin diagnostics.
+Save modified project files to refresh full-project diagnostics. Only explicit
+commands run your source or build binaries: Check, Run, Run Optimized, Verify,
+Show IR, Build Native, Doctor, Terminal, Documentation, Settings. Builds use a
+chosen new output path and never overwrite an existing output. Debug type
+`infinite` retains IR breakpoints, stack, locals and step/continue. The bundled
+catalog supports offline completion; lexical suggestions are not a complete
+semantic index or type inference system. Workspace trust is required. This
+extension is not a Marketplace release and GUI integration still needs hands-on
+testing.
 
 Other editors can launch `python tools/infinite_lsp.py --inf /path/to/inf`
 using stdio JSON-RPC. Single-file diagnostics use the real checker;
 completions are catalog/lexical, not a scope-aware type-inference database.
-No editor-triggered program execution occurs. Project-aware analysis and
-native debugging are future work.
+No editor-triggered program execution occurs. The standalone Python LSP remains single-file; complete semantic project indexing and native debugging are future work.
 
 ## Recovery and concurrency
 
