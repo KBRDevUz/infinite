@@ -85,6 +85,7 @@ api! {
     gtk_fixed_new: () -> P,
     gtk_fixed_put: (P,P,I,I) -> (),
     gtk_scrolled_window_new: (P,P) -> P,
+    gtk_scrolled_window_set_overlay_scrolling: (P,I) -> (),
     gtk_container_add: (P,P) -> (),
     gtk_box_pack_start: (P,P,I,I,u32) -> (),
     gtk_label_new: (*const c_char) -> P,
@@ -154,7 +155,7 @@ pub fn present(form: &Form, smoke: bool) -> Result<Option<(usize, String)>> {
             let title = text(&form.window.title);
             (a.gtk_window_set_title)(dialog, title.as_ptr());
             let p = form.palette;
-            let mut style=format!("* {{ color: {}; background-color: {}; }} entry {{ background-color: {}; border-color: {}; border-radius: {}px; }} button {{ color: {}; background-color: {}; background-image: none; border-radius: {}px; }} progressbar progress {{ background-color: {}; }} .inf-heading {{ font-size: 18px; font-weight: bold; }} .inf-caption {{ color: {}; }} .inf-callout {{ background-color: {}; border-radius: {}px; }}",p.text.css(),p.bg.css(),p.surface.css(),p.line.css(),p.radius,p.on_accent.css(),p.accent.css(),p.radius,p.accent.css(),p.muted.css(),p.raised.css(),p.radius);
+            let mut style=format!("* {{ color: {}; background-color: {}; }} entry {{ background-color: {}; border-color: {}; border-radius: {}px; }} button {{ color: {}; background-color: {}; background-image: none; border-radius: {}px; }} button label {{ color: inherit; background-color: transparent; }} progressbar progress {{ background-color: {}; }} .inf-heading {{ font-size: 18px; font-weight: bold; }} .inf-caption {{ color: {}; }} .inf-callout {{ background-color: {}; border-radius: {}px; }}",p.text.css(),p.bg.css(),p.surface.css(),p.line.css(),p.radius,p.on_accent.css(),p.accent.css(),p.radius,p.accent.css(),p.muted.css(),p.raised.css(),p.radius);
             for (name, variant) in [
                 ("secondary", Variant::Secondary),
                 ("outline", Variant::Outline),
@@ -187,7 +188,13 @@ pub fn present(form: &Form, smoke: bool) -> Result<Option<(usize, String)>> {
             );
             theme_provider = provider;
 
-            (a.gtk_window_set_default_size)(dialog, form.width + 36, form.height.clamp(240, 650));
+            // GTK dialogs reserve a separate action area; keep the complete
+            // viewport visible instead of clipping the last row of controls.
+            (a.gtk_window_set_default_size)(
+                dialog,
+                form.width + 36,
+                form.height.clamp(240, 650) + 80,
+            );
             // Width-specific native reflow is computed before construction.
             (a.gtk_window_set_resizable)(dialog, 0);
             let scroll = (a.gtk_scrolled_window_new)(std::ptr::null_mut(), std::ptr::null_mut());
@@ -195,6 +202,7 @@ pub fn present(form: &Form, smoke: bool) -> Result<Option<(usize, String)>> {
             if scroll.is_null() || fixed.is_null() {
                 return Err("cannot create GTK layout".into());
             }
+            (a.gtk_scrolled_window_set_overlay_scrolling)(scroll, 0);
             (a.gtk_widget_set_size_request)(fixed, form.width, form.height);
             (a.gtk_container_add)(scroll, fixed);
             (a.gtk_box_pack_start)((a.gtk_dialog_get_content_area)(dialog), scroll, 1, 1, 0);
