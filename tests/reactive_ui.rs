@@ -33,7 +33,7 @@ fn no_op_does_not_render_and_changed_value_keeps_widget_identity() {
             if name == "view" {
                 observed.set(observed.get() + 1);
                 return Ok(Value::String(
-                    format!("INFINITE-UI 1\nheading\tCounter\ntext\t{state}\nbutton\tinc")
+                    format!("INFINITE-UI 1\nheading\tCounter\ntext\t{state}\ncheckbox\tinc\tfalse")
                         .into(),
                 ));
             }
