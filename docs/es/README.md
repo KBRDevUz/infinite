@@ -2,7 +2,7 @@
 
 **Un lenguaje tipado original. Del código fuente al ejecutable nativo.**
 
-INFINITE es un lenguaje experimental y un conjunto de herramientas en Rust para aprendizaje, cálculo científico y aplicaciones locales pequeñas. Incluye comprobación estática, varios motores y una biblioteca científica. En alpha pueden cambiar las funciones; ejecuta únicamente código local de confianza. Cambio incompatible de extensiones: .infy es la principal, .infinite es equivalente y .inf se rechaza. Renombra los archivos y actualiza entry en inf.toml. Hasta su publicación, esta versión es candidata; Alpha 2.1.1 publicada usa el formato anterior.
+INFINITE es un lenguaje experimental y un conjunto de herramientas en Rust para aprendizaje, cálculo científico y aplicaciones locales pequeñas. Incluye comprobación estática, varios motores y una biblioteca científica. En alpha pueden cambiar las funciones; ejecuta únicamente código local de confianza. Cambio incompatible de extensiones: .infy es la principal, .infinite es equivalente y .inf se rechaza. Renombra los archivos y actualiza entry en inf.toml. Alpha 2.1.1 publicada usa el formato anterior.
 
 **v0.1.0-alpha.2.1.2 · Versión no estable**
 
@@ -18,14 +18,14 @@ INFINITE es un lenguaje experimental y un conjunto de herramientas en Rust para 
 
 | Extension | Descargar | SHA-256 |
 |---|---|---|
-| VS Code · vsc.0.2.3 | [infinite-language.vsix](https://github.com/KBRDevUz/infinite/releases/download/vsc.0.2.3/infinite-language.vsix) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/vsc.0.2.3/infinite-language.vsix.sha256) |
-| Cursor · cursor.0.2.3 | [infinite-language.vsix](https://github.com/KBRDevUz/infinite/releases/download/cursor.0.2.3/infinite-language.vsix) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/cursor.0.2.3/infinite-language.vsix.sha256) |
-| VSCodium · vscodium.0.2.3 | [infinite-language.vsix](https://github.com/KBRDevUz/infinite/releases/download/vscodium.0.2.3/infinite-language.vsix) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/vscodium.0.2.3/infinite-language.vsix.sha256) |
-| Sublime Text · sublime.0.1.1 | [Infinite.sublime-package](https://github.com/KBRDevUz/infinite/releases/download/sublime.0.1.1/Infinite.sublime-package) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/sublime.0.1.1/Infinite.sublime-package.sha256) |
-| Vim · vim.0.1.1 | [infinite-vim.zip](https://github.com/KBRDevUz/infinite/releases/download/vim.0.1.1/infinite-vim.zip) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/vim.0.1.1/infinite-vim.zip.sha256) |
-| Neovim · nvim.0.1.1 | [infinite-neovim.zip](https://github.com/KBRDevUz/infinite/releases/download/nvim.0.1.1/infinite-neovim.zip) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/nvim.0.1.1/infinite-neovim.zip.sha256) |
-| Emacs · emacs.0.1.1 | [infinite-mode.el](https://github.com/KBRDevUz/infinite/releases/download/emacs.0.1.1/infinite-mode.el) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/emacs.0.1.1/infinite-mode.el.sha256) |
-| Notepad++ · notepadpp.0.1.1 | [infinite-udl.xml](https://github.com/KBRDevUz/infinite/releases/download/notepadpp.0.1.1/infinite-udl.xml) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/notepadpp.0.1.1/infinite-udl.xml.sha256) |
+| VS Code · vsc.0.2.4 | [infinite-language.vsix](https://github.com/KBRDevUz/infinite/releases/download/vsc.0.2.4/infinite-language.vsix) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/vsc.0.2.4/infinite-language.vsix.sha256) |
+| Cursor · cursor.0.2.4 | [infinite-language.vsix](https://github.com/KBRDevUz/infinite/releases/download/cursor.0.2.4/infinite-language.vsix) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/cursor.0.2.4/infinite-language.vsix.sha256) |
+| VSCodium · vscodium.0.2.4 | [infinite-language.vsix](https://github.com/KBRDevUz/infinite/releases/download/vscodium.0.2.4/infinite-language.vsix) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/vscodium.0.2.4/infinite-language.vsix.sha256) |
+| Sublime Text · sublime.0.1.2 | [Infinite.sublime-package](https://github.com/KBRDevUz/infinite/releases/download/sublime.0.1.2/Infinite.sublime-package) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/sublime.0.1.2/Infinite.sublime-package.sha256) |
+| Vim · vim.0.1.2 | [infinite-vim.zip](https://github.com/KBRDevUz/infinite/releases/download/vim.0.1.2/infinite-vim.zip) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/vim.0.1.2/infinite-vim.zip.sha256) |
+| Neovim · nvim.0.1.2 | [infinite-neovim.zip](https://github.com/KBRDevUz/infinite/releases/download/nvim.0.1.2/infinite-neovim.zip) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/nvim.0.1.2/infinite-neovim.zip.sha256) |
+| Emacs · emacs.0.1.2 | [infinite-mode.el](https://github.com/KBRDevUz/infinite/releases/download/emacs.0.1.2/infinite-mode.el) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/emacs.0.1.2/infinite-mode.el.sha256) |
+| Notepad++ · notepadpp.0.1.2 | [infinite-udl.xml](https://github.com/KBRDevUz/infinite/releases/download/notepadpp.0.1.2/infinite-udl.xml) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/notepadpp.0.1.2/infinite-udl.xml.sha256) |
 
 [Todas las versiones](https://github.com/KBRDevUz/infinite/releases) · [Star en GitHub](https://github.com/KBRDevUz/infinite) · [Licencia](https://github.com/KBRDevUz/infinite/blob/main/LICENSE) · [Informar de un problema](https://github.com/KBRDevUz/infinite/issues) · [INFINITE Web](https://kbrdevuz.github.io/infinite/)
 
@@ -33,8 +33,10 @@ INFINITE es un lenguaje experimental y un conjunto de herramientas en Rust para 
 
 ## New — Novedades — v0.1.0-alpha.2.1.2
 
-- Cambio incompatible de extensiones: .infy es la principal, .infinite es equivalente y .inf se rechaza. Renombra los archivos y actualiza entry en inf.toml. Hasta su publicación, esta versión es candidata; Alpha 2.1.1 publicada usa el formato anterior.
+- Cambio incompatible de extensiones: .infy es la principal, .infinite es equivalente y .inf se rechaza. Renombra los archivos y actualiza entry en inf.toml. Alpha 2.1.1 publicada usa el formato anterior.
 - INFINITE UI 1.2: sustitutos seguros de HTML antiguo, SVG/MathML nativos, ejemplos HTML/CSS/INFINITE, galería de dos columnas, barra lateral ajustable, calendario localizado, chat de voz y archivos e iconos de marca con licencia.
+- INFINITE UI 1.4–1.5: 17 catálogos con búsqueda, 50 ejemplos interactivos, ocho animaciones, portal en diez idiomas y asistente gráfico compartido en once idiomas.
+- Ocho logotipos de editores en el portal y el instalador. VSIX 0.2.4 añade referencias locales, resaltado, plegado, ejecución/inspección IR y fragmentos; las demás extensiones 0.1.2 mejoran sintaxis e integración CLI explícita.
 
 ## Sistemas existentes
 

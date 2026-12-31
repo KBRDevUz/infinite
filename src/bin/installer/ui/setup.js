@@ -9,6 +9,10 @@
   const appearance={
     en:['Appearance','System','Dark','Light'],uz:['Ko‘rinish','Tizim','Qorong‘i','Yorug‘'],ru:['Оформление','Системная','Тёмная','Светлая'],zh:['外观','系统','深色','浅色'],es:['Apariencia','Sistema','Oscuro','Claro'],hi:['रूप','सिस्टम','गहरा','हल्का'],ar:['المظهر','النظام','داكن','فاتح'],fr:['Apparence','Système','Sombre','Clair'],pt:['Aparência','Sistema','Escuro','Claro'],de:['Darstellung','System','Dunkel','Hell'],ja:['外観','システム','ダーク','ライト']
   };
+
+  const licenseText={en:'Brand licenses',uz:'Brend litsenziyalari',ru:'Лицензии брендов',zh:'品牌许可',es:'Licencias de marca',hi:'ब्रांड लाइसेंस',ar:'تراخيص العلامات',fr:'Licences des marques',pt:'Licenças de marcas',de:'Markenlizenzen',ja:'ブランドライセンス'};
+  const editorBrands={code:['VS Code','vscode'],cursor:['Cursor','cursor'],codium:['VSCodium','vscodium'],subl:['Sublime Text','sublimetext'],vim:['Vim','vim'],nvim:['Neovim','neovim'],emacs:['Emacs','emacs'],'notepad++':['Notepad++','notepadplusplus']};
+  const editorName=name=>editorBrands[name]?.[0]||name;
   const api=async(path,body)=>{
     const res=await fetch(path,{method:body===undefined?'GET':'POST',headers:{Authorization:'Bearer '+token,...(body===undefined?{}:{'Content-Type':'text/plain;charset=utf-8'})},body,cache:'no-store'});
     const data=await res.json();if(!res.ok)throw new Error(data.error||res.status);return data;
@@ -23,12 +27,12 @@
   };
   const render=m=>{
     model=m;document.documentElement.lang=m.lang;document.documentElement.dir=m.lang==='ar'?'rtl':'ltr';
-    $('title').textContent=m.labels.title;$('version').textContent='INFINITE '+m.version;
+    $('brandLicenses').textContent=licenseText[m.lang]||licenseText.en;$('title').textContent=m.labels.title;$('version').textContent='INFINITE '+m.version;
     ['setup','review','progress','finish'].forEach((key,i)=>$('step'+i).textContent=m.labels[key]);
     $('targetLabel').textContent=m.labels.target;$('target').value=m.root;$('target').readOnly=m.removing;
     $('modeStatus').textContent=m.message;$('editorLabel').textContent=m.labels.editor;
     $('editors').hidden=!['install','upgrade'].includes(m.mode)||!m.editors.length;
-    $('editorChoices').replaceChildren(...m.editors.map(name=>{const label=document.createElement('label'),box=document.createElement('input');box.type='checkbox';box.value=name;box.checked=selection.includes(name);label.append(box,document.createTextNode(' '+name));return label}));
+    $('editorChoices').replaceChildren(...m.editors.map(name=>{const label=document.createElement('label'),box=document.createElement('input');box.type='checkbox';box.value=name;box.checked=selection.includes(name);label.className='setup-editor';const brand=editorBrands[name];label.append(box);if(brand){const img=document.createElement('img');img.src='/brand/'+brand[1]+'.svg';img.alt='';img.width=32;img.height=32;label.append(img)}const text=document.createElement('span');text.textContent=editorName(name);label.append(text);return label}));
     $('cancel').textContent=m.labels.cancel;$('back').textContent=m.labels.back;$('language').setAttribute('aria-label',m.labels.language);$('language').parentElement.querySelector('[role=combobox]')?.setAttribute('aria-label',m.labels.language);
     syncing=true;$('language').value=m.lang;$('language').dispatchEvent(new Event('change'));
     const theme=appearance[m.lang]||appearance.en;$('theme').setAttribute('aria-label',theme[0]);$('theme').parentElement.querySelector('[role=combobox]')?.setAttribute('aria-label',theme[0]);[...$('theme').options].forEach((opt,i)=>opt.textContent=theme[i+1]);$('theme').dispatchEvent(new Event('change'));syncing=false;setStep(step);
@@ -48,7 +52,7 @@
   $('next').addEventListener('click',async()=>{
     if(busy)return;$('error').hidden=true;
     try{
-      if(step===0){busy=true;const m=await inspect();busy=false;if(m.mode==='blocked')return;selection=choices();$('reviewTitle').textContent=modeLabel();$('reviewPath').textContent=m.root;list('reviewEditors',selection);$('preserveNote').textContent=(m.mode==='recover'?m.message+' ':'')+m.labels.preserve;setStep(1)}
+      if(step===0){busy=true;const m=await inspect();busy=false;if(m.mode==='blocked')return;selection=choices();$('reviewTitle').textContent=modeLabel();$('reviewPath').textContent=m.root;list('reviewEditors',selection.map(editorName));$('preserveNote').textContent=(m.mode==='recover'?m.message+' ':'')+m.labels.preserve;setStep(1)}
       else if(step===1){busy=true;$('language').disabled=true;$('progressTitle').textContent=model.labels.progress;setStep(2);
         await api('/start',[model.lang,model.mode,model.root,selection.join(',')].join('\n'));poll=setInterval(showProgress,400);await showProgress()}
       else if(step===3){await api('/close','');try{sessionStorage.removeItem('infinite-setup-token')}catch{};$('next').disabled=true;$('next').textContent=model.labels.closed}

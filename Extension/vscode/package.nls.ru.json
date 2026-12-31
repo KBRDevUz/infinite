@@ -23,6 +23,8 @@
   "runtime.projectError": "Ошибка проекта — см. вывод",
   "runtime.error": "Ошибки",
   "runtime.unavailable": "CLI недоступен",
-  "runtime.select": "Выберите сохранённый .infy / .infinite",
-  "runtime.exists": "Файл существует; выберите новое имя"
+  "runtime.select": "Выберите сохранённый файл .infy или .infinite",
+  "runtime.exists": "Файл существует; выберите новое имя",
+  "command.runIr": "Запустить проверенный IR",
+  "command.inspect": "Исследовать исполняемый IR"
 }

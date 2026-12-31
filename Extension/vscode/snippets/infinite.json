@@ -90,5 +90,25 @@
       "fn main() {}"
     ],
     "description": "Declarative UI view template"
+  },
+  "Array iteration": {
+    "prefix": "arrayloop",
+    "body": [
+      "let values: array<int> = [1, 2, 3];",
+      "let mut index: int = 0;",
+      "while index < 3 {",
+      "\tprint(values[index]);",
+      "\tindex = index + 1;",
+      "}"
+    ],
+    "description": "Array iteration using a bounded while loop"
+  },
+  "Checked computation": {
+    "prefix": "recover",
+    "body": [
+      "let result = try { ${1:10 / 0} } catch { ${2:0} };",
+      "print(result);"
+    ],
+    "description": "Recover from a checked domain error"
   }
 }

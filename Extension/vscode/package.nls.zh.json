@@ -23,6 +23,8 @@
   "runtime.projectError": "项目错误，请查看输出",
   "runtime.error": "错误",
   "runtime.unavailable": "CLI 不可用",
-  "runtime.select": "选择已保存的 .infy 文件",
-  "runtime.exists": "目标已存在，请选择新文件名"
+  "runtime.select": "选择已保存的 .infy 或 .infinite 文件",
+  "runtime.exists": "目标已存在，请选择新文件名",
+  "command.runIr": "运行已验证的 IR",
+  "command.inspect": "检查可执行 IR"
 }

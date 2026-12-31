@@ -1,5 +1,10 @@
 # INFINITE — next AI engineering handoff
 
+## Alpha.2.1.2 release candidate — editor improvements
+
+Keep exact CI verification before merging/publishing. Version 0.1.0-alpha.2.1.2, VSIX 0.2.4 and five other editor packages 0.1.2. User explicitly requested release. The graphical UI is local browser-app based, not native WebView, and unsigned; do not claim otherwise. Existing main 41b317f28ad9e9aa80444241e15a4b15318c8310 contains tested UI 1.5. New changes must pass local static tests, hosted browser/editor checks and three-host strict package verification before exact version release.
+
+
 ## 2026-12-31 — UI 1.5 graphical installer candidate
 
 The new `src/bin/installer/gui.rs` embeds the local wizard from `src/bin/installer/ui/` and the exact shared CSS/runtime. No-argument launch uses GUI; `--gui --no-open` emits a private local URL for headless tests. Explicit terminal flags still work. Keep all existing package/extension/recovery safeguards. Verify formatting, compilation, actual packaged graphical install/upgrade/remove (including Windows temporary worker), real browser behavior and deployed portal. Do not publish a compiler release without authorization.

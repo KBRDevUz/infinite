@@ -320,3 +320,9 @@ main>section{scroll-margin-top:95px}
 .route-card.ui-surface-link .route-arrow{align-self:center}
 .ui-catalog-category.ui-surface-link:hover{translate:none}
 @media(prefers-reduced-motion:no-preference){.page-main>.ui-page-heading{animation:catalog-enter .25s ease backwards}}
+
+/* Editor brands: original colored marks on a neutral, theme-independent tile. */
+.editor .with-icon{align-items:center;gap:13px;min-width:0}
+.editor-brand{display:grid;place-items:center;width:54px;height:54px;flex:0 0 54px;border:1px solid var(--ui-line);border-radius:15px;background:#f3f4f1;box-shadow:0 2px 9px #0001}
+.editor-logo{display:block;width:36px;height:36px;object-fit:contain}
+.editor .ui-row{flex-wrap:wrap}.editor h3{overflow-wrap:anywhere}

@@ -105,6 +105,31 @@ function symbolAt(analysis,offset,word) {
   if(own&&own.name===word)return own;
   return visible(analysis,offset).find(s=>(s.qualified||s.name)===word);
 }
+// Local references only: resolve each plain identifier to the same lexical
+// declaration; never treat a record field, string or comment as a reference.
+function referencesAt(analysis,offset,word,includeDeclaration=true) {
+  if(!WORD.test(word))return [];
+  const declaration=symbolAt(analysis,offset,word);
+  if(!declaration||declaration.qualified)return [];
+  const positions=[];
+  for(let i=0;i<analysis.tokens.length;i++){
+    const t=analysis.tokens[i];
+    if(t.value!==word||analysis.tokens[i-1]?.value==='.'||analysis.tokens[i+1]?.value==='.')continue;
+    if(!includeDeclaration&&t.start===declaration.start)continue;
+    if(symbolAt(analysis,t.start,word)===declaration)positions.push({start:t.start,end:t.end});
+    if(positions.length>=1000)break;
+  }
+  return positions;
+}
+// Match real braces only, ignoring literal/comment braces and incomplete blocks.
+function foldingRanges(analysis) {
+  const stack=[],ranges=[];
+  for(const t of analysis.tokens){
+    if(t.value==='{')stack.push(t.start);
+    else if(t.value==='}'&&stack.length)ranges.push({start:stack.pop(),end:t.end});
+  }
+  return ranges.sort((a,b)=>a.start-b.start||b.end-a.end);
+}
 function parseCatalog(text) {
   return text.split(/\r?\n/).flatMap(line=>{
     const cut=line.indexOf(' — ');
@@ -157,4 +182,4 @@ function parameters(signature) {
   if(value.slice(begin).trim())parts.push(value.slice(begin).trim());
   return parts;
 }
-module.exports={scan,visible,symbolAt,ignoredAt,parseCatalog,callAt,parameters,TYPES,KEYWORDS};
+module.exports={scan,visible,symbolAt,ignoredAt,parseCatalog,callAt,parameters,referencesAt,foldingRanges,TYPES,KEYWORDS};

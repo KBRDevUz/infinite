@@ -23,6 +23,8 @@
   "runtime.projectError": "Erro de projeto — veja saída",
   "runtime.error": "Erros",
   "runtime.unavailable": "CLI indisponível",
-  "runtime.select": "Selecione arquivo .infy salvo",
-  "runtime.exists": "Destino existe; escolha outro nome"
+  "runtime.select": "Selecione um arquivo .infy ou .infinite salvo",
+  "runtime.exists": "Destino existe; escolha outro nome",
+  "command.runIr": "Executar IR verificado",
+  "command.inspect": "Inspecionar IR executável"
 }

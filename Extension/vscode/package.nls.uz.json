@@ -23,6 +23,8 @@
   "runtime.projectError": "Loyiha xatosi — Chiqish paneliga qarang",
   "runtime.error": "Xatolar",
   "runtime.unavailable": "CLI mavjud emas",
-  "runtime.select": "Saqlangan .infy faylni tanlang",
-  "runtime.exists": "Chiqish fayli mavjud; yangi nom tanlang"
+  "runtime.select": "Saqlangan .infy yoki .infinite faylini tanlang",
+  "runtime.exists": "Chiqish fayli mavjud; yangi nom tanlang",
+  "command.runIr": "Tekshirilgan IR orqali bajarish",
+  "command.inspect": "Bajariladigan IRni tekshirish"
 }

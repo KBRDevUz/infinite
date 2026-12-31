@@ -561,6 +561,67 @@ pub fn run(args: &[String]) -> Result<(), String> {
                 UI_JS.into(),
                 false,
             ),
+            ("GET", "/brand/vscode.svg") => (
+                200,
+                "image/svg+xml",
+                include_str!("../../../page/assets/brands/editor-vscode.svg").into(),
+                false,
+            ),
+            ("GET", "/brand/cursor.svg") => (
+                200,
+                "image/svg+xml",
+                include_str!("../../../page/assets/brands/editor-cursor.svg").into(),
+                false,
+            ),
+            ("GET", "/brand/vscodium.svg") => (
+                200,
+                "image/svg+xml",
+                include_str!("../../../page/assets/brands/editor-vscodium.svg").into(),
+                false,
+            ),
+            ("GET", "/brand/sublimetext.svg") => (
+                200,
+                "image/svg+xml",
+                include_str!("../../../page/assets/brands/editor-sublimetext.svg").into(),
+                false,
+            ),
+            ("GET", "/brand/vim.svg") => (
+                200,
+                "image/svg+xml",
+                include_str!("../../../page/assets/brands/editor-vim.svg").into(),
+                false,
+            ),
+            ("GET", "/brand/neovim.svg") => (
+                200,
+                "image/svg+xml",
+                include_str!("../../../page/assets/brands/editor-neovim.svg").into(),
+                false,
+            ),
+            ("GET", "/brand/emacs.svg") => (
+                200,
+                "image/svg+xml",
+                include_str!("../../../page/assets/brands/editor-emacs.svg").into(),
+                false,
+            ),
+            ("GET", "/brand/notepadplusplus.svg") => (
+                200,
+                "image/svg+xml",
+                include_str!("../../../page/assets/brands/editor-notepadplusplus.svg").into(),
+                false,
+            ),
+            ("GET", "/brand/licenses") => (
+                200,
+                "text/plain; charset=utf-8",
+                concat!(
+                    include_str!("../../../page/assets/brands/README.md"),
+                    "\n",
+                    include_str!("../../../page/assets/brands/DEVICON-LICENSE.txt"),
+                    "\n",
+                    include_str!("../../../page/assets/brands/SIMPLE-ICONS-CC0.md")
+                )
+                .into(),
+                false,
+            ),
             ("GET", "/config") => ok(configuration(&root, lang, removing, &editors)),
             ("GET", "/status") => ok(status(&job)),
             ("POST", "/inspect") => {

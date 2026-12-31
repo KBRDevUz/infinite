@@ -1,5 +1,12 @@
 # INFINITE changelog
 
+## 0.1.0-alpha.2.1.2 — release candidate
+
+- Original locally vendored VS Code, Cursor, VSCodium, Sublime Text, Vim, Neovim, Emacs and Notepad++ marks in installation, download, editor catalogs and graphical setup, with attribution.
+- Independent VSIX 0.2.4 releases and editor-specific 0.1.2 packages: local lexical references/highlights, brace folding, IR commands, new snippets, explicit Vim/Neovim/Emacs CLI commands, Sublime build variants and enhanced syntax.
+- Updated ten localized New sections, exact extension hashes and package smoke tests. The source filename migration is intentionally incompatible with old .inf files.
+- Release remains gated on exact branch and main CI and independently verified packages.
+
 ## Unreleased — INFINITE UI 1.5
 
 - Shared application surfaces for the portal and installer: app bar, navigation, action bar, cards and page headings.

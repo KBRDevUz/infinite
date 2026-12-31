@@ -378,7 +378,7 @@ def main():
                 raise RuntimeError("Missing pinned extension registry")
             if log.exists() != (language == "ru"):
                 raise RuntimeError("Editor extension consent was not honored")
-            if language == "ru" and not (state / "extension-downloads/vsc.0.2.3/infinite-language.vsix").is_file():
+            if language == "ru" and not (state / "extension-downloads/vsc.0.2.4/infinite-language.vsix").is_file():
                 raise RuntimeError("Consented extension was not obtained separately")
             if not SUFFIX and (home / ".local/bin/inf").resolve() != (root / "inf").resolve():
                 raise RuntimeError("Install command link missing")

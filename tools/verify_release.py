@@ -90,7 +90,10 @@ def verify_assets(directory, version, commit, extensions=None):
         if first_pins is None:
             first_pins = pins
         require(pins == first_pins, "Host extension pins differ")
-        verify_extensions(extensions, pins, read("scripts/BUILTINS.txt"))
+        try:
+            verify_extensions(extensions, pins, read("scripts/BUILTINS.txt"))
+        except ValueError as exc:
+            raise ValueError(f"{name}: {exc}") from exc
         catalog = read("scripts/BUILTINS.txt").decode("utf-8").splitlines()
         reference = read("docs/en/REFERENCE.md").decode("utf-8")
         signatures = {line.split("`")[1] for line in reference.splitlines()
