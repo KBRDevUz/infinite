@@ -43,6 +43,12 @@ def wizard(executable, root, env, expected_mode, language):
             raise RuntimeError("Graphical setup HTML was not served")
         if request("/infinite.css", authorized=False) != (Path(__file__).resolve().parents[1] / "uilibs/infinite.css").read_bytes():
             raise RuntimeError("Setup does not embed the exact INFINITE UI stylesheet")
+        assets = Path(__file__).resolve().parents[1] / "page/assets/brands"
+        for brand in ("vscode", "cursor", "vscodium", "sublimetext", "vim", "neovim", "emacs", "notepadplusplus"):
+            if request(f"/brand/{brand}.svg", authorized=False) != (assets / f"editor-{brand}.svg").read_bytes():
+                raise RuntimeError(f"Incorrect bundled editor logo: {brand}")
+        if b"Devicon" not in request("/brand/licenses", authorized=False):
+            raise RuntimeError("Editor logo attribution missing")
         config = json.loads(request("/config"))
         if config["lang"] != language or config["mode"] != expected_mode:
             raise RuntimeError(f"Unexpected graphical setup state: {config}")

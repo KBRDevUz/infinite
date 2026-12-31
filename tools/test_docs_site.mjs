@@ -65,7 +65,17 @@ function checkPortal(dir) {
   for(const m of select.matchAll(/value="([^"]+)"/g))targetHtml(file,m[1]);
   if(['home','downloads','installation'].includes(route))assert.equal((html.match(/class="checksum"/g)||[]).length,3);
   if(route==='home'){assert.ok(html.includes('id="license"'));assert.ok(html.includes('id="new"'));}
-  if(['editors','installation','downloads'].includes(route))for(const e of editors)assert.ok(html.includes('/releases/download/'+e.tag+'/'+e.asset),'missing editor download '+file);
+  if(['editors','installation','downloads'].includes(route)){
+   assert.equal(new Set(editors.map(e=>e.brand)).size,8,'unique editor brands');
+   assert.equal((html.match(/class="editor-logo"/g)||[]).length,8,'editor logo count '+file);
+   for(const e of editors){
+    assert.ok(html.includes('/releases/download/'+e.tag+'/'+e.asset),'missing editor download '+file);
+    assert.ok(html.includes(versioned+'assets/brands/'+e.brand),'missing editor brand '+e.id);
+    const svg=fs.readFileSync(path.join(page,versioned,'assets/brands',e.brand),'utf8');
+    assert.ok(svg.startsWith('<svg')&&!/<script|foreignObject|\son[a-z]+=/i.test(svg),'unsafe editor artwork '+e.id);
+    assert.equal(svg.trim(),fs.readFileSync(path.join(page,'assets/brands',e.brand),'utf8').trim());
+   }
+  }
   if(route==='libs'){
    for(const lib of libraryCatalog(dir))assert.ok(html.includes('pkg builtin demo '+lib.name),'missing catalog '+lib.name);
    assert.ok(html.includes('id="lib-search"'));

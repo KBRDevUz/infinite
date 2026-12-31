@@ -1,5 +1,10 @@
 # INFINITE development status
 
+## Alpha.2.1.2 editor and graphical setup release candidate
+
+UI 1.5 PR #15 was merged at 41b317f28ad9e9aa80444241e15a4b15318c8310; CI 52948581704 passed, and Pages run 52949313730 succeeded. The release candidate now adds eight local brand assets with provenance, independent VSIX 0.2.4/editor 0.1.2 packages, lexical references/folding, explicit editor CLI integration, actual hosted editor-mode checks and graphical asset smoke tests. Local Node/package/docs tests pass; exact hosted tests and publication remain required.
+
+
 ## 2026-12-31 — graphical installer and shared application shell candidate
 
 UI 1.4 PR #14 merged as 679186165d69760dc1ae6e071b8693fb40b87ef1, exact CI 52945241522 passed including Chromium, three OS packages and verification; Pages run 52945995998 succeeded. UI 1.5 candidate uses common appbar, navigation, action and card primitives throughout the portal and graphical setup. Setup/uninstall default launch a bundled offline local UI backed by the existing managed transaction functions; Windows app-mode Edge when available, browser fallback elsewhere. Explicit command-line automation remains. Graphical endpoint/package QA and native compilation pending; no new binary release.

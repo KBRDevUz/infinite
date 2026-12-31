@@ -9,12 +9,13 @@ const path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const token='a'.repeat(64),target='/tmp/INFINITE demo';
 const assets={'/':'src/bin/installer/ui/index.html','/setup.js':'src/bin/installer/ui/setup.js','/setup.css':'src/bin/installer/ui/setup.css','/controls.js':'uilibs/controls.js','/infinite.css':'uilibs/infinite.css'};
+for(const brand of ['vscode','cursor','vscodium','sublimetext','vim','neovim','emacs','notepadplusplus'])assets['/brand/'+brand+'.svg']='page/assets/brands/editor-'+brand+'.svg';
 const labels={title:'INFINITE setup',setup:'Setup',review:'Review',progress:'Progress',finish:'Finish',next:'Continue',back:'Back',cancel:'Cancel',close:'Close',closed:'Closed',preserve:'Personal files are preserved.',language:'Language',target:'Destination',editor:'Extensions',install:'Install here?',upgrade:'Upgrade?',recover:'Recover?',remove:'Remove?',cancelled:'Cancelled',error:'Setup error'};
 let language='en',operation='install',status='idle',confirmed=null,closed=false;
 const config=()=>({lang:language,root:target,mode:operation,message:labels[operation],removing:operation==='remove',version:'test',labels,languages:[['en','English'],['uz','O‘zbekcha'],['ar','العربية']],editors:['code','cursor']});
 const server=http.createServer(async(req,res)=>{
  const pathname=new URL(req.url,'http://localhost').pathname;
- if(assets[pathname]){const file=assets[pathname];res.setHeader('Content-Type',file.endsWith('.css')?'text/css':file.endsWith('.js')?'application/javascript':'text/html; charset=utf-8');return res.end(fs.readFileSync(path.join(root,file)))}
+ if(assets[pathname]){const file=assets[pathname];res.setHeader('Content-Type',file.endsWith('.css')?'text/css':file.endsWith('.js')?'application/javascript':file.endsWith('.svg')?'image/svg+xml':'text/html; charset=utf-8');return res.end(fs.readFileSync(path.join(root,file)))}
  if(req.headers.authorization!=='Bearer '+token){res.writeHead(401);return res.end('Unauthorized')}
  let body='';for await(const chunk of req)body+=chunk;
  let result;
@@ -38,13 +39,15 @@ const server=http.createServer(async(req,res)=>{
   assert.equal(await page.locator('#target').inputValue(),target);
   assert.equal(await page.locator('#editorChoices input:checked').count(),0);
   assert.equal(confirmed,null);
+  await page.waitForFunction(()=>[...document.querySelectorAll('#editorChoices img')].length===2&&[...document.querySelectorAll('#editorChoices img')].every(i=>i.complete&&i.naturalWidth>0));
+  assert.ok(await page.locator('#editorChoices').textContent().then(t=>t.includes('VS Code')&&t.includes('Cursor')));
   const choose=async(id,value)=>{const select=page.locator(id);const index=await select.evaluate((el,v)=>[...el.options].findIndex(o=>o.value===v),value);await select.locator('..').getByRole('combobox').click();await select.locator('..').getByRole('option').nth(index).click()};
   await choose('#language','ar');await page.waitForFunction(()=>document.documentElement.dir==='rtl');
   await choose('#language','uz');await page.waitForFunction(()=>document.documentElement.lang==='uz');
   await choose('#theme','light');assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
   await page.locator('#editorChoices input[value=cursor]').check();
   await page.locator('#next').click();await page.locator('#review').waitFor();
-  assert.equal(confirmed,null);assert.equal(await page.locator('#reviewEditors').textContent(),'cursor');
+  assert.equal(confirmed,null);assert.equal(await page.locator('#reviewEditors').textContent(),'Cursor');
   await page.locator('#back').click();await page.locator('#configure').waitFor();
   await page.locator('#next').click();await page.locator('#review').waitFor();
   await page.locator('#next').click();await page.locator('#progress').waitFor();

@@ -23,6 +23,8 @@
   "runtime.projectError": "プロジェクトエラー — 出力を確認",
   "runtime.error": "エラー",
   "runtime.unavailable": "CLI を利用できません",
-  "runtime.select": "保存済み .infy を選択",
-  "runtime.exists": "出力先が存在します。新しい名前を選択"
+  "runtime.select": "保存済みの .infy または .infinite ファイルを選択",
+  "runtime.exists": "出力先が存在します。新しい名前を選択",
+  "command.runIr": "検証済み IR を実行",
+  "command.inspect": "実行可能 IR を検査"
 }

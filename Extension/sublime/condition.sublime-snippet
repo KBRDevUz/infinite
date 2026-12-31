@@ -1,0 +1,5 @@
+<snippet><content><![CDATA[if ${1:condition} {
+    ${2}
+} else {
+    $0
+}]]></content><tabTrigger>ifelse</tabTrigger><scope>source.infinite</scope></snippet>

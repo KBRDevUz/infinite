@@ -1,5 +1,10 @@
 # Architecture decisions
 
+## 2026-12-31 — editor branding and independent release
+
+Use MIT Devicon and CC0 Simple Icons assets locally with source blob references and license notices; do not inject remote SVG markup. GUI setup serves only fixed branding assets from its existing loopback transport, with img-src self and no widening of privileged API access. VSIX navigation is local lexical assistance, not cross-project semantic analysis. CLI commands in other editors are explicit, never auto-run; preserve hash-pinned separately released packages. Alpha.2.1.2 remains the existing unreleased candidate; no previous tag may be replaced.
+
+
 ## 2026-12-31 — graphical installer and reusable application shell
 
 Reuse checked installer functions; no parallel file-management implementation. Ship a local HTML/CSS/JS wizard and launch it via Edge app mode on Windows if available or the OS browser. Keep automation and existing scripted tests on the terminal path. No remote UI, listener binds a random loopback port, state/actions require a 256-bit OS-generated capability, same strict Host/origin parser; authorizing a request never changes the explicitly reviewed operation. Windows removal UI runs from a private temporary copy to unlock the installed executable. This is not a native embedded WebView and requires an available browser; existing security/installation limitations still apply.

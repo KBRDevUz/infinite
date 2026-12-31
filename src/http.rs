@@ -362,7 +362,7 @@ impl Response {
             ""
         };
         let policy = if ui {
-            "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
+            "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
         } else {
             "default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
         };
@@ -413,7 +413,19 @@ pub fn serve_installer_control(
                 let public = request.method == "GET"
                     && matches!(
                         request.path.as_str(),
-                        "/" | "/infinite.css" | "/setup.css" | "/setup.js" | "/controls.js"
+                        "/" | "/infinite.css"
+                            | "/setup.css"
+                            | "/setup.js"
+                            | "/controls.js"
+                            | "/brand/vscode.svg"
+                            | "/brand/cursor.svg"
+                            | "/brand/vscodium.svg"
+                            | "/brand/sublimetext.svg"
+                            | "/brand/vim.svg"
+                            | "/brand/neovim.svg"
+                            | "/brand/emacs.svg"
+                            | "/brand/notepadplusplus.svg"
+                            | "/brand/licenses"
                     );
                 let authorized = request
                     .auth

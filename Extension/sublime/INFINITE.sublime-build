@@ -1,0 +1,36 @@
+{
+  "cmd": [
+    "inf",
+    "check",
+    "$file"
+  ],
+  "selector": "source.infinite",
+  "working_dir": "$file_path",
+  "file_regex": "^error: (.+):(\\d+):(\\d+): (.+)$",
+  "variants": [
+    {
+      "name": "Run",
+      "cmd": [
+        "inf",
+        "run",
+        "$file"
+      ]
+    },
+    {
+      "name": "Run optimized",
+      "cmd": [
+        "inf",
+        "run-opt",
+        "$file"
+      ]
+    },
+    {
+      "name": "Inspect IR",
+      "cmd": [
+        "inf",
+        "inspect",
+        "$file"
+      ]
+    }
+  ]
+}

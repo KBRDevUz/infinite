@@ -116,7 +116,7 @@ def verify(directory, expected, catalog, root=ROOT):
                 else:
                     required={"LICENSE"}
                     if id_=="subl":
-                        required|={"INFINITE.sublime-syntax","main.sublime-snippet"}
+                        required|={"INFINITE.sublime-syntax","INFINITE.sublime-build","main.sublime-snippet","function.sublime-snippet","condition.sublime-snippet","recovery.sublime-snippet"}
                     else:
                         required|={"syntax/infinite.vim","ftdetect/infinite.vim","ftplugin/infinite.vim"}
                     if not required<=set(archive.namelist()):

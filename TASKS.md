@@ -1,5 +1,13 @@
 # INFINITE task tracker
 
+## Alpha.2.1.2 release gate
+
+- [x] Distinct real editor logos; versioned portal assets and offline GUI setup.
+- [x] Eight independently versioned extension improvements, tests, localization and release notes.
+- [ ] Exact branch full CI including actual headless editor modes and Windows/Linux/macOS installer transactions.
+- [ ] Merge only verified candidate and publish exact version via existing main-release workflow; verify 8 editor tags, installer checksums and Pages.
+
+
 ## UI 1.5 graphical setup and shared application shell
 
 - [x] Refactor portal surfaces and graphical wizard to consume common INFINITE UI CSS.

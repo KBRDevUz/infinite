@@ -36,3 +36,10 @@ body{margin:0;min-height:100vh;background:var(--ui-bg)}
  .setup-bar .ui-select-button{min-width:0}
  .setup-actions button{min-width:0;flex:1 1 auto}
 }
+
+#editorChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px}
+.setup-editor{display:flex;align-items:center;min-width:0;gap:10px;padding:10px;border:1px solid var(--ui-line);border-radius:12px;cursor:pointer;min-height:58px;background:var(--ui-raised)}
+.setup-editor:has(input:checked){border-color:var(--ui-text)}
+.setup-editor img{box-sizing:content-box;flex:none;width:28px;height:28px;padding:6px;border-radius:8px;background:#f3f4f1;object-fit:contain}
+.setup-editor span{overflow-wrap:anywhere;font-weight:650}
+#brandLicenses{display:inline-block;margin-top:10px;font-size:.75rem}

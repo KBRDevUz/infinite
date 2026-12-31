@@ -2,7 +2,8 @@
   "name": "INFINITE",
   "scopeName": "source.infinite",
   "fileTypes": [
-    "inf"
+    "infy",
+    "infinite"
   ],
   "patterns": [
     {

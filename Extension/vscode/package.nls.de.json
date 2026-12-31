@@ -23,6 +23,8 @@
   "runtime.projectError": "Projektfehler — Ausgabe ansehen",
   "runtime.error": "Fehler",
   "runtime.unavailable": "CLI nicht verfügbar",
-  "runtime.select": "Gespeicherte .infy- oder .infinite-Datei wählen",
-  "runtime.exists": "Ziel existiert; neuen Namen wählen"
+  "runtime.select": "Gespeicherte .infy- oder .infinite-Datei auswählen",
+  "runtime.exists": "Ziel existiert; neuen Namen wählen",
+  "command.runIr": "Geprüfte IR ausführen",
+  "command.inspect": "Ausführbare IR untersuchen"
 }

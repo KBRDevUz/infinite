@@ -47,6 +47,15 @@ const server=http.createServer((req,res)=>{
   await page.fill('#lib-search','no-match');assert.equal(await page.locator('#lib-empty').isVisible(),true);
   await page.goto(base+'uz/installation/');
   assert.equal(await page.locator('.checksum').count(),3);
+  for(const route of ['installation','editors','downloads']){
+   await page.goto(base+'uz/'+route+'/');
+   await page.waitForFunction(()=>[...document.querySelectorAll('.editor-logo')].length===8&&[...document.querySelectorAll('.editor-logo')].every(i=>i.complete&&i.naturalWidth>0));
+   assert.equal(new Set(await page.locator('.editor-logo').evaluateAll(images=>images.map(i=>i.src))).size,8);
+  }
+  await page.setViewportSize({width:390,height:720});
+  await page.goto(base+'uz/editors/');
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'editor cards mobile overflow');
+  await page.setViewportSize({width:1440,height:960});
   const ui=slug=>page.goto(base+'uz/uilibs/'+(slug?slug+'/':''));
   await ui();assert.equal(await page.locator('.ui-catalog-category').count(),17);assert.equal(await page.locator('[data-component-key]').count(),0);
   await page.keyboard.press('Control+k');

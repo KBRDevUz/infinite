@@ -23,6 +23,8 @@
   "runtime.projectError": "خطأ المشروع — راجع الإخراج",
   "runtime.error": "أخطاء",
   "runtime.unavailable": "CLI غير متاح",
-  "runtime.select": "اختر ملف .infy محفوظاً",
-  "runtime.exists": "الوجهة موجودة؛ اختر اسماً جديداً"
+  "runtime.select": "اختر ملف .infy أو .infinite محفوظًا",
+  "runtime.exists": "الوجهة موجودة؛ اختر اسماً جديداً",
+  "command.runIr": "تشغيل IR المتحقق منه",
+  "command.inspect": "فحص IR القابل للتنفيذ"
 }

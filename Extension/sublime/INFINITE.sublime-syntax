@@ -22,8 +22,12 @@ contexts:
       scope: storage.type.infinite
     - match: '\b[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?\b'
       scope: constant.numeric.infinite
+    - match: '\b[A-Za-z_][A-Za-z_0-9]*(?:\.[A-Za-z_][A-Za-z_0-9]*)*(?=\s*\()'
+      scope: variable.function.infinite
     - match: '::|->|==|!=|<=|>=|&&|\|\||[+*/%<>=!-]'
       scope: keyword.operator.infinite
+    - match: '[{}()\[\],;:.]'
+      scope: punctuation.separator.infinite
   string:
     - meta_scope: string.quoted.double.infinite
     - match: '\\[nrt"\\]'

@@ -30,6 +30,11 @@ jobs:
           NODE_PATH="$RUNNER_TEMP/infinite-web-test/node_modules" node tools/test_setup_browser.cjs
       - run: node --check Extension/vscode/extension.js
       - run: node tools/test_vscode_extension.mjs
+      - name: Verify actual Vim, Neovim and Emacs modes
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y vim-nox neovim emacs-nox
+          python3 tools/test_editor_modes.py
   rust:
     strategy:
       fail-fast: false

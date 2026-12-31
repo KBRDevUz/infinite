@@ -276,6 +276,8 @@ function activate(context) {
     check:()=>action('check'),
     run:()=>action('run'),
     runOptimized:()=>action('run-opt'),
+    runIr:()=>action('run-ir'),
+    inspect:()=>action('inspect'),
     verify:()=>action('verify',['--native']),
     showIr:()=>action('ir-opt'),
     buildNative:async()=>{
@@ -344,6 +346,25 @@ function activate(context) {
         const range=new vscode.Range(doc.positionAt(s.start),doc.positionAt(s.end));
         const kind=s.kind==='function'?vscode.SymbolKind.Function:s.kind==='type'?vscode.SymbolKind.Class:vscode.SymbolKind.Variable;
         return new vscode.DocumentSymbol(s.qualified||s.name,s.signature||'',kind,range,range);
+      });
+    }}),
+    vscode.languages.registerReferenceProvider('infinite',{provideReferences(doc,pos,options,token){
+      const range=wordRange(doc,pos);
+      if(!range||token.isCancellationRequested)return [];
+      return lexical.referencesAt(analysis(doc),doc.offsetAt(pos),doc.getText(range),options.includeDeclaration)
+        .map(r=>new vscode.Location(doc.uri,new vscode.Range(doc.positionAt(r.start),doc.positionAt(r.end))));
+    }}),
+    vscode.languages.registerDocumentHighlightProvider('infinite',{provideDocumentHighlights(doc,pos,token){
+      const range=wordRange(doc,pos);
+      if(!range||token.isCancellationRequested)return [];
+      return lexical.referencesAt(analysis(doc),doc.offsetAt(pos),doc.getText(range))
+        .map(r=>new vscode.DocumentHighlight(new vscode.Range(doc.positionAt(r.start),doc.positionAt(r.end)),vscode.DocumentHighlightKind.Text));
+    }}),
+    vscode.languages.registerFoldingRangeProvider('infinite',{provideFoldingRanges(doc,_,token){
+      if(token.isCancellationRequested)return [];
+      return lexical.foldingRanges(analysis(doc)).flatMap(r=>{
+        const start=doc.positionAt(r.start).line,end=doc.positionAt(r.end).line;
+        return end>start?[new vscode.FoldingRange(start,end)]:[];
       });
     }}),
     vscode.languages.registerSignatureHelpProvider('infinite',{provideSignatureHelp(doc,pos){
