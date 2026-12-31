@@ -23,3 +23,16 @@ body{margin:0;min-height:100vh;background:var(--ui-bg)}
 .setup-result svg{width:32px;height:32px;display:none}.setup-result[data-result=success] .success-icon,.setup-result[data-result=error] .error-icon{display:block}
 .setup-bar .ui-select{width:max-content;min-width:112px;max-width:180px}
 .setup-bar .ui-select-button{width:100%;min-width:112px}
+/* Keep intrinsic wizard steps/selects from widening the page on narrow screens. */
+.setup-shell{width:min(100%,1000px);box-sizing:border-box}
+.setup-nav,.setup-nav ol,.setup-card,.setup-bar .ui-row{min-width:0;max-width:100%}
+.setup-nav li b{overflow-wrap:anywhere}
+@media(max-width:700px){
+ .setup-shell{grid-template-columns:minmax(0,1fr)}
+ .setup-nav ol{width:100%;overflow-x:auto;overscroll-behavior-inline:contain}
+ .setup-nav li{flex:0 0 min(25%,104px);min-width:0;max-width:104px;padding:9px 4px}
+ .setup-bar .ui-row{flex:1 1 100%;justify-content:flex-start}
+ .setup-bar .ui-select{min-width:0;max-width:calc(50% - 8px);flex:1 1 0}
+ .setup-bar .ui-select-button{min-width:0}
+ .setup-actions button{min-width:0;flex:1 1 auto}
+}

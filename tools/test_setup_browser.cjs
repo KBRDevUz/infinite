@@ -56,7 +56,7 @@ const server=http.createServer(async(req,res)=>{
   await page.waitForFunction(()=>document.querySelector('#target').value.length>0);
   assert.equal(await page.locator('#target').getAttribute('readonly'),'');
   assert.equal(await page.locator('#editors').isVisible(),false);
-  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'mobile wizard overflow');
+  for(const width of [320,390,768]){await page.setViewportSize({width,height:720});const geometry=await page.evaluate(()=>({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,offenders:[...document.querySelectorAll('body *')].filter(x=>{const r=x.getBoundingClientRect();return r.width&&r.right>innerWidth+1&&getComputedStyle(x).position!=='absolute'}).map(x=>({tag:x.tagName,cls:x.className,right:x.getBoundingClientRect().right})).slice(0,12)}));assert.ok(geometry.scrollWidth<=width,'wizard overflow '+JSON.stringify(geometry))}
   await page.locator('#next').click();await page.locator('#review').waitFor();
   await page.locator('#next').click();await page.locator('#finish').waitFor();
   assert.equal(confirmed,['uz','remove',target,''].join('\n'));
