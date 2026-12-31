@@ -189,3 +189,7 @@ New project build, source packages, separate editor artifacts, selectable locati
 ## Developer portal and shared UI
 
 Generate static routes from the existing immutable release history plus localized portal labels. Source library signatures are read from package manifests and INFINITE sources; no fabricated APIs or benchmarks. Keep locale home pages and Markdown deterministic and tracked, generate the remaining routes and public CSS/JSON assets in the Pages build. Use the same MIT CSS source in the portal and INFINITE web-build demos; native Win32, GTK3 and AppKit widgets are separate and not CSS-based. Obsolete HTML behavior is not enabled. Preserve accessible native select/forms, reduced motion and normal focus behavior.
+
+## Portal UI 1.1: original design, shared behavior
+
+Restore the original alpha.2.1.1 palette and infinity mark rather than introduce a new visual identity. Use progressive-enhanced DOM controls with native form backing values; keep the shared MIT CSS and JS in uilibs. The INFINITE CSS emitter outputs exact stylesheet text; it is not a new language syntax. The chat sample is local echo only, the media files are an original test tone and silent demo, and OS-owned file dialogs remain native. All ten locales keep existing routes and immutable release history.
