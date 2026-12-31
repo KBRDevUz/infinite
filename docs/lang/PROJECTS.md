@@ -31,7 +31,7 @@ Explicit generic calls can cross direct dependency aliases, e.g. `calc.first::<i
 
 ## Package installation
 
-`inf pkg list` lists twenty optional bundled source libraries (including decimalx, geomx, mathx, statsx, textx, unitsx and vectorx). Install one with `inf pkg builtin path/to/project mathx`.
+`inf pkg list` lists 28 optional bundled source libraries (including decimalx, geomx, mathx, statsx, textx, unitsx and vectorx). Install one with `inf pkg builtin path/to/project mathx`.
 The library can then be called using its namespace, e.g.
 `mathx.distance2(0.0,0.0,3.0,4.0)`.
 
@@ -118,3 +118,6 @@ Bundled libraries include anglesx, colorx, combinx, decimalx, geomx, integerx,
 interpx, mathx, metricx, motionx, physicsx, probx, rangesx, scalex, seriesx,
 statsx, textx, unitsx, vec2x, vectorx. Each is an exact-version leaf library
 using checked INFINITE functions. Bounds and domains remain enforced.
+
+## Project builds
+Run `inf build-project demo -o demo-build --profile release --backend native` to build a checked and locked project snapshot, then `inf verify-build demo-build`. The output directory must not exist; the receipt records toolchain, project, profile, backend, target, source fingerprint, artifact SHA-256 and IR counts. Debug uses verified raw IR; release applies verified optimization. The direct backend is scalar-only and can target supported x64/ARM64 formats. Rust is optional and only the legacy Rust backend needs rustc. The receipt establishes consistency, not authenticity.

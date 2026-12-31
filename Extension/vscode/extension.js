@@ -24,8 +24,19 @@ function executable() {
   const setting=vscode.workspace.getConfiguration('infinite').inspect('executable');
   const configured=setting?.globalValue||setting?.defaultValue||'inf';
   if(configured!=='inf')return configured;
-  const installed=process.platform==='win32'?'C:\\infinite\\inf.exe':path.join(os.homedir(),'.local','share','infinite','inf');
-  return fs.existsSync(installed)?installed:'inf';
+  const isWin=process.platform==='win32', exe=isWin?'inf.exe':'inf';
+  const state=process.env.INFINITE_STATE_DIR || (isWin?path.join(process.env.LOCALAPPDATA||os.homedir(),'INFINITE-data'):
+    process.platform==='darwin'?path.join(os.homedir(),'Library','Application Support','INFINITE'):
+    path.join(process.env.XDG_STATE_HOME||path.join(os.homedir(),'.local','state'),'infinite'));
+  try {
+    const marker=path.join(state,'install-location.txt'), meta=fs.lstatSync(marker);
+    if(meta.isFile()&&!meta.isSymbolicLink()&&meta.size<8192){
+      const root=fs.readFileSync(marker,'utf8').trim();
+      if(path.isAbsolute(root)&&fs.existsSync(path.join(root,'.infinite-install'))&&fs.existsSync(path.join(root,exe)))return path.join(root,exe);
+    }
+  }catch(_){/* fall back to standard destinations/PATH */}
+  const candidates=isWin?[path.join(process.env.LOCALAPPDATA||os.homedir(),'Programs','INFINITE',exe),'C:\\infinite\\inf.exe']:[path.join(os.homedir(),'.local','share','infinite',exe)];
+  return candidates.find(x=>fs.existsSync(x))||'inf';
 }
 function command(args, {input='',timeout=5000,token,cwd}={}) {
   return new Promise((resolve,reject)=>{

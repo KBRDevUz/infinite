@@ -1,0 +1,7 @@
+[package]
+name = "logx"
+version = "1.0.0"
+kind = "lib"
+entry = "src/lib.inf"
+
+[dependencies]

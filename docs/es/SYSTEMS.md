@@ -16,4 +16,12 @@
 - Shell persistente por procesos, inspección IR, comparación AST/VM/native y diagnósticos locales redactados.
 - Caché offline con hashes fijados y ocho bibliotecas nuevas (20 en total); estado conservado al desinstalar.
 
+### v0.1.0-alpha.2.1
+
+- Instalación y desinstalación en once idiomas, con respuestas de confirmación locales y rutas legibles.
+- Actualización y reparación in situ explícitas de archivos gestionados, respaldo, reversión y recuperación de interrupciones; conserva proyectos y estado privado.
+- Se deduplican alias de Cursor; actualizaciones de extensión consentidas con --force, plazo limitado y resultados traducidos.
+- Nuevos iconos INFINITE para archivos y extensión, colores de sintaxis, temas claro y oscuro y fragmentos.
+- Definiciones, compleción léxica por ámbito, información al pasar, firmas, símbolos, comprobación de proyectos y comandos del compilador.
+
 [New — Novedades](NEW.md) · [Documentación](GUIDE.md)

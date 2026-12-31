@@ -4,29 +4,30 @@
 
 INFINITE — экспериментальный язык и инструментарий на Rust для обучения, научных расчётов, локальных утилит и небольших приложений. Включает статическую проверку, несколько движков и научную библиотеку. В alpha поведение может меняться; запускайте только доверенный локальный код.
 
-**v0.1.0-alpha.2.1 · Нестабильный выпуск**
+**v0.1.0-alpha.2.1.1 · Нестабильный выпуск**
 
-[![ Скачать Windows x64 ](https://img.shields.io/badge/Windows%20x64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-windows-x64-setup.exe)
-[![ Скачать Linux x64 ](https://img.shields.io/badge/Linux%20x64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-linux-x64.run)
-[![ Скачать macOS ARM64 ](https://img.shields.io/badge/macOS%20ARM64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-macos-arm64.command)
+[![ Скачать Windows x64 ](https://img.shields.io/badge/Windows%20x64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.1/infinite-windows-x64-setup.exe)
+[![ Скачать Linux x64 ](https://img.shields.io/badge/Linux%20x64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.1/infinite-linux-x64.run)
+[![ Скачать macOS ARM64 ](https://img.shields.io/badge/macOS%20ARM64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.1/infinite-macos-arm64.command)
 
 | OS | Скачать | Контрольные суммы |
 |---|---|---|
-| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-windows-x64-setup.exe.sha256) |
-| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-linux-x64.run.sha256) |
-| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-macos-arm64.command.sha256) |
+| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.1/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.1/infinite-windows-x64-setup.exe.sha256) |
+| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.1/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.1/infinite-linux-x64.run.sha256) |
+| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.1/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.1/infinite-macos-arm64.command.sha256) |
 
 [Все выпуски](https://github.com/KBRDevUz/infinite/releases) · [Star на GitHub](https://github.com/KBRDevUz/infinite) · [Лицензия](https://github.com/KBRDevUz/infinite/blob/main/LICENSE) · [Сообщить об ошибке](https://github.com/KBRDevUz/infinite/issues) · [INFINITE Web](https://kbrdevuz.github.io/infinite/)
 
 [English](https://github.com/KBRDevUz/infinite/tree/main/docs/en) · [O‘zbekcha](https://github.com/KBRDevUz/infinite/tree/main/docs/uz) · [Русский](https://github.com/KBRDevUz/infinite/tree/main/docs/ru) · [简体中文](https://github.com/KBRDevUz/infinite/tree/main/docs/zh) · [Español](https://github.com/KBRDevUz/infinite/tree/main/docs/es) · [हिन्दी](https://github.com/KBRDevUz/infinite/tree/main/docs/hi) · [العربية](https://github.com/KBRDevUz/infinite/tree/main/docs/ar) · [Français](https://github.com/KBRDevUz/infinite/tree/main/docs/fr) · [Português](https://github.com/KBRDevUz/infinite/tree/main/docs/pt) · [Deutsch](https://github.com/KBRDevUz/infinite/tree/main/docs/de)
 
-## New — Новое — v0.1.0-alpha.2.1
+## New — Новое — v0.1.0-alpha.2.1.1
 
-- Интерфейс установки и удаления на 11 языках, локальные ответы подтверждения и читаемые пути.
-- Явное обновление и восстановление управляемых файлов на месте, резервная копия, откат и восстановление прерванной операции; проекты и личные данные сохраняются.
-- Псевдонимы Cursor не дублируются; обновление расширения с разрешения использует --force, ограниченное время и локализованный результат.
-- Новые значки файла и расширения INFINITE, подсветка синтаксиса, светлая и тёмная темы, сниппеты.
-- Переход к определению, лексические подсказки с учётом области, hover, сигнатуры, символы документа, проверка проектов и явные команды компилятора.
+- Сборка проверенного снимка: inf build-project demo -o demo-build --profile release --backend native; inf verify-build demo-build проверяет артефакт. Профиль debug и direct/Rust выбираются явно.
+- Восемь библиотек на INFINITE: buildx, validatex, algox, timex, budgetx, geometryx, layoutx и logx; всего 28.
+- Каталог установки выбирается через --dir PATH. Windows по умолчанию использует пользовательскую папку Programs и распознаёт управляемую старую установку C:\infinite.
+- Восемь отдельных релизов редакторов: VS Code, Cursor, VSCodium, Sublime Text, Vim, Neovim, Emacs, Notepad++. Установщик скачивает только одобренный пакет с закреплённым хэшем; первые три через VSIX CLI, остальные активируются вручную.
+- inf update check, inf update download EXISTING-DIRECTORY и inf menu. Загрузка проверяется без автоматического запуска; цветная анимация Брайля только в интерактивном терминале.
+- Проверяются границы и перекрытия интерфейса; Linux требует GTK3/дисплей. Изоляция Linux с дополнительными лимитами не является проверенной промышленной песочницей. Подписи нет, полная unboxed-оптимизация и совместимость alpha.1 не гарантированы.
 
 ## Существующие системы
 
@@ -43,6 +44,14 @@ INFINITE — экспериментальный язык и инструмент
 - Запускаемые установщики, один язык документации, offline VSIX с согласия, управляемое удаление.
 - Устойчивый shell с отдельными процессами, инспекция IR, сравнение AST/VM/native и локальная crash-диагностика.
 - Хэш-пинованный offline-кэш, восемь новых библиотек (20 всего), сохранение состояния после удаления.
+
+### v0.1.0-alpha.2.1
+
+- Интерфейс установки и удаления на 11 языках, локальные ответы подтверждения и читаемые пути.
+- Явное обновление и восстановление управляемых файлов на месте, резервная копия, откат и восстановление прерванной операции; проекты и личные данные сохраняются.
+- Псевдонимы Cursor не дублируются; обновление расширения с разрешения использует --force, ограниченное время и локализованный результат.
+- Новые значки файла и расширения INFINITE, подсветка синтаксиса, светлая и тёмная темы, сниппеты.
+- Переход к определению, лексические подсказки с учётом области, hover, сигнатуры, символы документа, проверка проектов и явные команды компилятора.
 
 ## Быстрый старт
 

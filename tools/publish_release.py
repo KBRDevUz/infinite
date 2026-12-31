@@ -27,13 +27,13 @@ def main():
     require(os.environ.get("GITHUB_REF") == "refs/heads/main", "Release only from main")
     event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
     version = cargo_version()
-    require(re.fullmatch(r"\d+\.\d+\.\d+-(alpha|beta|rc)\.\d+(?:\.\d+)?", version), "Only explicit prerelease versions")
+    require(re.fullmatch(r"\d+\.\d+\.\d+-(alpha|beta|rc)\.\d+(?:\.\d+){0,2}", version), "Only explicit prerelease versions")
     tag = "v" + version
     require(event["head_commit"]["message"].splitlines()[0] == f"Release INFINITE {tag}",
             "Release commit title must exactly match Cargo.toml version")
     commit = os.environ["GITHUB_SHA"]
     repo = os.environ["GITHUB_REPOSITORY"]
-    assets = verify_assets(Path(sys.argv[1]), version, commit)
+    assets = verify_assets(Path(sys.argv[1]), version, commit, Path(sys.argv[2]))
     require(api(f"repos/{repo}/git/ref/heads/main")["object"]["sha"] == commit,
             "Main changed during the release build; refusing stale release")
     matches = api(f"repos/{repo}/git/matching-refs/tags/{tag}")

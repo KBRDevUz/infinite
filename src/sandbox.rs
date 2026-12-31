@@ -6,20 +6,24 @@ use std::path::Path;
 pub fn run(source: &Path) -> Result<(), String> {
     use std::{env, process::Command};
 
-    if source.extension().and_then(|s| s.to_str()) != Some("inf") || !source.is_file() {
+    if source.extension().and_then(|s| s.to_str()) != Some("inf") || !std::fs::symlink_metadata(source).is_ok_and(|m| m.file_type().is_file() && m.len() <= 1024*1024) {
         return Err("sandbox requires a single regular .inf source file".into());
     }
     let source = source.canonicalize().map_err(|e| e.to_string())?;
     let engine = env::current_exe().map_err(|e| e.to_string())?;
-    let mut command = Command::new("timeout");
+    let mut command = Command::new("/usr/bin/timeout");
     command.args([
         "--kill-after=2s",
         "15s",
-        "prlimit",
+        "/usr/bin/prlimit",
         "--as=536870912",
         "--cpu=10",
+        "--nproc=32",
+        "--nofile=64",
+        "--fsize=1048576",
+        "--core=0",
         "--",
-        "bwrap",
+        "/usr/bin/bwrap",
         "--unshare-all",
         "--die-with-parent",
         "--new-session",

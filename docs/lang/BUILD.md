@@ -66,3 +66,10 @@ Separate `inf build-direct INPUT -o OUTPUT` emits Linux x86-64 ELF without rustc
 See [direct native targets and declarative UI](DIRECT_UI.md) for the experimental machine-code, component, asset, and desktop adapter commands.
 
 See [runtime-assisted AOT and Python-independent native UI](DIRECT_UI.md) for `build-native` and `ui-native`. The former supports all concrete language types via a checked value ABI; the latter uses native OS widgets without Python.
+
+## Verified project build
+```sh
+inf build-project demo -o demo-build --profile release --backend native
+inf verify-build demo-build
+```
+Use `--profile debug` for raw verified IR or `--backend direct` for supported scalar IR, with optional `--target linux-x86_64|windows-x86_64|macos-aarch64`. `--backend rust` is an explicit legacy choice. A new output directory and artifact receipt prevent silent overwrite. Runtime-assisted native compilation remains necessary for complex objects; a general unboxed compiler optimizer is not yet implemented.

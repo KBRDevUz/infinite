@@ -1,0 +1,10 @@
+fn level_name(level: int) -> string {
+    if level == 0 { return "DEBUG"; } if level == 1 { return "INFO"; } if level == 2 { return "WARN"; } if level == 3 { return "ERROR"; } throw { "unknown log level" };
+}
+fn enabled(level: int, minimum: int) -> bool {
+    if level < 0 || level > 3 || minimum < 0 || minimum > 3 { throw { "unknown log level" }; }
+    return level >= minimum;
+}
+fn format(level: int, component: string, message: string) -> string {
+    return "[" + level_name(level) + "] " + component + ": " + message;
+}

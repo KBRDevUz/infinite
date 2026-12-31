@@ -6,13 +6,14 @@ INFINITE is an experimental programming language and Rust-based toolchain for le
 
 [English](https://github.com/KBRDevUz/infinite/tree/main/docs/en) · [O‘zbekcha](https://github.com/KBRDevUz/infinite/tree/main/docs/uz) · [Русский](https://github.com/KBRDevUz/infinite/tree/main/docs/ru) · [简体中文](https://github.com/KBRDevUz/infinite/tree/main/docs/zh) · [Español](https://github.com/KBRDevUz/infinite/tree/main/docs/es) · [हिन्दी](https://github.com/KBRDevUz/infinite/tree/main/docs/hi) · [العربية](https://github.com/KBRDevUz/infinite/tree/main/docs/ar) · [Français](https://github.com/KBRDevUz/infinite/tree/main/docs/fr) · [Português](https://github.com/KBRDevUz/infinite/tree/main/docs/pt) · [Deutsch](https://github.com/KBRDevUz/infinite/tree/main/docs/de)
 
-## New — v0.1.0-alpha.2.1
+## New — v0.1.0-alpha.2.1.1
 
-- Setup and uninstaller interface in all eleven languages, with local confirmation responses and readable paths.
-- Explicit in-place upgrade and repair of managed files, staged backup, rollback and interrupted-update recovery; projects and private state remain.
-- Cursor aliases are deduplicated; consented extension updates use --force, bounded execution and localized results.
-- New INFINITE file and extension icons, syntax highlighting, optional light/dark themes and code snippets.
-- Editor navigation, scope-aware lexical completion, hover, signature help, document symbols, project checks and explicit compiler commands.
+- Build projects from a checked snapshot: inf build-project demo -o demo-build --profile release --backend native; inf verify-build demo-build verifies the artifact receipt. Debug and direct/Rust backends are explicit.
+- Eight source libraries in INFINITE: buildx, validatex, algox, timex, budgetx, geometryx, layoutx and logx, bringing the bundled total to 28.
+- Choose the installation folder with --dir PATH. Windows defaults to a per-user Programs folder and recognizes a managed legacy C:\infinite install.
+- Eight separate editor releases: VS Code, Cursor, VSCodium, Sublime Text, Vim, Neovim, Emacs and Notepad++. Setup downloads only a consented, pinned package; the first three use the VSIX CLI, others require manual activation.
+- Use inf update check, inf update download EXISTING-DIRECTORY, and inf menu. Updates are verified downloads, not automatic execution; terminal progress uses colored Braille frames only in interactive terminals.
+- Native layout checks bounds and overlap; Linux forms still require GTK3/display. Linux namespace isolation has additional limits, not an audited production sandbox. Distribution remains unsigned; a full unboxed optimizer and complete alpha.1 compatibility are not guaranteed.
 
 ## Existing systems
 
@@ -30,6 +31,14 @@ INFINITE is an experimental programming language and Rust-based toolchain for le
 - Persistent isolated-command shell, IR inspection, AST/VM/native output verification and local redacted crash diagnostics.
 - Hash-pinned offline package cache and eight additional bundled libraries (20 total); private state survives uninstall.
 
+### v0.1.0-alpha.2.1
+
+- Setup and uninstaller interface in all eleven languages, with local confirmation responses and readable paths.
+- Explicit in-place upgrade and repair of managed files, staged backup, rollback and interrupted-update recovery; projects and private state remain.
+- Cursor aliases are deduplicated; consented extension updates use --force, bounded execution and localized results.
+- New INFINITE file and extension icons, syntax highlighting, optional light/dark themes and code snippets.
+- Editor navigation, scope-aware lexical completion, hover, signature help, document symbols, project checks and explicit compiler commands.
+
 ## Quick start
 
 ~~~sh
@@ -43,13 +52,13 @@ inf shell
 
 ## Installation and removal
 
-Download the installer and its SHA-256 from the same release. Compare the actual digest with the checksum before running it. Windows x64 installs at C:\infinite, with infinite.cmd and uninstall.exe; Linux x64 and macOS Apple Silicon use ~/.local/share/infinite and infinite.sh / uninstall. The Unix files may need chmod +x. To upgrade, close running INFINITE programs and launch the new installer; confirm replacement of managed files. Unattended upgrade: --yes --upgrade --lang en --no-editor. After an interrupted upgrade, close other setup processes first and run --yes --recover --lang en. Unrecognized folders and unrelated files are not overwritten. Pick one documentation language; optional VSIX installation for VS Code, VSCodium or Cursor requires your consent. Use --yes --lang en --no-editor for a noninteractive setup. Linux native forms need GTK3 and a display. Installers are unsigned; macOS is not notarized. Follow your OS trust policy. Alpha.2.1 includes ten full localized manuals and a Japanese start guide. The selected locale is remembered by uninstall; editor extension updates require separate consent. Run examples/ commands from the repository or installed toolchain root. Create personal projects outside it.
+Download the installer and its SHA-256 from the same release. Compare the actual digest with the checksum before running it. Windows x64 installs at %LOCALAPPDATA%\Programs\INFINITE, with infinite.cmd and uninstall.exe; Linux x64 and macOS Apple Silicon use ~/.local/share/infinite and infinite.sh / uninstall. The Unix files may need chmod +x. To upgrade, close running INFINITE programs and launch the new installer; confirm replacement of managed files. Unattended upgrade: --yes --upgrade --lang en --no-editor. After an interrupted upgrade, close other setup processes first and run --yes --recover --lang en. Unrecognized folders and unrelated files are not overwritten. Pick one documentation language; optional VSIX installation for VS Code, VSCodium or Cursor requires your consent. Use --yes --lang en --no-editor for a noninteractive setup. Linux native forms need GTK3 and a display. Installers are unsigned; macOS is not notarized. Follow your OS trust policy. Alpha.2.1.1 includes ten full localized manuals and a Japanese start guide. The selected locale is remembered by uninstall; editor extension updates require separate consent. Run examples/ commands from the repository or installed toolchain root. Create personal projects outside it. Choose the installation folder with --dir PATH. Windows defaults to a per-user Programs folder and recognizes a managed legacy C:\infinite install. Eight separate editor releases: VS Code, Cursor, VSCodium, Sublime Text, Vim, Neovim, Emacs and Notepad++. Setup downloads only a consented, pinned package; the first three use the VSIX CLI, others require manual activation.
 
 | OS | Download | Checksums |
 |---|---|---|
-| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-windows-x64-setup.exe.sha256) |
-| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-linux-x64.run.sha256) |
-| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-macos-arm64.command.sha256) |
+| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.1/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.1/infinite-windows-x64-setup.exe.sha256) |
+| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.1/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.1/infinite-linux-x64.run.sha256) |
+| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.1/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.1/infinite-macos-arm64.command.sha256) |
 
 ### Windows x64
 
@@ -137,7 +146,7 @@ fn main() {
 
 ## Projects and packages
 
-inf new creates a project with inf.toml; use inf.lock for exact dependency fingerprints. Dependency aliases call library functions as alias.function. Lock changes must be intentional. Twenty bundled source libraries are available through pkg list and pkg builtin. Remote leaf packages require individually pinned manifest/source SHA-256 over HTTPS and curl; hashes establish integrity, not publisher identity. No central registry, arbitrary TOML, native package scripts or automatic SemVer resolution. Keep project files in your own directory, not the installation folder.
+inf new creates a project with inf.toml; use inf.lock for exact dependency fingerprints. Dependency aliases call library functions as alias.function. Lock changes must be intentional. 28 bundled source libraries are available through pkg list and pkg builtin. Remote leaf packages require individually pinned manifest/source SHA-256 over HTTPS and curl; hashes establish integrity, not publisher identity. No central registry, arbitrary TOML, native package scripts or automatic SemVer resolution. Keep project files in your own directory, not the installation folder. Build projects from a checked snapshot: inf build-project demo -o demo-build --profile release --backend native; inf verify-build demo-build verifies the artifact receipt. Debug and direct/Rust backends are explicit. Eight source libraries in INFINITE: buildx, validatex, algox, timex, budgetx, geometryx, layoutx and logx, bringing the bundled total to 28.
 
 ~~~sh
 inf new demo
@@ -164,7 +173,7 @@ inf serve examples/backend/main.inf 8080 --route GET /health health text --max-r
 
 ## Developer tools, cache and diagnostics
 
-inf shell keeps a parent console alive after a child command fails; use pwd, cd and exit. doctor reports toolchain availability; inspect reports actual IR transformations, verify compares AST/raw/optimized and optional native output. debug provides breakpoints and stepping; optional Python LSP is single-file and the shipped VSIX is not a Marketplace release. Private state is separate: Windows %LOCALAPPDATA%\INFINITE-data, Linux $XDG_STATE_HOME/infinite or ~/.local/state/infinite, macOS ~/Library/Application Support/INFINITE. Cache modes online, offline, refresh and off use exact pins, not executable caching. Cache target 64 MiB/256 objects. Local reports redact panic contents; Windows minidumps are explicit opt-in and can contain private data. No telemetry; uninstall preserves state. Clear managed data only intentionally. New INFINITE file and extension icons, syntax highlighting, optional light/dark themes and code snippets. Editor navigation, scope-aware lexical completion, hover, signature help, document symbols, project checks and explicit compiler commands.
+inf shell keeps a parent console alive after a child command fails; use pwd, cd and exit. doctor reports toolchain availability; inspect reports actual IR transformations, verify compares AST/raw/optimized and optional native output. debug provides breakpoints and stepping; optional Python LSP is single-file and the shipped VSIX is not a Marketplace release. Private state is separate: Windows %LOCALAPPDATA%\INFINITE-data, Linux $XDG_STATE_HOME/infinite or ~/.local/state/infinite, macOS ~/Library/Application Support/INFINITE. Cache modes online, offline, refresh and off use exact pins, not executable caching. Cache target 64 MiB/256 objects. Local reports redact panic contents; Windows minidumps are explicit opt-in and can contain private data. No telemetry; uninstall preserves state. Clear managed data only intentionally. New INFINITE file and extension icons, syntax highlighting, optional light/dark themes and code snippets. Editor navigation, scope-aware lexical completion, hover, signature help, document symbols, project checks and explicit compiler commands. Eight separate editor releases: VS Code, Cursor, VSCodium, Sublime Text, Vim, Neovim, Emacs and Notepad++. Setup downloads only a consented, pinned package; the first three use the VSIX CLI, others require manual activation. Use inf update check, inf update download EXISTING-DIRECTORY, and inf menu. Updates are verified downloads, not automatic execution; terminal progress uses colored Braille frames only in interactive terminals.
 
 ~~~sh
 inf paths --init
@@ -183,7 +192,7 @@ inf debug examples/hello.inf
 
 ## Limits and safety
 
-Run only trusted code, libraries and UI. Finite resource limits are not a security sandbox. Native programs have host privileges. The optional host filesystem/FFI bridge is explicit and for trusted hosts. No production multi-tenant server, mobile/WASM SDK or full ownership/lifetime checker; native widgets and editor GUI need further interactive accessibility and compatibility testing. Uninstall preserves unrecorded projects and private state. MIT permits use, modification and redistribution with notice; the software is provided as is, without warranty.
+Run only trusted code, libraries and UI. Finite resource limits are not a security sandbox. Native programs have host privileges. The optional host filesystem/FFI bridge is explicit and for trusted hosts. No production multi-tenant server, mobile/WASM SDK or full ownership/lifetime checker; native widgets and editor GUI need further interactive accessibility and compatibility testing. Uninstall preserves unrecorded projects and private state. MIT permits use, modification and redistribution with notice; the software is provided as is, without warranty. Native layout checks bounds and overlap; Linux forms still require GTK3/display. Linux namespace isolation has additional limits, not an audited production sandbox. Distribution remains unsigned; a full unboxed optimizer and complete alpha.1 compatibility are not guaranteed.
 
 ~~~sh
 inf cache prune
@@ -194,8 +203,9 @@ inf diagnostics prune
 
 ## Release history
 
-- [v0.1.0-alpha.2.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1)
+- [v0.1.0-alpha.2.1.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.1)
 - [v0.1.0-alpha.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2)
+- [v0.1.0-alpha.2.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1)
 
 ## Full technical reference
 

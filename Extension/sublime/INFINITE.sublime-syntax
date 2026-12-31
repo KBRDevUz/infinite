@@ -1,0 +1,32 @@
+%YAML 1.2
+---
+name: INFINITE
+file_extensions: [inf]
+scope: source.infinite
+contexts:
+  main:
+    - match: '//.*$'
+      scope: comment.line.double-slash.infinite
+    - match: '"'
+      scope: punctuation.definition.string.begin.infinite
+      push: string
+    - match: '\b(fn|class|record)\s+([A-Za-z_][A-Za-z_0-9]*)'
+      captures:
+        1: storage.type.infinite
+        2: entity.name.infinite
+    - match: '\b(let|mut|move|return|if|else|while|try|catch|throw|print)\b'
+      scope: keyword.control.infinite
+    - match: '\b(true|false)\b'
+      scope: constant.language.infinite
+    - match: '\b(int|float|bool|string|floats|bigint|decimal|matrix|rational|complex|array|unit)\b'
+      scope: storage.type.infinite
+    - match: '\b[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?\b'
+      scope: constant.numeric.infinite
+    - match: '::|->|==|!=|<=|>=|&&|\|\||[+*/%<>=!-]'
+      scope: keyword.operator.infinite
+  string:
+    - meta_scope: string.quoted.double.infinite
+    - match: '\\[nrt"\\]'
+      scope: constant.character.escape.infinite
+    - match: '"|$'
+      pop: true

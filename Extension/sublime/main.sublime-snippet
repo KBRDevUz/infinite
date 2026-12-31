@@ -1,0 +1,3 @@
+<snippet><content><![CDATA[fn main() {
+    ${1:print("Hello, INFINITE!");}
+}]]></content><tabTrigger>main</tabTrigger><scope>source.infinite</scope><description>INFINITE main</description></snippet>

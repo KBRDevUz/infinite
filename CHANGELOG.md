@@ -1,3 +1,12 @@
+# INFINITE changelog
+
+## 0.1.0-alpha.2.1.1 (candidate)
+
+- Verified build-project and receipt, selectable setup paths, terminal updater/menu.
+- Eight source libraries, eight independently released editor packages and verified consent-based downloads.
+- Conservative local constant propagation, bounds/overlap validation and additional Linux isolation limits.
+- Ten-language New history rolled without altering old entries.
+
 # Changelog
 
 ## 0.1.0-alpha.2.1 — published 2026-12-31

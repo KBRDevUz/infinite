@@ -181,3 +181,7 @@ Documentation follow-up: one ten-language source (docs/content.json), generated 
 ## Alpha.2.1 — managed in-place installation and editor tools
 
 Allow only explicit managed updates at the fixed install root. Stage payload, retain old manifest and backup, use exclusive hard-link publication on the same filesystem, roll back on ordinary errors and support explicit interrupted-process recovery. Never overwrite an unrelated file; not a security barrier against a malicious same-user process or a power-loss guarantee. Preserve private state and user projects. Locale selection is remembered through installed manifest; technical diagnostics may be original language. VSIX uses a standalone lexical assistance layer, real compiler diagnostics, no implicit project execution; include versioned local catalog, NLS, icon, themes and snippets. All old release gates retained.
+
+## Alpha.2.1.1 candidate
+
+New project build, source packages, separate editor artifacts, selectable location, and verified updater. Local documentation, VSIX, packaging and installer-format checks passed. Hosted strict Rust, native widgets, installer and independent verification are required before release. No real signing credentials, full unboxed optimizer or audited multi-tenant sandbox are claimed.

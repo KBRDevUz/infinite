@@ -8,6 +8,10 @@ use std::{
 
 #[path = "installer/i18n.rs"]
 mod i18n;
+#[path = "installer/location.rs"]
+mod location;
+#[path = "installer/extensions.rs"]
+mod extensions;
 #[path = "installer/update.rs"]
 mod update;
 use i18n::{affirmative, tr, Msg};
@@ -203,15 +207,6 @@ fn print_detail(language: Lang, message: Msg, error: impl std::fmt::Display) {
     );
 }
 
-fn install_root() -> Result<PathBuf, String> {
-    if cfg!(windows) {
-        Ok(PathBuf::from(r"C:\infinite"))
-    } else {
-        let home = env::var_os("HOME").ok_or("HOME is not set")?;
-        Ok(PathBuf::from(home).join(".local/share/infinite"))
-    }
-}
-
 fn unsafe_node(path: &Path) -> bool {
     if let Ok(metadata) = fs::symlink_metadata(path) {
         #[cfg(windows)]
@@ -361,15 +356,16 @@ fn configure_path(root: &Path, remove: bool, _language: Lang) -> Result<(), Stri
         return Ok(());
     }
     let script = if remove {
-        "$ErrorActionPreference='Stop'; $p=[Environment]::GetEnvironmentVariable('Path','User'); $a=@($p -split ';' | Where-Object { $_ -and $_ -ine 'C:\\infinite' }); [Environment]::SetEnvironmentVariable('Path',($a -join ';'),'User')"
+        "$ErrorActionPreference='Stop'; $p=[Environment]::GetEnvironmentVariable('Path','User'); $a=@($p -split ';' | Where-Object { $_ -and $_ -ine $env:INFINITE_SETUP_ROOT }); [Environment]::SetEnvironmentVariable('Path',($a -join ';'),'User')"
     } else {
-        "$ErrorActionPreference='Stop'; $p=[Environment]::GetEnvironmentVariable('Path','User'); $a=@($p -split ';' | Where-Object { $_ }); if ($a -icontains 'C:\\infinite') { exit 10 }; [Environment]::SetEnvironmentVariable('Path',(($a + 'C:\\infinite') -join ';'),'User')"
+        "$ErrorActionPreference='Stop'; $p=[Environment]::GetEnvironmentVariable('Path','User'); $a=@($p -split ';' | Where-Object { $_ }); if ($a -icontains $env:INFINITE_SETUP_ROOT) { exit 10 }; [Environment]::SetEnvironmentVariable('Path',(($a + $env:INFINITE_SETUP_ROOT) -join ';'),'User')"
     };
     let output = Command::new(
         PathBuf::from(env::var_os("SystemRoot").ok_or("SystemRoot is not set")?)
             .join(r"System32\WindowsPowerShell\v1.0\powershell.exe"),
     )
     .args(["-NoProfile", "-NonInteractive", "-Command", script])
+    .env("INFINITE_SETUP_ROOT", display_path(root))
     .output()
     .map_err(|e| e.to_string())?;
     if !remove && output.status.code() == Some(10) {
@@ -437,7 +433,8 @@ fn uninstall(root: &Path, worker: bool, language: Lang) -> Result<(), String> {
         let stderr = log.try_clone().map_err(|e| e.to_string())?;
         Command::new(copy)
             .current_dir(&temp)
-            .args(["--uninstall-worker", "--lang", LANGUAGES[language]])
+            .args(["--uninstall-worker", "--lang", LANGUAGES[language], "--dir"])
+            .arg(root)
             .creation_flags(0x08000000) // CREATE_NO_WINDOW: survive the setup console closing.
             .stdin(process::Stdio::null())
             .stdout(log)
@@ -466,6 +463,7 @@ fn uninstall(root: &Path, worker: bool, language: Lang) -> Result<(), String> {
     remove_files(root, &names)?;
     fs::remove_file(marker).map_err(|e| e.to_string())?;
     let _ = fs::remove_dir(root);
+    location::forget(root);
     println!("{}", tr(language, Msg::Removed));
     Ok(())
 }
@@ -593,40 +591,38 @@ fn install_extension(path: &Path, extension: &Path) -> bool {
 }
 
 fn editors(root: &Path, language: Lang) -> Result<(), String> {
-    let extension = root.join("editors/infinite-language.vsix");
+    let registry = match extensions::registry(root) {
+        Ok(registry)=>registry,
+        Err(error)=>{print_detail(language,Msg::ExtensionFail,error);return Ok(());}
+    };
     let found = compatible_editors();
     for (name, path) in &found {
-        println!(
-            "{}: {name} ({})",
-            tr(language, Msg::Detect),
-            display_path(path)
-        );
-        if extension.is_file() && yes(language, Msg::Editor)? {
-            if install_extension(path, &extension) {
-                println!("{}: {name}", tr(language, Msg::ExtensionOk));
-            } else {
-                eprintln!(
-                    "{}: {name} ({})",
-                    tr(language, Msg::ExtensionFail),
-                    display_path(&extension)
-                );
+        println!("{}: {name} ({})",tr(language, Msg::Detect),display_path(path));
+        if yes(language, Msg::Editor)? {
+            match registry.get(*name).filter(|entry|entry.kind=="vsix").ok_or_else(||"Missing pinned extension".to_owned()).and_then(|entry|extensions::download(entry,language)) {
+                Ok(extension) if install_extension(path,&extension)=>println!("{}: {name}",tr(language,Msg::ExtensionOk)),
+                Ok(extension)=>eprintln!("{}: {name} ({})",tr(language,Msg::ExtensionFail),display_path(&extension)),
+                Err(error)=>print_detail(language,Msg::ExtensionFail,error),
             }
-        } else {
-            println!("{}", tr(language, Msg::NoEditor));
-        }
+        }else{ println!("{}",tr(language,Msg::NoEditor)); }
     }
-    for name in ["vim", "nvim", "subl", "notepad++", "idea"] {
+    let mut any=!found.is_empty();
+    for name in ["vim", "nvim", "subl", "notepad++", "emacs"] {
         if !editor_candidates(name).is_empty() {
-            println!(
-                "{}: {name}. {}",
-                tr(language, Msg::Detect),
-                tr(language, Msg::Unsupported)
-            );
+            any=true;
+            println!("{}: {name}",tr(language,Msg::Detect));
+            if affirmative(language,&input(extensions::manual_prompt(language))?) {
+                if let Some(entry)=registry.get(name) {
+                    match extensions::download(entry,language) {
+                        Ok(path)=>println!("{}: {}",extensions::manual_ready(language),display_path(&path)),
+                        Err(error)=>print_detail(language,Msg::ExtensionFail,error),
+                    }
+                }
+            }else{println!("{}",tr(language,Msg::NoEditor));}
         }
     }
-    if found.is_empty() {
-        println!("{}", tr(language, Msg::None));
-    }
+    if !editor_candidates("idea").is_empty() {println!("{}: idea. {}",tr(language,Msg::Detect),tr(language,Msg::Unsupported));}
+    if !any {println!("{}",tr(language,Msg::None));}
     Ok(())
 }
 
@@ -638,11 +634,14 @@ fn run(language: &mut Lang) -> Result<(), String> {
     let noninteractive = args.iter().any(|x| x == "--yes");
     let upgrade = args.iter().any(|x| x == "--upgrade");
     let recover = args.iter().any(|x| x == "--recover");
-    let root = install_root()?;
+    let mut root = if removing && !worker {
+        location::validate(current.parent().ok_or("Uninstaller lacks installation directory")?)?
+    } else { location::default_root()? };
     *language =
         update::existing_language(&root).unwrap_or_else(|| locale_index(&os_locale()).unwrap_or(0));
     let mut explicit = None;
     let mut payload_path = None;
+    let mut explicit_root = None;
     let mut index = 0;
     while index < args.len() {
         match args[index].as_str() {
@@ -653,6 +652,10 @@ fn run(language: &mut Lang) -> Result<(), String> {
                     Some(locale_index(&args[index]).ok_or(tr(*language, Msg::InvalidLanguage))?);
                 *language = explicit.unwrap_or(*language);
             }
+            "--dir" if explicit_root.is_none() && index + 1 < args.len() => {
+                index += 1;
+                explicit_root = Some(location::validate(Path::new(&args[index]))?);
+            }
             "--payload" if payload_path.is_none() && index + 1 < args.len() => {
                 index += 1;
                 payload_path = Some(PathBuf::from(&args[index]));
@@ -660,6 +663,12 @@ fn run(language: &mut Lang) -> Result<(), String> {
             _ => return Err(tr(*language, Msg::Usage).into()),
         }
         index += 1;
+    }
+    if worker && explicit_root.is_none() { return Err("Removal worker requires its installation root".into()); }
+    if let Some(path) = &explicit_root {
+        if removing && !worker && *path != root { return Err("Uninstaller cannot select another installation".into()); }
+        root = path.clone();
+        if explicit.is_none() { *language = update::existing_language(&root).unwrap_or(*language); }
     }
     if (removing && (upgrade || recover)) || (upgrade && recover) {
         return Err(tr(*language, Msg::Usage).into());
@@ -696,6 +705,10 @@ fn run(language: &mut Lang) -> Result<(), String> {
         }
     }
     let lang = *language;
+    if !noninteractive && explicit_root.is_none() && !recover && !upgrade && io::stdin().is_terminal() {
+        let value=input(&format!("{} [{}]:",location::prompt(lang),display_path(&root)))?;
+        if !value.is_empty(){ root=location::validate(Path::new(&value))?; }
+    }
     println!(
         "INFINITE {} — {}: {}",
         env!("CARGO_PKG_VERSION"),
@@ -745,8 +758,10 @@ fn run(language: &mut Lang) -> Result<(), String> {
     } else {
         embedded(&data)?
     })?;
+    let progress=infinite::console::Progress::start(tr(lang, if existing { Msg::Current } else { Msg::Target }));
     if existing {
         if let Err(error) = update::upgrade(&root, &records, lang) {
+            progress.finish(false);
             if update::has_lock(&root) {
                 eprintln!("{}", tr(lang, Msg::Busy));
             } else {
@@ -757,10 +772,13 @@ fn run(language: &mut Lang) -> Result<(), String> {
         }
     } else {
         if let Err(error) = install_files(&root, &records, lang) {
+            progress.finish(false);
             print_detail(lang, Msg::Error, error);
             return Err(tr(lang, Msg::Error).into());
         }
     }
+    progress.finish(true);
+    if let Err(error)=location::remember(&root){ print_detail(lang,Msg::StateFail,error); }
     match infinite::state::StatePaths::discover().and_then(|paths| paths.initialize()) {
         Ok(paths) => {
             println!("{}: {}", tr(lang, Msg::State), display_path(&paths.root));

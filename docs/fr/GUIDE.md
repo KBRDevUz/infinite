@@ -6,13 +6,14 @@ INFINITE est un langage expérimental et une chaîne d’outils en Rust pour l�
 
 [English](https://github.com/KBRDevUz/infinite/tree/main/docs/en) · [O‘zbekcha](https://github.com/KBRDevUz/infinite/tree/main/docs/uz) · [Русский](https://github.com/KBRDevUz/infinite/tree/main/docs/ru) · [简体中文](https://github.com/KBRDevUz/infinite/tree/main/docs/zh) · [Español](https://github.com/KBRDevUz/infinite/tree/main/docs/es) · [हिन्दी](https://github.com/KBRDevUz/infinite/tree/main/docs/hi) · [العربية](https://github.com/KBRDevUz/infinite/tree/main/docs/ar) · [Français](https://github.com/KBRDevUz/infinite/tree/main/docs/fr) · [Português](https://github.com/KBRDevUz/infinite/tree/main/docs/pt) · [Deutsch](https://github.com/KBRDevUz/infinite/tree/main/docs/de)
 
-## New — Nouveautés — v0.1.0-alpha.2.1
+## New — Nouveautés — v0.1.0-alpha.2.1.1
 
-- Interface d’installation et de désinstallation en onze langues, confirmations locales et chemins lisibles.
-- Mise à jour et réparation sur place explicites des fichiers gérés, sauvegarde, retour arrière et récupération des interruptions ; projets et état privé conservés.
-- Déduplication des alias Cursor ; mise à jour d’extension consentie avec --force, durée limitée et résultats traduits.
-- Nouvelles icônes de fichier et d’extension INFINITE, coloration syntaxique, thèmes clair/sombre et snippets.
-- Navigation vers les définitions, complétion lexicale par portée, survol, signatures, symboles, vérification de projet et commandes explicites.
+- Construire un instantané vérifié : inf build-project demo -o demo-build --profile release --backend native ; inf verify-build demo-build vérifie l’artefact. Debug et direct/Rust sont explicites.
+- Huit bibliothèques en INFINITE : buildx, validatex, algox, timex, budgetx, geometryx, layoutx et logx ; 28 au total.
+- Choisir le dossier avec --dir PATH. Windows utilise par défaut Programs de l’utilisateur et reconnaît une ancienne installation gérée C:\infinite.
+- Huit versions indépendantes pour VS Code, Cursor, VSCodium, Sublime Text, Vim, Neovim, Emacs et Notepad++. Seul le paquet autorisé et épinglé par hachage est téléchargé ; les trois premiers via VSIX CLI, les autres manuellement.
+- Utiliser inf update check, inf update download EXISTING-DIRECTORY et inf menu. Téléchargement vérifié sans exécution automatique ; animation Braille colorée uniquement dans un terminal interactif.
+- La disposition native vérifie les limites et chevauchements ; Linux nécessite GTK3 et un affichage. L’isolation Linux renforcée n’est pas un bac à sable de production audité. Pas de signature ni de garantie d’optimisation unboxed complète ou de compatibilité alpha.1.
 
 ## Systèmes existants
 
@@ -30,6 +31,14 @@ INFINITE est un langage expérimental et une chaîne d’outils en Rust pour l�
 - Shell persistant à processus séparés, inspection IR, comparaison AST/VM/native et diagnostic local expurgé.
 - Cache hors ligne à empreintes fixées et huit bibliothèques ajoutées (20 au total) ; état conservé.
 
+### v0.1.0-alpha.2.1
+
+- Interface d’installation et de désinstallation en onze langues, confirmations locales et chemins lisibles.
+- Mise à jour et réparation sur place explicites des fichiers gérés, sauvegarde, retour arrière et récupération des interruptions ; projets et état privé conservés.
+- Déduplication des alias Cursor ; mise à jour d’extension consentie avec --force, durée limitée et résultats traduits.
+- Nouvelles icônes de fichier et d’extension INFINITE, coloration syntaxique, thèmes clair/sombre et snippets.
+- Navigation vers les définitions, complétion lexicale par portée, survol, signatures, symboles, vérification de projet et commandes explicites.
+
 ## Démarrage rapide
 
 ~~~sh
@@ -43,13 +52,13 @@ inf shell
 
 ## Installation et désinstallation
 
-Téléchargez l’installateur et son SHA-256 de la même version, puis comparez l’empreinte avant exécution. Windows x64 : C:\infinite, infinite.cmd et uninstall.exe ; Linux x64 et macOS Apple Silicon : ~/.local/share/infinite, infinite.sh et uninstall. chmod +x peut être nécessaire sous Unix. Fermez INFINITE et confirmez le remplacement des fichiers gérés avec le nouvel installateur. Mise à jour silencieuse : --yes --upgrade --lang fr --no-editor. Après interruption, fermez les autres installateurs et lancez --yes --recover --lang fr. Aucun fichier étranger n’est écrasé. Choisissez une langue ; VSIX pour VS Code, VSCodium ou Cursor nécessite votre accord. Mode silencieux : --yes --lang fr --no-editor. GTK3 et écran requis sous Linux pour les fenêtres natives. Installateurs non signés, macOS non notarisé ; respectez les règles du système. Alpha.2.1 inclut dix manuels complets et un guide initial japonais. La langue est conservée pour la désinstallation ; l’extension requiert un accord distinct. Exécutez examples/ depuis la racine du dépôt ou de l’installation et créez vos projets ailleurs.
+Téléchargez l’installateur et son SHA-256 de la même version, puis comparez l’empreinte avant exécution. Windows x64 : %LOCALAPPDATA%\Programs\INFINITE, infinite.cmd et uninstall.exe ; Linux x64 et macOS Apple Silicon : ~/.local/share/infinite, infinite.sh et uninstall. chmod +x peut être nécessaire sous Unix. Fermez INFINITE et confirmez le remplacement des fichiers gérés avec le nouvel installateur. Mise à jour silencieuse : --yes --upgrade --lang fr --no-editor. Après interruption, fermez les autres installateurs et lancez --yes --recover --lang fr. Aucun fichier étranger n’est écrasé. Choisissez une langue ; VSIX pour VS Code, VSCodium ou Cursor nécessite votre accord. Mode silencieux : --yes --lang fr --no-editor. GTK3 et écran requis sous Linux pour les fenêtres natives. Installateurs non signés, macOS non notarisé ; respectez les règles du système. Alpha.2.1.1 inclut dix manuels complets et un guide initial japonais. La langue est conservée pour la désinstallation ; l’extension requiert un accord distinct. Exécutez examples/ depuis la racine du dépôt ou de l’installation et créez vos projets ailleurs. Choisir le dossier avec --dir PATH. Windows utilise par défaut Programs de l’utilisateur et reconnaît une ancienne installation gérée C:\infinite. Huit versions indépendantes pour VS Code, Cursor, VSCodium, Sublime Text, Vim, Neovim, Emacs et Notepad++. Seul le paquet autorisé et épinglé par hachage est téléchargé ; les trois premiers via VSIX CLI, les autres manuellement.
 
 | OS | Télécharger | Sommes de contrôle |
 |---|---|---|
-| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-windows-x64-setup.exe.sha256) |
-| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-linux-x64.run.sha256) |
-| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-macos-arm64.command.sha256) |
+| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.1/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.1/infinite-windows-x64-setup.exe.sha256) |
+| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.1/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.1/infinite-linux-x64.run.sha256) |
+| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.1/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.1/infinite-macos-arm64.command.sha256) |
 
 ### Windows x64
 
@@ -137,7 +146,7 @@ fn main() {
 
 ## Projets et paquets
 
-inf new crée inf.toml ; inf.lock fixe les empreintes des dépendances. Appel alias.function ; modifiez le verrou volontairement. Vingt bibliothèques sources avec pkg list/pkg builtin. Paquets distants feuilles : HTTPS/curl et SHA-256 séparés du manifeste et de la source ; l’empreinte ne certifie pas l’auteur. Aucun registre central, TOML arbitraire, script natif ou résolution SemVer automatique. Gardez les projets hors de l’installation.
+inf new crée inf.toml ; inf.lock fixe les empreintes des dépendances. Appel alias.function ; modifiez le verrou volontairement. 28 bibliothèques sources avec pkg list/pkg builtin. Paquets distants feuilles : HTTPS/curl et SHA-256 séparés du manifeste et de la source ; l’empreinte ne certifie pas l’auteur. Aucun registre central, TOML arbitraire, script natif ou résolution SemVer automatique. Gardez les projets hors de l’installation. Construire un instantané vérifié : inf build-project demo -o demo-build --profile release --backend native ; inf verify-build demo-build vérifie l’artefact. Debug et direct/Rust sont explicites. Huit bibliothèques en INFINITE : buildx, validatex, algox, timex, budgetx, geometryx, layoutx et logx ; 28 au total.
 
 ~~~sh
 inf new demo
@@ -164,7 +173,7 @@ inf serve examples/backend/main.inf 8080 --route GET /health health text --max-r
 
 ## Outils, cache et diagnostic
 
-inf shell conserve la console après une erreur ; pwd, cd, exit. doctor vérifie l’environnement, inspect montre les transformations IR, verify compare AST/raw/optimized et native optionnel. debug : points d’arrêt/pas ; LSP Python facultatif, VSIX non publié sur Marketplace. État : Windows %LOCALAPPDATA%\INFINITE-data ; Linux $XDG_STATE_HOME/infinite ou ~/.local/state/infinite ; macOS ~/Library/Application Support/INFINITE. Cache online/offline/refresh/off avec empreintes exactes, objectif 64 MiB/256 objets, pas d’exécutables. Rapports locaux expurgés ; minidump Windows sur consentement explicite peut contenir des données privées. Pas de télémétrie ; désinstallation conserve l’état. Nouvelles icônes de fichier et d’extension INFINITE, coloration syntaxique, thèmes clair/sombre et snippets. Navigation vers les définitions, complétion lexicale par portée, survol, signatures, symboles, vérification de projet et commandes explicites.
+inf shell conserve la console après une erreur ; pwd, cd, exit. doctor vérifie l’environnement, inspect montre les transformations IR, verify compare AST/raw/optimized et native optionnel. debug : points d’arrêt/pas ; LSP Python facultatif, VSIX non publié sur Marketplace. État : Windows %LOCALAPPDATA%\INFINITE-data ; Linux $XDG_STATE_HOME/infinite ou ~/.local/state/infinite ; macOS ~/Library/Application Support/INFINITE. Cache online/offline/refresh/off avec empreintes exactes, objectif 64 MiB/256 objets, pas d’exécutables. Rapports locaux expurgés ; minidump Windows sur consentement explicite peut contenir des données privées. Pas de télémétrie ; désinstallation conserve l’état. Nouvelles icônes de fichier et d’extension INFINITE, coloration syntaxique, thèmes clair/sombre et snippets. Navigation vers les définitions, complétion lexicale par portée, survol, signatures, symboles, vérification de projet et commandes explicites. Huit versions indépendantes pour VS Code, Cursor, VSCodium, Sublime Text, Vim, Neovim, Emacs et Notepad++. Seul le paquet autorisé et épinglé par hachage est téléchargé ; les trois premiers via VSIX CLI, les autres manuellement. Utiliser inf update check, inf update download EXISTING-DIRECTORY et inf menu. Téléchargement vérifié sans exécution automatique ; animation Braille colorée uniquement dans un terminal interactif.
 
 ~~~sh
 inf paths --init
@@ -183,7 +192,7 @@ inf debug examples/hello.inf
 
 ## Limites et sécurité
 
-Code, bibliothèques et UI de confiance uniquement. Les quotas ne sont pas un bac à sable ; les programmes natifs ont les droits de l’hôte. Pont FS/FFI explicite pour environnement de confiance. Pas de serveur multi-utilisateur de production, SDK mobile/WASM ni vérification complète de durées de vie. Tests interactifs d’accessibilité/GUI nécessaires. La désinstallation conserve projets non enregistrés et état. MIT autorise utilisation, modification et redistribution avec avis, sans garantie.
+Code, bibliothèques et UI de confiance uniquement. Les quotas ne sont pas un bac à sable ; les programmes natifs ont les droits de l’hôte. Pont FS/FFI explicite pour environnement de confiance. Pas de serveur multi-utilisateur de production, SDK mobile/WASM ni vérification complète de durées de vie. Tests interactifs d’accessibilité/GUI nécessaires. La désinstallation conserve projets non enregistrés et état. MIT autorise utilisation, modification et redistribution avec avis, sans garantie. La disposition native vérifie les limites et chevauchements ; Linux nécessite GTK3 et un affichage. L’isolation Linux renforcée n’est pas un bac à sable de production audité. Pas de signature ni de garantie d’optimisation unboxed complète ou de compatibilité alpha.1.
 
 ~~~sh
 inf cache prune
@@ -194,8 +203,9 @@ inf diagnostics prune
 
 ## Historique des versions
 
-- [v0.1.0-alpha.2.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1)
+- [v0.1.0-alpha.2.1.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.1)
 - [v0.1.0-alpha.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2)
+- [v0.1.0-alpha.2.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1)
 
 ## Référence technique complète
 

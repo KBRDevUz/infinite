@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
-const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../editors/vscode');
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../Extension/vscode');
 const read=(file)=>JSON.parse(fs.readFileSync(path.join(root,file),'utf8'));
 const require=createRequire(import.meta.url);
 const lex=require(path.join(root,'editor-tools.js'));
@@ -22,7 +22,7 @@ assert.deepEqual(lex.callAt(lex.scan(generic),generic.length),{name:'identity',p
 assert.deepEqual(lex.parameters('map(a: array<int>, b: int) -> int'),['a: array<int>','b: int']);
 assert.deepEqual(lex.parseCatalog('stats.mean(samples: floats) -> float — Mean')[0],{name:'stats.mean',signature:'stats.mean(samples: floats) -> float',description:'Mean'});
 const pkg=read('package.json'), nls=read('package.nls.json'), keys=Object.keys(nls).sort();
-assert.equal(pkg.version,'0.2.1');
+assert.equal(pkg.version,'0.2.2');
 for(const lang of ['uz','ru','zh','es','hi','ar','fr','pt','de','ja']){
   const localized=read('package.nls.'+lang+'.json');assert.deepEqual(Object.keys(localized).sort(),keys);assert(Object.values(localized).every(v=>typeof v==='string'&&v.trim()));
 }

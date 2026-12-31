@@ -9,7 +9,8 @@ import subprocess
 import sys
 import tempfile
 import time
-from installer_format import LANGS, encode, make_installer, make_vsix, read_installer
+from installer_format import LANGS, encode, make_installer, read_installer
+from package_extensions import registry as extension_registry
 from test_editor import check as check_editor
 from test_registry_https import check as check_https
 
@@ -60,7 +61,7 @@ def main():
         shutil.copy2(source, cli)
         for name in ("README.md", "LICENSE", "ARCHITECTURE.md"):
             shutil.copy2(ROOT / name, stage / name)
-        for name in ("docs", "examples", "editors", "packages"):
+        for name in ("docs", "examples", "packages"):
             shutil.copytree(ROOT / name, stage / name)
         (stage / "tools").mkdir()
         for name in ("infinite_lsp.py", "generate_registry.py"):
@@ -140,7 +141,7 @@ def main():
         digest = run(stage, sys.executable, stage / "tools" / "generate_registry.py",
                      "https://example.org/packages", index).decode("ascii").strip()
         listed = run(stage, cli, "pkg", "registry", index, digest).decode("utf-8").splitlines()
-        if len(listed) != 20 or "geomx\t1.0.0" not in listed:
+        if len(listed) != 28 or "geomx\t1.0.0" not in listed:
             raise RuntimeError("Registry catalog does not match bundled libraries")
         report["package_manager_smoke_test"] = "passed"
         app = Path(temp) / "hello.infapp"
@@ -175,6 +176,16 @@ def main():
             "metricx": "metricx.f1(3, 1, 1) == 0.75",
             "vec2x": "vec2x.cross(1.0, 0.0, 0.0, 1.0) == 1.0",
         }
+        cases.update({
+            "buildx": "buildx.percent(3, 4) == 75 && buildx.compare_version(1, 0, 0, 0, 9, 9) == 1",
+            "validatex": "validatex.nonempty(\" editor \") && validatex.int_between(4, 1, 5)",
+            "algox": "algox.is_prime(97) && algox.integer_power(3, 4) == 81 && algox.fibonacci(10) == 55",
+            "timex": "timex.is_leap_year(2024) && timex.days_in_month(2024, 2) == 29 && timex.total_seconds(1, 2, 3) == 3723",
+            "budgetx": "budgetx.kibibytes(1025) == 2 && budgetx.allows(100, 50, 50)",
+            "geometryx": "geometryx.overlap_area(0.0, 0.0, 2.0, 2.0, 1.0, 1.0, 2.0, 2.0) == 1.0",
+            "layoutx": "layoutx.columns(600, 180, 8, 4) == 3 && layoutx.rows(7, 3) == 3",
+            "logx": "logx.enabled(2, 1) && logx.format(1, \"build\", \"ready\") == \"[INFO] build: ready\"",
+        })
         for name in cases:
             run(stage, cli, "pkg", "builtin", library, name)
         (library / "src" / "main.inf").write_text(
@@ -209,6 +220,24 @@ def main():
             raise RuntimeError("Compiler inspection failed")
         report["toolchain_verify_smoke_test"] = "passed"
 
+        build_project = Path(temp) / "build_project_source"
+        run(stage, cli, "new", build_project)
+        project_out = Path(temp) / "project-release"
+        run(stage, cli, "build-project", build_project, "-o", project_out, "--backend", "native", "--profile", "release")
+        run(stage, cli, "verify-build", project_out)
+        # inf new canonicalizes hyphens in manifest names; find the single artifact from the receipt.
+        receipt = dict(line.split("=",1) for line in (project_out / "BUILD-RECEIPT.txt").read_text(encoding="utf-8").splitlines()[1:])
+        built = project_out / receipt["artifact"]
+        if run(stage, built) != run(stage, cli, "run", build_project):
+            raise RuntimeError("Project build profile output differs")
+        repeat = subprocess.run([str(cli),"build-project",str(build_project),"-o",str(project_out)],capture_output=True,timeout=60)
+        if repeat.returncode == 0:
+            raise RuntimeError("Project build overwrote existing output")
+        with built.open("ab") as stream:
+            stream.write(b"bad")
+        if subprocess.run([str(cli),"verify-build",str(project_out)],capture_output=True,timeout=60).returncode == 0:
+            raise RuntimeError("Build receipt accepted modified artifact")
+
         installed_stage = Path(temp) / "install-content"
         installed_stage.mkdir()
         shutil.copy2(cli, installed_stage / cli.name)
@@ -238,10 +267,13 @@ def main():
             elif path.suffix in ((".cmd", ".ps1") if SUFFIX else (".sh",)):
                 shutil.copy2(path, helper_dir / path.name)
         shutil.copy2(stage / "BUILTINS.txt", helper_dir / "BUILTINS.txt")
-        (installed_stage / "editors").mkdir()
-        shutil.copy2(stage / "BUILTINS.txt", stage / "editors" / "vscode" / "catalog.txt")
-        make_vsix(stage / "editors" / "vscode", installed_stage / "editors" / "infinite-language.vsix")
-        shutil.copytree(stage / "editors" / "vscode", installed_stage / "editors" / "vscode")
+        # External extension artifacts are separately released. The installer
+        # contains only identical hash-pinned metadata and instructions.
+        extension_output = DIST / "extension-artifacts"
+        pins = extension_registry(ROOT, extension_output, (stage / "BUILTINS.txt").read_bytes())
+        (installed_stage / "Extension").mkdir()
+        (installed_stage / "Extension" / "REGISTRY.tsv").write_bytes(pins)
+        shutil.copy2(ROOT / "Extension" / "README.md", installed_stage / "Extension" / "README.md")
         report["sha256"] = {
             path.relative_to(installed_stage).as_posix(): sha256(path)
             for path in sorted(installed_stage.rglob("*")) if path.is_file()
@@ -250,6 +282,9 @@ def main():
         report["installer_upgrade_smoke_test"] = "passed"
         report["installer_i18n_smoke_test"] = "passed"
         report["editor_assets_smoke_test"] = "passed"
+        report["external_extension_smoke_test"] = "passed"
+        report["custom_destination_smoke_test"] = "passed"
+        report["project_build_smoke_test"] = "passed"
         report["locale_smoke_test"] = "passed"
         report["editor_consent_smoke_test"] = "passed"
         report["installer_format"] = "INFINITE-SETUP-1"
@@ -273,7 +308,7 @@ def main():
             if (result.returncode == 0) != success:
                 raise RuntimeError(f"Installed command failed: {args}: {result.stderr!r}")
             return result.stdout
-        root = Path(r"C:\infinite") if SUFFIX else home / ".local/share/infinite"
+        root = home / "Custom INFINITE directory"
         if root.exists() or root.is_symlink():
             raise RuntimeError("Refusing to reuse an existing installation during CI")
         # Fake editor records the actual command. Never install extensions into a real CI editor.
@@ -293,10 +328,11 @@ def main():
             fake_editor.chmod(0o755)
         env["PATH"] = str(probe) + os.pathsep + env["PATH"]
         env["INFINITE_EDITOR_PROBE"] = str(log)
+        env["INFINITE_EXTENSION_CACHE_DIR"] = str(extension_output)
         for language in ("uz", "ru"):
             # Confirm setup; decline the extension in Uzbek, accept it in Russian.
             answers = b"y\nn\n" if language == "uz" else b"y\ny\n"
-            setup = subprocess.run([str(archive_path), "--lang", language], input=answers,
+            setup = subprocess.run([str(archive_path), "--lang", language, "--dir", str(root)], input=answers,
                                    env=env, check=True, timeout=120, capture_output=True)
             out = setup.stdout.decode("utf-8")
             expected_labels = (("Shaxsiy holat", "Kesh", "Xatolik hisobotlari", "Aniqlangan editor", "O‘rnatish yakunlandi.")
@@ -304,9 +340,15 @@ def main():
             if not all(label in out for label in expected_labels) or any(
                     english in out for english in ("Detected editor:", "Press Enter to close.", "Installing extensions...", "Crash dumps:")):
                 raise RuntimeError(f"Setup locale mismatch: {out!r}")
+            if (root / "editors").exists() or list(root.rglob("*.vsix")):
+                raise RuntimeError("Installer unexpectedly bundled extension executable data")
+            if not (root / "Extension" / "REGISTRY.tsv").is_file():
+                raise RuntimeError("Missing pinned extension registry")
             if log.exists() != (language == "ru"):
                 raise RuntimeError("Editor extension consent was not honored")
-            if not SUFFIX and (home / ".local/bin/inf").resolve() != root / "inf":
+            if language == "ru" and not (state / "extension-downloads/vsc.0.2.2/infinite-language.vsix").is_file():
+                raise RuntimeError("Consented extension was not obtained separately")
+            if not SUFFIX and (home / ".local/bin/inf").resolve() != (root / "inf").resolve():
                 raise RuntimeError("Install command link missing")
             installed = root / cli.name
             if run(stage, installed, "--version") != run(stage, cli, "--version"):

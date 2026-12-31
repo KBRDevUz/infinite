@@ -1,11 +1,14 @@
 pub mod app_build;
 pub mod ast;
 pub mod backend;
+pub mod build_project;
+pub mod console;
 mod checker;
 mod collections;
 pub mod debugger;
 pub mod digest;
 pub mod direct;
+pub mod distribution;
 pub mod direct_arm;
 pub mod host;
 pub mod host_ffi;
