@@ -12,12 +12,12 @@ MIT-licensed, dependency-free web design system using the original warm white / 
 Compile into an unused directory:
 
 ```sh
-inf web-build uilibs/example.html uilibs/infinite.css --script uilibs/controls.js -o ui-demo
-inf web-build uilibs/example.inf uilibs/infinite.css --script uilibs/controls.js -o inf-ui-demo
+inf web-build uilibs/example.html uilibs/infinite.css -o ui-demo --script uilibs/controls.js
+inf web-build uilibs/example.inf uilibs/infinite.css -o inf-ui-demo --script uilibs/controls.js
 inf run uilibs/infinite-css.inf > infinite.css
 ```
 
-For an individual downloadable `sample.inf`, use `inf web-build sample.inf infinite.css --script controls.js -o sample-demo`. CSS excerpts require the shared base stylesheet. The media example additionally needs the original `test-tone.wav` and `preview.webm` beside the resulting HTML; download them from the gallery. These are independent source examples, not a new native UI syntax or compiler.
+For an individual downloadable `sample.inf`, use `inf web-build sample.inf infinite.css -o sample-demo --script controls.js`. CSS excerpts require the shared base stylesheet. The media example additionally needs the original `test-tone.wav` and `preview.webm` beside the resulting HTML; download them from the gallery. These are independent source examples, not a new native UI syntax or compiler.
 
 Open the generated index.html. Themes follow the OS by default; set `data-theme="light"` or `data-theme="dark"` on HTML to override. All examples run locally without a backend. Chat is an echo demonstration, not AI. File picker and browser-owned UI remain native; legacy examples are safe styling, not obsolete scripting or plugin activation. Never inject untrusted HTML.
 

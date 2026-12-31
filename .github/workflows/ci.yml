@@ -70,7 +70,7 @@ jobs:
       - run: cargo run -- run-opt examples/generics.inf
       - run: cargo run -- run-opt examples/ode_general.inf
       - run: cargo run -- web-build examples/web/main.inf examples/web/app.css -o test-web-dist
-      - run: cargo run -- web-build uilibs/example.inf uilibs/infinite.css --script uilibs/controls.js -o test-shared-ui-dist
+      - run: cargo run -- web-build uilibs/example.inf uilibs/infinite.css -o test-shared-ui-dist --script uilibs/controls.js
       - name: Verify shared UI build and INFINITE CSS emitter
         shell: bash
         run: |
