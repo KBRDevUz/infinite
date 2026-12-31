@@ -10,7 +10,7 @@
    if(val==='dark'||val==='light')document.documentElement.dataset.theme=val;
    else delete document.documentElement.dataset.theme;
    try{localStorage.setItem('infinite-theme',val)}catch{}
-   drawCanvas();
+   drawPreviews();
   });
  }
  document.querySelectorAll('[data-copy]').forEach(button=>{
@@ -39,9 +39,16 @@
   const canvas=$('[data-demo-canvas]');if(!canvas)return;const ctx=canvas.getContext('2d');if(!ctx)return;
   const s=getComputedStyle(document.documentElement);
   ctx.fillStyle=s.getPropertyValue('--ui-code-bg').trim();ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.save();ctx.scale(canvas.width/280,canvas.height/100);
   ctx.strokeStyle=s.getPropertyValue('--ui-accent').trim();ctx.lineWidth=8;ctx.lineCap='round';
-  ctx.beginPath();ctx.moveTo(140,50);ctx.bezierCurveTo(100,0,47,8,47,50);ctx.bezierCurveTo(47,92,100,100,140,50);ctx.bezierCurveTo(180,0,233,8,233,50);ctx.bezierCurveTo(233,92,180,100,140,50);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(140,50);ctx.bezierCurveTo(100,0,47,8,47,50);ctx.bezierCurveTo(47,92,100,100,140,50);ctx.bezierCurveTo(180,0,233,8,233,50);ctx.bezierCurveTo(233,92,180,100,140,50);ctx.stroke();ctx.restore();
  }
- drawCanvas();
- matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',drawCanvas);
+ function drawPreviews(){
+  drawCanvas();
+  const frame=$('[data-demo-frame]');if(!frame)return;
+  const s=getComputedStyle(document.documentElement),token=k=>s.getPropertyValue('--ui-'+k).trim();
+  frame.srcdoc='<html><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>html{color-scheme:'+s.colorScheme+'}body{margin:0;height:100vh;display:grid;place-content:center;text-align:center;background:'+token('code-bg')+';color:'+token('text')+';font:600 16px system-ui}strong{font-size:42px;line-height:1.1}small{color:'+token('muted')+';font:12px monospace}</style></head><body><strong>∞</strong><small>INFINITE · iframe</small></body></html>';
+ }
+ drawPreviews();
+ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',drawPreviews);
 })();

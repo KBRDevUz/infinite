@@ -192,3 +192,7 @@ New project build, source packages, separate editor artifacts, selectable locati
 ## Portal checkpoint
 
 Source: tools/portal*.mjs, page/style.css, page/assets/appearance.js and portal.js, uilibs/. Run node tools/docs-site.mjs, node tools/test_docs_site.mjs, then serve page/. The Pages workflow builds all 181 pages before uploading. Hosted Chromium and cross-host web-build tests must pass; do not label an external release or native widget styling as finished by the website update.
+
+### Portal UI 1.1 handoff
+
+Run `node tools/docs-site.mjs`, `node tools/docs-site.mjs --check`, `node tools/test_docs_site.mjs`; then run Chromium QA (pinned Playwright on Ubuntu 24.04) and Rust matrix. Shared CSS/JS, source emitters and gallery samples are generated from uilibs and tools/portal-ui-samples.mjs. Keep old palette, ten routes/languages and release history intact; no toolchain release for this web-only change.

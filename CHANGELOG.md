@@ -195,3 +195,9 @@ Documentation follow-up: one ten-language source (docs/content.json), generated 
 - Shared MIT CSS and downloadable JSON design tokens/inventory; light, dark and OS appearance, custom cursor shapes, scrollbars, text selection, keyboard focus and reduced-motion support. Native browser controls retain native semantics.
 - Server-rendered INFINITE syntax highlighting and CLI highlighting, code copying, localized native language select, responsive navigation, real library signatures and filtering, independent editor download links and GitHub fork.
 - Existing release history and toolchain version are unchanged. Pages builds all localized routes from source and checks links; native web-build examples use the identical stylesheet.
+
+## Unreleased — portal UI 1.1
+
+- Restore the original INFINITE warm-white and near-black identity across the localized portal; preserve all routes and semantic syntax colors.
+- Add progressive-enhanced option popups, unchecked/checked/indeterminate states, custom number, range, HSL/HEX, calendar and time controls, media players, canvas/frame previews, chat echo, local clock, progress and dismissible notifications.
+- Improve card separation, tables, scrollbars and responsive layouts. Publish source examples in CSS, HTML and executable INFINITE, including the exact CSS emitter and shared JS.

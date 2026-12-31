@@ -133,3 +133,8 @@ New project build, source packages, separate editor artifacts, selectable locati
 - [x] Publish shared CSS and JSON sources, component gallery, safe legacy compatibility styles, and actual INFINITE web-build demo.
 - [x] Pass local generator, link, library inventory, asset parity, and history transition tests.
 - [ ] Verify hosted browser, native web-build and strict CI, then verify deployed Pages.
+
+- [x] Restore original portal palette and identity, improve component states and card spacing.
+- [x] Add real progressive controls, locally interactive gallery, source downloads and exact CSS emitter.
+- [x] Verify generated 181 pages and all sample sources offline.
+- [ ] Verify expanded real Chromium and three-host INFINITE emitter/build CI before deployment.

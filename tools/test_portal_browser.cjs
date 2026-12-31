@@ -6,13 +6,16 @@ const fs=require('node:fs');
 const path=require('node:path');
 const http=require('node:http');
 const root=path.resolve(__dirname,'../page');
-const mime={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'application/javascript','.svg':'image/svg+xml','.json':'application/json','.inf':'text/plain; charset=utf-8'};
+const mime={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'application/javascript','.svg':'image/svg+xml','.json':'application/json','.inf':'text/plain; charset=utf-8','.wav':'audio/wav','.webm':'video/webm'};
 const server=http.createServer((req,res)=>{
  try{
   let file=path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));
   if(file!==root&&!file.startsWith(root+path.sep))throw Error('invalid path');
   if(fs.statSync(file).isDirectory())file=path.join(file,'index.html');
-  res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'text/plain'});res.end(fs.readFileSync(file));
+  const bytes=fs.readFileSync(file),headers={'Content-Type':mime[path.extname(file)]||'text/plain','Accept-Ranges':'bytes'};
+  const range=req.headers.range?.match(/^bytes=(\d+)-(\d*)$/);
+  if(range){const start=Number(range[1]),end=Math.min(range[2]?Number(range[2]):bytes.length-1,bytes.length-1);if(start>end){res.writeHead(416,{'Content-Range':'bytes */'+bytes.length});return res.end()}res.writeHead(206,{...headers,'Content-Range':'bytes '+start+'-'+end+'/'+bytes.length,'Content-Length':end-start+1});res.end(bytes.subarray(start,end+1));}
+  else{res.writeHead(200,{...headers,'Content-Length':bytes.length});res.end(bytes);}
  }catch{res.writeHead(404);res.end('Not found');}
 });
 (async()=>{
@@ -32,7 +35,9 @@ const server=http.createServer((req,res)=>{
   assert.notEqual(keyword,normal);
   await page.locator('[data-copy]').first().click();
   assert.ok((await page.evaluate(()=>navigator.clipboard.readText())).includes('fn main'));
-  await page.selectOption('#site-theme','light');
+  const enhanced=(selector)=>page.locator(selector).locator('..').locator('[role=combobox]');
+  const choose=async(selector,value)=>{await enhanced(selector).click();const parent=page.locator(selector).locator('..');const index=await page.locator(selector).evaluate((el,v)=>[...el.options].findIndex(o=>o.value===v),value);assert.ok(index>=0);await parent.locator('[role=option]').nth(index).click();};
+  await choose('#site-theme','light');
   assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
   assert.equal(await page.locator('html').evaluate(x=>getComputedStyle(x).colorScheme),'light');
   await page.goto(base+'uz/libs/');
@@ -46,9 +51,40 @@ const server=http.createServer((req,res)=>{
   await page.locator('[data-open-dialog]').click();assert.equal(await page.locator('#ui-dialog').evaluate(x=>x.open),true);
   await page.locator('#ui-dialog button').click();assert.equal(await page.locator('#ui-dialog').evaluate(x=>x.open),false);
   await page.locator('[data-demo-range]').fill('80');assert.equal(await page.locator('[data-range-output]').textContent(),'80');
-  await page.selectOption('#site-language','../../ar/uilibs/');
+  assert.equal(await page.locator('html').evaluate(el=>getComputedStyle(el).getPropertyValue('--ui-bg').trim()),'#fafaf8');
+  await enhanced('#demo-select').click();
+  const options=page.locator('#demo-select').locator('..').locator('[role=option]');
+  assert.ok(await options.count()>=3);
+  assert.equal(await options.last().getAttribute('aria-disabled'),'true');
+  await enhanced('#demo-select').press('ArrowDown');await enhanced('#demo-select').press('Enter');
+  assert.equal(await page.locator('#demo-select').evaluate(el=>el.selectedIndex),1);
+  await enhanced('#demo-select').click();await enhanced('#demo-select').press('Escape');
+  assert.equal(await enhanced('#demo-select').getAttribute('aria-expanded'),'false');
+  const box=page.locator('#demo-checkbox');assert.equal(await box.isChecked(),false);await box.check();assert.equal(await box.isChecked(),true);
+  const radio=page.locator('input[name=demo-choice]').last();await radio.check();assert.equal(await radio.isChecked(),true);
+  const switcher=page.locator('input.ui-switch').first();await switcher.check();assert.equal(await switcher.isChecked(),true);
+  const num=page.locator('[data-demo-number]');await num.locator('..').getByRole('button',{name:'Oshirish',exact:true}).click();assert.equal(await num.inputValue(),'6');
+  const color=page.locator('input[type=color]').first();await color.locator('..').locator('.ui-color-button').click();await color.locator('..').getByRole('button',{name:'#355b88',exact:true}).click();assert.equal(await color.inputValue(),'#355b88');await color.locator('..').locator('.ui-picker-actions .ui-primary').click();
+  const date=page.locator('input[type=date]').first();const dateWrap=date.locator('../..');await dateWrap.locator('.ui-temporal>button').click();await dateWrap.getByRole('button',{name:'2026-12-15',exact:true}).click();await dateWrap.locator('.ui-primary').click();assert.equal(await date.inputValue(),'2026-12-15');
+  const time=page.locator('input[type=time]').first(),timeWrap=time.locator('../..');await timeWrap.locator('.ui-temporal>button').click();await timeWrap.locator('.ui-time-fields input').first().fill('16');await timeWrap.locator('.ui-primary').click();assert.ok((await time.inputValue()).startsWith('16:'));
+  const chat=page.locator('[data-ui-chat]');assert.ok(await chat.evaluate(el=>{const card=el.closest('.ui-card').getBoundingClientRect(),button=el.querySelector('button').getBoundingClientRect();return button.right<=card.right&&button.left>=card.left}),'chat button exceeds card');await chat.locator('input').fill('Salom INFINITE');await chat.locator('form button').click();assert.ok((await chat.locator('[data-chat-log]').textContent()).includes('Mahalliy aks-sado: Salom INFINITE'));
+  await page.locator('[data-show-toast]').click();assert.equal(await page.locator('[data-toast-target] .ui-toast').isVisible(),true);await page.locator('[data-toast-target] button').click();assert.equal(await page.locator('[data-toast-target] .ui-toast').count(),0);
+  await page.locator('[data-ui-loading] button').click();await page.waitForFunction(()=>document.querySelector('[data-ui-loading] progress').value>0);await page.locator('[data-ui-loading] button').click();
+  assert.ok((await page.locator('[data-ui-clock]').textContent()).length>=5);
+  for(const tag of ['audio','video']){
+   const player=page.locator('[data-ui-media]').filter({has:page.locator(tag)});const media=player.locator(tag);
+   await page.waitForFunction(t=>Number.isFinite(document.querySelector(t).duration),tag);
+   await player.getByRole('button',{name:'Ijro',exact:true}).click();await page.waitForFunction(t=>!document.querySelector(t).paused,tag);
+   await player.getByRole('button',{name:'Pauza',exact:true}).click();assert.equal(await media.evaluate(x=>x.paused),true);
+   await player.getByRole('button',{name:'Ovozni o‘chirish',exact:true}).click();assert.equal(await media.evaluate(x=>x.muted),true);
+   await player.locator('.ui-media-timeline input').fill('2');assert.ok(await media.evaluate(x=>Math.abs(x.currentTime-2)<.2));
+  }
+  assert.ok(await page.locator('#source-examples').count()||await page.locator('.ui-code-samples[open]').count());
+  await page.goto(base+'uz/license/');const gap=await page.evaluate(()=>document.querySelector('main>section.ui-card').getBoundingClientRect().top-document.querySelector('main>.reading-grid').getBoundingClientRect().bottom);assert.ok(gap>=24,'license cards too close: '+gap);
+  await page.goto(base+'uz/uilibs/');
+  await choose('#site-language','../../ar/uilibs/');
   await page.waitForURL('**/ar/uilibs/');assert.equal(await page.locator('html').getAttribute('dir'),'rtl');
-  assert.equal(await page.locator('html').evaluate(x=>getComputedStyle(x).direction),'rtl');
+  assert.equal(await page.locator('html').evaluate(x=>getComputedStyle(x).direction),'rtl');assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   const mobile=await browser.newPage({viewport:{width:390,height:844},isMobile:true,deviceScaleFactor:1,colorScheme:'dark'});
   await mobile.goto(base+'uz/');
   assert.equal(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
@@ -59,6 +95,6 @@ const server=http.createServer((req,res)=>{
   await mobile.goto(base+'uz/comparison/');
   assert.equal(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   assert.deepEqual(errors,[]);
-  console.log('Chromium: syntax colors, clipboard, appearance, filtering, dialog, range, locale routing, RTL, mobile navigation and widths passed.');
+  console.log('Chromium: original palette, options/keyboard, form controls, color/date/time, real media, chat/loading/clock/toast, license gap, syntax/clipboard, RTL and mobile passed.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.close());

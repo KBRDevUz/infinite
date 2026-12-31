@@ -70,10 +70,14 @@ jobs:
       - run: cargo run -- run-opt examples/generics.inf
       - run: cargo run -- run-opt examples/ode_general.inf
       - run: cargo run -- web-build examples/web/main.inf examples/web/app.css -o test-web-dist
-      - run: cargo run -- web-build uilibs/example.inf uilibs/infinite.css -o test-shared-ui-dist
-      - name: Verify shared UI build copies the exact CSS
+      - run: cargo run -- web-build uilibs/example.inf uilibs/infinite.css -o test-shared-ui-dist --script uilibs/controls.js
+      - name: Verify shared UI build and INFINITE CSS emitter
         shell: bash
-        run: cmp uilibs/infinite.css test-shared-ui-dist/app.css
+        run: |
+          cmp uilibs/infinite.css test-shared-ui-dist/app.css
+          cmp uilibs/controls.js test-shared-ui-dist/app.js
+          cargo run --quiet -- run uilibs/infinite-css.inf > test-ui-emitted.css
+          cmp uilibs/infinite.css test-ui-emitted.css
       - run: cargo run -- check examples/backend/main.inf
       - run: cargo build --locked --release
       - name: Set up packaging Python

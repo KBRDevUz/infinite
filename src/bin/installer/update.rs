@@ -329,13 +329,25 @@ mod tests {
     use super::*;
 
     fn root() -> PathBuf {
+        use std::sync::atomic::{AtomicU64, Ordering};
+
+        // Wall-clock precision can be coarser than parallel test startup.
+        // Allocate a distinct directory even if timestamps are identical.
+        static NEXT: AtomicU64 = AtomicU64::new(0);
         let time = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .unwrap()
             .as_nanos();
-        let base = std::env::temp_dir().join(format!("inf-upgrade-{}-{time}", process::id()));
-        fs::create_dir(&base).unwrap();
-        base.join("infinite")
+        loop {
+            let serial = NEXT.fetch_add(1, Ordering::Relaxed);
+            let name = format!("inf-upgrade-{}-{time}-{serial}", process::id());
+            let base = std::env::temp_dir().join(name);
+            match fs::create_dir(&base) {
+                Ok(()) => return base.join("infinite"),
+                Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => continue,
+                Err(error) => panic!("cannot create test directory: {error}"),
+            }
+        }
     }
 
     fn records(data: &[u8]) -> Vec<(&'static str, &[u8])> {

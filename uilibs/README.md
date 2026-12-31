@@ -1,26 +1,24 @@
-# INFINITE UI
+# INFINITE UI 1.1
 
-MIT-licensed, dependency-free web design system. The same stylesheet is used by the INFINITE documentation portal.
+MIT-licensed, dependency-free web design system using the original warm white / near-black INFINITE palette. The same CSS and progressive controls script power all ten portal locales.
 
-- `infinite.css`: theme tokens, native HTML controls, layouts, typography, accessibility, selection, scrolling, cursors and compatibility styles.
-- `tokens.json`: color, spacing, motion and typography contract.
-- `components.json`: semantic HTML and component inventory, including legacy compatibility.
-- `example.html`: complete trusted HTML document using the shared UI library.
+- `infinite.css`: full light/dark design system, including HTML controls, typography, responsive layouts, accessible states, custom scrollbars and legacy compatibility.
+- `controls.js`: single-select option popup with keyboard navigation, number steps, color and temporal pickers, range, media controls, local echo chat, spinner/progress, local clock and dismissible notification. Native form controls remain the underlying values.
+- `tokens.json`, `components.json`: theme contract and component inventory.
+- `example.html`, `example.inf`: complete HTML and equivalent real INFINITE source.
+- `infinite-css.inf`: actual INFINITE program emitting the exact shared CSS.
+- On the portal UI Library page, each component example includes visible CSS and INFINITE source plus downloadable CSS, HTML and .inf files.
 
-Build with the installed INFINITE toolchain from the repository root, into a new directory:
+Compile into an unused directory:
 
 ```sh
-inf web-build uilibs/example.html uilibs/infinite.css -o ui-demo
+inf web-build uilibs/example.html uilibs/infinite.css -o ui-demo --script uilibs/controls.js
+inf web-build uilibs/example.inf uilibs/infinite.css -o inf-ui-demo --script uilibs/controls.js
+inf run uilibs/infinite-css.inf > infinite.css
 ```
 
-Open `ui-demo/index.html` locally. The CSS uses the operating-system appearance unless the root element has `data-theme="light"` or `data-theme="dark"`. Preserve normal browser keyboard and form behavior. The CSS does not activate legacy HTML or simulate native widget APIs; browser/OS-owned controls may differ. Do not inject untrusted HTML or execute untrusted code.
+For an individual downloadable `sample.inf`, use `inf web-build sample.inf infinite.css -o sample-demo --script controls.js`. CSS excerpts require the shared base stylesheet. The media example additionally needs the original `test-tone.wav` and `preview.webm` beside the resulting HTML; download them from the gallery. These are independent source examples, not a new native UI syntax or compiler.
+
+Open the generated index.html. Themes follow the OS by default; set `data-theme="light"` or `data-theme="dark"` on HTML to override. All examples run locally without a backend. Chat is an echo demonstration, not AI. File picker and browser-owned UI remain native; legacy examples are safe styling, not obsolete scripting or plugin activation. Never inject untrusted HTML.
 
 Copyright 2026 KBRDevUz and INFINITE contributors — [MIT](../LICENSE).
-
-The same design system can render HTML produced by actual INFINITE code:
-
-```sh
-inf web-build uilibs/example.inf uilibs/infinite.css -o inf-ui-demo
-```
-
-The generated HTML references `app.css`, which is copied unchanged by web-build.

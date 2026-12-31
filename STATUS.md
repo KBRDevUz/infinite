@@ -208,3 +208,7 @@ New project build, source packages, separate editor artifacts, selectable locati
 ## Developer portal redesign (post-alpha.2.1.1)
 
 Local Node generation and offline tests passed for 181 HTML pages (18 routes × 10 languages plus root), all local links, locale selects, installer and editor download links, 28 source libraries, shared CSS/JSON, and immutable New rollover. Browser QA and native INFINITE web-build coverage are authored for hosted CI. Chromium executable and Rust toolchain are unavailable locally; hosted results and live Pages deployment must be verified. No new toolchain release is requested or tagged.
+
+### Portal UI 1.1 candidate
+
+Original monochrome identity restored. UI gallery includes 17 groups of downloadable CSS/HTML/INFINITE examples plus exact stylesheet emitter, custom controls, and live local media. Offline generator, source/asset integrity and 181-page navigation verification pass. Hosted Chromium interactions and Rust emitter verification are required before publishing; toolchain release is unchanged.
