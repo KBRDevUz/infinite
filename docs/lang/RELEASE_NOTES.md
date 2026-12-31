@@ -1,17 +1,16 @@
 # INFINITE v0.1.0-alpha.2
 
-Experimental prerelease candidate. This release adds host-native runtime-assisted AOT with checked full concrete IR value support; independent scalar ELF64/PE32+/Mach-O machine code remains. New Python-independent native desktop forms use Win32, GTK3 or AppKit and share typed transactional event state with the browser component renderer. The new native image and widget smoke tests are required in each host package, plus independent archive verification.
+## New — v0.1.0-alpha.2
 
-This is not a stable release, general unboxed optimizer, complete native widget toolkit, production sandbox, or notarized/signed distribution. macOS generated runtime-assisted executables are ad-hoc signed locally. Linux native UI requires installed GTK3 and a display. The existing interpreter, VM, Rust AOT and browser asset support remain.
+- Host-native runtime-assisted AOT for every concrete language type, with independently checked machine image and no runtime Rust compiler.
+- Independent scalar ELF64, PE32+ and Apple Silicon Mach-O code generation; existing VM and Rust AOT remain.
+- Native Win32, GTK3 and AppKit forms with typed transactional events, responsive width layout and no Python/HTTP.
+- Directly runnable native installers, one selected documentation locale, consent-only offline editor extension and managed uninstall.
+- Persistent isolated-command shell, IR inspection, AST/VM/native output verification and local redacted crash diagnostics.
+- Hash-pinned offline package cache and eight additional bundled libraries (20 total); private state survives uninstall.
 
+Run only trusted code, libraries and UI. Finite resource limits are not a security sandbox. Native programs have host privileges. The optional host filesystem/FFI bridge is explicit and for trusted hosts. No production multi-tenant server, mobile/WASM SDK or full ownership/lifetime checker; native widgets and editor GUI need further interactive accessibility and compatibility testing. Uninstall preserves unrecorded projects and private state. MIT permits use, modification and redistribution with notice; the software is provided as is, without warranty.
 
-Installer candidate: directly runnable Windows setup.exe, Linux .run and macOS .command instead of downloadable archives. Fixed C:\infinite on Windows; native uninstaller, isolated Unix installation, single-language documentation, optional consent-based VSIX, persistent terminal, 20 bundled libraries and practical helper scripts. Exact installer and strict three-host checks are required before publication.
+Download the installer and its SHA-256 from the same release. Compare the actual digest with the checksum before running it. Windows x64 installs at C:\infinite, with infinite.cmd and uninstall.exe; Linux x64 and macOS Apple Silicon use ~/.local/share/infinite and infinite.sh / uninstall. The Unix files may need chmod +x. Setup is a new installation: remove a previous managed installation first. Pick one documentation language; optional VSIX installation for VS Code, VSCodium or Cursor requires your consent. Use --yes --lang en --no-editor for a noninteractive setup. Linux native forms need GTK3 and a display. Installers are unsigned; macOS is not notarized. Follow your OS trust policy. The published alpha.2 installers contain the earlier start guides; the extended ten-language manuals are maintained online and included in subsequent installer builds. Run examples/ commands from the repository or installed toolchain root. Create personal projects outside it.
 
-
-Large developer experience expansion: state/cache/crashdumps, exact-pinned
-offline HTTPS cache, redacted Rust panic and abnormal child exit reports,
-opt-in Windows MiniDumpNormal, process-isolated persistent terminal, unified
-native engine verification, optimizer inspection, native UI action stacking
-and long diagnostic wrapping, eight additional libraries (20 total), and
-new state/verification helper scripts. Private mutable state survives uninstall;
-no telemetry. Linux/macOS do not automatically generate native core dumps.
+[Full guide](https://github.com/KBRDevUz/infinite/tree/main/docs/en) · [SHA-256 and installers](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2)

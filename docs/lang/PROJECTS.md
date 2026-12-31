@@ -31,8 +31,7 @@ Explicit generic calls can cross direct dependency aliases, e.g. `calc.first::<i
 
 ## Package installation
 
-`inf pkg list` lists seven optional bundled source libraries (decimalx, geomx, mathx,
-statsx, textx, unitsx, vectorx). Install one with `inf pkg builtin path/to/project mathx`.
+`inf pkg list` lists twenty optional bundled source libraries (including decimalx, geomx, mathx, statsx, textx, unitsx and vectorx). Install one with `inf pkg builtin path/to/project mathx`.
 The library can then be called using its namespace, e.g.
 `mathx.distance2(0.0,0.0,3.0,4.0)`.
 

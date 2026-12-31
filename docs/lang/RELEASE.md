@@ -41,3 +41,9 @@ and Windows native minidump, verified engine command, and expanded library
 conformance. Linux TLS integration verifies cached registry/packages offline
 after shutting down the local test server, including cache corruption rejection.
 No skipping previous engine, GUI, installer or independent verification gates.
+
+## Incorrect merge-title recovery
+
+A successful main workflow can skip release if GitHub uses its default merge title. Confirm the version, exact main SHA, all host and package checks, and absence of the tag/release. With maintainer approval, create a new tree-identical descendant commit with the exact required first line and advance main without overwriting concurrent work. The entire gated main workflow reruns. Never publish from the earlier artifacts, weaken the conditions or manually manufacture a tag. Alpha.2's verified trigger was 59317ccf03fd5faeb8477ae3c26cf64b8cb2f6ac (run 52896266465).
+
+The current New section and canonical release notes are generated from docs/content.json. Before the next version, roll the prior New items into the existing-systems history with tools/docs-site.mjs --roll; see ../UPDATE_POLICY.md. All ten localized guides and independent package checks must pass.

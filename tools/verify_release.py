@@ -67,6 +67,8 @@ def verify_assets(directory, version, commit):
                     "LICENSE", "scripts/BUILTINS.txt", "editors/infinite-language.vsix",
                     "docs/en/REFERENCE.md", "editors/vscode/extension.js"}
         required |= {f"docs/{language}/START.md" for language in LANGS}
+        required |= {f"docs/{language}/{name}" for language in LANGS if language != "ja"
+                     for name in ("README.md", "GUIDE.md", "NEW.md", "SYSTEMS.md")}
         required |= {f"packages/{package}/{file}" for package in
                      ("anglesx", "colorx", "combinx", "decimalx", "geomx", "integerx", "interpx",
                       "mathx", "metricx", "motionx", "physicsx", "probx", "rangesx", "scalex",

@@ -1,33 +1,24 @@
-# INFINITE — 安装与入门
+# INFINITE — 快速开始
 
-打开 INFINITE 终端，或将安装目录加入 PATH 后运行 inf。Windows 安装在 C:\infinite，Linux/macOS 安装在用户主目录。
+INFINITE 是基于 Rust 的实验性编程语言和工具链，面向学习、科学计算、本地工具和小型应用。提供静态检查、多种执行引擎和科学标准库。Alpha 版本可能变更行为，仅运行可信的本地代码。
 
-只安装选定语言的文档。兼容编辑器的 VSIX 扩展是可选的，安装前会征求同意。
+从同一发行版下载安装器和 SHA-256 文件，运行前核对实际哈希。Windows x64 安装到 C:\infinite，使用 infinite.cmd 与 uninstall.exe；Linux x64、macOS Apple Silicon 使用 ~/.local/share/infinite、infinite.sh 与 uninstall。Unix 可能需要 chmod +x。先卸载之前的受管版本。选择一种文档语言，VS Code、VSCodium、Cursor 的 VSIX 仅在同意后安装。静默安装：--yes --lang zh --no-editor。Linux 原生界面需要 GTK3 和显示环境。安装器未签名，macOS 未公证，请遵守系统信任策略。 已发布的 alpha.2 安装器包含早期入门指南；扩展的十语手册在线提供，并纳入后续安装器构建。examples/ 命令从仓库或安装根目录运行；个人项目请在其外创建。
 
-## 创建和测试项目
+| OS | 下载 | 校验和 |
+|---|---|---|
+| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-windows-x64-setup.exe.sha256) |
+| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-linux-x64.run.sha256) |
+| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-macos-arm64.command.sha256) |
 
-```sh
+~~~sh
 inf version
 inf new demo
 inf check demo
 inf run demo
-inf run-ir demo
 inf run-opt demo
-inf build-native demo -o demo-native
-inf pkg list
-inf pkg builtin demo geomx
-inf lock demo
-```
-
-命令出错不会关闭交互终端。输入 exit 退出。build-native 不需要 rustc；旧版 Rust AOT 需要。
-
-```sh
 inf shell
-inf doctor
-inf help
-inf builtins
-```
+~~~
 
-Windows: `infinite.cmd`, `uninstall.exe`. Linux/macOS: `infinite.sh`, `uninstall`.
+inf shell 在子命令失败后保持控制台；pwd、cd、exit。doctor 检查工具，inspect 显示 IR 变换，verify 比较 AST/raw/optimized 和可选 native 输出。debug 提供断点和单步；Python LSP 可选，VSIX 未发布到 Marketplace。状态目录：Windows %LOCALAPPDATA%\INFINITE-data；Linux $XDG_STATE_HOME/infinite 或 ~/.local/state/infinite；macOS ~/Library/Application Support/INFINITE。缓存 online/offline/refresh/off 使用精确哈希，目标 64 MiB/256 对象，不缓存可执行文件。本地报告隐藏 panic 内容；Windows minidump 仅显式选择，可能含隐私。无遥测，卸载保留状态。
 
-这是实验性预发行版。只运行受信任的本地代码。资源限制并非安全沙箱。
+[文档](GUIDE.md) · [New — 新功能](NEW.md) · [现有系统](SYSTEMS.md)
