@@ -1,0 +1,54 @@
+(() => {
+  'use strict';
+  const $=id=>document.getElementById(id);
+  let token=location.hash.slice(1);
+  try { if(token) sessionStorage.setItem('infinite-setup-token',token);else token=sessionStorage.getItem('infinite-setup-token')||''; } catch {}
+  if(!/^[0-9a-f]{64}$/.test(token)){ $('title').textContent='INFINITE Setup';$('error').hidden=false;$('error').textContent='Invalid or expired setup session.';$('next').disabled=true;return }
+  history.replaceState(null,'',location.pathname);
+  let model,step=0,busy=false,selection=[],poll;
+  const api=async(path,body)=>{
+    const res=await fetch(path,{method:body===undefined?'GET':'POST',headers:{Authorization:'Bearer '+token,...(body===undefined?{}:{'Content-Type':'text/plain;charset=utf-8'})},body,cache:'no-store'});
+    const data=await res.json();if(!res.ok)throw new Error(data.error||res.status);return data;
+  };
+  const list=(id,values)=>{$(id).replaceChildren(...values.map(value=>{const li=document.createElement('li');li.textContent=value;return li}))};
+  const error=e=>{$('error').hidden=false;$('error').textContent=e.message||String(e)};
+  const modeLabel=()=>model.labels[model.mode]||model.labels.error;
+  const setStep=n=>{
+    step=n;['configure','review','progress','finish'].forEach((id,i)=>$(id).hidden=i!==n);
+    document.querySelectorAll('[data-step]').forEach((el,i)=>{el.toggleAttribute('data-complete',i<n);if(i===n)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current')});
+    $('back').hidden=n!==1;$('cancel').hidden=n>=2;$('next').hidden=n===2;$('next').disabled=n===0&&model.mode==='blocked';$('next').textContent=n===3?model.labels.close:n===1?modeLabel():model.labels.next;
+  };
+  const render=m=>{
+    model=m;document.documentElement.lang=m.lang;document.documentElement.dir=m.lang==='ar'?'rtl':'ltr';
+    $('title').textContent=m.labels.title;$('version').textContent='INFINITE '+m.version;
+    ['setup','review','progress','finish'].forEach((key,i)=>$('step'+i).textContent=m.labels[key]);
+    $('targetLabel').textContent=m.labels.target;$('target').value=m.root;$('target').readOnly=m.removing;
+    $('modeStatus').textContent=m.message;$('editorLabel').textContent=m.labels.editor;
+    $('editors').hidden=!['install','upgrade'].includes(m.mode)||!m.editors.length;
+    $('editorChoices').replaceChildren(...m.editors.map(name=>{const label=document.createElement('label'),box=document.createElement('input');box.type='checkbox';box.value=name;box.checked=selection.includes(name);label.append(box,document.createTextNode(' '+name));return label}));
+    $('cancel').textContent=m.labels.cancel;$('back').textContent=m.labels.back;$('language').setAttribute('aria-label',m.labels.language);
+    $('language').value=m.lang;setStep(step);
+  };
+  const choices=()=>[...$('editorChoices').querySelectorAll('input:checked')].map(x=>x.value);
+  const inspect=async()=>{selection=choices();const m=await api('/inspect',$('language').value+'\n'+$('target').value);render(m);return m};
+  const showProgress=async()=>{
+    try{const s=await api('/status');list('activity',s.log);
+      if(s.status!=='running'){clearInterval(poll);busy=false;$('result').textContent=s.status==='success'?model.labels.finish:model.labels.error;$('resultIcon').dataset.result=s.status;list('resultLog',s.log);setStep(3)}
+    }catch(e){error(e)}
+  };
+  $('language').addEventListener('change',()=>inspect().catch(error));
+  $('target').addEventListener('change',()=>inspect().catch(error));
+  $('theme').addEventListener('change',()=>{const v=$('theme').value;if(v==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=v});
+  $('back').addEventListener('click',()=>{setStep(0);$('error').hidden=true});
+  $('cancel').addEventListener('click',async()=>{if(!busy){try{await api('/close','');document.body.replaceChildren(document.createTextNode(model.labels.cancelled))}catch(e){error(e)}}});
+  $('next').addEventListener('click',async()=>{
+    if(busy)return;$('error').hidden=true;
+    try{
+      if(step===0){const m=await inspect();if(m.mode==='blocked')return;selection=choices();$('reviewTitle').textContent=modeLabel();$('reviewPath').textContent=m.root;list('reviewEditors',selection);$('preserveNote').textContent=m.labels.preserve;setStep(1)}
+      else if(step===1){busy=true;$('language').disabled=true;$('progressTitle').textContent=model.labels.progress;setStep(2);
+        await api('/start',[model.lang,model.mode,model.root,selection.join(',')].join('\n'));poll=setInterval(showProgress,400);await showProgress()}
+      else if(step===3){await api('/close','');$('next').disabled=true;$('next').textContent=model.labels.closed}
+    }catch(e){busy=false;$('language').disabled=false;setStep(0);error(e)}
+  });
+  api('/config').then(m=>{for(const [id,name] of m.languages){const option=document.createElement('option');option.value=id;option.textContent=name;$('language').append(option)}render(m);return api('/status')}).then(s=>{if(s.status!=='idle'){busy=true;$('language').disabled=true;setStep(2);poll=setInterval(showProgress,400);return showProgress()}}).catch(error);
+})();

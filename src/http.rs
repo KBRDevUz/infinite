@@ -371,6 +371,77 @@ impl Response {
     }
 }
 
+/// Private installer control transport. Only fixed public presentation assets
+/// are served without a per-launch capability; every state read and action
+/// requires the bearer. The existing strict HTTP parser enforces loopback Host,
+/// origin, request limits, deadlines and no transfer encoding.
+pub fn serve_installer_control(
+    listener: TcpListener,
+    token: &str,
+    mut dispatch: impl FnMut(&str, &str, &str) -> (u16, &'static str, String, bool),
+    active: impl Fn() -> bool,
+) -> Result<(), String> {
+    let address = listener.local_addr().map_err(|e| e.to_string())?;
+    if address.ip() != std::net::IpAddr::V4(Ipv4Addr::LOCALHOST)
+        || token.len() != 64
+        || !token.bytes().all(|b| b.is_ascii_hexdigit())
+    {
+        return Err("Invalid installer control endpoint".into());
+    }
+    listener.set_nonblocking(true).map_err(|e| e.to_string())?;
+    let mut last = Instant::now();
+    loop {
+        let (mut stream, peer) = match listener.accept() {
+            Ok(pair) => pair,
+            Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {
+                if !active() && last.elapsed() >= Duration::from_secs(900) {
+                    return Ok(());
+                }
+                std::thread::sleep(Duration::from_millis(30));
+                continue;
+            }
+            Err(e) => return Err(e.to_string()),
+        };
+        if !peer.ip().is_loopback() {
+            continue;
+        }
+        // Accepted sockets must use blocking I/O for the bounded HTTP reader.
+        stream.set_nonblocking(false).map_err(|e| e.to_string())?;
+        let mut stop = false;
+        let response = match read_request(&mut stream, address) {
+            Ok(request) => {
+                let public = request.method == "GET"
+                    && matches!(
+                        request.path.as_str(),
+                        "/" | "/infinite.css" | "/setup.css" | "/setup.js" | "/controls.js"
+                    );
+                let authorized = request
+                    .auth
+                    .strip_prefix("Bearer ")
+                    .is_some_and(|supplied| same_token(token.as_bytes(), supplied.as_bytes()));
+                if !public && !authorized {
+                    Response::error(401)
+                } else if !request.query.is_empty() {
+                    Response::error(400)
+                } else {
+                    if authorized {
+                        last = Instant::now();
+                    }
+                    let (status, mime, body, finish) =
+                        dispatch(&request.method, &request.path, &request.body);
+                    stop = finish;
+                    Response { status, mime, body }
+                }
+            }
+            Err(status) => Response::error(status),
+        };
+        let _ = response.write_policy(&mut stream, true);
+        if stop && !active() {
+            return Ok(());
+        }
+    }
+}
+
 /// Sequential loopback-only development server; one request per connection.
 /// Stop after the explicit connection count. No worker queue or public bind.
 pub fn serve(listener: TcpListener, router: &Router, max_connections: usize) -> Result<(), String> {

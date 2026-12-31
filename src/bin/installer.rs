@@ -6,6 +6,8 @@ use std::{
     process::{self, Command},
 };
 
+#[path = "installer/gui.rs"]
+mod gui;
 #[path = "installer/extensions.rs"]
 mod extensions;
 #[path = "installer/i18n.rs"]
@@ -880,13 +882,15 @@ fn run(language: &mut Lang) -> Result<(), String> {
 
 fn main() {
     let mut language = locale_index(&os_locale()).unwrap_or(0);
-    let result = run(&mut language);
+    let args: Vec<String> = env::args().skip(1).collect();
+    let graphical = args.is_empty() || args.first().is_some_and(|arg| matches!(arg.as_str(), "--gui" | "--gui-uninstall-worker"));
+    let result = if graphical { gui::run(&args) } else { run(&mut language) };
     if let Err(error) = &result {
         eprintln!("INFINITE — {}: {error}", tr(language, Msg::Error));
     }
     let removing = env::current_exe()
         .is_ok_and(|path| path.file_stem().is_some_and(|name| name == "uninstall"));
-    if !removing
+    if !graphical && !removing
         && io::stdin().is_terminal()
         && !env::args().any(|x| x == "--yes" || x == "--uninstall-worker")
     {
