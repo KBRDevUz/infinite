@@ -126,3 +126,10 @@ Documentation follow-up: one ten-language source (docs/content.json), generated 
 ## Alpha.2.1.1 candidate
 
 New project build, source packages, separate editor artifacts, selectable location, and verified updater. Local documentation, VSIX, packaging and installer-format checks passed. Hosted strict Rust, native widgets, installer and independent verification are required before release. No real signing credentials, full unboxed optimizer or audited multi-tenant sandbox are claimed.
+
+## Developer portal
+
+- [x] Create multipage ten-language portal, localized release notes, roadmap, feature comparison, library catalog, and accessible navigation.
+- [x] Publish shared CSS and JSON sources, component gallery, safe legacy compatibility styles, and actual INFINITE web-build demo.
+- [x] Pass local generator, link, library inventory, asset parity, and history transition tests.
+- [ ] Verify hosted browser, native web-build and strict CI, then verify deployed Pages.

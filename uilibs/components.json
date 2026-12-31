@@ -1,0 +1,14 @@
+{
+  "name": "INFINITE UI component inventory",
+  "license": "MIT",
+  "theme": "data-theme=light|dark; unset follows OS",
+  "groups": [
+    {"name":"structure","elements":["html","body","head","title","base","link","meta","style","script","noscript","main","header","footer","nav","aside","section","article","address","div","h1","h2","h3","h4","h5","h6","hgroup","search","template","slot"],"classes":["ui-card","ui-stack","ui-grid","ui-row","ui-container","ui-visually-hidden"],"note":"Metadata and inert elements are not visible widgets."},
+    {"name":"text","elements":["p","span","a","em","strong","small","s","cite","q","dfn","abbr","ruby","rt","rp","data","time","code","var","samp","kbd","sub","sup","i","b","u","mark","bdi","bdo","br","wbr","ins","del","pre","blockquote","hr"],"classes":["ui-muted","ui-badge","ui-code"],"note":"Native semantics are preserved."},
+    {"name":"list/table","elements":["ul","ol","li","menu","dl","dt","dd","table","caption","thead","tbody","tfoot","tr","th","td","colgroup","col"],"classes":["ui-table-wrap"],"note":"Wrap wide tables for horizontal scrolling."},
+    {"name":"forms","elements":["form","label","fieldset","legend","input","textarea","select","option","optgroup","button","datalist","output","progress","meter"],"inputTypes":["text","search","email","tel","url","password","number","range","checkbox","radio","color","date","datetime-local","month","week","time","file","hidden","button","submit","reset","image"],"classes":["ui-button","ui-primary","ui-secondary","ui-danger","ui-field","ui-switch"],"states":["hover","active","focus-visible","disabled","readonly","checked","invalid","required"],"note":"Native date/time/color/file popups are OS/browser-controlled."},
+    {"name":"interactive","elements":["details","summary","dialog"],"classes":["ui-callout","ui-toast","ui-keyboard"],"note":"Use browser dialog methods and native details. Keyboard visuals do not simulate system input."},
+    {"name":"media","elements":["img","picture","source","figure","figcaption","audio","video","track","canvas","svg","iframe","object","embed","map","area"],"classes":["ui-media"],"note":"Only trusted local content; browser media controls, document contents and plugin behavior are not universally styleable."},
+    {"name":"legacy","elements":["acronym","applet","basefont","bgsound","big","blink","center","command","dir","font","frame","frameset","isindex","keygen","listing","marquee","menuitem","multicol","nextid","nobr","noembed","noframes","plaintext","rb","rtc","spacer","strike","tt","xmp"],"classes":["legacy-acronym","legacy-big","legacy-center","legacy-font","legacy-strike","legacy-tt","legacy-dir","legacy-listing","legacy-marquee","legacy-frame","legacy-isindex","legacy-blink","legacy-applet","legacy-plaintext"],"note":"Legacy HTML 1–4 and later obsolete extensions are compatibility styling only. Use semantic modern substitutes. No applets, flashing, frameset or raw plaintext activation."}
+  ]
+}

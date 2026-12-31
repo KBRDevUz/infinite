@@ -84,7 +84,7 @@ inf shell
 - [Full technical reference (English, 426 API)](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/REFERENCE.md)
 - [Release history](https://github.com/KBRDevUz/infinite/releases)
 
-[Contributing](CONTRIBUTING.md) · [Architecture](ARCHITECTURE.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
+[Developer portal](https://kbrdevuz.github.io/infinite/en/docs/) · [UI Library](uilibs/) · [Libraries](https://kbrdevuz.github.io/infinite/en/libs/) · [Contributing](CONTRIBUTING.md) · [Architecture](ARCHITECTURE.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
 
 ## License
 

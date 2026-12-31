@@ -19,6 +19,13 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: node tools/docs-site.mjs --check --base-ref "$BASE_SHA"
       - run: node tools/test_docs_site.mjs
+      - name: Build all portal routes
+        run: node tools/docs-site.mjs
+      - name: Browser QA for portal
+        run: |
+          npm install --prefix "$RUNNER_TEMP/infinite-web-test" --no-save --package-lock=false playwright@1.51.1
+          "$RUNNER_TEMP/infinite-web-test/node_modules/.bin/playwright" install --with-deps chromium
+          NODE_PATH="$RUNNER_TEMP/infinite-web-test/node_modules" node tools/test_portal_browser.cjs
       - run: node --check Extension/vscode/extension.js
       - run: node tools/test_vscode_extension.mjs
   rust:
@@ -62,6 +69,10 @@ jobs:
       - run: cargo run -- run-opt examples/generics.inf
       - run: cargo run -- run-opt examples/ode_general.inf
       - run: cargo run -- web-build examples/web/main.inf examples/web/app.css -o test-web-dist
+      - run: cargo run -- web-build uilibs/example.inf uilibs/infinite.css -o test-shared-ui-dist
+      - name: Verify shared UI build copies the exact CSS
+        shell: bash
+        run: cmp uilibs/infinite.css test-shared-ui-dist/app.css
       - run: cargo run -- check examples/backend/main.inf
       - run: cargo build --locked --release
       - name: Set up packaging Python

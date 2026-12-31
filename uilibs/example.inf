@@ -1,0 +1,4 @@
+// The INFINITE web-build command writes this complete HTML document, using the shared CSS.
+fn main() {
+    print("<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>INFINITE UI</title><link rel=\"stylesheet\" href=\"app.css\"></head><body><main class=\"ui-container\"><h1>INFINITE UI</h1><section class=\"ui-card ui-stack\"><label class=\"ui-field\">Name<input type=\"text\"></label><label class=\"ui-field\">Notes<textarea></textarea></label><label><input class=\"ui-switch\" type=\"checkbox\"> Enable option</label><progress value=\"65\" max=\"100\"></progress><details><summary>Welcome</summary>Rendered from an INFINITE .inf program.</details><button type=\"button\" class=\"ui-primary\">INFINITE</button></section></main></body></html>");
+}

@@ -188,3 +188,7 @@ Do not overwrite this tag/assets. Next: manually test actual VS Code/Cursor/VSCo
 ## Alpha.2.1.1 candidate
 
 New project build, source packages, separate editor artifacts, selectable location, and verified updater. Local documentation, VSIX, packaging and installer-format checks passed. Hosted strict Rust, native widgets, installer and independent verification are required before release. No real signing credentials, full unboxed optimizer or audited multi-tenant sandbox are claimed.
+
+## Portal checkpoint
+
+Source: tools/portal*.mjs, page/style.css, page/assets/appearance.js and portal.js, uilibs/. Run node tools/docs-site.mjs, node tools/test_docs_site.mjs, then serve page/. The Pages workflow builds all 181 pages before uploading. Hosted Chromium and cross-host web-build tests must pass; do not label an external release or native widget styling as finished by the website update.
