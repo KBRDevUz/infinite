@@ -18,6 +18,7 @@ The localized guides complement these canonical, signature-level references.
 | Application and backend | [APPLICATIONS](APPLICATIONS.md) |
 | Developer tools | [DEVELOPER_TOOLS](DEVELOPER_TOOLS.md) |
 | INFINITE Build | [BUILD](BUILD.md) |
+| Native Rust GUI build | [NATIVE_UI](NATIVE_UI.md) |
 | Direct native compiler and reactive UI | [DIRECT_UI](DIRECT_UI.md) |
 | Private state, cache and crash diagnostics | [STATE](STATE.md) |
 | Release engineering | [RELEASE](RELEASE.md) |

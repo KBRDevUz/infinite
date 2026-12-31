@@ -24,8 +24,9 @@ host-specific, not cross-platform executables.
 ## Select the UI
 
 - `--ui auto` (default): preserve a sibling/project `ui/index.html` and its
-  accepted local UI assets; otherwise generate an INFINITE black-and-white
+  accepted local UI assets; otherwise select a valid sibling/project `ui/native.conf` (Rust AOT), or generate an INFINITE black-and-white
   output viewer, including light/dark system appearance.
+- `--ui native`: compile the declarative view and typed handlers into the Rust executable using `ui/native.conf`; see [Native UI](NATIVE_UI.md).
 - `--ui monochrome`: force the default viewer.
 - `--ui none`: terminal output only.
 
@@ -34,7 +35,7 @@ Run `run.cmd` on Windows or `./run.sh` on Linux/macOS. Alternatively run
 checked code, prints output and writes escaped HTML to
 `ui/infinite-result.html` before opening `ui/index.html` in the browser.
 Custom UI can link or iframe this generated result; HTML/CSS/JS are preserved
-as-is. This is a local output viewer, not native widgets, a live event
+as-is. For web/output modes, this is a local output viewer, not native widgets, a live event
 bridge, WebView integration, or a general-purpose UI/game compiler.
 
 ## Limits and safety

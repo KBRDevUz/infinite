@@ -31,6 +31,14 @@ macro_rules! api {
     }
 }
 api! {
+    gtk_css_provider_new: () -> P,
+    gtk_css_provider_load_from_data: (P,*const c_char,isize,P) -> I,
+    gtk_widget_get_style_context: (P) -> P,
+    gtk_style_context_add_class: (P,*const c_char) -> (),
+    gtk_widget_get_screen: (P) -> P,
+    gtk_style_context_add_provider_for_screen: (P,P,u32) -> (),
+    gtk_style_context_remove_provider_for_screen: (P,P) -> (),
+    g_object_unref: (P) -> (),
     gtk_init_check: (P,P) -> I,
     gtk_dialog_new: () -> P,
     gtk_dialog_get_content_area: (P) -> P,
@@ -88,8 +96,29 @@ pub fn present(form: &Form, smoke: bool) -> Result<Option<(usize, String)>> {
         if dialog.is_null() {
             return Err("cannot create GTK dialog".into());
         }
+        let mut theme_provider = std::ptr::null_mut();
         let result = (|| {
-            (a.gtk_window_set_title)(dialog, c"INFINITE".as_ptr());
+            let title = text(&form.window.title);
+            (a.gtk_window_set_title)(dialog, title.as_ptr());
+            let p = form.palette;
+            let css=text(&format!("* {{ color: {}; background-color: {}; }} entry {{ background-color: {}; border-color: {}; border-radius: {}px; }} button {{ color: {}; background-color: {}; background-image: none; border-radius: {}px; }} progressbar progress {{ background-color: {}; }} .inf-heading {{ font-size: 18px; font-weight: bold; }} .inf-caption {{ color: {}; }} .inf-callout {{ background-color: {}; border-radius: {}px; }}",p.text.css(),p.bg.css(),p.surface.css(),p.line.css(),p.radius,p.on_accent.css(),p.accent.css(),p.radius,p.accent.css(),p.muted.css(),p.raised.css(),p.radius));
+            let provider = (a.gtk_css_provider_new)();
+            if provider.is_null() {
+                return Err("cannot create GTK style provider".into());
+            }
+            if (a.gtk_css_provider_load_from_data)(provider, css.as_ptr(), -1, std::ptr::null_mut())
+                == 0
+            {
+                (a.g_object_unref)(provider);
+                return Err("cannot load GTK native theme".into());
+            }
+            (a.gtk_style_context_add_provider_for_screen)(
+                (a.gtk_widget_get_screen)(dialog),
+                provider,
+                600,
+            );
+            theme_provider = provider;
+
             (a.gtk_window_set_default_size)(dialog, form.width + 36, form.height.clamp(240, 650));
             // Width-specific native reflow is computed before construction.
             (a.gtk_window_set_resizable)(dialog, 0);
@@ -106,11 +135,23 @@ pub fn present(form: &Form, smoke: bool) -> Result<Option<(usize, String)>> {
             for c in &form.controls {
                 let label = text(&c.text);
                 let widget = match c.kind {
-                    Kind::Heading | Kind::Label | Kind::Badge => {
+                    Kind::Heading | Kind::Label | Kind::Badge | Kind::Caption | Kind::Callout => {
                         let w = (a.gtk_label_new)(label.as_ptr());
                         if !w.is_null() {
                             (a.gtk_label_set_line_wrap)(w, 1);
                             (a.gtk_label_set_xalign)(w, 0.0);
+                            let class = match c.kind {
+                                Kind::Heading => Some(c"inf-heading"),
+                                Kind::Caption => Some(c"inf-caption"),
+                                Kind::Badge | Kind::Callout => Some(c"inf-callout"),
+                                _ => None,
+                            };
+                            if let Some(class) = class {
+                                (a.gtk_style_context_add_class)(
+                                    (a.gtk_widget_get_style_context)(w),
+                                    class.as_ptr(),
+                                );
+                            }
                         }
                         w
                     }
@@ -132,7 +173,7 @@ pub fn present(form: &Form, smoke: bool) -> Result<Option<(usize, String)>> {
                         }
                         w
                     }
-                    Kind::Button(index) => {
+                    Kind::Button(index) | Kind::Trigger(index) => {
                         let label = text(&form.actions[index].label);
                         if (a.gtk_dialog_add_button)(dialog, label.as_ptr(), 1000 + index as I)
                             .is_null()
@@ -163,6 +204,13 @@ pub fn present(form: &Form, smoke: bool) -> Result<Option<(usize, String)>> {
                 return Ok(None);
             }
             let index = (response - 1000) as usize;
+            if form
+                .actions
+                .get(index)
+                .is_some_and(|action| action.input == "trigger")
+            {
+                return Ok(Some((index, "true".into())));
+            }
             let entry = *entries.get(index).ok_or("invalid GTK response")?;
             if entry.is_null() {
                 return Err("GTK entry missing".into());
@@ -177,6 +225,13 @@ pub fn present(form: &Form, smoke: bool) -> Result<Option<(usize, String)>> {
                 .to_owned();
             Ok(Some((index, value)))
         })();
+        if !theme_provider.is_null() {
+            (a.gtk_style_context_remove_provider_for_screen)(
+                (a.gtk_widget_get_screen)(dialog),
+                theme_provider,
+            );
+            (a.g_object_unref)(theme_provider);
+        }
         (a.gtk_widget_destroy)(dialog);
         for _ in 0..16 {
             if (a.gtk_events_pending)() == 0 {

@@ -28,3 +28,6 @@ main output { display: block; border: 1px solid var(--ui-line); background: var(
   .inf-card { animation: inf-appear var(--ui-duration) var(--ui-ease); }
   @keyframes inf-appear { from { opacity: .4; transform: translateY(.15rem); } to { opacity: 1; transform: translateY(0); } }
 }
+
+.inf-caption { color: var(--ui-muted); font-size: .875rem; }
+.inf-callout { background: var(--ui-raised); border: 1px solid var(--ui-line); border-radius: var(--ui-radius-sm); padding: var(--ui-space-3); }

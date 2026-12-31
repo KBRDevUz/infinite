@@ -44,7 +44,7 @@ function component(node, depth) {
       element.className = "inf-" + node.kind;
       for (const child of node.children) element.append(component(child, depth + 1));
       break;
-    case "heading": case "text": case "badge":
+    case "heading": case "text": case "badge": case "caption": case "callout":
       element = document.createElement(node.kind === "heading" ? "h3" : node.kind === "text" ? "p" : "span");
       element.className = "inf-" + node.kind;
       element.textContent = node.text;
@@ -56,6 +56,15 @@ function component(node, depth) {
       element.value = Number(node.text);
       element.setAttribute("aria-label", "Progress");
       break;
+    case "button": {
+      const [id, kind] = node.input.split(":");
+      if (!/^[A-Za-z0-9_]{1,64}$/.test(id) || kind !== "bool") throw new Error("Invalid UI button");
+      element = document.createElement("button");
+      element.type = "button";
+      element.textContent = node.text;
+      element.addEventListener("click", () => invoke("/event/" + id, "true"));
+      break;
+    }
     case "action": {
       const [id, kind] = node.input.split(":");
       if (!/^[A-Za-z0-9_]{1,64}$/.test(id)) throw new Error("Invalid UI action");

@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "renderer": "Rust AOT with Win32, GTK 3 or AppKit system widgets",
+  "source": "INFINITE-UI 1",
+  "config": "INFINITE-NATIVE 1",
+  "components": {
+    "row": "width-dependent layout",
+    "column": "vertical layout",
+    "grid": "width-dependent grid",
+    "card": "padded group (native card decoration is partial)",
+    "heading": "text heading",
+    "text": "text label",
+    "caption": "secondary label",
+    "callout": "status label",
+    "badge": "compact status label",
+    "divider": "separator",
+    "progress": "determinate 0–100",
+    "action": "typed input and apply button",
+    "button": "allowlisted boolean event; submits true"
+  },
+  "theme": {
+    "source": "infinite.css",
+    "windows": "shared palette; native input, progress, rounded owner-drawn buttons",
+    "linux": "GTK provider using shared palette",
+    "macos": "shared label colors and forced system appearance; system-owned widgets remain distinct"
+  },
+  "window": {
+    "system": ["Windows", "Linux", "macOS"],
+    "custom": ["Windows"],
+    "customFields": ["title", "title-height", "title-bg", "title-fg", "minimize", "maximize", "close-label", "minimize-label", "maximize-label"]
+  },
+  "webOnly": ["arbitrary CSS/HTML/JS", "carousel", "menus", "media", "chat", "animations", "calendar", "color picker", "advanced navigation"]
+}

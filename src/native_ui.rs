@@ -1,8 +1,8 @@
 //! Native desktop UI using system widgets and the same typed transactional
 //! component tree as the browser. No Python, network server, JS or shell.
-use crate::{ui_layout::Node, ui_session::Session};
+use crate::{ui_core::Session, ui_layout::Node};
 
-const GAP: i32 = 8;
+use crate::{ui_config::Window, ui_theme::Palette};
 type Result<T> = std::result::Result<T, String>;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -10,6 +10,9 @@ pub enum Kind {
     Heading,
     Label,
     Badge,
+    Caption,
+    Callout,
+    Trigger(usize),
     Divider,
     Progress(u8),
     Input(usize),
@@ -36,6 +39,8 @@ pub struct Form {
     pub height: i32,
     pub controls: Vec<Control>,
     pub actions: Vec<Action>,
+    pub window: Window,
+    pub palette: Palette,
 }
 
 fn control(form: &mut Form, kind: Kind, text: &str, x: i32, y: i32, w: i32, h: i32) {
@@ -74,21 +79,22 @@ fn text_height(text: &str, width: i32, glyph_width: i32, line_height: i32) -> i3
 }
 
 fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
+    let gap = form.palette.gap;
     if matches!(node.kind, "row" | "grid" | "column" | "card") {
         let pad = if node.kind == "card" && w >= 80 {
-            10
+            form.palette.padding
         } else {
             0
         };
         let w = (w - 2 * pad).max(1);
         let cols = if matches!(node.kind, "row" | "grid") {
-            let fit = ((w + GAP) / (180 + GAP)).max(1) as usize;
+            let fit = ((w + gap) / (180 + gap)).max(1) as usize;
             let limit = if node.kind == "grid" { 2 } else { 4 };
             fit.min(limit).min(node.children.len().max(1))
         } else {
             1
         };
-        let cell = (w - (cols as i32 - 1) * GAP) / cols as i32;
+        let cell = (w - (cols as i32 - 1) * gap) / cols as i32;
         let mut top = y + pad;
         for row in node.children.chunks(cols) {
             let mut bottom = top;
@@ -96,21 +102,23 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
                 bottom = bottom.max(layout(
                     form,
                     child,
-                    x + pad + (col as i32) * (cell + GAP),
+                    x + pad + (col as i32) * (cell + gap),
                     top,
                     cell,
                 )?);
             }
-            top = bottom + GAP;
+            top = bottom + gap;
         }
         return Ok(top + pad);
     }
     let h = match node.kind {
-        "heading" | "text" | "badge" => {
+        "heading" | "text" | "badge" | "caption" | "callout" => {
             let h = text_height(&node.text, w, 12, 24);
             let kind = match node.kind {
                 "heading" => Kind::Heading,
                 "badge" => Kind::Badge,
+                "caption" => Kind::Caption,
+                "callout" => Kind::Callout,
                 _ => Kind::Label,
             };
             control(form, kind, &node.text, x, y, w, h);
@@ -131,7 +139,7 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
             control(form, Kind::Progress(n), &format!("{n}%"), x, y, w, 24);
             24
         }
-        "action" => {
+        "button" | "action" => {
             let (event, input) = node.input.split_once(':').ok_or("invalid native action")?;
             if !matches!(input, "int" | "float" | "bool" | "string") {
                 return Err("invalid native input type".into());
@@ -143,8 +151,17 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
             form.actions.push(Action {
                 event: event.into(),
                 label: node.text.clone(),
-                input: input.into(),
+                input: if node.kind == "button" {
+                    "trigger".into()
+                } else {
+                    input.into()
+                },
             });
+            if node.kind == "button" {
+                let h = text_height(&node.text, w, 12, 24).max(32);
+                control(form, Kind::Trigger(index), &node.text, x, y, w, h);
+                return Ok(y + h);
+            }
             let label_h = text_height(&node.text, w, 12, 22);
             control(form, Kind::Label, &node.text, x, y, w, label_h);
             let initial = if input == "bool" { "true" } else { "" };
@@ -155,11 +172,11 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
                     Kind::Button(index),
                     "Apply",
                     x,
-                    y + label_h + 32 + GAP,
+                    y + label_h + 32 + gap,
                     w,
                     32,
                 );
-                label_h + 64 + GAP
+                label_h + 64 + gap
             } else {
                 let button_w = 84;
                 control(
@@ -168,7 +185,7 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
                     initial,
                     x,
                     y + label_h,
-                    w - button_w - GAP,
+                    w - button_w - gap,
                     32,
                 );
                 control(
@@ -189,6 +206,18 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
 }
 impl Form {
     pub fn from_session(session: &Session, width: i32, status: &str) -> Result<Self> {
+        Self::with_window(
+            session,
+            &Window {
+                width,
+                ..Window::default()
+            },
+            status,
+        )
+    }
+
+    pub fn with_window(session: &Session, window: &Window, status: &str) -> Result<Self> {
+        let width = window.width;
         if !(360..=1200).contains(&width) {
             return Err("native window width must be 360..1200".into());
         }
@@ -200,8 +229,11 @@ impl Form {
             height: 0,
             controls: Vec::new(),
             actions: Vec::new(),
+            window: window.clone(),
+            palette: window.palette()?,
         };
-        let mut bottom = layout(&mut form, node, 12, 12, width - 24)?;
+        let padding = form.palette.padding;
+        let mut bottom = layout(&mut form, node, padding, padding, width - 2 * padding)?;
         if !status.is_empty() {
             let status: String = status.chars().take(512).collect();
             let height = text_height(&status, width - 24, 12, 22);
@@ -238,7 +270,20 @@ impl Form {
     }
     pub fn describe(&self) -> String {
         use std::fmt::Write;
-        let mut s = format!("Native form {}x{}\n", self.width, self.height);
+        let mut s = format!(
+            "Native form {}x{}\nTheme {} background {} text {}\nWindow {} ({})\n",
+            self.width,
+            self.height,
+            if self.window.dark { "dark" } else { "light" },
+            self.palette.bg.css(),
+            self.palette.text.css(),
+            self.window.title,
+            if self.window.custom {
+                "custom"
+            } else {
+                "system"
+            }
+        );
         for c in &self.controls {
             writeln!(s, "{:?} {} {} {} {} {}", c.kind, c.x, c.y, c.w, c.h, c.text).unwrap();
         }
@@ -284,9 +329,23 @@ pub fn availability() -> &'static str {
 /// Native events use the same Session::dispatch validation/rollback as web,
 /// but cross no HTTP or foreign scripting boundary.
 pub fn run(session: &mut Session, width: i32, smoke: bool) -> Result<()> {
+    run_with_window(
+        session,
+        &Window {
+            width,
+            ..Window::default()
+        },
+        smoke,
+    )
+}
+
+pub fn run_with_window(session: &mut Session, window: &Window, smoke: bool) -> Result<()> {
+    if window.custom && !cfg!(windows) {
+        return Err("custom window chrome is currently supported on Windows only".into());
+    }
     let mut status = String::new();
     loop {
-        let form = Form::from_session(session, width, &status)?;
+        let form = Form::with_window(session, window, &status)?;
         let Some((index, value)) = platform::present(&form, smoke)? else {
             return Ok(());
         };

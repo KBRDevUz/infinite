@@ -202,3 +202,7 @@ Source: tools/portal*.mjs, page/style.css, page/assets/appearance.js and portal.
 ### Portal UI 1.1 handoff
 
 Run `node tools/docs-site.mjs`, `node tools/docs-site.mjs --check`, `node tools/test_docs_site.mjs`; then run Chromium QA (pinned Playwright on Ubuntu 24.04) and Rust matrix. Shared CSS/JS, source emitters and gallery samples are generated from uilibs and tools/portal-ui-samples.mjs. Keep old palette, ten routes/languages and release history intact; no toolchain release for this web-only change.
+
+## Native Rust UI checkpoint (2026-12-31)
+
+See STATUS/TASKS and docs/lang/NATIVE_UI.md. User requested shared web/native style, custom Windows chrome and real Rust builds for .infy/.infinite. Candidate implements the native subset with real AOT, not a CSS-to-HTML browser wrapper. Prior release workflow failed publishing independent editor artifacts, unrelated to native UI; no version or release change requested. Next: complete hosted CI and interactive Windows titlebar checks, expand widget coverage without false CSS parity claims.

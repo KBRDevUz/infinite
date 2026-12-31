@@ -238,3 +238,11 @@ Documentation follow-up: one ten-language source (docs/content.json), generated 
 - Restore the original INFINITE warm-white and near-black identity across the localized portal; preserve all routes and semantic syntax colors.
 - Add progressive-enhanced option popups, unchecked/checked/indeterminate states, custom number, range, HSL/HEX, calendar and time controls, media players, canvas/frame previews, chat echo, local clock, progress and dismissible notifications.
 - Improve card separation, tables, scrollbars and responsive layouts. Publish source examples in CSS, HTML and executable INFINITE, including the exact CSS emitter and shared JS.
+
+## Unreleased — Native Rust UI
+
+- Native Rust AOT GUI build: `--ui native`, `ui/native.conf`, direct typed compiled view/event functions, and `emit-ui-rust`.
+- Shared CSS palette/spacing, GTK style provider, AppKit label colors/system appearance, and Win32 custom caption and themed buttons.
+- New caption, callout and fixed boolean-event button components for native, browser and optional Tk.
+- Native example and Rust palette downloads in the ten-language UI library, with explicit supported component inventory.
+- Existing CSS/web build and bounded small app defaults retained; custom window chrome is Windows-only.

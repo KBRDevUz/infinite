@@ -208,3 +208,14 @@ Detailed requirements and acceptance: [NEXT_AI_HANDOFF.md](NEXT_AI_HANDOFF.md).
 - [ ] Max two responsive gallery cards per row, fix cramped code headings (screenshot 2), add real UI elements and polished textbox/chat composer with attachment, microphone, send icons.
 - [ ] Support real `.infy` and `.infinite` source files across toolchain, project/packages, docs and editor integrations; reject legacy `.inf` source input unless explicitly removed.
 - [ ] Verify all new behavior in real browser and strict multi-platform CI; merge only after checks pass; no new release without owner approval.
+
+## Native UI compiler continuation — 2026-12-31
+
+- [x] Implement Rust AOT native executable with embedded validated configuration, view, handler dispatch and shared declarative model.
+- [x] Preserve browser UI, source extension compatibility and bounded small-app policy; auto-select native config when no HTML is present.
+- [x] Derive native theme from shared CSS tokens; publish native example, Rust theme source, support matrix and docs.
+- [x] Implement bounded Windows custom caption, colors, height, minimize/maximize/restore/close and scroll-independent titlebar.
+- [x] Add typed direct buttons, captions/callouts and real AOT build/dispatch tests.
+- [ ] Verify exact hosted Windows/Linux/macOS CI and visually and interactively test titlebar drag, controls, scroll, maximization, focus and DPI.
+- [ ] Extend native component coverage to full form controls, menus, navigation, tables, calendar, carousel, dialogs, media and animation; preserve explicit support matrix rather than claiming browser parity.
+- [ ] Continuous native resizing, persistent window across events, arbitrary safe custom titlebar child layout and accessibility audits.

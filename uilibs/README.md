@@ -1,6 +1,6 @@
 # INFINITE UI 1.5
 
-MIT-licensed, dependency-free web design system using the original warm white / near-black INFINITE palette. The same CSS and progressive controls script power all ten portal locales. The default authenticated local INFINITE web UI session embeds this exact shared CSS at compile time and layers its own small layout stylesheet on top; existing native controls, CSP and authenticated event transport are preserved. Native Win32/GTK/AppKit widgets use their own renderers, not CSS.
+MIT-licensed, dependency-free web design system using the original warm white / near-black INFINITE palette. The same CSS and progressive controls script power all ten portal locales. The default authenticated local INFINITE web UI session embeds this exact shared CSS at compile time and layers its own small layout stylesheet on top; existing native controls, CSP and authenticated event transport are preserved. Native Win32/GTK/AppKit widgets use their own renderers, not CSS layout; native Rust AOT builds now share the CSS palette and spacing tokens.
 
 - `infinite.css`: full light/dark design system, including HTML controls, typography, responsive layouts, accessible states, custom scrollbars and legacy compatibility.
 - `controls.js`: single-select option popup with keyboard navigation, number steps, color and temporal pickers, range, media controls, local echo chat with multiline composer, explicit microphone recording and local file attachments, spinner/progress, local clock and dismissible notification. Native form controls remain the underlying values.
@@ -40,3 +40,24 @@ Open the generated index.html. Themes follow the OS by default; set `data-theme=
 Selected Material Web elevation code (Apache-2.0) and ReUI patterns (MIT) are adapted to the original INFINITE design. See [third-party notices](third-party/NOTICE.md) and preserved source/license files. No third-party runtime dependencies are required.
 
 Copyright 2026 KBRDevUz and INFINITE contributors — [MIT](../LICENSE).
+
+## Native Rust AOT (experimental)
+
+Native desktop programs use the same CSS palette and spacing tokens through
+[native-theme.rs](native-theme.rs), not a browser or a CSS engine.
+The supported subset is listed in [native-components.json](native-components.json).
+The existing HTML/CSS/JS gallery remains fully available.
+
+Copy [main.infy](../examples/native_counter/main.infy) and
+[ui/native.conf](../examples/native_counter/ui/native.conf) into a new folder:
+```sh
+inf build main.infy -o app.infapp --engine rust --ui native
+inf app-run app.infapp --no-open
+inf emit-ui-rust main.infy ui/native.conf > app.rs
+```
+On Windows run app.infapp/program.exe; on Linux/macOS run app.infapp/program.
+The executable embeds the view, event handlers, configuration and native
+renderer, with no source files, browser, HTTP, Python, rustc or VM required at
+launch. Rust is required at build time. GTK 3 and a desktop are required on
+Linux; Apple AppKit uses shared label colors and system appearance. Native custom chrome is Windows-only.
+See [native UI build guide](../docs/lang/NATIVE_UI.md) for the manifest and limits.

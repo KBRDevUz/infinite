@@ -1,5 +1,5 @@
 //! Bounded declarative UI tree. Guest strings are data, not markup or code.
-use crate::ui_session::Event;
+use crate::ui_core::Event;
 use std::fmt::Write;
 
 const MAX_NODES: usize = 128;
@@ -103,19 +103,25 @@ pub fn parse(source: &str, events: &[Event]) -> Result<Node, String> {
             "heading" => layout("heading"),
             "text" => layout("text"),
             "badge" => layout("badge"),
+            "caption" => layout("caption"),
+            "callout" => layout("callout"),
             "progress" => layout("progress"),
             "action" => layout("action"),
+            "button" => layout("button"),
             "divider" if data.is_empty() => layout("divider"),
             _ => return Err("unknown UI component".into()),
         };
         if kind == "progress" && !data.parse::<u8>().is_ok_and(|n| n <= 100) {
             return Err("progress must be an integer from 0 to 100".into());
         }
-        if kind == "action" {
+        if matches!(kind, "action" | "button") {
             let event = events
                 .iter()
                 .find(|event| event.id == data)
                 .ok_or("unknown UI action")?;
+            if kind == "button" && event.input != crate::ast::Type::Bool {
+                return Err("UI button requires a boolean event".into());
+            }
             node.text = event.label.clone();
             // No guest-provided handler, URL, HTML or script.
             node.input = format!("{}:{}", event.id, event.input);

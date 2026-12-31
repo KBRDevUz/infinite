@@ -82,12 +82,15 @@ def tkinter_window(request):
                     widget.pack(side="left" if kind == "row" else "top",
                                 fill="both" if kind == "row" else "x", expand=kind == "row", padx=4, pady=4)
             return frame
-        if kind in ("heading", "text", "badge"):
+        if kind in ("heading", "text", "badge", "caption", "callout"):
             return ttk.Label(parent, text=text, wraplength=520)
         if kind == "divider":
             return ttk.Separator(parent)
         if kind == "progress":
             return ttk.Progressbar(parent, maximum=100, value=int(text), mode="determinate")
+        if kind == "button":
+            event, _ = node["input"].split(":", 1)
+            return ttk.Button(parent, text=text, command=lambda: refresh(event, "true"))
         if kind == "action":
             event, typ = node["input"].split(":", 1)
             frame = ttk.Frame(parent)

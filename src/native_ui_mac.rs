@@ -42,6 +42,12 @@ unsafe fn string(s: &str) -> P {
         send!(objc_getClass(c"NSString".as_ptr()),"stringWithUTF8String:",P,s.as_ptr()=>*const c_char)
     }
 }
+unsafe fn color(c: crate::ui_theme::Color) -> P {
+    unsafe {
+        send!(objc_getClass(c"NSColor".as_ptr()),"colorWithSRGBRed:green:blue:alpha:",P,
+            f64::from(c.0)/255.0=>f64,f64::from(c.1)/255.0=>f64,f64::from(c.2)/255.0=>f64,1.0f64=>f64)
+    }
+}
 unsafe fn view(class: &CStr, r: Rect) -> P {
     unsafe {
         let object = send!(objc_getClass(class.as_ptr()), "alloc", P);
@@ -70,7 +76,7 @@ pub fn present(form: &Form, smoke: bool) -> Result<Option<(usize, String)>> {
                 return Err("cannot create AppKit alert".into());
             }
             let rendered = (|| {
-                send!(alert,"setMessageText:",(),string("INFINITE")=>P);
+                send!(alert,"setMessageText:",(),string(&form.window.title)=>P);
                 let _ = send!(alert,"addButtonWithTitle:",P,string("Close")=>P);
                 let scroll = view(
                     c"NSScrollView",
@@ -87,7 +93,7 @@ pub fn present(form: &Form, smoke: bool) -> Result<Option<(usize, String)>> {
                 for c in &form.controls {
                     let bounds = rect(c.x, form.height - c.y - c.h, c.w, c.h);
                     let widget = match c.kind {
-                        Kind::Button(index) => {
+                        Kind::Button(index) | Kind::Trigger(index) => {
                             let _ = send!(alert,"addButtonWithTitle:",P,string(&form.actions[index].label)=>P);
                             continue;
                         }
@@ -107,6 +113,12 @@ pub fn present(form: &Form, smoke: bool) -> Result<Option<(usize, String)>> {
                         _ => {
                             let field = view(c"NSTextField", bounds);
                             send!(field,"setStringValue:",(),string(&c.text)=>P);
+                            let palette = form.palette;
+                            send!(field,"setTextColor:",(),color(if c.kind==Kind::Caption{palette.muted}else{palette.text})=>P);
+                            if c.kind == Kind::Heading {
+                                let font = send!(objc_getClass(c"NSFont".as_ptr()),"boldSystemFontOfSize:",P,18.0f64=>f64);
+                                send!(field,"setFont:",(),font=>P);
+                            }
                             if let Kind::Input(index) = c.kind {
                                 entries[index] = field;
                                 send!(field,"setEditable:",(),1i8=>i8);
@@ -114,7 +126,11 @@ pub fn present(form: &Form, smoke: bool) -> Result<Option<(usize, String)>> {
                             } else {
                                 send!(field,"setEditable:",(),0i8=>i8);
                                 send!(field,"setBordered:",(),0i8=>i8);
-                                send!(field,"setDrawsBackground:",(),0i8=>i8);
+                                let raised = matches!(c.kind, Kind::Badge | Kind::Callout);
+                                send!(field,"setDrawsBackground:",(),i8::from(raised)=>i8);
+                                if raised {
+                                    send!(field,"setBackgroundColor:",(),color(palette.raised)=>P);
+                                }
                                 let cell = send!(field, "cell", P);
                                 send!(cell,"setWraps:",(),1i8=>i8);
                             }
@@ -129,11 +145,16 @@ pub fn present(form: &Form, smoke: bool) -> Result<Option<(usize, String)>> {
                 }
                 send!(content, "release", ());
                 send!(scroll, "release", ());
+                let window = send!(alert, "window", P);
+                if window.is_null() {
+                    return Err("AppKit window unavailable".into());
+                }
+                let appearance = send!(objc_getClass(c"NSAppearance".as_ptr()),"appearanceNamed:",P,
+                    string(if form.window.dark {"NSAppearanceNameDarkAqua"}else{"NSAppearanceNameAqua"})=>P);
+                if !appearance.is_null() {
+                    send!(window,"setAppearance:",(),appearance=>P);
+                }
                 if smoke {
-                    let window = send!(alert, "window", P);
-                    if window.is_null() {
-                        return Err("AppKit window unavailable".into());
-                    }
                     return Ok(None);
                 }
                 let response = send!(alert, "runModal", isize);
@@ -141,6 +162,13 @@ pub fn present(form: &Form, smoke: bool) -> Result<Option<(usize, String)>> {
                     return Ok(None);
                 }
                 let index = (response - 1001) as usize;
+                if form
+                    .actions
+                    .get(index)
+                    .is_some_and(|action| action.input == "trigger")
+                {
+                    return Ok(Some((index, "true".into())));
+                }
                 let entry = *entries.get(index).ok_or("invalid AppKit response")?;
                 if entry.is_null() {
                     return Err("missing AppKit input".into());
