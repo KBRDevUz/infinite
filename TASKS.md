@@ -119,6 +119,6 @@ Documentation follow-up: one ten-language source (docs/content.json), generated 
 
 - [x] Author localized installer and duplicate-editor detection, managed update/recovery, extension icon and editor tools.
 - [x] Generate ten locales, archive Alpha.2 New, run local documentation and lexical asset tests.
-- [ ] Pass exact three-host strict Rust, real installation/recovery/upgrade, packaging and independent verification.
-- [ ] Merge with exact release title, verify new main CI and six published assets.
+- [x] Pass exact three-host strict Rust, real installation/recovery/upgrade, packaging and independent verification.
+- [x] Merge with exact release title, verify new main CI and six published assets.
 - [ ] Manually test actual VS Code/Cursor/VSCodium GUI.

@@ -1,13 +1,13 @@
 # Changelog
 
-## 0.1.0-alpha.2.1 — candidate (not yet published)
+## 0.1.0-alpha.2.1 — published 2026-12-31
 
 - Localized installer and uninstaller UI in all eleven supported locales, local yes answers, human-readable paths, consent-only extension update and Cursor alias deduplication.
 - Managed in-place repair/update, stage-and-backup transaction, explicit interrupted operation recovery and collision rejection. Preserve unmanaged projects, cache and crash data.
 - VSIX 0.2.1: new INFINITE icon, syntax colors, optional themes, snippets, lexical scope, signature/navigation, project diagnostics and explicit compiler actions.
 - Ten complete localized guides and Pages content roll alpha.2 New into existing history; the installer keeps Japanese as an additional start locale.
 - Prerelease patch suffix supported without weakening the exact-commit and three-host publication safeguards.
-- Hosted strict Rust and real installer testing pending; local Node and Python tests do not substitute for it.
+- Published v0.1.0-alpha.2.1 at 0aff1b52581db045e192c7dbeb378a05c3dc9877 on 2026-12-31 at 09:33 Asia/Tashkent. Exact branch push 52900866344 and PR 52900870824 passed all three strict hosts plus documentation; push independent verify-packages passed. Exact main push 52901497788 passed all three host jobs, documentation, verify-packages and release. Public prerelease and tag verified; six uploaded assets (3 installers and 3 SHA-256 files). 626 Rust tests on each host at branch head. The actual editor GUI remains manually unverified. Pages build succeeded but deploy failed because repository Pages is disabled; enable GitHub Actions in Settings > Pages.
 
 
 ## 0.1.0 — experimental groundwork, 2026-12-30 (not released)
