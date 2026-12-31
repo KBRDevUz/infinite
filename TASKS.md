@@ -10,7 +10,10 @@
 - [x] Hosted Chromium, docs and VSIX passed at fd0a33b (run 52935866518, job 163889763960).
 - [x] Follow-up actual media/sidebar/calendar QA passed hosted Chromium at dacdbd1 (run 52936213748, job 163890909893).
 - [x] Default local web UI session uses the shared UI 1.2 stylesheet; add Rust HTTP regression.
-- [ ] Verify exact latest runtime UI candidate on all platform/package CI; consider Firefox/WebKit and manual screenshots.
+- [x] Exact latest runtime UI candidate on all platforms and package CI at e355ef9 (run 52936508917).
+- [x] Owner approved merge; PR #12 merged and Pages deployed.
+- [x] Fix mixed-version browser/CDN caching observed on live Uzbek UI page with content-addressed runtime and downloadable assets; offline regression passes.
+- [ ] Verify corrected Pages deployment on live site; Firefox/WebKit remain untested.
 - [ ] Await owner authorization for release and live Pages deployment.
 
 ## Source-extension migration

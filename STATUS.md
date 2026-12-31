@@ -1,5 +1,9 @@
 # INFINITE development status
 
+## 2026-12-31 — UI 1.2 merged and Pages cache correction
+
+The owner authorized merging PR #12. Exact head e355ef9d25f0e37ac29f8528bae00a2b5ce2dada passed all platform and independent package checks in run 52936508917; merged as 9eadd9fa547dc065dcc24947e1c7ad9d5bb25506. Pages run 52938123082 built and deployed successfully. Live browser then observed mixed revisions: new HTML with previous CSS and JS cached at stable URLs, three grid columns, 77px horizontal overflow and unenhanced chat icons. Fix: all runtime and downloadable UI assets are copied to a deterministic SHA-256 content-addressed revision directory and all generated pages reference it; old canonical downloads remain compatible. Local generator and all 181 route checks passed, including explicit changed-CSS revision regression. Follow-up Pages deployment and live verification required. New binary release not authorized.
+
 ## 2026-12-31 — UI 1.2 and source migration, PR #12 (unreleased)
 
 - Source migration and strict LSP alias acceptance verified by push CI 52934184292 at e8da7477a184bfde575f999958fe0681991af76b (docs, Chromium, Rust and installer/package verification on Linux, Windows and macOS).

@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const model=JSON.parse(fs.readFileSync(path.join(root,'docs/content.json'),'utf8'));
 const ids=Object.keys(model.locales);
@@ -44,6 +45,14 @@ function checkPortal(dir) {
   assert.ok(html.includes('https://github.com/KBRDevUz/infinite/fork'));
   assert.ok(html.includes('assets/uilibs/infinite.css'));
   assert.ok(html.includes('assets/portal.js'));assert.ok(html.includes('assets/uilibs/controls.js'));
+  const rev=html.match(/<meta name="infinite-ui-revision" content="([a-f0-9]{24})">/)?.[1];
+  assert.ok(rev,'missing immutable UI revision '+file);
+  const versioned='assets/revisions/'+rev+'/';
+  for(const runtime of ['assets/uilibs/infinite.css','style.css','assets/appearance.js','assets/portal.js','assets/uilibs/controls.js']){
+   assert.ok(html.includes(versioned+runtime),'missing versioned runtime '+runtime+' in '+file);
+   assert.equal(fs.readFileSync(path.join(page,versioned,runtime),'utf8'),fs.readFileSync(path.join(page,runtime),'utf8'),'cached runtime mismatch '+runtime);
+  }
+  for(const url of html.matchAll(/(?:src|href)="([^"]*assets\/revisions\/[^"]+)"/g))assert.ok(url[1].includes(versioned),'mixed asset revisions in '+file);
   const domIds=Array.from(html.matchAll(/\sid="([^"]+)"/g),m=>m[1]);
   assert.equal(new Set(domIds).size,domIds.length,'duplicate ids '+file);
   for(const m of html.matchAll(/(?:href|src)="([^"]+)"/g)){
@@ -71,6 +80,12 @@ function checkPortal(dir) {
 
  }
  for(const f of ['infinite.css','tokens.json','components.json','example.html','example.infy','infinite-css.infy','controls.js','README.md'])assert.equal(fs.readFileSync(path.join(page,'assets/uilibs',f),'utf8'),fs.readFileSync(path.join(dir,'uilibs',f),'utf8'),'shared asset differs '+f);
+ const revision=fs.readFileSync(path.join(page,'index.html'),'utf8').match(/name="infinite-ui-revision" content="([a-f0-9]{24})"/)[1];
+ const versioned=path.join(page,'assets/revisions',revision);
+ const walk=(dir,prefix='')=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(dir,e.name),prefix+e.name+'/'):[prefix+e.name]);
+ const hash=createHash('sha256');
+ for(const f of walk(versioned).sort((a,b)=>a.localeCompare(b,'en')))hash.update(f+'\0').update(fs.readFileSync(path.join(versioned,f),'utf8')+'\0');
+ assert.equal(hash.digest('hex').slice(0,24),revision,'revision is not content-addressed');
  const inventory=JSON.parse(fs.readFileSync(path.join(page,'assets/uilibs/components.json'),'utf8'));assert.deepEqual(inventory.compatibility,compatibilityInventory);
  const libs=JSON.parse(fs.readFileSync(path.join(page,'assets/libraries.json'),'utf8'));
  assert.deepEqual(libs,libraryCatalog(dir));
@@ -103,6 +118,12 @@ try{
   assert.equal(r.status===0,ok,r.stdout+'\n'+r.stderr);
  };
  run();run(['--check']);checkPortal(tmp);
+ const firstRevision=fs.readFileSync(path.join(tmp,'page/index.html'),'utf8').match(/name="infinite-ui-revision" content="([a-f0-9]{24})"/)[1];
+ fs.appendFileSync(path.join(tmp,'page/style.css'),'\n/* simulate a deploy with changed CSS */\n');
+ run(['--check'],false);run();run(['--check']);checkPortal(tmp);
+ const nextRevision=fs.readFileSync(path.join(tmp,'page/index.html'),'utf8').match(/name="infinite-ui-revision" content="([a-f0-9]{24})"/)[1];
+ assert.notEqual(firstRevision,nextRevision,'cache identity must change with CSS bytes');
+ assert.ok(fs.existsSync(path.join(tmp,'page/assets/revisions',firstRevision,'style.css')),'old immutable file unexpectedly changed');
  fs.appendFileSync(path.join(tmp,'README.md'),'\nstale');run(['--check'],false);run();
  const original=JSON.parse(fs.readFileSync(path.join(tmp,'docs/content.json'),'utf8'));
  const put=d=>fs.writeFileSync(path.join(tmp,'docs/content.json'),JSON.stringify(d,null,2)+'\n');

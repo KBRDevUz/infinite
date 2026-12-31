@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0-alpha.2.1.2
 
+- Prevent mixed-generation GitHub Pages UI by serving matching content-addressed CSS, scripts, inventory and downloadable samples; keep stable asset URLs for existing links.
+
 - INFINITE UI 1.2: original warm monochrome palette, responsive two-column component layouts, shared custom scrollbars, licensed offline brand icons, accessible SVG controls, localized calendars, and persistent sidebar resizing.
 - Copy or download HTML, CSS and both INFINITE source aliases. Searchable historical HTML replacement guide, native SVG/MathML, advanced forms, interactive navigation, and local-only chat attachments/voice recording.
 - Ten-language guides explicitly mark shared PHP/Python hosting adapters as under development. No release claimed.
