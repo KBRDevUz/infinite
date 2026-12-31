@@ -802,6 +802,13 @@ fn terminal_menu() -> Result<String, String> {
 
 fn main() {
     infinite::state::install_panic_hook();
+    if env::args().nth(1).as_deref() == Some("__build-wait-dialog") {
+        match infinite::build_watch::ask_cancel() {
+            Ok(true) => process::exit(42),
+            Ok(false) => process::exit(0),
+            Err(error) => { eprintln!("error: {error}"); process::exit(1); }
+        }
+    }
     let result = infinite::app_image::embedded()
         .or_else(infinite::native_image::embedded)
         .unwrap_or_else(|| {

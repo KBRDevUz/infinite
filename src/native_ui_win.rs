@@ -808,6 +808,10 @@ pub fn present_live(
                 if let Some(next) = update.form {
                     if can_reuse(&form, &next) {
                         controls.patch(&form, &next)?;
+                        if form.surfaces != next.surfaces {
+                            SURFACES.with(|s| *s.borrow_mut() = next.surfaces.clone());
+                            InvalidateRect(content, std::ptr::null(), 1);
+                        }
                         if chrome.body_height != next.height {
                             chrome.body_height = next.height;
                             CHROME.with(|c| c.set(Some(chrome)));

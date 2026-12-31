@@ -83,6 +83,7 @@ pub fn command(args: &[String]) -> Result<String, String> {
         }
     }
     let output = output.ok_or("build-project requires -o NEW-DIRECTORY")?;
+    let mut stages = crate::console::BuildStages::new(4);
     let project = Project::load(Path::new(project_path))?;
     if project.manifest.library {
         return Err("build-project requires a bin manifest".into());
@@ -94,9 +95,11 @@ pub fn command(args: &[String]) -> Result<String, String> {
     if backend != "direct" && target != host {
         return Err("only the direct backend accepts another supported target".into());
     }
+    stages.done("Project loaded and validated");
     let raw = project.ir()?;
     let (module, before, after) = prepare(raw, profile)?;
     let source_hash = fingerprint(&project);
+    stages.done("IR verified and prepared");
     let suffix = if target_name(target) == "windows-x86_64" {
         ".exe"
     } else {
@@ -106,7 +109,7 @@ pub fn command(args: &[String]) -> Result<String, String> {
     create_output(&output)?;
     let artifact = output.join(&file_name);
     let receipt = output.join("BUILD-RECEIPT.txt");
-    let progress = crate::console::Progress::start("Building INFINITE project");
+
     let result = (|| {
         match backend {
             "direct" => direct::build_target(&module, &artifact, target)?,
@@ -114,16 +117,17 @@ pub fn command(args: &[String]) -> Result<String, String> {
             "rust" => crate::native::build_module(&module, &artifact)?,
             _ => unreachable!(),
         }
+        stages.done("Executable emitted");
         let digest = output_hash(&artifact)?;
         let text=format!("INFINITE-BUILD 1\ntoolchain={}\nproject={}\nversion={}\nprofile={}\nbackend={}\ntarget={}\nsource_sha256={}\nartifact={}\nartifact_sha256={}\nir_before={}\nir_after={}\n",env!("CARGO_PKG_VERSION"),project.manifest.name,project.manifest.version,profile,backend,target_name(target),source_hash,file_name,digest,before,after);
         fresh(&receipt, &text)?;
+        stages.done("Artifact checksum and build receipt committed");
         Ok(format!(
             "Built {}\nSHA-256: {digest}\nReceipt: {}\n",
             artifact.display(),
             receipt.display()
         ))
     })();
-    progress.finish(result.is_ok());
     if result.is_err() {
         // Only files created in the new output directory; never recursively delete.
         let _ = fs::remove_file(&artifact);

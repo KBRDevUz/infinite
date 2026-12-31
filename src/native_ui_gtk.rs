@@ -603,6 +603,14 @@ impl Controls {
 
     unsafe fn patch(&self, a: &Api, fixed: P, old: &Form, next: &Form) -> Result<()> {
         unsafe {
+            for ((previous,current), &widget) in old.surfaces.iter().zip(&next.surfaces).zip(&self.surfaces) {
+                if (previous.x, previous.y) != (current.x,current.y) {
+                    (a.gtk_fixed_move)(fixed,widget,current.x,current.y);
+                }
+                if (previous.w,previous.h) != (current.w,current.h) {
+                    (a.gtk_widget_set_size_request)(widget,current.w,current.h);
+                }
+            }
             for ((previous, current), &widget) in
                 old.controls.iter().zip(&next.controls).zip(&self.widgets)
             {

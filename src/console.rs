@@ -99,3 +99,27 @@ impl Drop for Progress {
         self.close();
     }
 }
+
+/// Completed stages are reported, never guessed time-based percentages.
+pub struct BuildStages {
+    total: usize,
+    completed: usize,
+    success: bool,
+    started: std::time::Instant,
+}
+impl BuildStages {
+    pub fn new(total: usize) -> Self {
+        eprintln!("[build 0/{total}] Starting");
+        Self { total, completed: 0, success: false, started: std::time::Instant::now() }
+    }
+    pub fn done(&mut self, label: &str) {
+        self.completed += 1;
+        eprintln!("[build {}/{}] {} ({:.2}s)",self.completed,self.total,label,self.started.elapsed().as_secs_f64());
+        if self.completed == self.total { self.success = true; }
+    }
+}
+impl Drop for BuildStages {
+    fn drop(&mut self) {
+        if !self.success { eprintln!("[build {}/{}] Stopped before completion",self.completed,self.total); }
+    }
+}

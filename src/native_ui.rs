@@ -410,7 +410,8 @@ impl Form {
 /// are unchanged. Geometry, text, progress and input values may still differ.
 pub fn can_reuse(old: &Form, new: &Form) -> bool {
     old.controls.len() == new.controls.len()
-        && old.surfaces == new.surfaces
+        && old.surfaces.len() == new.surfaces.len()
+        && old.surfaces.iter().zip(&new.surfaces).all(|(a,b)| a.raised == b.raised)
         && old.actions.len() == new.actions.len()
         && old
             .actions
@@ -428,7 +429,7 @@ pub(crate) struct Reaction {
     pub clear_input: bool,
 }
 
-#[cfg(any(target_os = "linux", target_os = "windows"))]
+#[cfg(any(target_os = "linux", target_os = "windows", target_os = "macos"))]
 pub(crate) type React<'a> = dyn FnMut(&Form, usize, String) -> Result<Reaction> + 'a;
 
 #[cfg(target_os = "linux")]
@@ -533,13 +534,13 @@ pub fn run_with_window(session: &mut Session, window: &Window, smoke: bool) -> R
             clear_input: success && matches!(action.input.as_str(), "timed-input" | "password"),
         })
     };
-    #[cfg(any(target_os = "linux", target_os = "windows"))]
+    #[cfg(any(target_os = "linux", target_os = "windows", target_os = "macos"))]
     {
         platform::present_live(&initial, smoke, Some(&mut react))?;
     }
-    #[cfg(not(any(target_os = "linux", target_os = "windows")))]
+    #[cfg(not(any(target_os = "linux", target_os = "windows", target_os = "macos")))]
     {
-        // AppKit currently retains its modal sheet adapter.
+        // Unsupported-platform fallback.
         let mut form = initial;
         while let Some((index, value)) = platform::present(&form, smoke)? {
             let update = react(&form, index, value)?;

@@ -3,7 +3,7 @@ use crate::{
     ast::{ArrayOp, Diagnostic, Scalar, Span, Type},
     value::Value,
 };
-use std::fmt::Write;
+use std::{collections::HashMap,fmt::Write,sync::OnceLock};
 
 type Outcome = std::result::Result<Value, String>;
 
@@ -53,7 +53,8 @@ impl Default for BuiltinBudget {
 }
 
 pub fn lookup(name: &str) -> Option<&'static Builtin> {
-    BUILTINS.iter().find(|entry| entry.name == name)
+    static INDEX: OnceLock<HashMap<&'static str, &'static Builtin>> = OnceLock::new();
+    INDEX.get_or_init(|| BUILTINS.iter().map(|entry| (entry.name,entry)).collect()).get(name).copied()
 }
 
 /// A recovery call decorates an existing fixed-signature built-in with a

@@ -67,7 +67,7 @@ def verify_assets(directory, version, commit, extensions=None):
             require(report[key] == "passed", f"Missing {key}: {name}")
         require(report["windows_minidump_smoke_test"] == ("passed" if suffix else "windows-only"), "Windows minidump smoke missing")
         require(report["installer_format"] == "INFINITE-SETUP-1", "Unexpected installer format")
-        required = {f"inf{suffix}", f"uninstall{suffix}", "tools/generate_registry.py",
+        required = {f"inf{suffix}", f"inf-app-host{suffix}", f"uninstall{suffix}", "tools/generate_registry.py",
                     "LICENSE", "scripts/BUILTINS.txt", "Extension/REGISTRY.tsv",
                     "docs/en/REFERENCE.md", "Extension/README.md"}
         required |= {f"docs/{language}/START.md" for language in LANGS}
@@ -82,7 +82,7 @@ def verify_assets(directory, version, commit, extensions=None):
         require({path.split("/")[1] for path in files if path.startswith("docs/")} == set(LANGS),
                 f"Locale payload mismatch: {name}")
         require({path for path in files if path.lower().endswith(".exe")} ==
-                ({"inf.exe", "uninstall.exe"} if suffix else set()), f"Unexpected executable: {name}")
+                ({"inf.exe", "inf-app-host.exe", "uninstall.exe"} if suffix else set()), f"Unexpected executable: {name}")
         require(set(report["sha256"]) == files - {"scripts/ENGINE-REPORT.json"},
                 f"Incomplete payload hash manifest: {name}")
         for path, checksum in report["sha256"].items():

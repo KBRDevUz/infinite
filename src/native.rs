@@ -480,8 +480,8 @@ fn build_rust(rust: &str, output: &Path) -> std::result::Result<(), String> {
         "program"
     });
     fs::write(&input, rust).map_err(|e| format!("write generated Rust: {e}"))?;
-    let result = Command::new(compiler)
-        .args([
+    let mut command = Command::new(compiler);
+    command.args([
             "--edition=2021",
             "--crate-name",
             "infinite_native",
@@ -494,9 +494,8 @@ fn build_rust(rust: &str, output: &Path) -> std::result::Result<(), String> {
         ])
         .arg(&input)
         .arg("-o")
-        .arg(&executable)
-        .output()
-        .map_err(|e| format!("start rustc (install a host Rust toolchain): {e}"))?;
+        .arg(&executable);
+    let result = crate::build_watch::run(&mut command,&temp.0)?;
     if !result.status.success() {
         let message = String::from_utf8_lossy(&result.stderr);
         return Err(format!("rustc native build failed: {message}"));

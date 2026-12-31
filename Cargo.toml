@@ -14,5 +14,12 @@ path = "src/main.rs"
 name = "inf-setup"
 path = "src/bin/installer.rs"
 
+[[bin]]
+name = "inf-app-host"
+path = "src/bin/app_host.rs"
+
+[profile.release]
+strip = "symbols"
+
 [dependencies]
 

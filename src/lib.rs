@@ -3,6 +3,7 @@ pub mod app_image;
 pub mod ast;
 pub mod backend;
 pub mod build_project;
+pub mod build_watch;
 mod checker;
 mod collections;
 pub mod console;
