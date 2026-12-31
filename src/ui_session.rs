@@ -245,5 +245,9 @@ fn escape(value: &str) -> String {
         .replace('\'', "&#39;")
 }
 
-pub const CSS: &str = include_str!("../assets/ui/app.css");
+pub const CSS: &str = concat!(
+    include_str!("../uilibs/infinite.css"),
+    "\n",
+    include_str!("../assets/ui/app.css")
+);
 pub const JS: &str = include_str!("../assets/ui/app.js");

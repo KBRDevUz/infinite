@@ -1,6 +1,6 @@
 # INFINITE UI 1.2
 
-MIT-licensed, dependency-free web design system using the original warm white / near-black INFINITE palette. The same CSS and progressive controls script power all ten portal locales.
+MIT-licensed, dependency-free web design system using the original warm white / near-black INFINITE palette. The same CSS and progressive controls script power all ten portal locales. The default authenticated local INFINITE web UI session embeds this exact shared CSS at compile time and layers its own small layout stylesheet on top; existing native controls, CSP and authenticated event transport are preserved. Native Win32/GTK/AppKit widgets use their own renderers, not CSS.
 
 - `infinite.css`: full light/dark design system, including HTML controls, typography, responsive layouts, accessible states, custom scrollbars and legacy compatibility.
 - `controls.js`: single-select option popup with keyboard navigation, number steps, color and temporal pickers, range, media controls, local echo chat with multiline composer, explicit microphone recording and local file attachments, spinner/progress, local clock and dismissible notification. Native form controls remain the underlying values.

@@ -8,7 +8,9 @@
 - [x] Add PHP/Python hosting development status to all ten locale guides.
 - [x] Source migration and installer checks passed at e8da747, run 52934184292.
 - [x] Hosted Chromium, docs and VSIX passed at fd0a33b (run 52935866518, job 163889763960).
-- [ ] Verify follow-up media/sidebar/calendar hardening on exact latest candidate across all CI; consider Firefox/WebKit and manual screenshots.
+- [x] Follow-up actual media/sidebar/calendar QA passed hosted Chromium at dacdbd1 (run 52936213748, job 163890909893).
+- [x] Default local web UI session uses the shared UI 1.2 stylesheet; add Rust HTTP regression.
+- [ ] Verify exact latest runtime UI candidate on all platform/package CI; consider Firefox/WebKit and manual screenshots.
 - [ ] Await owner authorization for release and live Pages deployment.
 
 ## Source-extension migration
