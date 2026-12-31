@@ -21,7 +21,8 @@ def wizard(executable, root, env, expected_mode, language):
     try:
         line = lines.get(timeout=35).strip()
         if not line.startswith("http://127.0.0.1:") or "#" not in line:
-            raise RuntimeError("Graphical installer failed to open its local control endpoint")
+            detail = proc.stderr.read(4096) if proc.poll() is not None else "process has not exited"
+            raise RuntimeError(f"Graphical installer failed to open its local control endpoint ({proc.poll()}): {detail}")
         origin, token = line.split("#", 1)
         if len(token) != 64:
             raise RuntimeError("Invalid graphical installer capability")

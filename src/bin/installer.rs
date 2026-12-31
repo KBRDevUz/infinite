@@ -880,13 +880,24 @@ fn run(language: &mut Lang) -> Result<(), String> {
     Ok(())
 }
 
+// The macOS signed Mach-O launcher prepends an internal --payload FILE
+// prefix. It is transport metadata, not a request to enter terminal mode.
+fn graphical_args(args: &[String]) -> bool {
+    let user_args = if args.first().is_some_and(|arg| arg == "--payload") && args.len() >= 2 {
+        &args[2..]
+    } else {
+        args
+    };
+    user_args.is_empty()
+        || user_args
+            .first()
+            .is_some_and(|arg| matches!(arg.as_str(), "--gui" | "--gui-uninstall-worker"))
+}
+
 fn main() {
     let mut language = locale_index(&os_locale()).unwrap_or(0);
     let args: Vec<String> = env::args().skip(1).collect();
-    let graphical = args.is_empty()
-        || args
-            .first()
-            .is_some_and(|arg| matches!(arg.as_str(), "--gui" | "--gui-uninstall-worker"));
+    let graphical = graphical_args(&args);
     let result = if graphical {
         gui::run(&args)
     } else {
@@ -923,6 +934,19 @@ mod tests {
         assert!(safe_path("docs/uz/START.md"));
         assert!(payload(MAGIC).is_err());
         assert!(embedded(b"bad").is_err());
+    }
+
+    #[test]
+    fn macos_launcher_payload_prefix_keeps_graphical_default() {
+        let check = |args: &[&str]| {
+            graphical_args(&args.iter().map(|arg| (*arg).to_owned()).collect::<Vec<_>>())
+        };
+        assert!(check(&[]));
+        assert!(check(&["--gui", "--no-open"]));
+        assert!(check(&["--payload", "/tmp/payload"]));
+        assert!(check(&["--payload", "/tmp/payload", "--gui", "--no-open"]));
+        assert!(!check(&["--payload", "/tmp/payload", "--yes"]));
+        assert!(!check(&["--payload"]));
     }
 
     #[test]

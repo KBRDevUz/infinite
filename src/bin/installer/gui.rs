@@ -187,9 +187,15 @@ fn active(job: &Shared) -> bool {
     job.lock().expect("installer state").status == "running"
 }
 
+#[derive(Clone)]
+struct SetupPayload {
+    path: PathBuf,
+    external: bool,
+}
+
 fn perform(
     root: &Path,
-    source: &Path,
+    source: &SetupPayload,
     action: Mode,
     lang: Lang,
     editors: &[(&str, PathBuf)],
@@ -216,8 +222,12 @@ fn perform(
         Mode::Blocked => return Err(tr(lang, Msg::Unmanaged).into()),
         _ => {}
     }
-    let bytes = fs::read(source).map_err(|e| e.to_string())?;
-    let records = payload(embedded(&bytes)?)?;
+    let bytes = fs::read(&source.path).map_err(|e| e.to_string())?;
+    let records = payload(if source.external {
+        &bytes
+    } else {
+        embedded(&bytes)?
+    })?;
     log(
         job,
         format!("{}: {}", tr(lang, Msg::Target), display_path(&root)),
@@ -466,6 +476,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
     let mut lang =
         update::existing_language(&root).unwrap_or_else(|| locale_index(&os_locale()).unwrap_or(0));
     let mut no_open = false;
+    let mut payload_path = None;
     let mut index = if args
         .first()
         .is_some_and(|arg| matches!(arg.as_str(), "--gui" | "--gui-uninstall-worker"))
@@ -478,6 +489,11 @@ pub fn run(args: &[String]) -> Result<(), String> {
     while index < args.len() {
         match args[index].as_str() {
             "--no-open" => no_open = true,
+            "--gui" if !worker => {}
+            "--payload" if !removing && payload_path.is_none() && index + 1 < args.len() => {
+                index += 1;
+                payload_path = Some(PathBuf::from(&args[index]));
+            }
             "--lang" if index + 1 < args.len() => {
                 index += 1;
                 lang = locale_index(&args[index]).ok_or("Unsupported language")?;
@@ -502,6 +518,10 @@ pub fn run(args: &[String]) -> Result<(), String> {
     if removing && !worker {
         return launch_remove_worker(&current, &root, lang, no_open);
     }
+    let source = SetupPayload {
+        external: payload_path.is_some(),
+        path: payload_path.unwrap_or(current),
+    };
     let removal_root = root.clone();
     let editors = detected_editors();
     let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).map_err(|e| e.to_string())?;
@@ -597,7 +617,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
                     state.log.push(prompt(lang, action.prompt()).into());
                 }
                 let (root, source, editors, job) =
-                    (root.clone(), current.clone(), editors.clone(), job.clone());
+                    (root.clone(), source.clone(), editors.clone(), job.clone());
                 std::thread::spawn(move || {
                     let result = perform(&root, &source, action, lang, &editors, &names, &job);
                     let mut state = job.lock().expect("installer state");
