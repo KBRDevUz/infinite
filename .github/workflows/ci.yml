@@ -6,7 +6,8 @@ permissions:
   contents: read
 jobs:
   documentation:
-    runs-on: ubuntu-latest
+    # Playwright 1.51.1 has a supported Ubuntu 24.04 browser build.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
