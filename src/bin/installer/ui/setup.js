@@ -40,7 +40,7 @@
   const choices=()=>[...$('editorChoices').querySelectorAll('input:checked')].map(x=>x.value);
   const inspect=async()=>{selection=choices();const m=await api('/inspect',$('language').value+'\n'+$('target').value);render(m);return m};
   const showProgress=async()=>{
-    try{const s=await api('/status');list('activity',s.log);
+    try{const s=await api('/status');list('activity',s.log);$('setupProgress').value=s.progress;$('setupProgress').setAttribute('aria-label',model.labels.progress);
       if(s.status!=='running'){clearInterval(poll);busy=false;$('result').textContent=s.status==='success'?model.labels.finish:model.labels.error;$('resultIcon').dataset.result=s.status;list('resultLog',s.log);setStep(3)}
     }catch(e){error(e)}
   };

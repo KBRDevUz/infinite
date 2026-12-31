@@ -1,6 +1,6 @@
 //! GTK 3 native widget adapter. The system library is loaded only when a
 //! native desktop is requested; headless CLI operation has no GTK dependency.
-use super::{can_reuse, Control, Form, Kind, React, Result};
+use super::{smoke_action, CLOSE, TICK, can_reuse, Control, Form, Kind, React, Result};
 use crate::ui_theme::Variant;
 use std::ffi::{c_char, c_int, c_void, CStr, CString};
 type P = *mut c_void;
@@ -47,6 +47,8 @@ api! {
     gtk_style_context_add_provider_for_screen: (P,P,u32) -> (),
     gtk_style_context_remove_provider_for_screen: (P,P) -> (),
     g_object_unref: (P) -> (),
+    g_timeout_add: (u32,unsafe extern "C" fn(P)->I,P) -> u32,
+    g_source_remove: (u32) -> I,
     gtk_dialog_response: (P,I) -> (),
     gtk_button_new_with_label: (*const c_char) -> P,
     gtk_button_clicked: (P) -> (),
@@ -116,6 +118,13 @@ struct Callback {
     send: unsafe extern "C" fn(P, I),
     fired: bool,
 }
+unsafe extern "C" fn tick(data: P) -> I {
+    unsafe {
+        let callback = &*(data as *const Callback);
+        (callback.send)(callback.dialog, 900);
+    }
+    1
+}
 unsafe extern "C" fn click(_: P, data: P) {
     unsafe {
         let c = &mut *(data as *mut Callback);
@@ -138,13 +147,15 @@ pub fn availability() -> &'static str {
 }
 
 pub fn present(form: &Form, smoke: bool) -> Result<Option<(usize, String)>> {
-    present_live(form, smoke, None)
+    present_live(form, smoke, None, false, &[])
 }
 
 pub fn present_live(
     initial: &Form,
     smoke: bool,
     mut react: Option<&mut React<'_>>,
+    host: bool,
+    script: &[&str],
 ) -> Result<Option<(usize, String)>> {
     let mut form = initial.clone();
     static API: std::sync::OnceLock<Result<Api>> = std::sync::OnceLock::new();
@@ -228,12 +239,14 @@ pub fn present_live(
             (a.gtk_widget_set_size_request)(fixed, form.width, form.height);
             (a.gtk_container_add)(scroll, fixed);
             (a.gtk_box_pack_start)((a.gtk_dialog_get_content_area)(dialog), scroll, 1, 1, 0);
-            (a.gtk_dialog_add_button)(dialog, c"Close".as_ptr(), -7);
+            if !host { (a.gtk_dialog_add_button)(dialog, c"Close".as_ptr(), -7); }
             let mut controls = Controls::create(a, fixed, &form, &mut callbacks)?;
             (a.gtk_widget_show_all)(dialog);
             let mut smoke_steps = 0;
+            let mut poll = false;
             loop {
-                let index = if smoke {
+                let smoke_tick = smoke && script.get(smoke_steps) == Some(&"@tick");
+                let index = if smoke && !smoke_tick {
                     // Exercise actual in-place update code on a visible form.
                     // Only simple triggers have a known safe smoke input.
                     for _ in 0..16 {
@@ -242,13 +255,9 @@ pub fn present_live(
                         }
                         (a.gtk_main_iteration_do)(0);
                     }
-                    if smoke_steps >= 2 || react.is_none() {
-                        return Ok(None);
-                    }
+                    if react.is_none() { return Ok(None); }
+                    let Some(index) = smoke_action(&form, smoke_steps, script)? else { return Ok(None); };
                     smoke_steps += 1;
-                    let Some(index) = form.actions.iter().position(|a| a.input == "trigger") else {
-                        return Ok(None);
-                    };
                     let button = form
                         .controls
                         .iter()
@@ -261,18 +270,36 @@ pub fn present_live(
                     }
                     index
                 } else {
+                    let source = if poll {
+                        (a.g_timeout_add)(200, tick, (&mut callbacks[0] as *mut Callback).cast())
+                    } else { 0 };
                     let response = (a.gtk_dialog_run)(dialog);
-                    if response < 1000 {
-                        return Ok(None);
+                    if source != 0 { (a.g_source_remove)(source); }
+                    match response {
+                        900 if host => TICK,
+                        n if n >= 1000 => (n - 1000) as usize,
+                        _ if host => CLOSE,
+                        _ => return Ok(None),
                     }
-                    (response - 1000) as usize
                 };
-                let value = controls.read(a, &form, index)?;
+                if smoke_tick {
+                    if index != TICK { return Err("native progress timer smoke did not fire".into()); }
+                    smoke_steps += 1;
+                }
+                let value = if index == TICK || index == CLOSE { String::new() } else { controls.read(a, &form, index)? };
                 let Some(callback) = react.as_mut() else {
                     return Ok(Some((index, value)));
                 };
-                let update = callback(&form, index, value)?;
-                let event = form.actions[index].event.clone();
+                let mut values = Vec::new();
+                if host && index < form.actions.len() {
+                    for (i, action) in form.actions.iter().enumerate() {
+                        if action.input != "trigger" { values.push((i, controls.read(a, &form, i)?)); }
+                    }
+                }
+                let update = callback(&form, index, value, values)?;
+                if update.close { return Ok(None); }
+                poll = update.poll;
+                let event = form.actions.get(index).map(|a| a.event.clone());
                 if let Some(next) = update.form {
                     if can_reuse(&form, &next) {
                         controls.patch(a, fixed, &form, &next)?;
@@ -283,11 +310,12 @@ pub fn present_live(
                         (a.gtk_widget_show_all)(fixed);
                     }
                     (a.gtk_widget_set_size_request)(fixed, next.width, next.height);
+                    (a.gtk_window_set_title)(dialog, text(&next.window.title).as_ptr());
                     form = next;
                 }
                 if update.clear_input {
                     if let Some(next) = form.actions.iter().position(|action| {
-                        action.event == event
+                        Some(&action.event) == event.as_ref()
                             && matches!(action.input.as_str(), "timed-input" | "password")
                     }) {
                         let entry = controls.entries[next];

@@ -1,6 +1,6 @@
 //! AppKit native desktop adapter. Objective-C calls use typed host ABI
 //! signatures and fixed selectors only; guest values are NSString data.
-use super::{can_reuse, Control, Form, Kind, React, Result};
+use super::{smoke_action, CLOSE, TICK, can_reuse, Control, Form, Kind, React, Result};
 use std::cell::Cell;
 use std::ffi::{c_char, c_void, CStr, CString};
 type P = *mut c_void;
@@ -96,6 +96,9 @@ unsafe extern "C" fn clicked(_: P, _: P, sender: P) {
         respond(1000 + send!(sender, "tag", isize));
     }
 }
+unsafe extern "C" fn timer_tick(_: P, _: P, _: P) {
+    unsafe { respond(900); }
+}
 unsafe extern "C" fn should_close(_: P, _: P, _: P) -> i8 {
     unsafe {
         respond(-2);
@@ -117,6 +120,7 @@ unsafe fn target() -> Result<P> {
                 clicked as *const c_void,
                 c"v@:@".as_ptr(),
             ) == 0
+                || class_addMethod(class, sel_registerName(c"infTick:".as_ptr()), timer_tick as *const c_void, c"v@:@".as_ptr()) == 0
                 || class_addMethod(
                     class,
                     sel_registerName(c"windowShouldClose:".as_ptr()),
@@ -198,13 +202,15 @@ unsafe fn set_date(field: P, c: &Control) -> Result<()> {
 }
 
 pub fn present(form: &Form, smoke: bool) -> Result<Option<(usize, String)>> {
-    present_live(form, smoke, None)
+    present_live(form, smoke, None, false, &[])
 }
 
 pub(super) fn present_live(
     initial: &Form,
     smoke: bool,
     mut react: Option<&mut React<'_>>,
+    host: bool,
+    script: &[&str],
 ) -> Result<Option<(usize, String)>> {
     unsafe {
         let _ = std::ptr::read_volatile(&raw const NSApp);
@@ -262,16 +268,13 @@ pub(super) fn present_live(
                 send!(app,"activateIgnoringOtherApps:",(),1i8=>i8);
                 send!(content,"scrollPoint:",(),Point {x:0.0,y:f64::from((form.height-viewport).max(0))}=>Point);
                 let mut smoke_steps = 0;
+            let mut poll = false;
                 loop {
                     RESPONSE.with(|r| r.set(-1));
-                    let code = if smoke {
-                        if smoke_steps >= 2 || react.is_none() {
-                            return Ok(None);
-                        }
-                        let Some(index) = form.actions.iter().position(|a| a.input == "trigger")
-                        else {
-                            return Ok(None);
-                        };
+                    let smoke_tick = smoke && script.get(smoke_steps) == Some(&"@tick");
+                    let code = if smoke && !smoke_tick {
+                        if react.is_none() { return Ok(None); }
+                        let Some(index) = smoke_action(&form, smoke_steps, script)? else { return Ok(None); };
                         smoke_steps += 1;
                         let button = form
                             .controls
@@ -285,21 +288,42 @@ pub(super) fn present_live(
                         }
                         code
                     } else {
+                        let timer = if poll {
+                            let timer = send!(objc_getClass(c"NSTimer".as_ptr()),"timerWithTimeInterval:target:selector:userInfo:repeats:",P,0.2f64=>f64,target=>P,sel_registerName(c"infTick:".as_ptr())=>P,std::ptr::null_mut::<c_void>()=>P,0i8=>i8);
+                            let runloop = send!(objc_getClass(c"NSRunLoop".as_ptr()),"currentRunLoop",P);
+                            send!(runloop,"addTimer:forMode:",(),timer=>P,string("NSModalPanelRunLoopMode")=>P);
+                            timer
+                        } else { std::ptr::null_mut() };
                         MODAL.with(|m| m.set(true));
                         let code = send!(app,"runModalForWindow:",isize,window=>P);
                         MODAL.with(|m| m.set(false));
+                        if !timer.is_null() { send!(timer,"invalidate",()); }
                         code
                     };
-                    if code < 1000 {
-                        return Ok(None);
-                    }
-                    let index = (code - 1000) as usize;
-                    let value = controls.read(&form, index)?;
+                    let index = match code {
+                        900 if host => TICK,
+                        n if n >= 1000 => (n - 1000) as usize,
+                        _ if host => CLOSE,
+                        _ => return Ok(None),
+                    };
+                    if smoke_tick {
+                    if index != TICK { return Err("native progress timer smoke did not fire".into()); }
+                    smoke_steps += 1;
+                }
+                let value = if index == TICK || index == CLOSE { String::new() } else { controls.read(&form, index)? };
                     let Some(callback) = react.as_mut() else {
                         return Ok(Some((index, value)));
                     };
-                    let update = callback(&form, index, value)?;
-                    let event = form.actions[index].event.clone();
+                    let mut values = Vec::new();
+                if host && index < form.actions.len() {
+                    for (i, action) in form.actions.iter().enumerate() {
+                        if action.input != "trigger" { values.push((i, controls.read(&form, i)?)); }
+                    }
+                }
+                let update = callback(&form, index, value, values)?;
+                    if update.close { return Ok(None); }
+                    poll = update.poll;
+                    let event = form.actions.get(index).map(|a| a.event.clone());
                     if let Some(next) = update.form {
                         if form.height != next.height {
                             send!(content,"setFrame:",(),rect(0,0,next.width,next.height.max(viewport))=>Rect);
@@ -310,11 +334,12 @@ pub(super) fn present_live(
                             controls.destroy();
                             controls = Controls::create(content, &next, target, viewport)?;
                         }
+                        if form.window.title != next.window.title { send!(window,"setTitle:",(),string(&next.window.title)=>P); }
                         form = next;
                     }
                     if update.clear_input {
                         if let Some(index) = form.actions.iter().position(|a| {
-                            a.event == event
+                            Some(&a.event) == event.as_ref()
                                 && matches!(a.input.as_str(), "password" | "timed-input")
                         }) {
                             let entry = controls.entries[index];
