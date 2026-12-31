@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 import sys
 import tomllib
-from installer_format import LANGS, read_installer
+from installer_format import LANGS, read_installer, is_windows_gui
 from package_extensions import verify as verify_extensions
 from desktop_examples import ASSETS as DESKTOP_ASSETS, verify as verify_desktop
 
@@ -39,6 +39,9 @@ def verify_assets(directory, version, commit, extensions=None):
         checksum = (directory / (name + ".sha256")).read_text(encoding="ascii").split()
         require(checksum == [digest(archive.read_bytes()), name], f"Archive checksum mismatch: {name}")
         content = read_installer(archive, system)
+        if system == "Windows":
+            require(is_windows_gui(archive.read_bytes()) and is_windows_gui(content["uninstall.exe"]),
+                    "Windows setup/uninstall must be GUI subsystem executables")
         files = set(content)
         read = content.__getitem__
         report = json.loads(read("scripts/ENGINE-REPORT.json"))

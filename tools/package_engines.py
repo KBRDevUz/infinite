@@ -9,7 +9,7 @@ import subprocess
 import sys
 import tempfile
 import time
-from installer_format import LANGS, encode, make_installer, read_installer
+from installer_format import LANGS, encode, make_installer, read_installer, is_windows_gui
 from package_extensions import registry as extension_registry
 from test_editor import check as check_editor
 from test_installer_gui import check as check_installer_gui
@@ -295,6 +295,8 @@ def main():
         shutil.copy2(cli, installed_stage / cli.name)
         shutil.copy2(gui_host, installed_stage / gui_host.name)
         setup_runtime = ROOT / "target" / "release" / f"inf-setup{SUFFIX}"
+        if SUFFIX and not is_windows_gui(setup_runtime.read_bytes()):
+            raise RuntimeError("Windows setup and uninstall must use the GUI subsystem")
         shutil.copy2(setup_runtime, installed_stage / f"uninstall{SUFFIX}")
         shutil.copy2(ROOT / "LICENSE", installed_stage / "LICENSE")
         for folder in ("examples", "packages", "tools", "uilibs"):
@@ -420,6 +422,9 @@ def main():
                 raise RuntimeError("Installer omitted dedicated GUI host")
             if run(stage, installed, "--version") != run(stage, cli, "--version"):
                 raise RuntimeError("Installed CLI version mismatch")
+            uninstaller = root / f"uninstall{SUFFIX}"
+            if sha256(uninstaller) != sha256(setup_runtime):
+                raise RuntimeError("Installed uninstaller does not match this setup version")
             if {p.name for p in (root / "docs").iterdir()} != {language}:
                 raise RuntimeError("Installer installed more than one documentation locale")
             if not (root / "docs" / language / "START.md").is_file():
@@ -469,6 +474,9 @@ def main():
             # Write stale managed bytes, then repair in-place and switch documentation.
             managed = root / "scripts" / "BUILTINS.txt"
             managed.write_bytes(b"old-managed-payload")
+            # Model a stale managed uninstaller from the previous version.
+            # Require upgrade to restore the exact new executable, not just its name.
+            uninstaller.write_bytes(b"old-managed-uninstaller-alpha-2.1.3")
             if language == "uz":
                 upgraded = subprocess.run([str(archive_path), "--lang", next_language, "--no-editor"],
                                           input="да\n".encode(), env=env, capture_output=True, timeout=120, check=True)
@@ -476,13 +484,19 @@ def main():
                 upgraded = subprocess.run([str(archive_path), "--yes", "--upgrade", "--lang", next_language, "--no-editor"],
                                           env=env, capture_output=True, timeout=120, check=True)
             if (managed.read_bytes() != (stage / "BUILTINS.txt").read_bytes()
+                    or sha256(uninstaller) != sha256(setup_runtime)
                     or unmanaged.read_text() != "preserve"
                     or {p.name for p in (root / "docs").iterdir()} != {next_language}
                     or (root / ".infinite-transaction").exists()
                     or run(stage, installed, "--version") != run(stage, cli, "--version")
                     or not (state / "cache" / f"{pin}.blob").is_file()):
                 raise RuntimeError(f"In-place upgrade failed: {upgraded.stdout!r}")
-            native_setup_smoke(root / f"uninstall{SUFFIX}", root)
+            describe = subprocess.run([str(uninstaller), "--native-describe", "--lang", "uz"],
+                                      env=env, capture_output=True, check=True, timeout=30)
+            if (f"INFINITE {report['version'].removeprefix('inf ')}".encode() not in describe.stdout
+                    or "INFINITE — Olib tashlash".encode() not in describe.stdout):
+                raise RuntimeError(f"Upgraded uninstaller title/version mismatch: {describe.stdout!r}")
+            native_setup_smoke(uninstaller, root)
             subprocess.run([str(root / f"uninstall{SUFFIX}"), "--yes"], env=env, check=True, timeout=120)
             deadline = time.monotonic() + 30
             while (root / ".infinite-install").exists() and time.monotonic() < deadline:

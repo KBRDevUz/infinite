@@ -25,7 +25,13 @@ pub fn fetch(url: &str, limit: usize, label: &str) -> Result<Vec<u8>, String> {
     }
     let progress = Progress::start(label);
     let result = (|| {
-        let mut child = Command::new("curl")
+        let mut command = Command::new("curl");
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            command.creation_flags(0x08000000);
+        }
+        let mut child = command
             .args([
                 "--disable",
                 "--globoff",

@@ -450,7 +450,8 @@
         "Independently sized UI catalog cards, redesigned number controls, clearer header, footer and searchable component index.",
         "Interactive project tree and workflow steps with downloadable web code and partial native examples.",
         "Native reactive sessions reuse a validated unchanged view even when internal state changes, avoiding redundant layout parsing.",
-        "Calculator, Block Shift and Typing Practice fixes; standalone demo archives built and verified on Windows x64, Linux x64 and Apple Silicon macOS."
+        "Calculator, Block Shift and Typing Practice fixes; standalone demo archives built and verified on Windows x64, Linux x64 and Apple Silicon macOS.",
+        "Windows setup and uninstall are GUI-subsystem executables with hidden helper processes, compact localized stages and clipped, buffered repainting; scrolling repositions real widgets instead of copying pixels."
       ],
       "existing": [
         "Static language checking, checked arithmetic, explicit generics, value semantics and move-flow checks.",
@@ -501,7 +502,8 @@
         "UI katalogida kartalar mustaqil balandlikda, qulay raqam boshqaruvi, yaxshilangan header, footer va komponent qidiruvi.",
         "Interaktiv loyiha daraxti va ish jarayoni bosqichlari, yuklanadigan web kod va qisman native namunalar.",
         "Ichki holat o‘zgarsa ham ekrandagi ko‘rinish bir xil bo‘lsa, native sessiya tekshirilgan modelni qayta ishlatadi.",
-        "Calculator, Block Shift va Typing Practice tuzatishlari; Windows x64, Linux x64 va Apple Silicon macOS uchun mustaqil demo arxivlari."
+        "Calculator, Block Shift va Typing Practice tuzatishlari; Windows x64, Linux x64 va Apple Silicon macOS uchun mustaqil demo arxivlari.",
+        "Windows setup va uninstall konsolsiz GUI executable; yordamchi jarayonlar yashirin, bosqichlar ixcham va tarjima qilingan, scroll va chizishda elementlar o‘z joyiga qayta joylashtiriladi."
       ],
       "existing": [
         "Statik tekshiruv, nazoratli arifmetika, oshkor generiklar, value semantics va move-flow.",
@@ -552,7 +554,8 @@
         "Независимая высота карточек, удобный ввод чисел, улучшенные шапка, подвал и поиск компонентов.",
         "Интерактивное дерево проекта и этапы процесса; скачиваемый веб-код и частичные нативные примеры.",
         "Нативная сессия повторно использует проверенное представление, если внутреннее состояние меняется без изменения интерфейса.",
-        "Исправления Calculator, Block Shift и Typing Practice; автономные архивы для Windows x64, Linux x64 и Apple Silicon macOS."
+        "Исправления Calculator, Block Shift и Typing Practice; автономные архивы для Windows x64, Linux x64 и Apple Silicon macOS.",
+        "Установщик и деинсталлятор Windows используют GUI-подсистему без отдельной консоли, скрытые вспомогательные процессы, компактные локализованные этапы и буферизованную перерисовку виджетов."
       ],
       "existing": [
         "Статическая проверка, проверяемая арифметика, явные дженерики, семантика значений и move-flow.",
@@ -603,7 +606,8 @@
         "Tarjetas de altura independiente, controles numéricos mejorados, cabecera, pie y búsqueda de componentes.",
         "Árbol de proyecto y flujo interactivos con código web descargable y ejemplos nativos parciales.",
         "Las sesiones nativas reutilizan la vista validada si el estado cambia sin modificar la interfaz.",
-        "Correcciones de Calculator, Block Shift y Typing Practice; archivos autónomos para Windows x64, Linux x64 y macOS Apple Silicon."
+        "Correcciones de Calculator, Block Shift y Typing Practice; archivos autónomos para Windows x64, Linux x64 y macOS Apple Silicon.",
+        "El instalador y desinstalador de Windows usan el subsistema gráfico sin consola independiente, procesos auxiliares ocultos, etapas localizadas compactas y repintado con búfer."
       ],
       "existing": [
         "Comprobación estática, aritmética comprobada, genéricos explícitos y move-flow.",
@@ -654,7 +658,8 @@
         "Cartes à hauteur indépendante, saisie numérique repensée, en-tête, pied de page et recherche de composants améliorés.",
         "Arborescence et flux interactifs avec code web téléchargeable et exemples natifs partiels.",
         "La session native réutilise la vue validée lorsqu'un état interne change sans modifier l'interface.",
-        "Corrections de Calculator, Block Shift et Typing Practice ; archives autonomes Windows x64, Linux x64 et macOS Apple Silicon."
+        "Corrections de Calculator, Block Shift et Typing Practice ; archives autonomes Windows x64, Linux x64 et macOS Apple Silicon.",
+        "Les programmes Windows de configuration et de désinstallation utilisent le sous-système graphique sans console séparée, des processus auxiliaires masqués, des étapes localisées compactes et un redessin tamponné."
       ],
       "existing": [
         "Vérification statique, arithmétique vérifiée, génériques explicites, sémantique de valeur et move-flow.",
@@ -705,7 +710,8 @@
         "Unabhängige Kartenhöhen, verbesserte Zahleneingabe, Kopf- und Fußbereich sowie Komponentensuche.",
         "Interaktiver Projektbaum und Arbeitsablauf mit herunterladbarem Webcode und partiellen nativen Beispielen.",
         "Native Sitzungen verwenden die validierte Ansicht erneut, wenn sich nur der interne Zustand ändert.",
-        "Korrekturen an Calculator, Block Shift und Typing Practice; eigenständige Archive für Windows x64, Linux x64 und Apple Silicon macOS."
+        "Korrekturen an Calculator, Block Shift und Typing Practice; eigenständige Archive für Windows x64, Linux x64 und Apple Silicon macOS.",
+        "Windows-Setup und Deinstallation verwenden das GUI-Subsystem ohne separate Konsole, verborgene Hilfsprozesse, kompakte lokalisierte Schritte und gepufferte Neuzeichnung."
       ],
       "existing": [
         "Statische Prüfung, geprüfte Arithmetik, explizite Generics, Wertsemantik und move-flow.",
@@ -756,7 +762,8 @@
         "Cartões de altura independente, controles numéricos melhorados, cabeçalho, rodapé e busca de componentes.",
         "Árvore de projeto e fluxo interativos com código web para baixar e exemplos nativos parciais.",
         "A sessão nativa reutiliza a visão validada quando o estado interno muda sem alterar a interface.",
-        "Correções em Calculator, Block Shift e Typing Practice; arquivos autônomos para Windows x64, Linux x64 e macOS Apple Silicon."
+        "Correções em Calculator, Block Shift e Typing Practice; arquivos autônomos para Windows x64, Linux x64 e macOS Apple Silicon.",
+        "O instalador e desinstalador Windows usam o subsistema gráfico sem console separado, processos auxiliares ocultos, etapas localizadas compactas e repintura com buffer."
       ],
       "existing": [
         "Verificação estática, aritmética verificada, genéricos explícitos, semântica de valor e move-flow.",
@@ -807,7 +814,8 @@
         "独立高度的组件卡片、改进的数字输入、页眉页脚和组件搜索。",
         "交互式项目树和工作流程，提供可下载网页代码及部分原生示例。",
         "内部状态变化但视图不变时，原生会话复用已验证视图，避免重复布局解析。",
-        "修复 Calculator、Block Shift 和 Typing Practice；为 Windows x64、Linux x64 和 Apple Silicon macOS 构建独立示例压缩包。"
+        "修复 Calculator、Block Shift 和 Typing Practice；为 Windows x64、Linux x64 和 Apple Silicon macOS 构建独立示例压缩包。",
+        "Windows 安装和卸载程序使用无独立控制台的 GUI 子系统，后台辅助进程隐藏，采用紧凑本地化步骤和缓冲重绘。"
       ],
       "existing": [
         "静态检查、检查算术、显式泛型、值语义及 move-flow。",
@@ -858,7 +866,8 @@
         "स्वतंत्र ऊँचाई वाले कैटलॉग कार्ड, बेहतर संख्या नियंत्रण, हेडर, फुटर और घटक खोज।",
         "डाउनलोड योग्य वेब कोड और आंशिक नेटिव उदाहरणों के साथ इंटरैक्टिव प्रोजेक्ट ट्री और कार्यप्रवाह।",
         "आंतरिक स्थिति बदलने पर भी समान दृश्य होने पर नेटिव सत्र सत्यापित दृश्य का पुनः उपयोग करता है।",
-        "Calculator, Block Shift और Typing Practice में सुधार; Windows x64, Linux x64 और Apple Silicon macOS के लिए स्वतंत्र डेमो।"
+        "Calculator, Block Shift और Typing Practice में सुधार; Windows x64, Linux x64 और Apple Silicon macOS के लिए स्वतंत्र डेमो।",
+        "Windows सेटअप और अनइंस्टॉलर अलग कंसोल के बिना GUI सबसिस्टम, छिपी सहायक प्रक्रियाएँ, स्थानीयकृत चरण और बफ़रयुक्त पुनः चित्रण उपयोग करते हैं।"
       ],
       "existing": [
         "स्थैतिक जाँच, जाँची हुई गणना, स्पष्ट generics, value semantics और move-flow।",
@@ -909,7 +918,8 @@
         "بطاقات مستقلة الارتفاع وتحسين إدخال الأرقام والرأس والتذييل والبحث عن المكونات.",
         "شجرة مشروع وسير عمل تفاعليان مع كود ويب قابل للتنزيل وأمثلة أصلية جزئية.",
         "تعيد الجلسة الأصلية استخدام العرض المتحقق منه عند تغير الحالة الداخلية دون تغير العرض.",
-        "إصلاح Calculator وBlock Shift وTyping Practice؛ أرشيفات مستقلة لنظام Windows x64 وLinux x64 وmacOS Apple Silicon."
+        "إصلاح Calculator وBlock Shift وTyping Practice؛ أرشيفات مستقلة لنظام Windows x64 وLinux x64 وmacOS Apple Silicon.",
+        "يستخدم مثبت Windows ومزيل التثبيت النظام الرسومي دون طرفية منفصلة مع عمليات مساعدة مخفية ومراحل محلية مدمجة وإعادة رسم مخزنة مؤقتًا."
       ],
       "existing": [
         "فحص ساكن وحساب مفحوص وتعميم صريح ودلالات القيم وmove-flow.",

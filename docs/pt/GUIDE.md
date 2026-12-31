@@ -12,6 +12,7 @@ INFINITE é uma linguagem experimental com ferramentas em Rust para aprendizagem
 - Árvore de projeto e fluxo interativos com código web para baixar e exemplos nativos parciais.
 - A sessão nativa reutiliza a visão validada quando o estado interno muda sem alterar a interface.
 - Correções em Calculator, Block Shift e Typing Practice; arquivos autônomos para Windows x64, Linux x64 e macOS Apple Silicon.
+- O instalador e desinstalador Windows usam o subsistema gráfico sem console separado, processos auxiliares ocultos, etapas localizadas compactas e repintura com buffer.
 
 ## Sistemas existentes
 

@@ -80,6 +80,16 @@ chmod 700 "$tmp/inf-setup"
 """
 
 
+def is_windows_gui(binary):
+    """Check the PE32+ subsystem field without executing the image."""
+    if len(binary) < 64 or binary[:2] != b"MZ":
+        return False
+    pe = int.from_bytes(binary[60:64], "little")
+    return (64 <= pe <= len(binary) - 94 and binary[pe:pe + 4] == b"PE\0\0"
+            and int.from_bytes(binary[pe + 24:pe + 26], "little") == 0x20B
+            and int.from_bytes(binary[pe + 92:pe + 94], "little") == 2)
+
+
 def make_installer(output, executable, payload, system):
     binary = executable.read_bytes()
     if system == "Darwin":

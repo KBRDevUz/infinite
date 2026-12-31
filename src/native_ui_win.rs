@@ -44,6 +44,15 @@ struct Rect {
     bottom: i32,
 }
 #[repr(C)]
+struct PaintStruct {
+    dc: H,
+    erase: i32,
+    rect: Rect,
+    restore: i32,
+    update: i32,
+    reserved: [u8; 32],
+}
+#[repr(C)]
 struct DrawItem {
     control_type: u32,
     id: u32,
@@ -120,10 +129,16 @@ struct Common {
 #[link(name = "user32")]
 unsafe extern "system" {
     fn GetClientRect(hwnd: H, rect: *mut Rect) -> i32;
+    fn GetWindowRect(hwnd: H, rect: *mut Rect) -> i32;
+    fn ClientToScreen(hwnd: H, point: *mut Point) -> i32;
+    fn BeginPaint(hwnd: H, paint: *mut PaintStruct) -> H;
+    fn EndPaint(hwnd: H, paint: *const PaintStruct) -> i32;
+    fn RedrawWindow(hwnd: H, rect: *const Rect, region: H, flags: u32) -> i32;
+    fn SetWindowPos(hwnd: H, after: H, x: i32, y: i32, w: i32, h: i32, flags: u32) -> i32;
+    fn SystemParametersInfoW(action: u32, param: u32, value: *mut c_void, flags: u32) -> i32;
     fn SetTimer(hwnd: H, id: usize, interval: u32, callback: *const c_void) -> usize;
     fn KillTimer(hwnd: H, id: usize) -> i32;
     fn ScreenToClient(hwnd: H, point: *mut Point) -> i32;
-    fn MoveWindow(hwnd: H, x: i32, y: i32, w: i32, h: i32, repaint: i32) -> i32;
     fn GetDlgCtrlID(hwnd: H) -> i32;
     fn FillRect(dc: H, rect: *const Rect, brush: H) -> i32;
     fn DrawTextW(dc: H, text: *const u16, count: i32, rect: *mut Rect, format: u32) -> i32;
@@ -160,16 +175,6 @@ unsafe extern "system" {
     fn SetFocus(hwnd: H) -> H;
     fn SetScrollRange(hwnd: H, bar: i32, min: i32, max: i32, redraw: i32) -> i32;
     fn SetScrollPos(hwnd: H, bar: i32, pos: i32, redraw: i32) -> i32;
-    fn ScrollWindowEx(
-        hwnd: H,
-        dx: i32,
-        dy: i32,
-        scroll: H,
-        clip: H,
-        region: H,
-        rect: H,
-        flags: u32,
-    ) -> i32;
 }
 #[link(name = "kernel32")]
 unsafe extern "system" {
@@ -202,6 +207,12 @@ unsafe extern "system" {
     fn SetBkMode(dc: H, mode: i32) -> i32;
     fn RoundRect(dc: H, left: i32, top: i32, right: i32, bottom: i32, w: i32, h: i32) -> i32;
     fn GetStockObject(i: i32) -> H;
+    fn CreateCompatibleDC(dc: H) -> H;
+    fn CreateCompatibleBitmap(dc: H, width: i32, height: i32) -> H;
+    fn DeleteDC(dc: H) -> i32;
+    fn BitBlt(dest: H, x: i32, y: i32, w: i32, h: i32, src: H, sx: i32, sy: i32, rop: u32) -> i32;
+    fn MoveToEx(dc: H, x: i32, y: i32, old: *mut Point) -> i32;
+    fn LineTo(dc: H, x: i32, y: i32) -> i32;
 }
 #[link(name = "comctl32")]
 unsafe extern "system" {
@@ -217,6 +228,7 @@ thread_local! {
     static PAINT: Cell<Option<Paint>> = const { Cell::new(None) };
     static CHROME: Cell<Option<Chrome>> = const { Cell::new(None) };
     static CLASS_READY: Cell<bool> = const { Cell::new(false) };
+    static PLACEMENTS: RefCell<Vec<Placement>> = const { RefCell::new(Vec::new()) };
 }
 fn wide(s: &str) -> Vec<u16> {
     s.replace('\0', "�")
@@ -224,6 +236,63 @@ fn wide(s: &str) -> Vec<u16> {
         .chain(std::iter::once(0))
         .collect()
 }
+// Child rectangles are always derived from the immutable layout plus the
+// current scroll offset. Never scroll copied pixels or partially clipped HWNDs.
+#[derive(Clone, Copy)]
+struct Placement {
+    hwnd: H,
+    x: i32,
+    y: i32,
+    w: i32,
+    h: i32,
+}
+
+unsafe fn place(p: Placement, offset: i32) {
+    unsafe {
+        SetWindowPos(
+            p.hwnd,
+            null_mut(),
+            p.x,
+            p.y - offset,
+            p.w,
+            p.h,
+            0x0004 | 0x0008 | 0x0010 | 0x0100,
+        );
+    }
+}
+
+unsafe fn redraw(hwnd: H) {
+    unsafe {
+        // Invalidate and erase every child after moving the complete set.
+        RedrawWindow(hwnd, std::ptr::null(), null_mut(), 0x0001 | 0x0004 | 0x0080);
+    }
+}
+
+unsafe fn position_widgets(offset: i32) {
+    PLACEMENTS.with(|placements| {
+        for &p in placements.borrow().iter() {
+            unsafe { place(p, offset) };
+        }
+    });
+}
+
+unsafe fn scroll_to(c: Chrome, requested: i32) {
+    unsafe {
+        let mut r = std::mem::zeroed::<Rect>();
+        GetClientRect(c.content, &mut r);
+        let max = (c.body_height - r.bottom).max(0);
+        let next = requested.clamp(0, max);
+        let old = SCROLL.with(Cell::get).0;
+        SCROLL.with(|s| s.set((next, max)));
+        SetScrollRange(c.parent, 1, 0, max, 1);
+        SetScrollPos(c.parent, 1, next, 1);
+        if next != old {
+            position_widgets(next);
+            redraw(c.content);
+        }
+    }
+}
+
 unsafe fn resize_chrome(c: Chrome) {
     unsafe {
         let mut r = std::mem::zeroed::<Rect>();
@@ -233,32 +302,117 @@ unsafe fn resize_chrome(c: Chrome) {
         let mut right = width;
         for hwnd in c.controls.iter().rev().filter(|h| !h.is_null()) {
             right -= 56;
-            MoveWindow(*hwnd, right, 0, 56, c.height, 1);
+            place(
+                Placement {
+                    hwnd: *hwnd,
+                    x: right,
+                    y: 0,
+                    w: 56,
+                    h: c.height,
+                },
+                0,
+            );
         }
         if !c.title.is_null() {
-            MoveWindow(c.title, 0, 0, right.max(1), c.height, 1);
+            place(
+                Placement {
+                    hwnd: c.title,
+                    x: 0,
+                    y: 0,
+                    w: right.max(1),
+                    h: c.height,
+                },
+                0,
+            );
         }
-        MoveWindow(c.content, 0, c.height, width, height, 1);
-        let max = (c.body_height - height).max(0);
-        SCROLL.with(|s| {
-            let (old, _) = s.get();
-            let next = old.min(max);
-            if next != old {
-                ScrollWindowEx(
-                    c.content,
-                    0,
-                    old - next,
-                    null_mut(),
-                    null_mut(),
-                    null_mut(),
-                    null_mut(),
-                    7,
-                );
+        place(
+            Placement {
+                hwnd: c.content,
+                x: 0,
+                y: c.height,
+                w: width,
+                h: height,
+            },
+            0,
+        );
+        scroll_to(c, SCROLL.with(Cell::get).0);
+        redraw(c.parent);
+    }
+}
+
+unsafe fn paint_background(hwnd: H, dc: H, bounds: &Rect, p: Paint) {
+    unsafe {
+        FillRect(dc, bounds, p.bg);
+        if CHROME.with(Cell::get).is_some_and(|c| c.content == hwnd) {
+            if let Some(theme) = THEME.with(Cell::get) {
+                let pen = CreatePen(0, 1, rgb(theme.line));
+                if !pen.is_null() {
+                    let old_pen = SelectObject(dc, pen);
+                    let offset = SCROLL.with(Cell::get).0;
+                    SURFACES.with(|surfaces| {
+                        for s in surfaces.borrow().iter() {
+                            let old = SelectObject(dc, if s.raised { p.raised } else { p.surface });
+                            RoundRect(
+                                dc,
+                                s.x,
+                                s.y - offset,
+                                s.x + s.w,
+                                s.y + s.h - offset,
+                                theme.radius_md * 2,
+                                theme.radius_md * 2,
+                            );
+                            SelectObject(dc, old);
+                        }
+                    });
+                    SelectObject(dc, old_pen);
+                    DeleteObject(pen);
+                }
             }
-            s.set((next, max));
-            SetScrollRange(c.parent, 1, 0, max, 1);
-            SetScrollPos(c.parent, 1, next, 1);
-        });
+        }
+    }
+}
+
+unsafe fn paint_window(hwnd: H, p: Paint) {
+    unsafe {
+        let mut ps = std::mem::zeroed::<PaintStruct>();
+        let dc = BeginPaint(hwnd, &mut ps);
+        if !dc.is_null() {
+            let mut bounds = std::mem::zeroed::<Rect>();
+            GetClientRect(hwnd, &mut bounds);
+            if bounds.right > 0 && bounds.bottom > 0 {
+                let buffer = CreateCompatibleDC(dc);
+                let bitmap = if i64::from(bounds.right) * i64::from(bounds.bottom) <= 16_000_000 {
+                    CreateCompatibleBitmap(dc, bounds.right, bounds.bottom)
+                } else {
+                    null_mut()
+                };
+                if !buffer.is_null() && !bitmap.is_null() {
+                    let old = SelectObject(buffer, bitmap);
+                    paint_background(hwnd, buffer, &bounds, p);
+                    BitBlt(
+                        dc,
+                        0,
+                        0,
+                        bounds.right,
+                        bounds.bottom,
+                        buffer,
+                        0,
+                        0,
+                        0x00cc0020,
+                    );
+                    SelectObject(buffer, old);
+                } else {
+                    paint_background(hwnd, dc, &bounds, p);
+                }
+                if !bitmap.is_null() {
+                    DeleteObject(bitmap);
+                }
+                if !buffer.is_null() {
+                    DeleteDC(buffer);
+                }
+            }
+        }
+        EndPaint(hwnd, &ps);
     }
 }
 
@@ -297,47 +451,16 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
             }
             unsafe { DefWindowProcW(hwnd, msg, w, l) }
         }
-        0x0014 => {
+        0x0014 if PAINT.with(Cell::get).is_some() => 1,
+        0x000f => {
             if let Some(p) = PAINT.with(Cell::get) {
-                unsafe {
-                    let mut r = std::mem::zeroed::<Rect>();
-                    GetClientRect(hwnd, &mut r);
-                    FillRect(w as H, &r, p.bg);
-                    if CHROME.with(Cell::get).is_some_and(|c| c.content == hwnd) {
-                        if let Some(theme) = THEME.with(Cell::get) {
-                            let pen = CreatePen(0, 1, rgb(theme.line));
-                            if !pen.is_null() {
-                                let old_pen = SelectObject(w as H, pen);
-                                let offset = SCROLL.with(Cell::get).0;
-                                SURFACES.with(|surfaces| {
-                                    for s in surfaces.borrow().iter() {
-                                        let old = SelectObject(
-                                            w as H,
-                                            if s.raised { p.raised } else { p.surface },
-                                        );
-                                        RoundRect(
-                                            w as H,
-                                            s.x,
-                                            s.y - offset,
-                                            s.x + s.w,
-                                            s.y + s.h - offset,
-                                            theme.radius_md * 2,
-                                            theme.radius_md * 2,
-                                        );
-                                        SelectObject(w as H, old);
-                                    }
-                                });
-                                SelectObject(w as H, old_pen);
-                                DeleteObject(pen);
-                            }
-                        }
-                    }
-                }
-                return 1;
+                unsafe { paint_window(hwnd, p) };
+                0
+            } else {
+                unsafe { DefWindowProcW(hwnd, msg, w, l) }
             }
-            unsafe { DefWindowProcW(hwnd, msg, w, l) }
         }
-        0x0133 | 0x0138 => {
+        0x0133..=0x0135 | 0x0138 => {
             if let Some(p) = PAINT.with(Cell::get) {
                 unsafe {
                     let id = GetDlgCtrlID(l as H);
@@ -353,7 +476,7 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
                         },
                     );
                     SetBkMode(w as H, 1);
-                    if msg == 0x0133 {
+                    if (0x0133..=0x0135).contains(&msg) {
                         SetBkMode(w as H, 2);
                         SetBkColor(w as H, p.surface_color);
                         return p.surface as isize;
@@ -386,6 +509,37 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
                     let item = &mut *(l as *mut DrawItem);
                     let chrome = (3001..=3003).contains(&item.id);
                     FillRect(item.dc, &item.rect, if chrome { p.title } else { p.bg });
+                    if chrome {
+                        let pen = CreatePen(0, 2, p.title_text);
+                        if !pen.is_null() {
+                            let old = SelectObject(item.dc, pen);
+                            let x = (item.rect.left + item.rect.right) / 2;
+                            let y = (item.rect.top + item.rect.bottom) / 2;
+                            let line = |x1, y1, x2, y2| {
+                                MoveToEx(item.dc, x1, y1, null_mut());
+                                LineTo(item.dc, x2, y2);
+                            };
+                            match item.id {
+                                3001 => line(x - 6, y + 4, x + 7, y + 4),
+                                3002 => {
+                                    line(x - 6, y - 6, x + 6, y - 6);
+                                    line(x + 6, y - 6, x + 6, y + 6);
+                                    line(x + 6, y + 6, x - 6, y + 6);
+                                    line(x - 6, y + 6, x - 6, y - 6);
+                                }
+                                _ => {
+                                    line(x - 6, y - 6, x + 6, y + 6);
+                                    line(x + 6, y - 6, x - 6, y + 6);
+                                }
+                            }
+                            SelectObject(item.dc, old);
+                            DeleteObject(pen);
+                        }
+                        if item.state & 0x10 != 0 {
+                            DrawFocusRect(item.dc, &item.rect);
+                        }
+                        return 1;
+                    }
                     let variant = if (1000..1032).contains(&item.id) {
                         BUTTON_STYLES.with(Cell::get)[(item.id - 1000) as usize]
                     } else {
@@ -499,8 +653,8 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
             0
         }
         0x0115 | 0x020a => {
-            SCROLL.with(|s| {
-                let (old, max) = s.get();
+            if let Some(c) = CHROME.with(Cell::get) {
+                let (old, max) = SCROLL.with(Cell::get);
                 let next = if msg == 0x020a {
                     old - ((w >> 16) as i16 as i32) / 120 * 48
                 } else {
@@ -514,30 +668,9 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
                         7 => max,
                         _ => old,
                     }
-                }
-                .clamp(0, max);
-                if next != old {
-                    s.set((next, max));
-                    unsafe {
-                        ScrollWindowEx(
-                            CHROME.with(Cell::get).map_or(hwnd, |c| c.content),
-                            0,
-                            old - next,
-                            null_mut(),
-                            null_mut(),
-                            null_mut(),
-                            null_mut(),
-                            0x0001 | 0x0002 | 0x0004,
-                        );
-                        SetScrollPos(
-                            CHROME.with(Cell::get).map_or(hwnd, |c| c.parent),
-                            1,
-                            next,
-                            1,
-                        );
-                    }
-                }
-            });
+                };
+                unsafe { scroll_to(c, next) };
+            }
             0
         }
         _ => unsafe { DefWindowProcW(hwnd, msg, w, l) },
@@ -590,7 +723,13 @@ pub fn present_live(
             return Err("cannot initialize native common controls".into());
         }
         RESPONSE.with(|r| r.set(-1));
-        let viewport = form.height.clamp(240, 650);
+        let mut work = std::mem::zeroed::<Rect>();
+        let work_height = if SystemParametersInfoW(0x0030, 0, &mut work as *mut Rect as H, 0) != 0 {
+            (work.bottom - work.top - 120).clamp(240, 650)
+        } else {
+            650
+        };
+        let viewport = form.height.clamp(240, work_height);
         let max_scroll = (form.height - viewport).max(0);
         SCROLL.with(|s| s.set((0, max_scroll)));
         // Caption, system menu and vertical scrolling. Desktop
@@ -634,7 +773,7 @@ pub fn present_live(
             0,
             class.as_ptr(),
             title.as_ptr(),
-            style | 0x00200000,
+            style | 0x00200000 | 0x02000000,
             0x80000000u32 as i32,
             0x80000000u32 as i32,
             form.width + 40,
@@ -661,7 +800,7 @@ pub fn present_live(
                 0x10000,
                 class.as_ptr(),
                 wide("").as_ptr(),
-                0x50000000 | 0x02000000,
+                0x50000000 | 0x02000000 | 0x04000000,
                 0,
                 bar,
                 form.width,
@@ -687,7 +826,7 @@ pub fn present_live(
                     0,
                     wide("STATIC").as_ptr(),
                     title.as_ptr(),
-                    0x50000200,
+                    0x50000200 | 0x04000000,
                     0,
                     0,
                     form.width,
@@ -714,7 +853,7 @@ pub fn present_live(
                             0,
                             wide("BUTTON").as_ptr(),
                             wide(label).as_ptr(),
-                            0x5001000b,
+                            0x5001000b | 0x04000000,
                             0,
                             0,
                             56,
@@ -737,6 +876,9 @@ pub fn present_live(
             let mut controls = Controls::create(&form, content, instance, &fonts)?;
             ShowWindow(window, 5);
             UpdateWindow(window);
+            if smoke {
+                smoke_geometry(chrome)?;
+            }
             if let Some(&entry) = controls.entries.first().filter(|h| !h.is_null()) {
                 SetFocus(entry);
             }
@@ -870,7 +1012,7 @@ pub fn present_live(
                         let rebuilt = Controls::create(&next, content, instance, &fonts);
                         SendMessageW(content, 0x000b, 1, 0);
                         ShowWindow(content, 5);
-                        InvalidateRect(content, std::ptr::null(), 1);
+                        redraw(content);
                         controls = rebuilt?;
                     }
                     if form.window.title != next.window.title {
@@ -881,6 +1023,9 @@ pub fn present_live(
                         }
                     }
                     form = next;
+                    if smoke {
+                        smoke_geometry(chrome)?;
+                    }
                 }
                 if update.clear_input {
                     if let Some(next) = form.actions.iter().position(|action| {
@@ -896,6 +1041,7 @@ pub fn present_live(
             }
         })();
         CHROME.with(|c| c.set(None));
+        PLACEMENTS.with(|p| p.borrow_mut().clear());
         DestroyWindow(window);
         drop(fonts);
         PAINT.with(|p| p.set(None));
@@ -905,6 +1051,34 @@ pub fn present_live(
             DeleteObject(brush);
         }
         result
+    }
+}
+
+unsafe fn smoke_geometry(c: Chrome) -> Result<()> {
+    unsafe {
+        let old = SCROLL.with(Cell::get).0;
+        for offset in [0, i32::MAX, 0, old] {
+            scroll_to(c, offset);
+            let actual = SCROLL.with(Cell::get).0;
+            let mut origin = Point { x: 0, y: 0 };
+            if ClientToScreen(c.content, &mut origin) == 0 {
+                return Err("cannot inspect native content geometry".into());
+            }
+            let valid = PLACEMENTS.with(|placements| {
+                placements.borrow().iter().all(|p| {
+                    let mut rect = std::mem::zeroed::<Rect>();
+                    GetWindowRect(p.hwnd, &mut rect) != 0
+                        && rect.left - origin.x == p.x
+                        && rect.top - origin.y == p.y - actual
+                })
+            });
+            if !valid {
+                return Err("native child position drifted while scrolling".into());
+            }
+            UpdateWindow(c.parent);
+            UpdateWindow(c.content);
+        }
+        Ok(())
     }
 }
 
@@ -981,7 +1155,7 @@ impl Controls {
                     ex,
                     class_name.as_ptr(),
                     label.as_ptr(),
-                    style | 0x50000000,
+                    style | 0x50000000 | 0x04000000,
                     c.x,
                     c.y - offset,
                     c.w,
@@ -1072,12 +1246,14 @@ impl Controls {
                     _ => {}
                 }
             }
+            record_placements(form, &widgets);
             Ok(Self { widgets, entries })
         }
     }
 
     unsafe fn destroy(&self) {
         unsafe {
+            PLACEMENTS.with(|p| p.borrow_mut().clear());
             for &widget in &self.widgets {
                 DestroyWindow(widget);
             }
@@ -1141,36 +1317,51 @@ impl Controls {
 
     unsafe fn patch(&self, old: &Form, next: &Form) -> Result<()> {
         unsafe {
-            let offset = SCROLL.with(Cell::get).0;
+            let geometry_changed = old
+                .controls
+                .iter()
+                .zip(&next.controls)
+                .any(|(a, b)| (a.x, a.y, a.w, a.h) != (b.x, b.y, b.w, b.h));
+            if geometry_changed {
+                record_placements(next, &self.widgets);
+                position_widgets(SCROLL.with(Cell::get).0);
+            }
             for ((previous, current), &widget) in
                 old.controls.iter().zip(&next.controls).zip(&self.widgets)
             {
-                if previous == current {
-                    continue;
-                }
-                if (previous.x, previous.y, previous.w, previous.h)
-                    != (current.x, current.y, current.w, current.h)
-                {
-                    MoveWindow(
-                        widget,
-                        current.x,
-                        current.y - offset,
-                        current.w,
-                        if matches!(current.kind, Kind::Select(_)) {
-                            160
-                        } else {
-                            current.h
-                        },
-                        1,
-                    );
-                }
                 if previous.text != current.text || previous.kind != current.kind {
                     update_value(widget, current, next)?;
+                }
+            }
+            if geometry_changed {
+                if let Some(c) = CHROME.with(Cell::get) {
+                    redraw(c.content);
                 }
             }
         }
         Ok(())
     }
+}
+
+fn record_placements(form: &Form, widgets: &[H]) {
+    PLACEMENTS.with(|p| {
+        *p.borrow_mut() = form
+            .controls
+            .iter()
+            .zip(widgets)
+            .map(|(c, &hwnd)| Placement {
+                hwnd,
+                x: c.x,
+                y: c.y,
+                w: c.w,
+                h: if matches!(c.kind, Kind::Select(_)) {
+                    160
+                } else {
+                    c.h
+                },
+            })
+            .collect();
+    });
 }
 
 unsafe fn update_value(widget: H, c: &Control, form: &Form) -> Result<()> {
