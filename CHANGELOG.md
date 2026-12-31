@@ -279,3 +279,7 @@ Documentation follow-up: one ten-language source (docs/content.json), generated 
 - New caption, callout and fixed boolean-event button components for native, browser and optional Tk.
 - Native example and Rust palette downloads in the ten-language UI library, with explicit supported component inventory.
 - Existing CSS/web build and bounded small app defaults retained; custom window chrome is Windows-only.
+
+## Alpha.2.1.3 — setup and portal polish
+
+Retained native installer window with real timer polling, field snapshot and translated Apply labels; managed stage progress, global portal search, independent editor versions 0.2.5 / 0.1.3, native desktop build command and IR tools.

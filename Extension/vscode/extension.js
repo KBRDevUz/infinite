@@ -232,6 +232,7 @@ function activate(context) {
     const key=doc.uri.toString();clearTask(key);
     diagnostics.delete(doc.uri);
     if(!vscode.workspace.isTrusted||!vscode.workspace.getConfiguration('infinite').get('diagnostics',true))return;
+    if(doc.lineCount>100000)return;
     const source=new vscode.CancellationTokenSource(), version=doc.version;
     const item={source,state:tr('runtime.checking')};tasks.set(key,item);displayStatus();
     item.timer=setTimeout(async()=>{
@@ -280,6 +281,17 @@ function activate(context) {
     inspect:()=>action('inspect'),
     verify:()=>action('verify',['--native']),
     showIr:()=>action('ir-opt'),
+    buildDesktop:async()=>{
+      if(!vscode.workspace.isTrusted)return;
+      const doc=vscode.window.activeTextEditor?.document;
+      if(!doc||!isLocal(doc)){vscode.window.showWarningMessage(tr('runtime.select'));return;}
+      // Explicit action, output is selected by the user, never overwritten.
+      const folder=path.dirname(doc.uri.fsPath),name=path.basename(doc.uri.fsPath,path.extname(doc.uri.fsPath))+(process.platform==='win32'?'.exe':'-app');
+      const target=await vscode.window.showSaveDialog({defaultUri:vscode.Uri.file(path.join(folder,name)),title:tr('command.buildDesktop')});
+      if(target?.scheme!=='file')return;
+      if(fs.existsSync(target.fsPath)){vscode.window.showWarningMessage(tr('runtime.exists'));return;}
+      await action('build',['-o',target.fsPath,'--engine','infinite','--ui','native']);
+    },
     buildNative:async()=>{
       const doc=vscode.window.activeTextEditor?.document;
       if(!doc||!isLocal(doc)){vscode.window.showWarningMessage(tr('runtime.select'));return;}
@@ -295,7 +307,7 @@ function activate(context) {
       catch(error){vscode.window.showErrorMessage(error.message);}
     },
     shell:()=>{if(vscode.workspace.isTrusted)vscode.window.createTerminal({name:'INFINITE',shellPath:executable(),shellArgs:['shell']}).show();},
-    docs:()=>vscode.env.openExternal(vscode.Uri.parse('https://kbrdevuz.github.io/infinite/')),
+    docs:()=>vscode.env.openExternal(vscode.Uri.parse('https://kbrdevuz.github.io/infinite/'+(locale()==='ja'?'en':locale())+'/docs/')),
     settings:()=>vscode.commands.executeCommand('workbench.action.openSettings','@ext:KBRDevUz.infinite-language')
   };
   context.subscriptions.push(diagnostics,output,status,{dispose(){for(const key of tasks.keys())clearTask(key);tasks.clear();}},

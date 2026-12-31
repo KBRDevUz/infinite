@@ -1,6 +1,6 @@
 //! Native Win32 controls. All widgets and messages stay on the CLI main
 //! thread. Event values are returned to the checked Session, not executed.
-use super::{can_reuse, Control, Form, Kind, React, Result, Surface};
+use super::{can_reuse, smoke_action, Control, Form, Kind, React, Result, Surface, CLOSE, TICK};
 use std::{
     cell::{Cell, RefCell},
     ffi::c_void,
@@ -120,6 +120,8 @@ struct Common {
 #[link(name = "user32")]
 unsafe extern "system" {
     fn GetClientRect(hwnd: H, rect: *mut Rect) -> i32;
+    fn SetTimer(hwnd: H, id: usize, interval: u32, callback: *const c_void) -> usize;
+    fn KillTimer(hwnd: H, id: usize) -> i32;
     fn ScreenToClient(hwnd: H, point: *mut Point) -> i32;
     fn MoveWindow(hwnd: H, x: i32, y: i32, w: i32, h: i32, repaint: i32) -> i32;
     fn GetDlgCtrlID(hwnd: H) -> i32;
@@ -543,13 +545,15 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
 }
 
 pub fn present(form: &Form, smoke: bool) -> Result<Option<(usize, String)>> {
-    present_live(form, smoke, None)
+    present_live(form, smoke, None, false, &[])
 }
 
 pub fn present_live(
     initial: &Form,
     smoke: bool,
     mut react: Option<&mut React<'_>>,
+    host: bool,
+    script: &[&str],
 ) -> Result<Option<(usize, String)>> {
     let mut form = initial.clone();
     // All handles are valid only while the parent exists. No guest-supplied
@@ -737,16 +741,18 @@ pub fn present_live(
                 SetFocus(entry);
             }
             let mut smoke_steps = 0;
+            let mut poll = false;
             loop {
                 RESPONSE.with(|r| r.set(-1));
-                let index = if smoke {
-                    if smoke_steps >= 2 || react.is_none() {
+                let smoke_tick = smoke && script.get(smoke_steps) == Some(&"@tick");
+                let index = if smoke && !smoke_tick {
+                    if react.is_none() {
                         return Ok(None);
                     }
-                    smoke_steps += 1;
-                    let Some(index) = form.actions.iter().position(|a| a.input == "trigger") else {
+                    let Some(index) = smoke_action(&form, smoke_steps, script)? else {
                         return Ok(None);
                     };
+                    smoke_steps += 1;
                     // Click a real HWND through its Win32 button message.
                     let button = form
                         .controls
@@ -760,6 +766,9 @@ pub fn present_live(
                     index
                 } else {
                     let mut msg = std::mem::zeroed::<Msg>();
+                    if poll && SetTimer(window, 17, 200, std::ptr::null()) == 0 {
+                        return Err("cannot create native progress timer".into());
+                    }
                     while RESPONSE.with(Cell::get) == -1 {
                         let status = GetMessageW(&mut msg, null_mut(), 0, 0);
                         if status < 0 {
@@ -767,6 +776,12 @@ pub fn present_live(
                         }
                         if status == 0 {
                             return Ok(None);
+                        }
+                        if msg.hwnd == window && msg.message == 0x0113 && msg.wparam == 17 {
+                            if poll {
+                                RESPONSE.with(|r| r.set(-3));
+                            }
+                            continue;
                         }
                         // Enter submits the focused input, without reopening the window.
                         if msg.message == 0x0100 && msg.wparam == 0x0d {
@@ -793,18 +808,44 @@ pub fn present_live(
                             DispatchMessageW(&msg);
                         }
                     }
-                    let value = RESPONSE.with(Cell::get);
-                    if value < 0 {
-                        return Ok(None);
+                    if poll {
+                        KillTimer(window, 17);
                     }
-                    value as usize
+                    match RESPONSE.with(Cell::get) {
+                        -3 if host => TICK,
+                        -2 if host => CLOSE,
+                        value if value >= 0 => value as usize,
+                        _ => return Ok(None),
+                    }
                 };
-                let value = controls.read(&form, index)?;
+                if smoke_tick {
+                    if index != TICK {
+                        return Err("native progress timer smoke did not fire".into());
+                    }
+                    smoke_steps += 1;
+                }
+                let value = if index == TICK || index == CLOSE {
+                    String::new()
+                } else {
+                    controls.read(&form, index)?
+                };
                 let Some(callback) = react.as_mut() else {
                     return Ok(Some((index, value)));
                 };
-                let update = callback(&form, index, value)?;
-                let event = form.actions[index].event.clone();
+                let mut values = Vec::new();
+                if host && index < form.actions.len() {
+                    for (i, action) in form.actions.iter().enumerate() {
+                        if action.input != "trigger" {
+                            values.push((i, controls.read(&form, i)?));
+                        }
+                    }
+                }
+                let update = callback(&form, index, value, values)?;
+                if update.close {
+                    return Ok(None);
+                }
+                poll = update.poll;
+                let event = form.actions.get(index).map(|a| a.event.clone());
                 if let Some(next) = update.form {
                     if can_reuse(&form, &next) {
                         controls.patch(&form, &next)?;
@@ -832,11 +873,18 @@ pub fn present_live(
                         InvalidateRect(content, std::ptr::null(), 1);
                         controls = rebuilt?;
                     }
+                    if form.window.title != next.window.title {
+                        let title = wide(&next.window.title);
+                        SetWindowTextW(window, title.as_ptr());
+                        if !chrome.title.is_null() {
+                            SetWindowTextW(chrome.title, title.as_ptr());
+                        }
+                    }
                     form = next;
                 }
                 if update.clear_input {
                     if let Some(next) = form.actions.iter().position(|action| {
-                        action.event == event
+                        Some(&action.event) == event.as_ref()
                             && matches!(action.input.as_str(), "timed-input" | "password")
                     }) {
                         let entry = controls.entries[next];

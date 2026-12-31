@@ -18,14 +18,14 @@ INFINITE est un langage expérimental et une chaîne d’outils en Rust pour l�
 
 | Extension | Télécharger | SHA-256 |
 |---|---|---|
-| VS Code · vsc.0.2.4 | [infinite-language.vsix](https://github.com/KBRDevUz/infinite/releases/download/vsc.0.2.4/infinite-language.vsix) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/vsc.0.2.4/infinite-language.vsix.sha256) |
-| Cursor · cursor.0.2.4 | [infinite-language.vsix](https://github.com/KBRDevUz/infinite/releases/download/cursor.0.2.4/infinite-language.vsix) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/cursor.0.2.4/infinite-language.vsix.sha256) |
-| VSCodium · vscodium.0.2.4 | [infinite-language.vsix](https://github.com/KBRDevUz/infinite/releases/download/vscodium.0.2.4/infinite-language.vsix) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/vscodium.0.2.4/infinite-language.vsix.sha256) |
-| Sublime Text · sublime.0.1.2 | [Infinite.sublime-package](https://github.com/KBRDevUz/infinite/releases/download/sublime.0.1.2/Infinite.sublime-package) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/sublime.0.1.2/Infinite.sublime-package.sha256) |
-| Vim · vim.0.1.2 | [infinite-vim.zip](https://github.com/KBRDevUz/infinite/releases/download/vim.0.1.2/infinite-vim.zip) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/vim.0.1.2/infinite-vim.zip.sha256) |
-| Neovim · nvim.0.1.2 | [infinite-neovim.zip](https://github.com/KBRDevUz/infinite/releases/download/nvim.0.1.2/infinite-neovim.zip) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/nvim.0.1.2/infinite-neovim.zip.sha256) |
-| Emacs · emacs.0.1.2 | [infinite-mode.el](https://github.com/KBRDevUz/infinite/releases/download/emacs.0.1.2/infinite-mode.el) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/emacs.0.1.2/infinite-mode.el.sha256) |
-| Notepad++ · notepadpp.0.1.2 | [infinite-udl.xml](https://github.com/KBRDevUz/infinite/releases/download/notepadpp.0.1.2/infinite-udl.xml) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/notepadpp.0.1.2/infinite-udl.xml.sha256) |
+| VS Code · vsc.0.2.5 | [infinite-language.vsix](https://github.com/KBRDevUz/infinite/releases/download/vsc.0.2.5/infinite-language.vsix) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/vsc.0.2.5/infinite-language.vsix.sha256) |
+| Cursor · cursor.0.2.5 | [infinite-language.vsix](https://github.com/KBRDevUz/infinite/releases/download/cursor.0.2.5/infinite-language.vsix) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/cursor.0.2.5/infinite-language.vsix.sha256) |
+| VSCodium · vscodium.0.2.5 | [infinite-language.vsix](https://github.com/KBRDevUz/infinite/releases/download/vscodium.0.2.5/infinite-language.vsix) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/vscodium.0.2.5/infinite-language.vsix.sha256) |
+| Sublime Text · sublime.0.1.3 | [Infinite.sublime-package](https://github.com/KBRDevUz/infinite/releases/download/sublime.0.1.3/Infinite.sublime-package) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/sublime.0.1.3/Infinite.sublime-package.sha256) |
+| Vim · vim.0.1.3 | [infinite-vim.zip](https://github.com/KBRDevUz/infinite/releases/download/vim.0.1.3/infinite-vim.zip) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/vim.0.1.3/infinite-vim.zip.sha256) |
+| Neovim · nvim.0.1.3 | [infinite-neovim.zip](https://github.com/KBRDevUz/infinite/releases/download/nvim.0.1.3/infinite-neovim.zip) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/nvim.0.1.3/infinite-neovim.zip.sha256) |
+| Emacs · emacs.0.1.3 | [infinite-mode.el](https://github.com/KBRDevUz/infinite/releases/download/emacs.0.1.3/infinite-mode.el) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/emacs.0.1.3/infinite-mode.el.sha256) |
+| Notepad++ · notepadpp.0.1.3 | [infinite-udl.xml](https://github.com/KBRDevUz/infinite/releases/download/notepadpp.0.1.3/infinite-udl.xml) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/notepadpp.0.1.3/infinite-udl.xml.sha256) |
 
 [Toutes les versions](https://github.com/KBRDevUz/infinite/releases) · [Star sur GitHub](https://github.com/KBRDevUz/infinite) · [Licence](https://github.com/KBRDevUz/infinite/blob/main/LICENSE) · [Signaler un problème](https://github.com/KBRDevUz/infinite/issues) · [INFINITE Web](https://kbrdevuz.github.io/infinite/)
 
@@ -33,10 +33,13 @@ INFINITE est un langage expérimental et une chaîne d’outils en Rust pour l�
 
 ## New — Nouveautés — v0.1.0-alpha.2.1.3
 
-- Applications INFINITE UI autonomes Windows et Linux avec IR optimisé vérifié et contrôles natifs, sans rustc, Cargo ni navigateur par application.
+- Les applications natives Windows, Linux et macOS utilisent un hôte réduit et des contrôles persistants, sans rustc ni navigateur au lancement.
 - Trois démos originales : Calculator, Block Shift et Typing Practice, sources INFINITE, SHA-256 et tests des contrôles/comportements.
 - Installation et désinstallation natives avec langue, chemin, confirmation explicite et consentement éditeur ; assistant web facultatif.
 - 39 exemples natifs et 50 états de compatibilité ; CSS web conservé avec valeurs de conception Rust partagées.
+- Installation et désinstallation gardent une fenêtre pour langue, chemin, validation, progression et résultat ; fermer n'interrompt pas la transaction gérée.
+- La recherche du portail au clavier trouve pages, catégories UI et 28 bibliothèques. VSIX ajoute la compilation desktop et les éditeurs compatibles des outils IR.
+- Cache de résolution des appels VM et étapes de compilation réelles ; confirmation distincte si le compilateur externe reste silencieux, pas de surveillance thermique.
 
 ## Systèmes existants
 

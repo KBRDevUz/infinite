@@ -9,7 +9,7 @@
 <Keywords name="Keywords1">fn let mut move return if else while class record try catch throw print</Keywords>
 <Keywords name="Keywords2">int float bool string floats bigint decimal matrix rational complex array unit</Keywords>
 <Keywords name="Keywords3">true false</Keywords>
-<Keywords name="Keywords4">math stats geometry matrix text int float array complex decimal rational bigint time vec</Keywords>
+<Keywords name="Keywords4">bigint bits complex convert decimal dist finance geometry int list math matrix numeric ode parallel poly rational robust signal special stats text ui units web</Keywords>
 <Keywords name="Delimiters">00&quot; 01\ 02&quot; 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23</Keywords>
 </KeywordLists><Styles>
 <WordsStyle name="DEFAULT" fgColor="D9DEE7" bgColor="171A22" fontStyle="0" nesting="0"/>

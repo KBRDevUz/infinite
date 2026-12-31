@@ -26,5 +26,6 @@
   "runtime.select": "选择已保存的 .infy 或 .infinite 文件",
   "runtime.exists": "目标已存在，请选择新文件名",
   "command.runIr": "运行已验证的 IR",
-  "command.inspect": "检查可执行 IR"
+  "command.inspect": "检查可执行 IR",
+  "command.buildDesktop": "构建原生桌面应用"
 }

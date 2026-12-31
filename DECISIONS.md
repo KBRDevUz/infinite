@@ -243,3 +243,7 @@ Restore the original alpha.2.1.1 palette and infinity mark rather than introduce
 ## 2026-12-31 — shared native UI model and Rust AOT
 
 Native application builds opt in through a versioned, bounded tab-separated config (`ui/native.conf`); no new language syntax or automatic arbitrary HTML-to-native translation is claimed. Auto preserves HTML when both exist; native is selected automatically only when config is present without HTML. The Rust emitter validates signatures, embeds allowlisted direct compiled function calls and shares the transactional UI model and platform adapters with the existing VM UI, without a second runtime/compiler or guest execution at build time. Config/theme/code are embedded in the executable. Use exact CSS tokens as single source for native palette/spacing, not a separate hand-maintained Rust palette. Win32 custom caption uses actual system window/buttons and clipped scroll viewport; unsupported platforms reject that mode explicitly. The palette and support inventory are downloadable from the portal; web features remain available.
+
+## Trusted host wizard
+
+Keep platform window identity throughout setup; only trusted host steps receive clock/close events and snapshots. Progress polls on UI thread while background worker owns managed transaction; no interruption on window close, no automatic editor consent.

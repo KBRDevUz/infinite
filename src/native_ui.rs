@@ -431,10 +431,82 @@ pub fn can_reuse(old: &Form, new: &Form) -> bool {
 pub(crate) struct Reaction {
     pub form: Option<Form>,
     pub clear_input: bool,
+    pub close: bool,
+    pub poll: bool,
+}
+/// Trusted host workflows can receive clock and window-close events in addition
+/// to the same validated widget actions. Guest sessions never receive these.
+pub enum HostEvent {
+    Action(usize, String, Vec<(usize, String)>),
+    Tick,
+    Close,
+}
+#[derive(Default)]
+pub struct HostUpdate {
+    pub form: Option<Form>,
+    pub close: bool,
+    pub poll: bool,
+}
+pub(crate) const TICK: usize = usize::MAX;
+pub(crate) const CLOSE: usize = usize::MAX - 1;
+
+#[cfg(any(target_os = "linux", target_os = "windows", target_os = "macos"))]
+pub(crate) fn smoke_action(form: &Form, step: usize, script: &[&str]) -> Result<Option<usize>> {
+    if script.is_empty() {
+        return Ok(if step < 2 {
+            form.actions.iter().position(|a| a.input == "trigger")
+        } else {
+            None
+        });
+    }
+    script
+        .get(step)
+        .map(|id| {
+            form.actions
+                .iter()
+                .position(|a| a.event == *id && a.input == "trigger")
+                .ok_or_else(|| format!("missing native smoke action {id}"))
+        })
+        .transpose()
+}
+
+/// Retain the outer native window for an entire trusted host workflow.
+/// Polling is opt-in and runs on the UI thread; the worker never touches widgets.
+pub fn present_host(
+    initial: &Form,
+    smoke: bool,
+    script: &[&str],
+    mut handler: impl FnMut(&Form, HostEvent) -> Result<HostUpdate>,
+) -> Result<()> {
+    #[cfg(any(target_os = "linux", target_os = "windows", target_os = "macos"))]
+    {
+        let mut react = |form: &Form, index: usize, value: String, values: Vec<(usize, String)>| {
+            let event = match index {
+                TICK => HostEvent::Tick,
+                CLOSE => HostEvent::Close,
+                _ => HostEvent::Action(index, value, values),
+            };
+            let update = handler(form, event)?;
+            Ok(Reaction {
+                form: update.form,
+                clear_input: false,
+                close: update.close,
+                poll: update.poll,
+            })
+        };
+        platform::present_live(initial, smoke, Some(&mut react), true, script)?;
+        Ok(())
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "windows", target_os = "macos")))]
+    {
+        let _ = (initial, smoke, script, &mut handler);
+        Err("no native desktop adapter for this host".into())
+    }
 }
 
 #[cfg(any(target_os = "linux", target_os = "windows", target_os = "macos"))]
-pub(crate) type React<'a> = dyn FnMut(&Form, usize, String) -> Result<Reaction> + 'a;
+pub(crate) type React<'a> =
+    dyn FnMut(&Form, usize, String, Vec<(usize, String)>) -> Result<Reaction> + 'a;
 
 #[cfg(target_os = "linux")]
 #[path = "native_ui_gtk.rs"]
@@ -501,7 +573,11 @@ pub fn run_with_window(session: &mut Session, window: &Window, smoke: bool) -> R
     let mut status = String::new();
     let initial = Form::with_window(session, window, "")?;
     let mut started = std::time::Instant::now();
-    let mut react = |form: &Form, index: usize, value: String| -> Result<Reaction> {
+    let mut react = |form: &Form,
+                     index: usize,
+                     value: String,
+                     _values: Vec<(usize, String)>|
+     -> Result<Reaction> {
         let action = form
             .actions
             .get(index)
@@ -536,18 +612,20 @@ pub fn run_with_window(session: &mut Session, window: &Window, smoke: bool) -> R
         Ok(Reaction {
             form: next,
             clear_input: success && matches!(action.input.as_str(), "timed-input" | "password"),
+            close: false,
+            poll: false,
         })
     };
     #[cfg(any(target_os = "linux", target_os = "windows", target_os = "macos"))]
     {
-        platform::present_live(&initial, smoke, Some(&mut react))?;
+        platform::present_live(&initial, smoke, Some(&mut react), false, &[])?;
     }
     #[cfg(not(any(target_os = "linux", target_os = "windows", target_os = "macos")))]
     {
         // Unsupported-platform fallback.
         let mut form = initial;
         while let Some((index, value)) = platform::present(&form, smoke)? {
-            let update = react(&form, index, value)?;
+            let update = react(&form, index, value, Vec::new())?;
             let _ = update.clear_input;
             if let Some(next) = update.form {
                 form = next;

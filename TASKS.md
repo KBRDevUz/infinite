@@ -255,3 +255,9 @@ Detailed requirements and acceptance: [NEXT_AI_HANDOFF.md](NEXT_AI_HANDOFF.md).
 - [ ] Verify exact hosted Windows/Linux/macOS CI and visually and interactively test titlebar drag, controls, scroll, maximization, focus and DPI.
 - [ ] Extend native component coverage to full form controls, menus, navigation, tables, calendar, carousel, dialogs, media and animation; preserve explicit support matrix rather than claiming browser parity.
 - [ ] Continuous native resizing, persistent window across events, arbitrary safe custom titlebar child layout and accessibility audits.
+
+## Alpha.2.1.3 completion gate
+
+- [x] Implement single-window setup/uninstall, complete-field review, progress stages and native timer smoke.
+- [x] Add global search and editor command improvements.
+- [ ] Verify exact Windows/Linux/macOS CI, independent packages, and publication of eight editor packages and toolchain.

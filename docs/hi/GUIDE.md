@@ -8,10 +8,13 @@ INFINITE Rust में बनी प्रयोगात्मक प्रो
 
 ## New — नई सुविधाएँ — v0.1.0-alpha.2.1.3
 
-- Windows और Linux के स्वतंत्र INFINITE UI ऐप सत्यापित optimized IR और नेटिव विजेट रखते हैं; प्रत्येक ऐप के लिए rustc, Cargo या ब्राउज़र नहीं चाहिए।
+- Windows, Linux और macOS नेटिव ऐप छोटे समर्पित होस्ट और स्थायी विजेट उपयोग करते हैं; लॉन्च में rustc या ब्राउज़र नहीं चाहिए।
 - तीन मूल डेमो: Calculator, Block Shift और Typing Practice; INFINITE स्रोत, SHA-256 और विजेट/व्यवहार परीक्षण।
 - नेटिव setup और uninstall में भाषा, पथ, स्पष्ट पुष्टि और एडिटर सहमति; ब्राउज़र विकल्प अलग।
 - 39 नेटिव उदाहरण, 50 संगतता रिकॉर्ड, साझा Rust डिज़ाइन मान और मौजूदा वेब CSS।
+- सेटअप और अनइंस्टॉल में भाषा, पथ, पुष्टि, प्रगति और परिणाम एक ही विंडो में हैं; प्रगति पूरी हुई अवस्थाओं पर आधारित है और बंद करने से लेनदेन नहीं टूटता।
+- पोर्टल का स्थानीयकृत कीबोर्ड खोज पृष्ठ, UI श्रेणियाँ और 28 लाइब्रेरी ढूँढता है। VSIX में डेस्कटॉप बिल्ड और समर्थित एडिटर में IR टूल हैं।
+- कैश किया गया VM कॉल समाधान और पूर्ण बिल्ड चरण; बाहरी कंपाइलर शांत हो तो अलग पुष्टि, तापमान मॉनिटर नहीं।
 
 ## मौजूदा सिस्टम
 
@@ -66,7 +69,7 @@ inf shell
 
 ## इंस्टॉल और अनइंस्टॉल
 
-एक ही रिलीज़ से इंस्टॉलर और SHA-256 डाउनलोड करें और चलाने से पहले हैश मिलाएँ। Windows x64: %LOCALAPPDATA%\Programs\INFINITE, infinite.cmd और uninstall.exe; Linux x64 और macOS Apple Silicon: ~/.local/share/infinite, infinite.sh और uninstall। Unix पर chmod +x आवश्यक हो सकता है। INFINITE के चल रहे प्रोग्राम बंद करें और नए इंस्टॉलर में प्रबंधित फ़ाइलों को बदलने की पुष्टि करें। मौन अपडेट: --yes --upgrade --lang hi --no-editor। रुकावट के बाद अन्य सेटअप बंद करें और --yes --recover --lang hi चलाएँ। अन्य फ़ाइलें अधिलेखित नहीं होतीं। एक दस्तावेज़ भाषा चुनें; VS Code, VSCodium या Cursor VSIX केवल सहमति से। बिना संवाद: --yes --lang hi --no-editor। Linux नेटिव UI के लिए GTK3 और डिस्प्ले। इंस्टॉलर हस्ताक्षरित नहीं, macOS notarized नहीं; OS सुरक्षा नियम मानें। Alpha.2.1.1 में दस पूर्ण मैनुअल और जापानी शुरुआती गाइड शामिल हैं। अनइंस्टॉल के लिए भाषा याद रहती है; एक्सटेंशन अपडेट को अलग अनुमति चाहिए। examples/ कमांड repo या इंस्टॉल टूलचेन रूट से चलाएँ; निजी प्रोजेक्ट बाहर बनाएँ। --dir PATH से स्थापना फ़ोल्डर चुनें। Windows में डिफ़ॉल्ट उपयोगकर्ता Programs फ़ोल्डर है और प्रबंधित पुराने C:\infinite को पहचानता है। VS Code, Cursor, VSCodium, Sublime Text, Vim, Neovim, Emacs और Notepad++ के आठ अलग रिलीज़। सेटअप केवल सहमति और निर्धारित हैश वाला पैकेज डाउनलोड करता है; पहले तीन VSIX CLI से, बाकी मैन्युअल सक्रिय करें। Alpha.2.1.3: setup और uninstall नेटिव INFINITE UI खोलते हैं, ब्राउज़र नहीं। --gui --web-gui संगतता विकल्प है; Linux को GTK3 और डेस्कटॉप चाहिए।
+एक ही रिलीज़ से इंस्टॉलर और SHA-256 डाउनलोड करें और चलाने से पहले हैश मिलाएँ। Windows x64: %LOCALAPPDATA%\Programs\INFINITE, infinite.cmd और uninstall.exe; Linux x64 और macOS Apple Silicon: ~/.local/share/infinite, infinite.sh और uninstall। Unix पर chmod +x आवश्यक हो सकता है। INFINITE के चल रहे प्रोग्राम बंद करें और नए इंस्टॉलर में प्रबंधित फ़ाइलों को बदलने की पुष्टि करें। मौन अपडेट: --yes --upgrade --lang hi --no-editor। रुकावट के बाद अन्य सेटअप बंद करें और --yes --recover --lang hi चलाएँ। अन्य फ़ाइलें अधिलेखित नहीं होतीं। एक दस्तावेज़ भाषा चुनें; VS Code, VSCodium या Cursor VSIX केवल सहमति से। बिना संवाद: --yes --lang hi --no-editor। Linux नेटिव UI के लिए GTK3 और डिस्प्ले। इंस्टॉलर हस्ताक्षरित नहीं, macOS notarized नहीं; OS सुरक्षा नियम मानें। Alpha.2.1.1 में दस पूर्ण मैनुअल और जापानी शुरुआती गाइड शामिल हैं। अनइंस्टॉल के लिए भाषा याद रहती है; एक्सटेंशन अपडेट को अलग अनुमति चाहिए। examples/ कमांड repo या इंस्टॉल टूलचेन रूट से चलाएँ; निजी प्रोजेक्ट बाहर बनाएँ। --dir PATH से स्थापना फ़ोल्डर चुनें। Windows में डिफ़ॉल्ट उपयोगकर्ता Programs फ़ोल्डर है और प्रबंधित पुराने C:\infinite को पहचानता है। VS Code, Cursor, VSCodium, Sublime Text, Vim, Neovim, Emacs और Notepad++ के आठ अलग रिलीज़। सेटअप केवल सहमति और निर्धारित हैश वाला पैकेज डाउनलोड करता है; पहले तीन VSIX CLI से, बाकी मैन्युअल सक्रिय करें। Alpha.2.1.3: setup और uninstall नेटिव INFINITE UI खोलते हैं, ब्राउज़र नहीं। --gui --web-gui संगतता विकल्प है; Linux को GTK3 और डेस्कटॉप चाहिए। सेटअप और अनइंस्टॉल में भाषा, पथ, पुष्टि, प्रगति और परिणाम एक ही विंडो में हैं; प्रगति पूरी हुई अवस्थाओं पर आधारित है और बंद करने से लेनदेन नहीं टूटता।
 
 | OS | डाउनलोड | चेकसम |
 |---|---|---|
@@ -127,7 +130,7 @@ fn main() {
 
 ## इंजन और नेटिव बिल्ड
 
-run AST इंटरप्रेटर, run-ir जाँची हुई stack VM, run-opt अनुकूलित IR; ir/ir-opt IR दिखाते हैं। build-native सभी ठोस प्रकारों के जाँचे गए value ABI से host executable बनाता है, rustc नहीं चाहिए; पूरी तरह unboxed नहीं। build-direct केवल int/bool/unit: Linux x64 ELF64, Windows x64 PE32+, Apple Silicon Mach-O के लिए स्थानीय SDK/linker। पुराना build rustc चाहता है। .infapp स्थानीय ऐप बंडल है। मौजूदा आउटपुट नहीं मिटाता; Windows पर .exe। Windows और Linux के स्वतंत्र INFINITE UI ऐप सत्यापित optimized IR और नेटिव विजेट रखते हैं; प्रत्येक ऐप के लिए rustc, Cargo या ब्राउज़र नहीं चाहिए।
+run AST इंटरप्रेटर, run-ir जाँची हुई stack VM, run-opt अनुकूलित IR; ir/ir-opt IR दिखाते हैं। build-native सभी ठोस प्रकारों के जाँचे गए value ABI से host executable बनाता है, rustc नहीं चाहिए; पूरी तरह unboxed नहीं। build-direct केवल int/bool/unit: Linux x64 ELF64, Windows x64 PE32+, Apple Silicon Mach-O के लिए स्थानीय SDK/linker। पुराना build rustc चाहता है। .infapp स्थानीय ऐप बंडल है। मौजूदा आउटपुट नहीं मिटाता; Windows पर .exe। Windows और Linux के स्वतंत्र INFINITE UI ऐप सत्यापित optimized IR और नेटिव विजेट रखते हैं; प्रत्येक ऐप के लिए rustc, Cargo या ब्राउज़र नहीं चाहिए। Windows, Linux और macOS नेटिव ऐप छोटे समर्पित होस्ट और स्थायी विजेट उपयोग करते हैं; लॉन्च में rustc या ब्राउज़र नहीं चाहिए। कैश किया गया VM कॉल समाधान और पूर्ण बिल्ड चरण; बाहरी कंपाइलर शांत हो तो अलग पुष्टि, तापमान मॉनिटर नहीं।
 
 ~~~sh
 inf check examples/hello.infy
@@ -187,7 +190,7 @@ inf serve examples/backend/main.infy 8080 --route GET /health health text --max-
 
 ## डेवलपर टूल, कैश और निदान
 
-inf shell त्रुटि के बाद भी खुला रहता है; pwd, cd, exit। doctor टूल जाँचता है, inspect IR बदलाव, verify AST/raw/optimized और वैकल्पिक native की तुलना। debug breakpoint/step; Python LSP वैकल्पिक, VSIX Marketplace पर नहीं। State: Windows %LOCALAPPDATA%\INFINITE-data; Linux $XDG_STATE_HOME/infinite या ~/.local/state/infinite; macOS ~/Library/Application Support/INFINITE। Cache online/offline/refresh/off सटीक हैश, लक्ष्य 64 MiB/256 वस्तु, executable नहीं। स्थानीय रिपोर्ट panic सामग्री हटाती हैं; Windows minidump स्पष्ट opt-in और निजी डेटा हो सकता है। टेलीमेट्री नहीं; uninstall state बचाता है। नए INFINITE फ़ाइल और एक्सटेंशन आइकन, सिंटैक्स रंग, वैकल्पिक हल्की/गहरी थीम और स्निपेट। परिभाषा पर जाएँ, स्कोप-आधारित लेक्सिकल सुझाव, होवर, हस्ताक्षर, दस्तावेज़ प्रतीक, प्रोजेक्ट जाँच और स्पष्ट कंपाइलर कमांड। VS Code, Cursor, VSCodium, Sublime Text, Vim, Neovim, Emacs और Notepad++ के आठ अलग रिलीज़। सेटअप केवल सहमति और निर्धारित हैश वाला पैकेज डाउनलोड करता है; पहले तीन VSIX CLI से, बाकी मैन्युअल सक्रिय करें। inf update check, inf update download EXISTING-DIRECTORY और inf menu का उपयोग करें। सत्यापित डाउनलोड अपने आप नहीं चलते; रंगीन ब्रेल एनीमेशन केवल इंटरैक्टिव टर्मिनल में।
+inf shell त्रुटि के बाद भी खुला रहता है; pwd, cd, exit। doctor टूल जाँचता है, inspect IR बदलाव, verify AST/raw/optimized और वैकल्पिक native की तुलना। debug breakpoint/step; Python LSP वैकल्पिक, VSIX Marketplace पर नहीं। State: Windows %LOCALAPPDATA%\INFINITE-data; Linux $XDG_STATE_HOME/infinite या ~/.local/state/infinite; macOS ~/Library/Application Support/INFINITE। Cache online/offline/refresh/off सटीक हैश, लक्ष्य 64 MiB/256 वस्तु, executable नहीं। स्थानीय रिपोर्ट panic सामग्री हटाती हैं; Windows minidump स्पष्ट opt-in और निजी डेटा हो सकता है। टेलीमेट्री नहीं; uninstall state बचाता है। नए INFINITE फ़ाइल और एक्सटेंशन आइकन, सिंटैक्स रंग, वैकल्पिक हल्की/गहरी थीम और स्निपेट। परिभाषा पर जाएँ, स्कोप-आधारित लेक्सिकल सुझाव, होवर, हस्ताक्षर, दस्तावेज़ प्रतीक, प्रोजेक्ट जाँच और स्पष्ट कंपाइलर कमांड। VS Code, Cursor, VSCodium, Sublime Text, Vim, Neovim, Emacs और Notepad++ के आठ अलग रिलीज़। सेटअप केवल सहमति और निर्धारित हैश वाला पैकेज डाउनलोड करता है; पहले तीन VSIX CLI से, बाकी मैन्युअल सक्रिय करें। inf update check, inf update download EXISTING-DIRECTORY और inf menu का उपयोग करें। सत्यापित डाउनलोड अपने आप नहीं चलते; रंगीन ब्रेल एनीमेशन केवल इंटरैक्टिव टर्मिनल में। पोर्टल का स्थानीयकृत कीबोर्ड खोज पृष्ठ, UI श्रेणियाँ और 28 लाइब्रेरी ढूँढता है। VSIX में डेस्कटॉप बिल्ड और समर्थित एडिटर में IR टूल हैं।
 
 ~~~sh
 inf paths --init
@@ -204,14 +207,14 @@ inf debug examples/hello.infy
 
 | Extension | डाउनलोड | SHA-256 |
 |---|---|---|
-| VS Code · vsc.0.2.4 | [infinite-language.vsix](https://github.com/KBRDevUz/infinite/releases/download/vsc.0.2.4/infinite-language.vsix) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/vsc.0.2.4/infinite-language.vsix.sha256) |
-| Cursor · cursor.0.2.4 | [infinite-language.vsix](https://github.com/KBRDevUz/infinite/releases/download/cursor.0.2.4/infinite-language.vsix) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/cursor.0.2.4/infinite-language.vsix.sha256) |
-| VSCodium · vscodium.0.2.4 | [infinite-language.vsix](https://github.com/KBRDevUz/infinite/releases/download/vscodium.0.2.4/infinite-language.vsix) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/vscodium.0.2.4/infinite-language.vsix.sha256) |
-| Sublime Text · sublime.0.1.2 | [Infinite.sublime-package](https://github.com/KBRDevUz/infinite/releases/download/sublime.0.1.2/Infinite.sublime-package) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/sublime.0.1.2/Infinite.sublime-package.sha256) |
-| Vim · vim.0.1.2 | [infinite-vim.zip](https://github.com/KBRDevUz/infinite/releases/download/vim.0.1.2/infinite-vim.zip) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/vim.0.1.2/infinite-vim.zip.sha256) |
-| Neovim · nvim.0.1.2 | [infinite-neovim.zip](https://github.com/KBRDevUz/infinite/releases/download/nvim.0.1.2/infinite-neovim.zip) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/nvim.0.1.2/infinite-neovim.zip.sha256) |
-| Emacs · emacs.0.1.2 | [infinite-mode.el](https://github.com/KBRDevUz/infinite/releases/download/emacs.0.1.2/infinite-mode.el) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/emacs.0.1.2/infinite-mode.el.sha256) |
-| Notepad++ · notepadpp.0.1.2 | [infinite-udl.xml](https://github.com/KBRDevUz/infinite/releases/download/notepadpp.0.1.2/infinite-udl.xml) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/notepadpp.0.1.2/infinite-udl.xml.sha256) |
+| VS Code · vsc.0.2.5 | [infinite-language.vsix](https://github.com/KBRDevUz/infinite/releases/download/vsc.0.2.5/infinite-language.vsix) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/vsc.0.2.5/infinite-language.vsix.sha256) |
+| Cursor · cursor.0.2.5 | [infinite-language.vsix](https://github.com/KBRDevUz/infinite/releases/download/cursor.0.2.5/infinite-language.vsix) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/cursor.0.2.5/infinite-language.vsix.sha256) |
+| VSCodium · vscodium.0.2.5 | [infinite-language.vsix](https://github.com/KBRDevUz/infinite/releases/download/vscodium.0.2.5/infinite-language.vsix) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/vscodium.0.2.5/infinite-language.vsix.sha256) |
+| Sublime Text · sublime.0.1.3 | [Infinite.sublime-package](https://github.com/KBRDevUz/infinite/releases/download/sublime.0.1.3/Infinite.sublime-package) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/sublime.0.1.3/Infinite.sublime-package.sha256) |
+| Vim · vim.0.1.3 | [infinite-vim.zip](https://github.com/KBRDevUz/infinite/releases/download/vim.0.1.3/infinite-vim.zip) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/vim.0.1.3/infinite-vim.zip.sha256) |
+| Neovim · nvim.0.1.3 | [infinite-neovim.zip](https://github.com/KBRDevUz/infinite/releases/download/nvim.0.1.3/infinite-neovim.zip) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/nvim.0.1.3/infinite-neovim.zip.sha256) |
+| Emacs · emacs.0.1.3 | [infinite-mode.el](https://github.com/KBRDevUz/infinite/releases/download/emacs.0.1.3/infinite-mode.el) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/emacs.0.1.3/infinite-mode.el.sha256) |
+| Notepad++ · notepadpp.0.1.3 | [infinite-udl.xml](https://github.com/KBRDevUz/infinite/releases/download/notepadpp.0.1.3/infinite-udl.xml) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/notepadpp.0.1.3/infinite-udl.xml.sha256) |
 
 [DEVELOPER_TOOLS.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/DEVELOPER_TOOLS.md) · [STATE.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/STATE.md)
 

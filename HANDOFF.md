@@ -221,3 +221,7 @@ Run `node tools/docs-site.mjs`, `node tools/docs-site.mjs --check`, `node tools/
 ## Native Rust UI checkpoint (2026-12-31)
 
 See STATUS/TASKS and docs/lang/NATIVE_UI.md. User requested shared web/native style, custom Windows chrome and real Rust builds for .infy/.infinite. Candidate implements the native subset with real AOT, not a CSS-to-HTML browser wrapper. Prior release workflow failed publishing independent editor artifacts, unrelated to native UI; no version or release change requested. Next: complete hosted CI and interactive Windows titlebar checks, expand widget coverage without false CSS parity claims.
+
+## Alpha.2.1.3 setup continuation
+
+Use PR #17, retain release version 0.1.0-alpha.2.1.3; no force overwrite of existing tags. Do not merge or publish unless hosted exact-candidate tests and package verification are green. The user now explicitly authorized this prerelease.

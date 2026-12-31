@@ -119,3 +119,7 @@ composition, accessibility certification and cross-platform GUI binary
 are not claimed.
 
 Trusted local small apps only; the GUI is not an untrusted-code sandbox.
+
+### Trusted host wizard
+
+Setup and uninstall retain the same native window across review, progress and result. The host reads all existing input values before review, uses a 200 ms native timer only while work is active, and ignores window-close until the worker completes. The progress indicator reports completed managed phases, not a time estimate. The native smoke exercises real review/back/confirm, progress timer and finish without changing files.

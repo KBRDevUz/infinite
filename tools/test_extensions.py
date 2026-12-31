@@ -15,7 +15,7 @@ class ExtensionTests(unittest.TestCase):
         sublime=ROOT/"Extension/sublime"
         build=json.loads((sublime/"INFINITE.sublime-build").read_text(encoding="utf-8"))
         self.assertEqual(build["cmd"],["inf","check","$file"])
-        self.assertEqual({v["cmd"][1] for v in build["variants"]},{"run","run-opt","inspect"})
+        self.assertEqual({v["cmd"][1] for v in build["variants"]},{"run","run-opt","inspect","run-ir"})
         for snippet in sublime.glob("*.sublime-snippet"):
             self.assertEqual(ET.parse(snippet).getroot().findtext("scope"),"source.infinite")
         udl=ET.parse(ROOT/"Extension/notepadpp/infinite-udl.xml").getroot()
@@ -42,7 +42,7 @@ class ExtensionTests(unittest.TestCase):
                     with zipfile.ZipFile(a/row["tag"]/row["asset"]) as archive:
                         names=archive.namelist()
                         self.assertEqual(names,sorted(n for n in names if n!="LICENSE")+["LICENSE"])
-            p=a/"vsc.0.2.4"/"infinite-language.vsix"
+            p=a/"vsc.0.2.5"/"infinite-language.vsix"
             p.write_bytes(b"corrupt")
             with self.assertRaises(ValueError):
                 verify(a,first,catalog)

@@ -26,5 +26,6 @@
   "runtime.select": "اختر ملف .infy أو .infinite محفوظًا",
   "runtime.exists": "الوجهة موجودة؛ اختر اسماً جديداً",
   "command.runIr": "تشغيل IR المتحقق منه",
-  "command.inspect": "فحص IR القابل للتنفيذ"
+  "command.inspect": "فحص IR القابل للتنفيذ",
+  "command.buildDesktop": "بناء تطبيق سطح مكتب أصلي"
 }

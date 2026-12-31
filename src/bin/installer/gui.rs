@@ -169,6 +169,7 @@ fn configuration(root: &Path, lang: Lang, removing: bool, editors: &[(&str, Path
 struct Job {
     status: &'static str,
     log: Vec<String>,
+    progress: u8,
 }
 type Shared = Arc<Mutex<Job>>;
 fn log(job: &Shared, message: impl Into<String>) {
@@ -177,12 +178,17 @@ fn log(job: &Shared, message: impl Into<String>) {
         .log
         .push(message.into());
 }
+fn advance(job: &Shared, progress: u8) {
+    let mut state = job.lock().expect("installer state");
+    state.progress = state.progress.max(progress.min(100));
+}
 fn status(job: &Shared) -> String {
     let job = job.lock().expect("installer state");
     format!(
-        "{{\"status\":{},\"log\":{}}}",
+        "{{\"status\":{},\"log\":{},\"progress\":{}}}",
         q(job.status),
-        array(&job.log)
+        array(&job.log),
+        job.progress
     )
 }
 fn active(job: &Shared) -> bool {
@@ -207,6 +213,7 @@ fn perform(
     // Revalidate immediately before any mutation. Changing the target or
     // its managed state after review must never silently change the action.
     let root = location::validate(root)?;
+    advance(job, 5);
     if mode(&root, action == Mode::Remove) != action {
         return Err(tr(lang, Msg::Busy).into());
     }
@@ -214,11 +221,13 @@ fn perform(
         Mode::Remove => {
             uninstall(&root, true, lang)?;
             log(job, tr(lang, Msg::Removed));
+            advance(job, 100);
             return Ok(());
         }
         Mode::Recover => {
             update::recover(&root)?;
             log(job, tr(lang, Msg::Recovered));
+            advance(job, 100);
             return Ok(());
         }
         Mode::Blocked => return Err(tr(lang, Msg::Unmanaged).into()),
@@ -230,6 +239,7 @@ fn perform(
     } else {
         embedded(&bytes)?
     })?;
+    advance(job, 15);
     log(
         job,
         format!("{}: {}", tr(lang, Msg::Target), display_path(&root)),
@@ -241,6 +251,7 @@ fn perform(
         install_files(&root, &records, lang)?;
         log(job, tr(lang, Msg::Done));
     }
+    advance(job, 65);
     if let Err(error) = location::remember(&root) {
         log(job, format!("{}: {error}", tr(lang, Msg::StateFail)));
     }
@@ -256,10 +267,13 @@ fn perform(
         }
         Err(error) => log(job, format!("{}: {error}", tr(lang, Msg::StateFail))),
     }
+    advance(job, 75);
     if let Err(error) = configure_path(&root, false, lang) {
         log(job, format!("{}: {error}", tr(lang, Msg::PathFail)));
     }
+    advance(job, 80);
     if !selected_editors.is_empty() {
+        let mut completed = 0usize;
         match extensions::registry(&root) {
             Ok(registry) => {
                 for (name, path) in editors {
@@ -303,11 +317,14 @@ fn perform(
                             format!("{}: {name}: {error}", tr(lang, Msg::ExtensionFail)),
                         ),
                     }
+                    completed += 1;
+                    advance(job, 80 + (19 * completed / selected_editors.len()) as u8);
                 }
             }
             Err(error) => log(job, format!("{}: {error}", tr(lang, Msg::ExtensionFail))),
         }
     }
+    advance(job, 100);
     Ok(())
 }
 
@@ -555,6 +572,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
     let job = Arc::new(Mutex::new(Job {
         status: "idle",
         log: Vec::new(),
+        progress: 0,
     }));
     let activity = job.clone();
     infinite::http::serve_installer_control(

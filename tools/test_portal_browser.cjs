@@ -40,6 +40,13 @@ const server=http.createServer((req,res)=>{
   await choose('#site-theme','light');
   assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
   assert.equal(await page.locator('html').evaluate(x=>getComputedStyle(x).colorScheme),'light');
+  await page.keyboard.press('Control+k');
+  await page.locator('#site-search-dialog[open]').waitFor();
+  await page.fill('#site-search-input','geomx');
+  assert.equal(await page.locator('[data-site-result]:visible').count(),1);
+  await page.locator('#site-search-input').press('Enter');
+  await page.waitForURL('**/uz/libs/#library-geomx');
+  assert.equal(await page.locator('#library-geomx').count(),1);
   await page.goto(base+'uz/libs/');
   assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
   assert.equal(await page.locator('[data-library]:visible').count(),28);
