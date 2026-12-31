@@ -1,5 +1,12 @@
 # INFINITE changelog
 
+## Unreleased — INFINITE UI 1.4
+
+- Split the single UI gallery into 17 dedicated categories in every documentation locale.
+- Added global search with keyboard shortcuts and category-preserving language navigation.
+- Consolidated duplicate component galleries; preserved old download aliases and singular route compatibility.
+- Added eight CSS motion effects with replay, pause and reduced-motion support.
+
 ## Unreleased — INFINITE UI 1.3
 
 - Added 27 interactive component sample families: button groups, variants, FABs, chips, navigation, sheets, cards, carousel, menus, badges, five load indicators, snackbar, tooltips and input patterns. Each includes standalone HTML, CSS and real INFINITE source downloads.

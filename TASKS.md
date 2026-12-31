@@ -1,12 +1,20 @@
 # INFINITE task tracker
 
+## UI 1.4 component catalog
+
+- [x] Generate 17 dedicated locale-preserving category routes and compatible singular redirects.
+- [x] Global search, keyboard navigation and canonical component mappings; retain historical download URLs.
+- [x] Add eight interactive animations with replay, pause and reduced-motion support.
+- [x] Verify canonical pages, links, manifests and immutable assets offline.
+- [ ] Verify hosted Chromium and exact candidate cross-platform checks; deploy Pages and verify live.
+
 ## UI 1.3 component kit
 
 - [x] Analog clock and localized calendar; always-visible temporal footer.
 - [x] Component gallery: 27 interactive families with HTML/CSS/INFINITE downloads, 10 localized label sets.
 - [x] Independent sidebar scroll and resize handle; retain existing theme.
 - [x] Preserve upstream Apache/MIT licenses and source attribution.
-- [ ] Verify exact candidate with hosted Chromium, cross-platform CI and deployed Pages.
+- [x] Verify exact candidate with hosted Chromium, cross-platform CI and deployed Pages (PR #13).
 
 
 ## UI 1.2 checkpoint (PR #12)

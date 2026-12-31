@@ -47,10 +47,18 @@ const server=http.createServer((req,res)=>{
   await page.fill('#lib-search','no-match');assert.equal(await page.locator('#lib-empty').isVisible(),true);
   await page.goto(base+'uz/installation/');
   assert.equal(await page.locator('.checksum').count(),3);
-  await page.goto(base+'uz/uilibs/');
-  await page.locator('[data-open-dialog]').click();assert.equal(await page.locator('#ui-dialog').evaluate(x=>x.open),true);
-  await page.locator('#ui-dialog button').click();assert.equal(await page.locator('#ui-dialog').evaluate(x=>x.open),false);
-  await page.locator('[data-demo-range]').fill('80');assert.equal(await page.locator('[data-range-output]').textContent(),'80');
+  const ui=slug=>page.goto(base+'uz/uilibs/'+(slug?slug+'/':''));
+  await ui();assert.equal(await page.locator('.ui-catalog-category').count(),17);assert.equal(await page.locator('[data-component-key]').count(),0);
+  await page.keyboard.press('Control+k');
+  assert.equal(await page.locator('#ui-catalog-search').evaluate(el=>document.activeElement===el),true);
+  await page.fill('#ui-catalog-search','soat');
+  await page.locator('[data-catalog-result][href*="/pickers/#component-datetime"]').click();
+  await page.waitForURL('**/pickers/#component-datetime');
+  assert.equal(await page.locator('#component-datetime').count(),1);
+  await page.fill('#ui-catalog-search','no-such-component');assert.ok(await page.locator('[data-catalog-empty]').isVisible());
+  await page.locator('#ui-catalog-search').press('Escape');assert.equal(await page.locator('#ui-catalog-results').isVisible(),false);
+  await page.goto(base+'uz/uilib/buttons/');await page.waitForURL('**/uz/uilibs/buttons/');
+  await ui('forms');
   assert.equal(await page.locator('html').evaluate(el=>getComputedStyle(el).getPropertyValue('--ui-bg').trim()),'#fafaf8');
   await enhanced('#demo-select').click();
   const options=page.locator('#demo-select').locator('..').locator('[role=option]');
@@ -64,6 +72,7 @@ const server=http.createServer((req,res)=>{
   const radio=page.locator('input[name=demo-choice]').last();await radio.check();assert.equal(await radio.isChecked(),true);
   const switcher=page.locator('input.ui-switch').first();await switcher.check();assert.equal(await switcher.isChecked(),true);
   const num=page.locator('[data-demo-number]');await num.locator('..').getByRole('button',{name:'Oshirish',exact:true}).click();assert.equal(await num.inputValue(),'6');
+  await ui('pickers');
   const color=page.locator('input[type=color]').first();await color.locator('..').locator('.ui-color-button').click();await color.locator('..').getByRole('button',{name:'#355b88',exact:true}).click();assert.equal(await color.inputValue(),'#355b88');await color.locator('..').locator('.ui-picker-actions .ui-primary').click();
   const date=page.locator('input[type=date]').first();const dateWrap=date.locator('../..');await dateWrap.locator('.ui-temporal>button').click();await dateWrap.getByRole('button',{name:'2026-12-15',exact:true}).click();await dateWrap.locator('.ui-primary').click();assert.equal(await date.inputValue(),'2026-12-15');
   const time=page.locator('input[type=time]').first(),timeWrap=time.locator('../..');await timeWrap.locator('.ui-temporal>button').click();await timeWrap.locator('.ui-time-fields input').first().fill('16');await timeWrap.locator('.ui-primary').click();assert.ok((await time.inputValue()).startsWith('16:'));
@@ -85,23 +94,46 @@ const server=http.createServer((req,res)=>{
   await modal.locator('.ui-picker-actions button').last().press('Escape');assert.equal(await modal.count(),0);
   await page.setViewportSize({width:1440,height:960});
   // Real component kit interactions. Each component keeps state within its own sample.
-  const kit=page.locator('#kit-actions');
+  await ui('buttons');
+  const kit=page.locator('#component-catalog');
   const buttons=kit.locator('[data-x-group]').first();await buttons.locator('button').nth(1).click();assert.equal(await buttons.locator('button').nth(1).getAttribute('aria-pressed'),'true');
-  const chip=kit.locator('.ui-x-input-chip');await chip.locator('button').click();assert.equal(await chip.count(),0);
+
   const fab=kit.locator('.ui-x-fab-menu');await fab.locator('[data-x-menu-trigger]').click();await fab.locator('[role=menuitem]').first().click();assert.equal(await fab.locator('[data-x-menu-trigger]').getAttribute('aria-expanded'),'false');
   const split=kit.locator('.ui-x-split');await split.locator('[data-x-menu-trigger]').click();await split.locator('[role=menuitem]').first().press('Escape');assert.equal(await split.locator('[data-x-menu-trigger]').getAttribute('aria-expanded'),'false');
+  await ui('chips');
+  const chip=page.locator('.ui-x-input-chip');await chip.locator('button').click();assert.equal(await chip.count(),0);
+  await ui('forms');
   const search=page.locator('[data-x-search]');await search.locator('input').fill('INFINITE');assert.equal(await search.locator('[data-x-search-item]:visible').count(),1);await search.locator('input').fill('xyz');assert.ok(await search.locator('[data-x-empty]').isVisible());
+  await ui('sliders');
+  await page.locator('[data-demo-range]').fill('80');assert.equal(await page.locator('[data-range-output]').textContent(),'80');
   const slider=page.locator('[data-x-range]').last();await slider.locator('input').first().fill('100');assert.equal(await slider.locator('output').textContent(),'80 – 80');
+  await ui('cards');
   const carousel=page.locator('[data-x-carousel]');await carousel.locator('[data-x-next]').click();assert.equal(await carousel.locator('[data-x-carousel-output]').textContent(),'2 / 5');await carousel.locator('[data-x-dot="4"]').click();assert.equal(await carousel.locator('[data-x-carousel-output]').textContent(),'5 / 5');
-  for(const cls of ['ui-x-drawer','ui-x-bottom-sheet','ui-x-side-sheet','ui-x-alert-dialog']){const dialog=page.locator('dialog.'+cls),demo=dialog.locator('..');await demo.locator('[data-x-open]').click();assert.ok(await dialog.evaluate(x=>x.open));await dialog.locator('form button').last().click();assert.equal(await dialog.evaluate(x=>x.open),false)}
+  for(const cls of ['ui-x-drawer','ui-x-bottom-sheet','ui-x-side-sheet','ui-x-alert-dialog']){await ui(cls==='ui-x-drawer'?'navigation':'dialogs');const dialog=page.locator('dialog.'+cls),demo=dialog.locator('..');await demo.locator('[data-x-open]').click();assert.ok(await dialog.evaluate(x=>x.open));await dialog.locator('form button').last().click();assert.equal(await dialog.evaluate(x=>x.open),false)}
+  await ui('navigation');
   const nav=page.locator('.ui-x-nav-bar [data-x-option]');await nav.last().click();assert.equal(await nav.last().getAttribute('aria-pressed'),'true');
+  await ui('loading');
   const loaders=page.locator('[data-x-loaders]');assert.equal(await loaders.locator(':scope > div').count(),5);await page.locator('[data-x-loading-toggle]').click();assert.equal(await loaders.getAttribute('aria-busy'),'false');
+  await page.locator('[data-ui-loading] button').click();await page.waitForFunction(()=>document.querySelector('[data-ui-loading] progress').value>0);await page.locator('[data-ui-loading] button').click();
+  await ui('feedback');
+  assert.ok((await page.locator('[data-ui-clock]').textContent()).length>=5);
   await page.locator('[data-x-snackbar]').click();assert.ok(await page.locator('.ui-x-snackbar').isVisible());await page.locator('[data-x-undo]').click();assert.equal(await page.locator('.ui-x-snackbar').isVisible(),false);
   const tip=page.locator('.ui-x-tooltip').first();await tip.locator('button').focus();assert.equal(await tip.locator('[role=tooltip]').evaluate(x=>getComputedStyle(x).visibility),'visible');
+  await ui('chat');
   const chat=page.locator('[data-ui-chat]');assert.ok(await chat.evaluate(el=>{const card=el.closest('.ui-card').getBoundingClientRect(),button=el.querySelector('button').getBoundingClientRect();return button.right<=card.right&&button.left>=card.left}),'chat button exceeds card');await chat.locator('textarea').fill('Salom INFINITE');await chat.locator('button[type=submit]').click();assert.ok((await chat.locator('[data-chat-log]').textContent()).includes('Mahalliy aks-sado: Salom INFINITE'));
-  await page.locator('[data-show-toast]').click();assert.equal(await page.locator('[data-toast-target] .ui-toast').isVisible(),true);await page.locator('[data-toast-target] button').click();assert.equal(await page.locator('[data-toast-target] .ui-toast').count(),0);
-  await page.locator('[data-ui-loading] button').click();await page.waitForFunction(()=>document.querySelector('[data-ui-loading] progress').value>0);await page.locator('[data-ui-loading] button').click();
-  assert.ok((await page.locator('[data-ui-clock]').textContent()).length>=5);
+  await ui('animations');
+  const motion=page.locator('[data-motion]');
+  assert.equal(await motion.count(),8);
+  assert.notEqual(await motion.first().evaluate(el=>getComputedStyle(el).animationName),'none');
+  await page.locator('[data-motion-pause]').click();
+  assert.equal(await motion.first().evaluate(el=>getComputedStyle(el).animationPlayState),'paused');
+  await page.locator('[data-motion-replay]').click();
+  assert.equal(await motion.first().evaluate(el=>getComputedStyle(el).animationPlayState),'running');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.waitForFunction(()=>document.querySelector('[data-motion-replay]').disabled);
+  assert.equal(await motion.first().evaluate(el=>getComputedStyle(el).animationName),'none');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await ui('media');
   for(const tag of ['audio','video']){
    const player=page.locator('[data-ui-media]').filter({has:page.locator(tag)}).first();const media=player.locator(tag);
    await page.waitForFunction(t=>Number.isFinite(document.querySelector(t).duration),tag);
@@ -117,13 +149,14 @@ const server=http.createServer((req,res)=>{
    }
   }
 
+  assert.ok(await page.locator('.ui-media-buttons button svg').count()>=4);
+  await ui('pickers');
   // Native source values, localized full month names and icon-only controls.
   const month=page.locator('input[type=month]').first(),monthWrap=month.locator('../..');await monthWrap.locator('.ui-temporal>button').click();
   const january='Yanvar';
   assert.equal(await monthWrap.locator('.ui-month-grid button').first().textContent(),january);
   await monthWrap.locator('.ui-month-grid button').first().click();await monthWrap.locator('.ui-primary').click();assert.equal(await month.inputValue(),'2026-01');
   assert.ok(await monthWrap.locator('.ui-temporal>button svg').count());
-  assert.ok(await page.locator('.ui-media-buttons button svg').count()>=4);
   // Sidebar and component width: actual keyboard and drag control, preserved across routes.
   const resize=page.locator('[data-sidebar-resize]'),toggle=page.locator('[data-sidebar-toggle]');
   await resize.press('End');assert.equal(await resize.getAttribute('aria-valuenow'),'360');assert.ok(Math.abs((await page.locator('.sidebar').boundingBox()).width-360)<2);
@@ -132,9 +165,11 @@ const server=http.createServer((req,res)=>{
   await toggle.click();assert.equal(await toggle.getAttribute('aria-expanded'),'false');assert.ok(Math.abs((await page.locator('.sidebar').boundingBox()).width-64)<2);await toggle.click();assert.equal(await toggle.getAttribute('aria-expanded'),'true');
   await page.locator('[data-sidebar-reset]').click();assert.equal(await resize.getAttribute('aria-valuenow'),'224');
   assert.ok(await page.locator('.gallery-grid').first().evaluate(g=>getComputedStyle(g).gridTemplateColumns.split(' ').length<=2));
+  await ui('typography');
   const scrolling=page.locator('.ui-scroll-demo');await scrolling.evaluate(el=>el.scrollTop=80);assert.ok(await scrolling.evaluate(el=>el.scrollTop>0));
   assert.notEqual(await scrolling.evaluate(el=>getComputedStyle(el,'::-webkit-scrollbar-thumb').backgroundColor),'rgba(0, 0, 0, 0)');
   // Legacy tags have real searchable modern previews; raw obsolete parser/plugin tags are not activated.
+  await ui('legacy');
   await page.fill('#legacy-search','math');assert.equal(await page.locator('.ui-legacy-row:visible').count(),1);
   assert.equal(await page.locator('.ui-legacy-row:visible math').count(),1);
   await page.fill('#legacy-search','nextid');assert.equal(await page.locator('.ui-legacy-row:visible').count(),1);
@@ -149,25 +184,28 @@ const server=http.createServer((req,res)=>{
   const htmlCode=sample.locator('.code').first();await htmlCode.locator('[data-copy]').click();assert.ok((await page.evaluate(()=>navigator.clipboard.readText())).startsWith('<!doctype html>'));
   assert.equal(await sample.locator('a[download][href$=".infinite"]').count(),1);
   // Form tools and tab semantics.
+  await ui('forms');
   const password=page.locator('[data-ui-password]');await password.locator('button').click();assert.equal(await password.locator('input').getAttribute('type'),'text');await password.locator('button').click();
+  await ui('navigation');
   const tabs=page.locator('[data-ui-tabs]');await tabs.getByRole('tab',{name:'HTML',exact:true}).click();assert.equal(await tabs.getByRole('tabpanel').textContent(),'<button>OK</button>');
   // Real local file attachment and a fake-device microphone recording through actual browser media APIs.
+  await ui('chat');
   await chat.locator('[data-chat-file]').setInputFiles({name:'demo.txt',mimeType:'text/plain',buffer:Buffer.from('local demo')});
   assert.ok(await chat.locator('[data-chat-preview]').textContent().then(t=>t.includes('demo.txt')));
   await chat.locator('textarea').fill('File message');await chat.locator('textarea').press('Enter');assert.equal(await chat.locator('a[download="demo.txt"]').count(),1);
   await chat.locator('[data-chat-mic]').click();await chat.locator('[data-chat-mic][data-recording]').waitFor();
   await page.waitForTimeout(700);await chat.locator('[data-chat-mic]').click();await chat.locator('[data-chat-preview] audio').waitFor();
   await chat.locator('button[type=submit]').click();assert.equal(await chat.locator('[data-chat-log] audio').count(),1);
-  assert.ok(await page.locator('#source-examples').count()||await page.locator('.ui-code-samples[open]').count());
+  assert.ok(await page.locator('.ui-code-samples').count());
   await page.goto(base+'uz/license/');const gap=await page.evaluate(()=>document.querySelector('main>section.ui-card').getBoundingClientRect().top-document.querySelector('main>.reading-grid').getBoundingClientRect().bottom);assert.ok(gap>=24,'license cards too close: '+gap);
-  await page.goto(base+'uz/uilibs/');
-  await choose('#site-language','../../ar/uilibs/');
-  await page.waitForURL('**/ar/uilibs/');assert.equal(await page.locator('html').getAttribute('dir'),'rtl');
+  await ui('buttons');
+  await choose('#site-language','../../../ar/uilibs/buttons/');
+  await page.waitForURL('**/ar/uilibs/buttons/');assert.equal(await page.locator('html').getAttribute('dir'),'rtl');
   assert.equal(await page.locator('html').evaluate(x=>getComputedStyle(x).direction),'rtl');assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
 
   // Full calendar labels and native ISO values in each supported locale.
   for(const locale of ['en','uz','ru','zh','es','hi','ar','fr','pt','de']){
-   await page.goto(base+locale+'/uilibs/');
+   await page.goto(base+locale+'/uilibs/pickers/');
    const field=page.locator('input[type=month]').first(),wrap=field.locator('../..');
    await wrap.locator('.ui-temporal>button').click();
    const expected={en:'January',uz:'Yanvar',ru:'Январь',zh:'一月',es:'enero',hi:'जनवरी',ar:'يناير',fr:'janvier',pt:'janeiro',de:'Januar'}[locale];
@@ -177,6 +215,9 @@ const server=http.createServer((req,res)=>{
   for(const width of [1440,1024,768,390]){
    await page.setViewportSize({width,height:900});await page.goto(base+'en/uilibs/');
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'gallery overflow '+width);
+   assert.ok(await page.locator('.ui-catalog-categories').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length<=2));
+   await page.goto(base+'en/uilibs/buttons/');
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'category overflow '+width);
    assert.ok(await page.locator('.gallery-grid').first().evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length<=2),'too many gallery columns');
    await page.goto(base+'en/docs/');assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'docs overflow '+width);
   }
@@ -190,6 +231,6 @@ const server=http.createServer((req,res)=>{
   await mobile.goto(base+'uz/comparison/');
   assert.equal(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   assert.deepEqual(errors,[]);
-  console.log('Chromium: original palette, options/keyboard, forms, 24-hour clock, modal picker geometry, localized month names (10), component kit interactions, media playback/seek/rate/volume/fullscreen, sidebar resize, scrollbars, safe legacy tags, HTML/CSS/INFINITE samples, local chat attachments/recording, loading/clock/toast, license gap, clipboard, RTL and four responsive widths passed.');
+  console.log('Chromium: original palette, options/keyboard, forms, 24-hour clock, modal picker geometry, localized month names (10), component kit interactions, media playback/seek/rate/volume/fullscreen, sidebar resize, scrollbars, safe legacy tags, HTML/CSS/INFINITE samples, local chat attachments/recording, loading/clock, searchable canonical catalog, redirects and animations, license gap, clipboard, RTL and four responsive widths passed.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.close());

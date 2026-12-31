@@ -1,5 +1,9 @@
 # Architecture decisions
 
+## 2026-12-31 — UI 1.4 catalog
+
+Keep `uilibs/` canonical and add singular compatibility redirects rather than break existing URLs. Each component family has exactly one catalog category; old source download aliases are compatibility assets only. Generate the search index from the same canonical manifest, use no external search service, and preserve original theme tokens and native input semantics. Runtime and sample assets remain content-addressed; motion honors OS reduced-motion settings.
+
 ## 2026-12-31 — UI 1.3, original identity and modal date/time
 
 - Keep original neutral design tokens; no Material or ReUI framework dependency. Port the Apache-licensed Material Web elevation formula and adapt free MIT ReUI pattern sources into vanilla components with notices.

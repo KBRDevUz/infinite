@@ -1,5 +1,11 @@
 # INFINITE development status
 
+## 2026-12-31 — UI 1.4 catalog candidate
+
+17 dedicated category routes in each of ten locales; 351 canonical portal pages, global keyboard-searchable component index, stable compatibility redirects, canonical non-duplicated gallery samples, eight replayable/pauseable CSS animations and reduced-motion support. Original palette and standalone source downloads preserved. Local static and content-addressed asset verification passed; hosted Chromium and exact candidate CI pending. No binary release.
+
+UI 1.3 PR #13 merged as 906cdc15589cb355e6ffec89cff04e145828148f; push run 52942177875 passed, Pages run 52942780666 deployed and the live catalog was verified.
+
 ## 2026-12-31 — UI 1.3 component kit candidate
 
 - 27 interactive component families, top-layer temporal dialog, 24-hour clock, explicit ten-locale month and weekday data, sidebar geometry, accessible menus and five loaders. Existing palette, HTML/CSS/INFINITE downloads and authenticated local web CSS preserved. Static documentation verification passed for the initial implementation; hosted Chromium and exact candidate CI required before merge. No toolchain release.

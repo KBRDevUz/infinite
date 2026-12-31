@@ -374,6 +374,17 @@
   qa('[data-x-snackbar]').forEach(btn=>{const g=btn.closest('[data-x-demo]'),snack=q('.ui-x-snackbar',g);let timer;const hide=()=>{clearTimeout(timer);snack.hidden=true};const schedule=()=>{clearTimeout(timer);timer=setTimeout(hide,6000)};btn.addEventListener('click',()=>{snack.hidden=false;announce(btn,'');schedule()});q('[data-x-dismiss]',snack)?.addEventListener('click',()=>{hide();btn.focus()});q('[data-x-undo]',snack)?.addEventListener('click',ev=>{announce(btn,name(ev.currentTarget));hide();btn.focus()});snack.addEventListener('mouseenter',()=>clearTimeout(timer));snack.addEventListener('mouseleave',schedule);snack.addEventListener('focusin',()=>clearTimeout(timer));snack.addEventListener('focusout',ev=>{if(!snack.contains(ev.relatedTarget))schedule()})});
   qa('.ui-x-tooltip').forEach(g=>{const tooltip=q('[role=tooltip]',g),btn=q('button',g);tooltip.id=id();btn.setAttribute('aria-describedby',tooltip.id);btn.addEventListener('keydown',ev=>{if(ev.key==='Escape'){btn.blur()}})});
  }
+ function motionExamples(){
+  qa('[data-ui-animation]').forEach(group=>{
+   const replay=q('[data-motion-replay]',group),pause=q('[data-motion-pause]',group),shapes=qa('[data-motion]',group),reduce=matchMedia('(prefers-reduced-motion: reduce)');
+   if(!replay||!pause)return;
+   const set=paused=>{group.toggleAttribute('data-paused',paused);pause.setAttribute('aria-pressed',String(paused));pause.textContent=paused?pause.dataset.resume:pause.dataset.pause};
+   replay.addEventListener('click',()=>{if(reduce.matches)return;set(false);shapes.forEach(shape=>{for(const a of shape.getAnimations()){a.currentTime=0;a.play()}})});
+   pause.addEventListener('click',()=>{if(!reduce.matches)set(!group.hasAttribute('data-paused'))});
+   const respect=()=>{replay.disabled=reduce.matches;pause.disabled=reduce.matches;if(reduce.matches)set(true);else set(false)};
+   reduce.addEventListener?.('change',respect);respect()
+  })
+ }
  function extras(){
   qa('[data-ui-chat]').forEach(setupChat);addInputTools();extraPatterns();
   qa('[data-show-toast]').forEach(trigger=>{const container=q('[data-toast-target]',trigger.closest('.ui-card')||trigger.parentElement);let timer;trigger.addEventListener('click',()=>{if(!container)return;clearTimeout(timer);const toast=e('div','ui-toast'),dismiss=ib('close',t.close);toast.append(e('span','',t.toast),dismiss);container.replaceChildren(toast);const clear=()=>{container.replaceChildren();clearTimeout(timer)};dismiss.addEventListener('click',clear);timer=setTimeout(clear,5000)})});
@@ -387,5 +398,5 @@
  qa('input:is([type=date],[type=time],[type=datetime-local],[type=month],[type=week])').forEach(enhanceTemporal);
  qa('[data-ui-media]').forEach(enhanceMedia);
  qa('[data-indeterminate]').forEach(x=>{x.indeterminate=true});
- extras();componentKit();
+ extras();componentKit();motionExamples();
 })();

@@ -1,4 +1,4 @@
-# INFINITE UI 1.3
+# INFINITE UI 1.4
 
 MIT-licensed, dependency-free web design system using the original warm white / near-black INFINITE palette. The same CSS and progressive controls script power all ten portal locales. The default authenticated local INFINITE web UI session embeds this exact shared CSS at compile time and layers its own small layout stylesheet on top; existing native controls, CSP and authenticated event transport are preserved. Native Win32/GTK/AppKit widgets use their own renderers, not CSS.
 
@@ -8,7 +8,18 @@ MIT-licensed, dependency-free web design system using the original warm white / 
 - `tokens.json`, `components.json`: theme contract and component inventory.
 - `example.html`, `example.infy`: complete HTML and equivalent real INFINITE source.
 - `infinite-css.infy`: actual INFINITE program emitting the exact shared CSS.
-- On the portal UI Library page, each component example includes visible, copyable HTML/CSS/INFINITE source plus downloadable CSS, HTML, .infy and .infinite files.
+- On each categorized portal UI Library page, each component example includes visible, copyable HTML/CSS/INFINITE source plus downloadable CSS, HTML, .infy and .infinite files.
+
+## Component catalog
+
+The canonical entry point is `/<locale>/uilibs/`. Choose a category or search across every component from any catalog page; Ctrl/Cmd+K or / focuses the search, arrows navigate results, Enter opens a result and Escape clears the query. Ten documentation locales share the same canonical inventory.
+
+- `buttons/`, `chips/`, `forms/`, `pickers/`, `sliders/`
+- `navigation/`, `menus/`, `cards/`, `dialogs/`, `feedback/`
+- `loading/`, `animations/`, `media/`, `typography/`, `chat/`
+- `legacy/`, `resources/` (downloads, tokens, inventory and upstream notices)
+
+`tools/portal-catalog.mjs` defines the unique sample-to-category mapping; the generated `assets/uilibs/catalog.json` exposes the localized catalog and compatibility aliases. Old `uilib/` URLs redirect to `uilibs/`, and former shared-page anchors redirect to their category. Older download names remain available for compatibility but are not duplicated in the new catalog. Eight animation examples support replay, pause and reduced-motion preferences. Site transitions also respect reduced motion. No third-party animation runtime is required.
 
 Compile into an unused directory:
 
