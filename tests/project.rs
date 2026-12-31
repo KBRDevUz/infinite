@@ -131,7 +131,11 @@ fn root_source_edit_does_not_change_lock() {
     let t = Temp::new();
     demo(&t.0);
     let a = project::lock(&t.0).unwrap();
-    fs::write(t.join("src/main.infy"), "fn main(){print(calc.answer()+1);}").unwrap();
+    fs::write(
+        t.join("src/main.infy"),
+        "fn main(){print(calc.answer()+1);}",
+    )
+    .unwrap();
     assert_eq!(Project::load(&t.0).unwrap().run().unwrap(), "43\n");
     assert_eq!(project::lock(&t.0).unwrap(), a);
 }

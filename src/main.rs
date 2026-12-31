@@ -12,7 +12,9 @@ fn project_target(path: &Path) -> bool {
 
 fn read_source(path: &Path) -> Result<String, String> {
     if !infinite::source::is_source(path) {
-        return Err("source must have .infy or .infinite extension; .inf is no longer supported".into());
+        return Err(
+            "source must have .infy or .infinite extension; .inf is no longer supported".into(),
+        );
     }
     infinite::web_build::read_bounded(path)
 }
