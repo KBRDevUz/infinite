@@ -114,3 +114,11 @@ Acceptance: strict Rust fmt/Clippy/test on exact three-host PR and push, native 
 PR #6 merged at d1a023182641a8dc79d98e057e5dd952738891ff. Its exact main push 52895296638 passed all three hosted strict jobs and independent package verification, but skipped release because the default GitHub merge message did not equal the required release title. The tree-identical release trigger 59317ccf03fd5faeb8477ae3c26cf64b8cb2f6ac used the exact title Release INFINITE v0.1.0-alpha.2. Push 52896266465 passed Linux, Windows, macOS, verify-packages and release. Public prerelease and tag v0.1.0-alpha.2 verified at that SHA; six installer/checksum assets, no replacement of alpha.1. Existing publication gates remain intact.
 
 Documentation follow-up: one ten-language source (docs/content.json), generated Markdown and static page/ GitHub Pages site, New-to-existing immutable rollover and localized download/checksum links. Full user guides cover setup, syntax/types, native/VM, science, packages, UI/backend, tools and limits. Canonical technical API remains in docs/lang (primarily English); preserve Japanese installer START as the eleventh locale. Alpha.2 published installers still contain the previous start guides; future installer builds include the complete generated localized guide, and additional independent package assertions require these files. Local Node generation, locale/link/rollover negative tests and Python syntax checks passed. Hosted docs/package checks and Pages deployment are required before calling the follow-up published.
+
+## Alpha.2.1
+
+- [x] Author localized installer and duplicate-editor detection, managed update/recovery, extension icon and editor tools.
+- [x] Generate ten locales, archive Alpha.2 New, run local documentation and lexical asset tests.
+- [ ] Pass exact three-host strict Rust, real installation/recovery/upgrade, packaging and independent verification.
+- [ ] Merge with exact release title, verify new main CI and six published assets.
+- [ ] Manually test actual VS Code/Cursor/VSCodium GUI.

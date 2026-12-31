@@ -4,30 +4,29 @@
 
 INFINITE 是基于 Rust 的实验性编程语言和工具链，面向学习、科学计算、本地工具和小型应用。提供静态检查、多种执行引擎和科学标准库。Alpha 版本可能变更行为，仅运行可信的本地代码。
 
-**v0.1.0-alpha.2 · 非稳定版本**
+**v0.1.0-alpha.2.1 · 非稳定版本**
 
-[![ 下载 Windows x64 ](https://img.shields.io/badge/Windows%20x64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-windows-x64-setup.exe)
-[![ 下载 Linux x64 ](https://img.shields.io/badge/Linux%20x64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-linux-x64.run)
-[![ 下载 macOS ARM64 ](https://img.shields.io/badge/macOS%20ARM64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-macos-arm64.command)
+[![ 下载 Windows x64 ](https://img.shields.io/badge/Windows%20x64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-windows-x64-setup.exe)
+[![ 下载 Linux x64 ](https://img.shields.io/badge/Linux%20x64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-linux-x64.run)
+[![ 下载 macOS ARM64 ](https://img.shields.io/badge/macOS%20ARM64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-macos-arm64.command)
 
 | OS | 下载 | 校验和 |
 |---|---|---|
-| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-windows-x64-setup.exe.sha256) |
-| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-linux-x64.run.sha256) |
-| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-macos-arm64.command.sha256) |
+| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-windows-x64-setup.exe.sha256) |
+| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-linux-x64.run.sha256) |
+| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-macos-arm64.command.sha256) |
 
 [全部版本](https://github.com/KBRDevUz/infinite/releases) · [在 GitHub 点 Star](https://github.com/KBRDevUz/infinite) · [许可证](https://github.com/KBRDevUz/infinite/blob/main/LICENSE) · [报告问题](https://github.com/KBRDevUz/infinite/issues) · [INFINITE Web](https://kbrdevuz.github.io/infinite/)
 
 [English](https://github.com/KBRDevUz/infinite/tree/main/docs/en) · [O‘zbekcha](https://github.com/KBRDevUz/infinite/tree/main/docs/uz) · [Русский](https://github.com/KBRDevUz/infinite/tree/main/docs/ru) · [简体中文](https://github.com/KBRDevUz/infinite/tree/main/docs/zh) · [Español](https://github.com/KBRDevUz/infinite/tree/main/docs/es) · [हिन्दी](https://github.com/KBRDevUz/infinite/tree/main/docs/hi) · [العربية](https://github.com/KBRDevUz/infinite/tree/main/docs/ar) · [Français](https://github.com/KBRDevUz/infinite/tree/main/docs/fr) · [Português](https://github.com/KBRDevUz/infinite/tree/main/docs/pt) · [Deutsch](https://github.com/KBRDevUz/infinite/tree/main/docs/de)
 
-## New — 新功能 — v0.1.0-alpha.2
+## New — 新功能 — v0.1.0-alpha.2.1
 
-- 通过检查值 ABI 实现所有具体类型的主机原生 AOT，运行时无需 Rust 编译器。
-- 独立标量 ELF64、PE32+ 和 Apple Silicon Mach-O 机器码；保留 VM 与 Rust AOT。
-- Win32、GTK3 和 AppKit 原生窗体，事务化类型事件及宽度自适应，无需 Python/HTTP。
-- 可直接运行的安装器、单一文档语言、用户同意才安装离线 VSIX 和受管卸载。
-- 持久独立进程 shell、IR 检查、AST/VM/native 输出核对及本地脱敏崩溃诊断。
-- 哈希固定离线缓存和新增八个库（共 20 个）；卸载保留状态。
+- 安装及卸载界面支持十一种语言、本地确认输入及易读路径。
+- 经确认原地升级或修复受管文件，分阶段备份、回滚和中断恢复；保留项目及私有状态。
+- 合并重复 Cursor 别名；经同意使用 --force 更新扩展，限制执行时间并本地化结果。
+- 全新 INFINITE 文件和扩展图标、语法高亮、可选深浅主题及代码片段。
+- 定义跳转、作用域感知词法补全、悬停、签名提示、文档符号、项目检查和显式编译命令。
 
 ## 现有系统
 
@@ -35,6 +34,15 @@ INFINITE 是基于 Rust 的实验性编程语言和工具链，面向学习、�
 - 有限 AST、栈 VM、优化 IR、Rust AOT 和小型 .infapp 包。
 - 科学标准库、本地软件包、锁文件和 SHA-256 固定 HTTPS 目录。
 - 本地网页资源、类型化后端、调试器、VS Code、可选 LSP 和显式主机能力。
+
+### v0.1.0-alpha.2
+
+- 通过检查值 ABI 实现所有具体类型的主机原生 AOT，运行时无需 Rust 编译器。
+- 独立标量 ELF64、PE32+ 和 Apple Silicon Mach-O 机器码；保留 VM 与 Rust AOT。
+- Win32、GTK3 和 AppKit 原生窗体，事务化类型事件及宽度自适应，无需 Python/HTTP。
+- 可直接运行的安装器、单一文档语言、用户同意才安装离线 VSIX 和受管卸载。
+- 持久独立进程 shell、IR 检查、AST/VM/native 输出核对及本地脱敏崩溃诊断。
+- 哈希固定离线缓存和新增八个库（共 20 个）；卸载保留状态。
 
 ## 快速开始
 

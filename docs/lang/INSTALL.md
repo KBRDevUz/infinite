@@ -1,4 +1,4 @@
-# INFINITE installation (alpha.2)
+# INFINITE installation (alpha.2.1)
 
 Download the installer for your host and its .sha256 file from GitHub Releases.
 Verify the SHA-256 before execution; no externally distributed ZIP/tar extraction.
@@ -10,7 +10,7 @@ Verify the SHA-256 before execution; no externally distributed ZIP/tar extractio
 | macOS ARM64 | infinite-macos-arm64.command | ~/.local/share/infinite | uninstall |
 
 Windows: run setup.exe, select a locale and confirm the fixed destination.
-No arbitrary path or in-place overwrite. Use the current account; if the OS
+No arbitrary destination; recognized managed installations can now be updated in place. Use the current account; if the OS
 denies access to C:\, setup reports that error. Run infinite.cmd or inf shell;
 errors do not close the command prompt. The user PATH is registered when possible.
 
@@ -22,16 +22,37 @@ normal trust policy; verify checksums and do not disable security controls.
 Choose en, uz, ru, zh, es, hi, ar, fr, pt, de or ja. The installer defaults
 to the detected OS language, falling back to English. Only one docs/<locale>
 is installed. The canonical detailed reference is in English; Uzbek also
-includes the earlier guide and error reference. Published alpha.2 installers include earlier start guides. The repository now maintains extended user guides for ten languages under docs/<locale>/GUIDE.md, with Japanese retained as an additional start guide; subsequent installers package the extended guides. The signature-level technical catalog remains canonical in English.
+includes the earlier guide and error reference. Alpha.2.1 packages extended user guides in ten languages under docs/<locale>/GUIDE.md; Japanese retains its start guide. Setup and uninstall interface are fully localized in all eleven choices, including native yes responses, prompts, progress labels, extension results and errors. Operating-system or compiler technical details may retain their original language. The signature-level technical catalog remains canonical in English.
 
 Setup detects VS Code, VSCodium and Cursor CLI candidates and asks for
-permission to install the bundled offline VSIX. Other editors do not get
+permission to install or update the bundled offline VSIX with --force. Cursor aliases are grouped as one editor; editor-generated startup diagnostics are not printed in setup. Other editors do not get
 an unsupported extension. Silent setup: --yes --lang uz --no-editor.
 Actual editor installation needs the editor's compatible CLI; no automatic
 editor download. Extensions already installed by consent remain after uninstall.
 
-The fixed root is new-install only: uninstall the preceding managed version
-first. Uninstall removes only recorded payload files and its own PATH
+Close running INFINITE programs before upgrading. Launch the new installer, choose
+the language, and confirm the in-place update. Only files listed in the old
+managed manifest are eligible for replacement; unrelated files and private
+state are preserved. The installer prepares new files in a sibling transaction
+directory, backs up old files, publishes with exclusive links, and restores the
+old version on ordinary update failure. An unrelated file collision or unknown
+installation is rejected; never delete the user's files to fix it. Same-version
+reinstallation repairs managed files. The prior locale is replaced (unrecorded
+files in that directory remain). For silent upgrade use:
+
+```text
+infinite-windows-x64-setup.exe --yes --upgrade --lang uz --no-editor
+```
+
+Use the corresponding .run/.command on Unix. An interrupted update may leave
+.infinite-transaction and a sibling .infinite-update-* directory: keep them,
+stop every other setup process, then run the new installer with
+`--yes --recover --lang uz`. This completes cleanup or restores prior managed
+files; if recovery detects conflicting changes it stops and reports the backup.
+Do not delete the backup or lock manually. This is process-interruption recovery,
+not a guarantee against arbitrary hardware/power/storage failure.
+
+Uninstall removes only recorded payload files and its own PATH
 registration, preserving unrecorded project files. On Windows a temporary
 native worker removes the locked uninstaller after the launcher exits.
 Windows removal may take several seconds; the temporary executable can remain

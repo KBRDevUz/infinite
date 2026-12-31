@@ -1,11 +1,215 @@
 {
- "scopeName":"source.infinite",
- "patterns":[
-  {"match":"//.*$","name":"comment.line.double-slash.infinite"},
-  {"begin":"\"","end":"\"","name":"string.quoted.double.infinite","patterns":[{"match":"\\\\.","name":"constant.character.escape.infinite"}]},
-  {"match":"\\b(fn|let|mut|move|return|if|else|while|print|class|record|try|catch|throw)\\b","name":"keyword.control.infinite"},
-  {"match":"\\b(int|float|bool|string|floats|bigint|decimal|matrix|rational|complex|array|unit)\\b","name":"storage.type.infinite"},
-  {"match":"\\b(true|false)\\b|\\b[0-9]+(?:\\.[0-9]+)?\\b","name":"constant.numeric.infinite"},
-  {"match":"\\b[A-Za-z_][A-Za-z_0-9]*(?:\\.[A-Za-z_][A-Za-z_0-9]*)+(?=\\s*\\()","name":"support.function.infinite"}
- ]
+  "name": "INFINITE",
+  "scopeName": "source.infinite",
+  "fileTypes": [
+    "inf"
+  ],
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#declarations"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "include": "#keywords"
+    },
+    {
+      "include": "#types"
+    },
+    {
+      "include": "#calls"
+    },
+    {
+      "include": "#operators"
+    },
+    {
+      "include": "#punctuation"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "match": "//.*$",
+          "name": "comment.line.double-slash.infinite",
+          "captures": {
+            "0": {
+              "name": "comment.line.double-slash.infinite"
+            }
+          }
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "begin": "\"",
+          "end": "\"|(?=$)",
+          "name": "string.quoted.double.infinite",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.begin.infinite"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.end.infinite"
+            }
+          },
+          "patterns": [
+            {
+              "match": "\\\\[nrt\"\\\\]",
+              "name": "constant.character.escape.infinite"
+            },
+            {
+              "match": "\\\\.",
+              "name": "invalid.illegal.escape.infinite"
+            }
+          ]
+        }
+      ]
+    },
+    "declarations": {
+      "patterns": [
+        {
+          "match": "\\b(fn)\\s+([A-Za-z_][A-Za-z_0-9]*)",
+          "captures": {
+            "1": {
+              "name": "storage.type.function.infinite"
+            },
+            "2": {
+              "name": "entity.name.function.infinite"
+            }
+          }
+        },
+        {
+          "match": "\\b(class|record)\\s+([A-Z][A-Za-z_0-9]*)",
+          "captures": {
+            "1": {
+              "name": "storage.type.class.infinite"
+            },
+            "2": {
+              "name": "entity.name.type.infinite"
+            }
+          }
+        },
+        {
+          "match": "\\b(let)(\\s+mut)?\\s+([A-Za-z_][A-Za-z_0-9]*)",
+          "captures": {
+            "1": {
+              "name": "storage.type.infinite"
+            },
+            "2": {
+              "name": "storage.modifier.infinite"
+            },
+            "3": {
+              "name": "variable.other.definition.infinite"
+            }
+          }
+        },
+        {
+          "match": "\\b([A-Za-z_][A-Za-z_0-9]*)\\s*(?=:(?!:))",
+          "captures": {
+            "1": {
+              "name": "variable.parameter.infinite"
+            }
+          }
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "match": "\\b(?:[0-9]+\\.[0-9]*(?:[eE][+-]?[0-9]+)?|[0-9]+[eE][+-]?[0-9]+)\\b",
+          "name": "constant.numeric.float.infinite"
+        },
+        {
+          "match": "\\b[0-9]+\\b",
+          "name": "constant.numeric.integer.infinite"
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "match": "\\b(?:if|else|while|return|try|catch|throw)\\b",
+          "name": "keyword.control.infinite"
+        },
+        {
+          "match": "\\b(?:move|mut)\\b",
+          "name": "storage.modifier.infinite"
+        },
+        {
+          "match": "\\b(?:fn|let|class|record)\\b",
+          "name": "storage.type.infinite"
+        },
+        {
+          "match": "\\b(?:true|false)\\b",
+          "name": "constant.language.boolean.infinite"
+        },
+        {
+          "match": "\\bprint\\b",
+          "name": "support.function.builtin.infinite"
+        }
+      ]
+    },
+    "types": {
+      "patterns": [
+        {
+          "match": "\\b(?:int|float|bool|string|floats|bigint|decimal|matrix|rational|complex|array|unit)\\b",
+          "name": "support.type.primitive.infinite"
+        },
+        {
+          "match": "\\b[A-Z][A-Za-z_0-9]*\\b",
+          "name": "entity.name.type.infinite"
+        }
+      ]
+    },
+    "calls": {
+      "patterns": [
+        {
+          "match": "\\b(math|int|bits|convert|list|stats|geometry|finance|units|text|bigint|decimal|matrix|rational|complex|poly|numeric|special|dist|signal|robust|ode|web|ui|parallel|array)\\.([A-Za-z_][A-Za-z_0-9]*)\\b",
+          "captures": {
+            "1": {
+              "name": "support.type.namespace.infinite"
+            },
+            "2": {
+              "name": "support.function.builtin.infinite"
+            }
+          }
+        },
+        {
+          "match": "\\b[A-Za-z_][A-Za-z_0-9]*(?:\\.[A-Za-z_][A-Za-z_0-9]*)*(?=\\s*(?:\\(|::<))",
+          "name": "entity.name.function.call.infinite"
+        }
+      ]
+    },
+    "operators": {
+      "patterns": [
+        {
+          "match": "::|->|==|!=|<=|>=|&&|\\|\\||[+*/%!=<>-]",
+          "name": "keyword.operator.infinite"
+        }
+      ]
+    },
+    "punctuation": {
+      "patterns": [
+        {
+          "match": "[{}()\\[\\]]",
+          "name": "punctuation.section.infinite"
+        },
+        {
+          "match": "[.;,:]",
+          "name": "punctuation.separator.infinite"
+        }
+      ]
+    }
+  }
 }

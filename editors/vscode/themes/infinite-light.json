@@ -1,0 +1,107 @@
+{
+  "name": "INFINITE Light",
+  "type": "light",
+  "colors": {
+    "editor.background": "#F8FBFF",
+    "editor.foreground": "#172B42",
+    "editorCursor.foreground": "#0565C8",
+    "editorLineNumber.foreground": "#8191A3",
+    "editor.selectionBackground": "#CBE7FF",
+    "editor.lineHighlightBackground": "#EEF5FB"
+  },
+  "tokenColors": [
+    {
+      "scope": [
+        "comment"
+      ],
+      "settings": {
+        "foreground": "#626F7D",
+        "fontStyle": "italic"
+      }
+    },
+    {
+      "scope": [
+        "keyword.control",
+        "storage.type.function",
+        "storage.type.class"
+      ],
+      "settings": {
+        "foreground": "#783BC2",
+        "fontStyle": "bold"
+      }
+    },
+    {
+      "scope": [
+        "keyword.operator",
+        "punctuation"
+      ],
+      "settings": {
+        "foreground": "#526C85"
+      }
+    },
+    {
+      "scope": [
+        "storage.modifier",
+        "storage.type"
+      ],
+      "settings": {
+        "foreground": "#215DC1"
+      }
+    },
+    {
+      "scope": [
+        "entity.name.function",
+        "entity.name.function.call",
+        "support.function"
+      ],
+      "settings": {
+        "foreground": "#005EB8"
+      }
+    },
+    {
+      "scope": [
+        "entity.name.type",
+        "support.type"
+      ],
+      "settings": {
+        "foreground": "#007F70"
+      }
+    },
+    {
+      "scope": [
+        "variable.parameter",
+        "variable.other.definition"
+      ],
+      "settings": {
+        "foreground": "#8A4E00"
+      }
+    },
+    {
+      "scope": [
+        "string.quoted"
+      ],
+      "settings": {
+        "foreground": "#187D36"
+      }
+    },
+    {
+      "scope": [
+        "constant.character.escape",
+        "constant.language.boolean",
+        "constant.numeric"
+      ],
+      "settings": {
+        "foreground": "#BF5114"
+      }
+    },
+    {
+      "scope": [
+        "invalid.illegal"
+      ],
+      "settings": {
+        "foreground": "#FF5D75",
+        "fontStyle": "underline"
+      }
+    }
+  ]
+}

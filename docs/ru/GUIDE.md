@@ -6,14 +6,13 @@ INFINITE — экспериментальный язык и инструмент
 
 [English](https://github.com/KBRDevUz/infinite/tree/main/docs/en) · [O‘zbekcha](https://github.com/KBRDevUz/infinite/tree/main/docs/uz) · [Русский](https://github.com/KBRDevUz/infinite/tree/main/docs/ru) · [简体中文](https://github.com/KBRDevUz/infinite/tree/main/docs/zh) · [Español](https://github.com/KBRDevUz/infinite/tree/main/docs/es) · [हिन्दी](https://github.com/KBRDevUz/infinite/tree/main/docs/hi) · [العربية](https://github.com/KBRDevUz/infinite/tree/main/docs/ar) · [Français](https://github.com/KBRDevUz/infinite/tree/main/docs/fr) · [Português](https://github.com/KBRDevUz/infinite/tree/main/docs/pt) · [Deutsch](https://github.com/KBRDevUz/infinite/tree/main/docs/de)
 
-## New — Новое — v0.1.0-alpha.2
+## New — Новое — v0.1.0-alpha.2.1
 
-- Host-native AOT для всех конкретных типов через проверяемый ABI без компилятора Rust при запуске.
-- Независимый скалярный ELF64, PE32+ и Apple Silicon Mach-O; VM и Rust AOT сохранены.
-- Native-формы Win32, GTK3 и AppKit, типизированные транзакции, адаптация ширины без Python/HTTP.
-- Запускаемые установщики, один язык документации, offline VSIX с согласия, управляемое удаление.
-- Устойчивый shell с отдельными процессами, инспекция IR, сравнение AST/VM/native и локальная crash-диагностика.
-- Хэш-пинованный offline-кэш, восемь новых библиотек (20 всего), сохранение состояния после удаления.
+- Интерфейс установки и удаления на 11 языках, локальные ответы подтверждения и читаемые пути.
+- Явное обновление и восстановление управляемых файлов на месте, резервная копия, откат и восстановление прерванной операции; проекты и личные данные сохраняются.
+- Псевдонимы Cursor не дублируются; обновление расширения с разрешения использует --force, ограниченное время и локализованный результат.
+- Новые значки файла и расширения INFINITE, подсветка синтаксиса, светлая и тёмная темы, сниппеты.
+- Переход к определению, лексические подсказки с учётом области, hover, сигнатуры, символы документа, проверка проектов и явные команды компилятора.
 
 ## Существующие системы
 
@@ -21,6 +20,15 @@ INFINITE — экспериментальный язык и инструмент
 - Ограниченный AST, стековая VM, оптимизированный IR, старый Rust AOT и небольшие .infapp.
 - Научная библиотека, локальные пакеты, lockfile, HTTPS-каталоги с хэшами.
 - Локальные web-ресурсы и типизированные backend-маршруты, debugger, VS Code, LSP и явные host-возможности.
+
+### v0.1.0-alpha.2
+
+- Host-native AOT для всех конкретных типов через проверяемый ABI без компилятора Rust при запуске.
+- Независимый скалярный ELF64, PE32+ и Apple Silicon Mach-O; VM и Rust AOT сохранены.
+- Native-формы Win32, GTK3 и AppKit, типизированные транзакции, адаптация ширины без Python/HTTP.
+- Запускаемые установщики, один язык документации, offline VSIX с согласия, управляемое удаление.
+- Устойчивый shell с отдельными процессами, инспекция IR, сравнение AST/VM/native и локальная crash-диагностика.
+- Хэш-пинованный offline-кэш, восемь новых библиотек (20 всего), сохранение состояния после удаления.
 
 ## Быстрый старт
 
@@ -35,13 +43,13 @@ inf shell
 
 ## Установка и удаление
 
-Скачайте установщик и SHA-256 из одного выпуска. Сравните хэш файла с контрольной суммой перед запуском. Windows x64: C:\infinite, infinite.cmd и uninstall.exe; Linux x64 и macOS Apple Silicon: ~/.local/share/infinite, infinite.sh и uninstall. Для Unix может понадобиться chmod +x. Сначала удалите прежнюю управляемую версию. Выберите один язык документации; VSIX для VS Code, VSCodium или Cursor устанавливается только с согласия. Тихий режим: --yes --lang ru --no-editor. Для Linux-форм нужны GTK3 и дисплей. Установщики не подписаны, macOS без нотариализации; соблюдайте политику ОС. Опубликованные установщики alpha.2 содержат прежние стартовые инструкции; расширенные руководства на десяти языках доступны онлайн и входят в последующие сборки установщиков. Команды examples/ запускайте из корня репозитория или установленного инструментария, проекты создавайте вне него.
+Скачайте установщик и SHA-256 из одного выпуска. Сравните хэш файла с контрольной суммой перед запуском. Windows x64: C:\infinite, infinite.cmd и uninstall.exe; Linux x64 и macOS Apple Silicon: ~/.local/share/infinite, infinite.sh и uninstall. Для Unix может понадобиться chmod +x. Закройте работающие программы INFINITE и подтвердите замену управляемых файлов новым установщиком. Обновление без диалога: --yes --upgrade --lang ru --no-editor. При прерывании закройте другие процессы установки и запустите --yes --recover --lang ru. Чужие папки и файлы не перезаписываются. Выберите один язык документации; VSIX для VS Code, VSCodium или Cursor устанавливается только с согласия. Тихий режим: --yes --lang ru --no-editor. Для Linux-форм нужны GTK3 и дисплей. Установщики не подписаны, macOS без нотариализации; соблюдайте политику ОС. Alpha.2.1 включает полные руководства на десяти языках и японское введение. Язык сохраняется для удаления; обновление расширения требует отдельного согласия. Команды examples/ запускайте из корня репозитория или установленного инструментария, проекты создавайте вне него.
 
 | OS | Скачать | Контрольные суммы |
 |---|---|---|
-| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-windows-x64-setup.exe.sha256) |
-| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-linux-x64.run.sha256) |
-| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-macos-arm64.command.sha256) |
+| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-windows-x64-setup.exe.sha256) |
+| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-linux-x64.run.sha256) |
+| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1/infinite-macos-arm64.command.sha256) |
 
 ### Windows x64
 
@@ -156,7 +164,7 @@ inf serve examples/backend/main.inf 8080 --route GET /health health text --max-r
 
 ## Инструменты, кэш и диагностика
 
-inf shell не закрывается при ошибке дочерней команды; pwd, cd, exit. doctor проверяет инструменты, inspect показывает преобразования IR, verify сравнивает AST/raw/optimized и при необходимости native. debug — точки останова и шаги; Python LSP опционален, VSIX не опубликован в Marketplace. Состояние отдельно: Windows %LOCALAPPDATA%\INFINITE-data, Linux $XDG_STATE_HOME/infinite или ~/.local/state/infinite, macOS ~/Library/Application Support/INFINITE. Режимы кэша online/offline/refresh/off проверяют точные хэши; цели 64 MiB/256 объектов, без исполняемого кэша. Локальные отчёты скрывают текст panic; Windows minidump — только opt-in, может содержать частные данные. Нет телеметрии; удаление сохраняет состояние. Очищайте данные осознанно.
+inf shell не закрывается при ошибке дочерней команды; pwd, cd, exit. doctor проверяет инструменты, inspect показывает преобразования IR, verify сравнивает AST/raw/optimized и при необходимости native. debug — точки останова и шаги; Python LSP опционален, VSIX не опубликован в Marketplace. Состояние отдельно: Windows %LOCALAPPDATA%\INFINITE-data, Linux $XDG_STATE_HOME/infinite или ~/.local/state/infinite, macOS ~/Library/Application Support/INFINITE. Режимы кэша online/offline/refresh/off проверяют точные хэши; цели 64 MiB/256 объектов, без исполняемого кэша. Локальные отчёты скрывают текст panic; Windows minidump — только opt-in, может содержать частные данные. Нет телеметрии; удаление сохраняет состояние. Очищайте данные осознанно. Новые значки файла и расширения INFINITE, подсветка синтаксиса, светлая и тёмная темы, сниппеты. Переход к определению, лексические подсказки с учётом области, hover, сигнатуры, символы документа, проверка проектов и явные команды компилятора.
 
 ~~~sh
 inf paths --init
@@ -186,8 +194,8 @@ inf diagnostics prune
 
 ## История выпусков
 
+- [v0.1.0-alpha.2.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1)
 - [v0.1.0-alpha.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2)
-
 
 ## Полный технический справочник
 

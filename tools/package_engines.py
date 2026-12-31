@@ -239,6 +239,7 @@ def main():
                 shutil.copy2(path, helper_dir / path.name)
         shutil.copy2(stage / "BUILTINS.txt", helper_dir / "BUILTINS.txt")
         (installed_stage / "editors").mkdir()
+        shutil.copy2(stage / "BUILTINS.txt", stage / "editors" / "vscode" / "catalog.txt")
         make_vsix(stage / "editors" / "vscode", installed_stage / "editors" / "infinite-language.vsix")
         shutil.copytree(stage / "editors" / "vscode", installed_stage / "editors" / "vscode")
         report["sha256"] = {
@@ -246,6 +247,9 @@ def main():
             for path in sorted(installed_stage.rglob("*")) if path.is_file()
         }
         report["installer_smoke_test"] = "passed"
+        report["installer_upgrade_smoke_test"] = "passed"
+        report["installer_i18n_smoke_test"] = "passed"
+        report["editor_assets_smoke_test"] = "passed"
         report["locale_smoke_test"] = "passed"
         report["editor_consent_smoke_test"] = "passed"
         report["installer_format"] = "INFINITE-SETUP-1"
@@ -280,10 +284,11 @@ def main():
         if SUFFIX:
             fake_editor.write_text('@echo off\nif not "%~1"=="--install-extension" exit /b 2\n'
                                    'if not exist "%~2" exit /b 3\n'
+                                   'if not "%~3"=="--force" exit /b 4\n'
                                    '> "%INFINITE_EDITOR_PROBE%" echo installed\n', encoding="ascii")
         else:
             fake_editor.write_text('#!/bin/sh\n[ "$1" = "--install-extension" ] && '
-                                   '[ -f "$2" ] || exit 2\nprintf "installed\\n" > "$INFINITE_EDITOR_PROBE"\n',
+                                   '[ -f "$2" ] && [ "$3" = "--force" ] || exit 2\nprintf "installed\\n" > "$INFINITE_EDITOR_PROBE"\n',
                                    encoding="ascii")
             fake_editor.chmod(0o755)
         env["PATH"] = str(probe) + os.pathsep + env["PATH"]
@@ -291,8 +296,14 @@ def main():
         for language in ("uz", "ru"):
             # Confirm setup; decline the extension in Uzbek, accept it in Russian.
             answers = b"y\nn\n" if language == "uz" else b"y\ny\n"
-            subprocess.run([str(archive_path), "--lang", language], input=answers,
-                           env=env, check=True, timeout=120)
+            setup = subprocess.run([str(archive_path), "--lang", language], input=answers,
+                                   env=env, check=True, timeout=120, capture_output=True)
+            out = setup.stdout.decode("utf-8")
+            expected_labels = (("Shaxsiy holat", "Kesh", "Xatolik hisobotlari", "Aniqlangan editor", "O‘rnatish yakunlandi.")
+                               if language == "uz" else ("Кэш", "Терминал"))
+            if not all(label in out for label in expected_labels) or any(
+                    english in out for english in ("Detected editor:", "Press Enter to close.", "Installing extensions...", "Crash dumps:")):
+                raise RuntimeError(f"Setup locale mismatch: {out!r}")
             if log.exists() != (language == "ru"):
                 raise RuntimeError("Editor extension consent was not honored")
             if not SUFFIX and (home / ".local/bin/inf").resolve() != root / "inf":
@@ -328,13 +339,40 @@ def main():
                 installed_command(installed, "diagnostics", "dump", "--consent")
                 if not any(path.read_bytes().startswith(b"MDMP") for path in (state / "crashdumps").glob("dump-*.dmp")):
                     raise RuntimeError("No real Windows memory minidump")
-            # Existing installation must never be overwritten.
+            # Existing installation requires explicit upgrade consent.
             refused = subprocess.run([str(archive_path), "--yes", "--lang", "en", "--no-editor"],
                                      env=env, timeout=120, capture_output=True)
             if refused.returncode == 0:
                 raise RuntimeError("Installer overwrote an existing installation")
             unmanaged = root / "user-project.inf"
             unmanaged.write_text("preserve", encoding="utf-8")
+            next_language = "ru" if language == "uz" else "uz"
+            # A new locale must not replace an unrelated file at its intended destination.
+            collision = root / "docs" / next_language / "START.md"
+            collision.parent.mkdir()
+            collision.write_bytes(b"unowned")
+            rejected = subprocess.run([str(archive_path), "--yes", "--upgrade", "--lang", next_language, "--no-editor"],
+                                      env=env, capture_output=True, timeout=120)
+            if rejected.returncode == 0 or collision.read_bytes() != b"unowned" or not installed.is_file():
+                raise RuntimeError("Upgrade clobbered an unmanaged locale file")
+            collision.unlink()
+            collision.parent.rmdir()
+            # Write stale managed bytes, then repair in-place and switch documentation.
+            managed = root / "scripts" / "BUILTINS.txt"
+            managed.write_bytes(b"old-managed-payload")
+            if language == "uz":
+                upgraded = subprocess.run([str(archive_path), "--lang", next_language, "--no-editor"],
+                                          input="да\n".encode(), env=env, capture_output=True, timeout=120, check=True)
+            else:
+                upgraded = subprocess.run([str(archive_path), "--yes", "--upgrade", "--lang", next_language, "--no-editor"],
+                                          env=env, capture_output=True, timeout=120, check=True)
+            if (managed.read_bytes() != (stage / "BUILTINS.txt").read_bytes()
+                    or unmanaged.read_text() != "preserve"
+                    or {p.name for p in (root / "docs").iterdir()} != {next_language}
+                    or (root / ".infinite-transaction").exists()
+                    or run(stage, installed, "--version") != run(stage, cli, "--version")
+                    or not (state / "cache" / f"{pin}.blob").is_file()):
+                raise RuntimeError(f"In-place upgrade failed: {upgraded.stdout!r}")
             subprocess.run([str(root / f"uninstall{SUFFIX}"), "--yes"], env=env, check=True, timeout=120)
             deadline = time.monotonic() + 30
             while (root / ".infinite-install").exists() and time.monotonic() < deadline:

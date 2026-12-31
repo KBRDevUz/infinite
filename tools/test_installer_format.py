@@ -29,6 +29,9 @@ class InstallerFormatTests(unittest.TestCase):
             [record(b"../evil", b"bad")],
             [record(b"A", b"x"), record(b"a", b"y")],
             [record(b"CON.txt", b"x")],
+            [record(b".INFINITE-INSTALL", b"x")],
+            [record(b".infinite-transaction", b"x")],
+            [record(b".infinite-path-added", b"x")],
             [record(b"x", b"good")[:-1]],
         ):
             with self.assertRaises(ValueError):

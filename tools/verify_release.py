@@ -59,7 +59,7 @@ def verify_assets(directory, version, commit):
         require(report["native_ui_widget_smoke_test"] == "passed", f"Native widget smoke missing: {name}")
         require(report["https_registry_smoke_test"] == ("passed" if system == "Linux" else "linux-only"),
                 f"HTTPS registry smoke missing: {name}")
-        for key in ("terminal_smoke_test", "locale_smoke_test", "new_library_smoke_test", "editor_consent_smoke_test", "toolchain_verify_smoke_test", "state_cache_smoke_test", "diagnostic_smoke_test"):
+        for key in ("terminal_smoke_test", "locale_smoke_test", "new_library_smoke_test", "editor_consent_smoke_test", "toolchain_verify_smoke_test", "state_cache_smoke_test", "diagnostic_smoke_test", "installer_upgrade_smoke_test", "installer_i18n_smoke_test", "editor_assets_smoke_test"):
             require(report[key] == "passed", f"Missing {key}: {name}")
         require(report["windows_minidump_smoke_test"] == ("passed" if suffix else "windows-only"), "Windows minidump smoke missing")
         require(report["installer_format"] == "INFINITE-SETUP-1", "Unexpected installer format")
@@ -88,6 +88,17 @@ def verify_assets(directory, version, commit):
             require(vsix.testzip() is None and "extension.vsixmanifest" in vsix.namelist()
                     and vsix.read("extension/package.json") == read("editors/vscode/package.json"),
                     "Bundled editor extension invalid")
+            assets = {"extension/" + path.removeprefix("editors/vscode/") for path in files if path.startswith("editors/vscode/")}
+            bundled = {path for path in vsix.namelist() if path.startswith("extension/")}
+            require(bundled == assets, "VSIX assets do not match installed editor directory")
+            for asset in bundled:
+                require(vsix.read(asset) == read("editors/vscode/" + asset.removeprefix("extension/")), f"VSIX asset mismatch: {asset}")
+            require(vsix.read("extension/catalog.txt") == read("scripts/BUILTINS.txt"), "Stale extension API catalog")
+            for size in (32, 128):
+                png = vsix.read(f"extension/icons/infinite-{size}.png")
+                require(png.startswith(b"\x89PNG\r\n\x1a\n") and int.from_bytes(png[16:20], "big") == size
+                        and int.from_bytes(png[20:24], "big") == size, "Invalid extension icon")
+            require(all(f"extension/package.nls.{lang}.json" in bundled for lang in LANGS if lang != "en"), "Missing VSIX locale")
         catalog = read("scripts/BUILTINS.txt").decode("utf-8").splitlines()
         reference = read("docs/en/REFERENCE.md").decode("utf-8")
         signatures = {line.split("`")[1] for line in reference.splitlines()
