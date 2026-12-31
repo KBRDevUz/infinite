@@ -1,4 +1,4 @@
-//! Static UI packaging for locally trusted .inf or HTML projects.
+//! Static UI packaging for locally trusted .infy or HTML projects.
 //! No web server, network access, automatic dependency installation, or shell.
 use std::{
     fs::{self, File, OpenOptions},
@@ -115,11 +115,14 @@ pub fn build(
     if output.exists() {
         return Err("web output already exists; choose a new directory".into());
     }
+    if !crate::source::is_source(entry) && extension(entry) != Some("html") {
+        return Err("web entry must use .infy, .infinite or .html".into());
+    }
     let source = read_bounded(entry)?;
-    let html = match extension(entry) {
-        Some("inf") => crate::run_optimized(&source).map_err(|e| e.to_string())?,
-        Some("html") => source,
-        _ => return Err("web entry must use .inf or .html".into()),
+    let html = if crate::source::is_source(entry) {
+        crate::run_optimized(&source).map_err(|e| e.to_string())?
+    } else {
+        source
     };
     if html.len() > MAX_ASSET
         || !html

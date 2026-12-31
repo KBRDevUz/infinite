@@ -1,12 +1,8 @@
 # INFINITE
 
-## New — الجديد — v0.1.0-alpha.2.1.1
+## New — الجديد — v0.1.0-alpha.2.1.2
 
-- بناء لقطة مشروع متحققة: inf build-project demo -o demo-build --profile release --backend native؛ يتحقق inf verify-build demo-build من الملف. يمكن تحديد debug وdirect/Rust صراحة.
-- ثماني مكتبات مصدرية بلغة INFINITE: buildx وvalidatex وalgox وtimex وbudgetx وgeometryx وlayoutx وlogx؛ المجموع 28.
-- اختر مجلد التثبيت عبر --dir PATH. يستخدم Windows مجلد Programs للمستخدم افتراضياً ويتعرف على التثبيت المُدار القديم C:\infinite.
-- ثمانية إصدارات مستقلة لـ VS Code وCursor وVSCodium وSublime Text وVim وNeovim وEmacs وNotepad++. لا ينزّل المثبت إلا الحزمة الموافق عليها ببصمة مثبتة؛ الثلاثة الأولى عبر VSIX CLI والباقي يدوياً.
-- استخدم inf update check وinf update download EXISTING-DIRECTORY وinf menu. تنزيل متحقق منه دون تشغيل تلقائي؛ حركة برايل ملونة في الطرفية التفاعلية فقط.
-- يفحص التخطيط الحدود والتداخل؛ يتطلب Linux GTK3 وشاشة. قيود العزل الإضافية ليست صندوقاً إنتاجياً مدققاً. التوزيع غير موقّع ولا ضمان للتحسين unboxed الكامل أو توافق alpha.1.
+- تغيير غير متوافق لامتداد المصدر: .infy هو الأساسي و.infinite مكافئ له، ويُرفض .inf. أعد تسمية الملفات وحدّث entry في inf.toml. هذا إصدار مرشح حتى نشره؛ يستخدم Alpha 2.1.1 المنشور الصيغة القديمة.
+- INFINITE UI 1.2: بدائل HTML القديمة الآمنة، SVG/MathML أصلية، أمثلة HTML/CSS/INFINITE، معرض بعمودين، شريط قابل لتغيير العرض، تقويم مترجم، نموذج محادثة صوتية وملفات وأيقونات علامات مرخصة.
 
 [الأنظمة الموجودة](SYSTEMS.md) · [سجل الإصدارات](https://github.com/KBRDevUz/infinite/releases)

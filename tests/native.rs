@@ -47,13 +47,13 @@ fn native_source_is_standalone_verified_and_escaped() {
 
 #[test]
 fn native_all_builtins_and_control_flow() {
-    let source = include_str!("fixtures/native_conformance.inf");
+    let source = include_str!("fixtures/native_conformance.infy");
     let expected = run(source).unwrap();
     assert_eq!(run_ir(source).unwrap(), expected);
     assert_eq!(run_optimized(source).unwrap(), expected);
     let dir = TestDir::new();
     let output = dir.exe();
-    let input = dir.0.join("conformance.inf");
+    let input = dir.0.join("conformance.infy");
     fs::write(&input, source).unwrap();
     let build = Command::new(env!("CARGO_BIN_EXE_inf"))
         .arg("build")
@@ -83,7 +83,7 @@ fn native_all_builtins_and_control_flow() {
 
 #[test]
 fn native_additional_ode_conformance() {
-    let source = include_str!("fixtures/native_additional_ode.inf");
+    let source = include_str!("fixtures/native_additional_ode.infy");
     let expected = run(source).unwrap();
     assert_eq!(run_ir(source).unwrap(), expected);
     assert_eq!(run_optimized(source).unwrap(), expected);
@@ -126,7 +126,7 @@ fn native_recursion_limit() {
 #[test]
 fn native_build_cli_refuses_overwrite_and_bad_source() {
     let dir = TestDir::new();
-    let source = dir.0.join("hello.inf");
+    let source = dir.0.join("hello.infy");
     fs::write(&source, "fn main(){print(42);}").unwrap();
     fs::write(dir.exe(), "keep").unwrap();
     let result = Command::new(env!("CARGO_BIN_EXE_inf"))
@@ -145,7 +145,7 @@ fn native_build_cli_refuses_overwrite_and_bad_source() {
 #[test]
 fn native_emit_cli() {
     let result = Command::new(env!("CARGO_BIN_EXE_inf"))
-        .args(["emit-rust", "examples/hello.inf"])
+        .args(["emit-rust", "examples/hello.infy"])
         .output()
         .unwrap();
     assert!(result.status.success());
@@ -184,7 +184,7 @@ fn native_aggregate_builtin_budget() {
 
 #[test]
 fn native_nominal_classes_and_general_recovery() {
-    let source = include_str!("../examples/classes.inf");
+    let source = include_str!("../examples/classes.infy");
     let expected = "Product(\"INFINITE Pro\", 10)\n12.5\n14\n142\n5\n";
     assert_eq!(run(source).unwrap(), expected);
     assert_eq!(run_ir(source).unwrap(), expected);

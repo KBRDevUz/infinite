@@ -6,7 +6,7 @@ use infinite::{
 
 #[test]
 fn lower_scientific_example() {
-    let module = compile(include_str!("../examples/science.inf")).unwrap();
+    let module = compile(include_str!("../examples/science.infy")).unwrap();
     let main = module.functions.iter().find(|f| f.name == "main").unwrap();
     assert!(main
         .code
@@ -20,7 +20,7 @@ fn lower_scientific_example() {
     module.verify().unwrap();
     assert_eq!(
         module.dump(),
-        compile(include_str!("../examples/science.inf"))
+        compile(include_str!("../examples/science.infy"))
             .unwrap()
             .dump()
     );

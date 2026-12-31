@@ -1,30 +1,30 @@
-* { box-sizing: border-box; }
-:root { color-scheme: light dark; font: 16px system-ui, sans-serif; }
-body { margin: 0; }
+/* Default local UI session layout, layered on the shared INFINITE UI library. */
+/* Local UI keeps the existing restricted CSP: native cursor and select arrow
+   fallback instead of CSS data image assets, with genuine native controls. */
+:root { --ui-cursor: auto; --ui-pointer: pointer; }
 main { width: min(100% - 2rem, 52rem); margin: 2rem auto; }
-section { margin: 1.5rem 0; }
-h1 { font-size: clamp(1.6rem, 4vw, 2.4rem); }
-.row, form { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }
-#events { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; }
-label { display: grid; gap: .35rem; font-weight: 600; flex: 1; }
-input, select, button { min-height: 2.75rem; padding: .5rem .75rem; border: 1px solid currentColor; border-radius: .5rem; font: inherit; max-width: 100%; }
-button { cursor: pointer; }
-button:disabled { cursor: wait; opacity: .6; }
-:focus-visible { outline: 3px solid #4989f2; outline-offset: 3px; }
-output { display: block; border: 1px solid currentColor; border-radius: .75rem; padding: 1rem; white-space: pre-wrap; overflow-wrap: anywhere; min-height: 4rem; }
-@media (prefers-reduced-motion: no-preference) {
-  button { transition: opacity .15s ease; }
-}
-
-#state { overflow-wrap: anywhere; }
-.inf-column, .inf-card { display: flex; flex-direction: column; gap: .8rem; }
-.inf-row { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; }
-.inf-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap: .8rem; }
-.inf-card { border: 1px solid currentColor; border-radius: .75rem; padding: 1rem; }
+main > section { margin: var(--ui-space-6) 0; }
+main h1 { font-size: clamp(1.6rem, 4vw, 2.4rem); }
+.row, form { display: flex; flex-wrap: wrap; gap: var(--ui-space-3); align-items: end; min-width: 0; }
+#events { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--ui-space-4); }
+#events > form, #state { padding: var(--ui-space-4); border: 1px solid var(--ui-line); border-radius: var(--ui-radius-md); background: var(--ui-surface); }
+main label { display: grid; gap: var(--ui-space-2); font-weight: 600; flex: 1; min-width: 0; }
+main input, main select { max-width: 100%; min-width: 0; width: 100%; }
+main select { appearance: auto; background-image: none; padding-inline-end: var(--ui-space-3); }
+main .row > input { flex: 1 1 min(15rem, 100%); }
+main button:disabled { cursor: wait; }
+main output { display: block; border: 1px solid var(--ui-line); background: var(--ui-raised); border-radius: var(--ui-radius-md); padding: var(--ui-space-4); white-space: pre-wrap; overflow-wrap: anywhere; min-height: 4rem; }
+#state, #status { overflow-wrap: anywhere; }
+#state { min-height: 4rem; }
+#status { margin-block-start: var(--ui-space-4); color: var(--ui-muted); }
+.inf-column, .inf-card { display: flex; flex-direction: column; gap: var(--ui-space-3); min-width: 0; }
+.inf-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-3); }
+.inf-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap: var(--ui-space-3); }
+.inf-card { border: 1px solid var(--ui-line); background: var(--ui-surface); border-radius: var(--ui-radius-md); padding: var(--ui-space-4); }
 .inf-heading, .inf-text { margin: 0; }
-.inf-badge { border: 1px solid currentColor; border-radius: 2rem; padding: .25rem .6rem; width: fit-content; }
-progress { width: 100%; }
+.inf-badge { border: 1px solid var(--ui-line); background: var(--ui-raised); color: var(--ui-text); border-radius: var(--ui-radius-pill); padding: .25rem .6rem; width: fit-content; }
+.inf-card progress, #state progress { width: 100%; }
 @media (prefers-reduced-motion: no-preference) {
-  .inf-card { animation: inf-appear .16s ease-out; }
+  .inf-card { animation: inf-appear var(--ui-duration) var(--ui-ease); }
   @keyframes inf-appear { from { opacity: .4; transform: translateY(.15rem); } to { opacity: 1; transform: translateY(0); } }
 }

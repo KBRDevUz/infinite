@@ -15,7 +15,7 @@ class ExtensionTests(unittest.TestCase):
                 if p.is_file():
                     self.assertEqual(p.read_bytes(),(b/p.relative_to(a)).read_bytes())
             self.assertEqual(len(verify(a,first,catalog)),8)
-            p=a/"vsc.0.2.2"/"infinite-language.vsix"
+            p=a/"vsc.0.2.3"/"infinite-language.vsix"
             p.write_bytes(b"corrupt")
             with self.assertRaises(ValueError):
                 verify(a,first,catalog)

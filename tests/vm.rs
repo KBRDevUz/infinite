@@ -6,7 +6,7 @@ fn equivalent(source: &str) {
 
 #[test]
 fn example_programs() {
-    equivalent(include_str!("../examples/science.inf"));
+    equivalent(include_str!("../examples/science.infy"));
     equivalent("fn main(){print(\"Hello, INFINITE\");print(42);}");
 }
 
@@ -73,13 +73,13 @@ fn vm_rejects_malformed_ir() {
 #[test]
 fn vm_cli() {
     let output = std::process::Command::new(env!("CARGO_BIN_EXE_inf"))
-        .args(["run-ir", "examples/science.inf"])
+        .args(["run-ir", "examples/science.infy"])
         .output()
         .unwrap();
     assert!(output.status.success());
     assert_eq!(
         String::from_utf8(output.stdout).unwrap(),
-        run(include_str!("../examples/science.inf")).unwrap()
+        run(include_str!("../examples/science.infy")).unwrap()
     );
 }
 

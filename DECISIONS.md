@@ -1,5 +1,12 @@
 # Architecture decisions
 
+## 2026-12-31 — UI 1.2, compatibility demonstrations
+Keep the original colors and identity; use native backing controls and progressive enhancement rather than redesign. Safe semantic equivalents are shown for obsolete browser/plugin tags; no raw parser-breaking HTML, plugin execution, autoplay, or key generation. Chat demos keep files and consent-based voice in local memory only. Font Awesome Free Brands SVGs are local with upstream license. PHP/Python adapters are explicitly under development, not supported production targets. Keep the candidate on PR #12 until exact checks and owner-authorized release.
+
+## 2026-12-31 — Breaking source extension migration
+
+Owner selected `.infy` as primary and `.infinite` as equal alias. No legacy `.inf` fallback. A shared source predicate governs CLI, manifests, app/web build and sandbox. Keep inf CLI/manifests/locks and .infapp unchanged. Existing releases are immutable.
+
 ## ADR-001 — Rust host (2026-12-30)
 Use stable Rust for a dependency-free first lexer/parser/interpreter. This **does not** mean INFINITE itself has a proven memory-safe ownership checker.
 

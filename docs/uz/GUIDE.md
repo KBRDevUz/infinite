@@ -1,19 +1,15 @@
 # INFINITE — Hujjatlar
 
-INFINITE — o‘rganish, ilmiy hisoblash, lokal vositalar va kichik ilovalar uchun Rust asosida yaratilgan tajribaviy dasturlash tili. Statik tekshiruvchi, bir nechta bajarish dvigateli va ilmiy standart kutubxonasi bor. Alpha versiyalar o‘zgarishi mumkin; faqat ishonchli lokal kodni bajaring.
+INFINITE — o‘rganish, ilmiy hisoblash, lokal vositalar va kichik ilovalar uchun Rust asosida yaratilgan tajribaviy dasturlash tili. Statik tekshiruvchi, bir nechta bajarish dvigateli va ilmiy standart kutubxonasi bor. Alpha versiyalar o‘zgarishi mumkin; faqat ishonchli lokal kodni bajaring. Manba fayllari uchun moslikni buzuvchi o‘zgarish: .infy asosiy, .infinite teng muqobil, .inf rad etiladi. Fayllarni qayta nomlang va inf.toml yozuvlarini yangilang. Reliz eʼlon qilinmaguncha bu ishlab chiqish nomzodi; Alpha 2.1.1 binarlari eski formatdan foydalanadi.
 
 [Barcha relizlar](https://github.com/KBRDevUz/infinite/releases) · [GitHub’da Star](https://github.com/KBRDevUz/infinite) · [Litsenziya](https://github.com/KBRDevUz/infinite/blob/main/LICENSE) · [Muammo haqida xabar berish](https://github.com/KBRDevUz/infinite/issues) · [INFINITE Web](https://kbrdevuz.github.io/infinite/)
 
 [English](https://github.com/KBRDevUz/infinite/tree/main/docs/en) · [O‘zbekcha](https://github.com/KBRDevUz/infinite/tree/main/docs/uz) · [Русский](https://github.com/KBRDevUz/infinite/tree/main/docs/ru) · [简体中文](https://github.com/KBRDevUz/infinite/tree/main/docs/zh) · [Español](https://github.com/KBRDevUz/infinite/tree/main/docs/es) · [हिन्दी](https://github.com/KBRDevUz/infinite/tree/main/docs/hi) · [العربية](https://github.com/KBRDevUz/infinite/tree/main/docs/ar) · [Français](https://github.com/KBRDevUz/infinite/tree/main/docs/fr) · [Português](https://github.com/KBRDevUz/infinite/tree/main/docs/pt) · [Deutsch](https://github.com/KBRDevUz/infinite/tree/main/docs/de)
 
-## New — Yangiliklar — v0.1.0-alpha.2.1.1
+## New — Yangiliklar — v0.1.0-alpha.2.1.2
 
-- Tekshirilgan loyiha snapshotidan build: inf build-project demo -o demo-build --profile release --backend native; inf verify-build demo-build artefakt hisobotini tekshiradi. Debug va direct/Rust backendlar alohida tanlanadi.
-- INFINITE tilining o‘zida 8 manba kutubxonasi: buildx, validatex, algox, timex, budgetx, geometryx, layoutx va logx; jami 28 ta.
-- --dir PATH bilan o‘rnatish joyini tanlang. Windows standartda foydalanuvchining Programs papkasini ishlatadi, boshqariladigan eski C:\infinite o‘rnatmasini taniydi.
-- 8 mustaqil editor relizi: VS Code, Cursor, VSCodium, Sublime Text, Vim, Neovim, Emacs va Notepad++. Setup faqat rozilik berilgan, xeshi mahkamlangan paketni yuklaydi; dastlabki uchtasi VSIX CLI orqali, boshqalari qo‘lda faollashtiriladi.
-- inf update check, inf update download EXISTING-DIRECTORY va inf menu. Yangilanish yuklanib tekshiriladi, avtomatik ishga tushmaydi; interaktiv terminalda rangli Braille animatsiyasi bor.
-- Native layout chegaralar va ustma-ust chiqishni tekshiradi. Linux GTK3/displey talab qiladi. Linux namespace chegaralari kuchaytirildi, ammo auditlangan production sandbox emas. Imzo yo‘q; to‘liq unboxed optimizator va alpha.1 bilan to‘liq moslik kafolatlanmagan.
+- Manba fayllari uchun moslikni buzuvchi o‘zgarish: .infy asosiy, .infinite teng muqobil, .inf rad etiladi. Fayllarni qayta nomlang va inf.toml yozuvlarini yangilang. Reliz eʼlon qilinmaguncha bu ishlab chiqish nomzodi; Alpha 2.1.1 binarlari eski formatdan foydalanadi.
+- INFINITE UI 1.2: eski HTML teglarining xavfsiz muqobillari, nativ SVG/MathML, HTML/CSS/INFINITE kod namunalari, ikki ustunli galereya, o‘lchami o‘zgaradigan yon panel, mahalliylashtirilgan kalendar, ovozli va faylli chat namunalari, litsenziyali brend ikonkalari.
 
 ## Mavjud tizimlar
 
@@ -39,6 +35,15 @@ INFINITE — o‘rganish, ilmiy hisoblash, lokal vositalar va kichik ilovalar uc
 - Yangi INFINITE fayl va kengaytma belgisi, rangli sintaksis, ixtiyoriy yorug‘ va qorong‘i tema, kod namunalari.
 - Kod ta’rifiga o‘tish, ko‘lamga mos leksik takliflar, hover, funksiya parametrlari, hujjat belgilar, loyiha tekshiruvi va aniq kompilyator buyruqlari.
 
+### v0.1.0-alpha.2.1.1
+
+- Tekshirilgan loyiha snapshotidan build: inf build-project demo -o demo-build --profile release --backend native; inf verify-build demo-build artefakt hisobotini tekshiradi. Debug va direct/Rust backendlar alohida tanlanadi.
+- INFINITE tilining o‘zida 8 manba kutubxonasi: buildx, validatex, algox, timex, budgetx, geometryx, layoutx va logx; jami 28 ta.
+- --dir PATH bilan o‘rnatish joyini tanlang. Windows standartda foydalanuvchining Programs papkasini ishlatadi, boshqariladigan eski C:\infinite o‘rnatmasini taniydi.
+- 8 mustaqil editor relizi: VS Code, Cursor, VSCodium, Sublime Text, Vim, Neovim, Emacs va Notepad++. Setup faqat rozilik berilgan, xeshi mahkamlangan paketni yuklaydi; dastlabki uchtasi VSIX CLI orqali, boshqalari qo‘lda faollashtiriladi.
+- inf update check, inf update download EXISTING-DIRECTORY va inf menu. Yangilanish yuklanib tekshiriladi, avtomatik ishga tushmaydi; interaktiv terminalda rangli Braille animatsiyasi bor.
+- Native layout chegaralar va ustma-ust chiqishni tekshiradi. Linux GTK3/displey talab qiladi. Linux namespace chegaralari kuchaytirildi, ammo auditlangan production sandbox emas. Imzo yo‘q; to‘liq unboxed optimizator va alpha.1 bilan to‘liq moslik kafolatlanmagan.
+
 ## Tez boshlash
 
 ~~~sh
@@ -56,9 +61,9 @@ Bir relizdan o‘rnatuvchi va unga tegishli SHA-256 faylini yuklang. Ishga tushi
 
 | OS | Yuklab olish | Nazorat summalari |
 |---|---|---|
-| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.1/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.1/infinite-windows-x64-setup.exe.sha256) |
-| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.1/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.1/infinite-linux-x64.run.sha256) |
-| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.1/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.1/infinite-macos-arm64.command.sha256) |
+| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-windows-x64-setup.exe.sha256) |
+| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-linux-x64.run.sha256) |
+| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-macos-arm64.command.sha256) |
 
 ### Windows x64
 
@@ -116,14 +121,14 @@ fn main() {
 run — AST interpretatori; run-ir — tekshirilgan stek VM; run-opt — optimallashtirilgan IR. ir va ir-opt oraliq kodni chiqaradi. build-native rustc ishlatmay, konkret turlar uchun tekshirilgan qiymat ABI bilan host executable yaratadi; barcha operatsiya to‘liq unboxed emas. build-direct faqat int/bool/unit skalyar qism: Linux x64 ELF64, Windows x64 PE32+, Apple Silicon Mach-O uchun lokal SDK/linker. Eski build Rust AOT va rustc talab qiladi. .infapp kichik lokal ilova to‘plamini bildiradi. Mavjud chiqish faylini bosib yozmaydi; Windows’da .exe ishlating.
 
 ~~~sh
-inf check examples/hello.inf
-inf run examples/hello.inf
-inf run-ir examples/hello.inf
-inf run-opt examples/hello.inf
-inf ir-opt examples/hello.inf
-inf build-native examples/hello.inf -o hello-native
-inf build-direct examples/direct_scalar.inf -o scalar
-inf build examples/hello.inf -o hello.infapp
+inf check examples/hello.infy
+inf run examples/hello.infy
+inf run-ir examples/hello.infy
+inf run-opt examples/hello.infy
+inf ir-opt examples/hello.infy
+inf build-native examples/hello.infy -o hello-native
+inf build-direct examples/direct_scalar.infy -o scalar
+inf build examples/hello.infy -o hello.infapp
 inf app-run hello.infapp --no-open
 ~~~
 
@@ -161,12 +166,12 @@ inf run-opt demo
 
 ## Desktop, web va backend
 
-Native desktop Win32, GTK3 yoki AppKit ishlatadi; Python va HTTP talab qilmaydi. UI hodisalari tiplangan qiymatni tekshiradi, xatoda holatni qaytaradi; daraxtda matn, guruh, tugma va progress bor. Moslashuvchan joylashuv hali to‘liq widget/accessibility tizimi emas. Browser ui-serve faqat loopback va tasodifiy bearer token bilan; custom HTML/CSS/SCSS/JS ishonchli lokal kontent. web-build statik assetlarni yig‘adi. serve oshkor tipli loopback route, POST uchun environment token talab qiladi. .infapp lokal brauzer natija ko‘ruvchisi, production server yoki o‘yin dvigateli emas.
+Native desktop Win32, GTK3 yoki AppKit ishlatadi; Python va HTTP talab qilmaydi. UI hodisalari tiplangan qiymatni tekshiradi, xatoda holatni qaytaradi; daraxtda matn, guruh, tugma va progress bor. Moslashuvchan joylashuv hali to‘liq widget/accessibility tizimi emas. Browser ui-serve faqat loopback va tasodifiy bearer token bilan; custom HTML/CSS/SCSS/JS ishonchli lokal kontent. web-build statik assetlarni yig‘adi. serve oshkor tipli loopback route, POST uchun environment token talab qiladi. .infapp lokal brauzer natija ko‘ruvchisi, production server yoki o‘yin dvigateli emas. Oddiy PHP hosting va Python hosting uchun adapterlar ishlab chiqilmoqda. Mavjud mahalliy backend barcha hostinglarda INFINITE ishlashini anglatmaydi.
 
 ~~~sh
-inf ui-native examples/ui_tree.inf int 0 view --event increment add int "Change counter"
-inf web-build examples/web/main.inf examples/web/app.css -o web-dist
-inf serve examples/backend/main.inf 8080 --route GET /health health text --max-requests 100
+inf ui-native examples/ui_tree.infy int 0 view --event increment add int "Change counter"
+inf web-build examples/web/main.infy examples/web/app.css -o web-dist
+inf serve examples/backend/main.infy 8080 --route GET /health health text --max-requests 100
 ~~~
 
 [APPLICATIONS.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/APPLICATIONS.md) · [DIRECT_UI.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/DIRECT_UI.md)
@@ -182,22 +187,22 @@ inf cache list
 inf cache verify
 inf diagnostics status
 inf diagnostics list
-inf inspect examples/advanced.inf
-inf verify examples/native_full.inf --native
-inf supervise examples/hello.inf
-inf debug examples/hello.inf
+inf inspect examples/advanced.infy
+inf verify examples/native_full.infy --native
+inf supervise examples/hello.infy
+inf debug examples/hello.infy
 ~~~
 
 | Extension | Yuklab olish | SHA-256 |
 |---|---|---|
-| VS Code · vsc.0.2.2 | [infinite-language.vsix](https://github.com/KBRDevUz/infinite/releases/download/vsc.0.2.2/infinite-language.vsix) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/vsc.0.2.2/infinite-language.vsix.sha256) |
-| Cursor · cursor.0.2.2 | [infinite-language.vsix](https://github.com/KBRDevUz/infinite/releases/download/cursor.0.2.2/infinite-language.vsix) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/cursor.0.2.2/infinite-language.vsix.sha256) |
-| VSCodium · vscodium.0.2.2 | [infinite-language.vsix](https://github.com/KBRDevUz/infinite/releases/download/vscodium.0.2.2/infinite-language.vsix) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/vscodium.0.2.2/infinite-language.vsix.sha256) |
-| Sublime Text · sublime.0.1.0 | [Infinite.sublime-package](https://github.com/KBRDevUz/infinite/releases/download/sublime.0.1.0/Infinite.sublime-package) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/sublime.0.1.0/Infinite.sublime-package.sha256) |
-| Vim · vim.0.1.0 | [infinite-vim.zip](https://github.com/KBRDevUz/infinite/releases/download/vim.0.1.0/infinite-vim.zip) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/vim.0.1.0/infinite-vim.zip.sha256) |
-| Neovim · nvim.0.1.0 | [infinite-neovim.zip](https://github.com/KBRDevUz/infinite/releases/download/nvim.0.1.0/infinite-neovim.zip) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/nvim.0.1.0/infinite-neovim.zip.sha256) |
-| Emacs · emacs.0.1.0 | [infinite-mode.el](https://github.com/KBRDevUz/infinite/releases/download/emacs.0.1.0/infinite-mode.el) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/emacs.0.1.0/infinite-mode.el.sha256) |
-| Notepad++ · notepadpp.0.1.0 | [infinite-udl.xml](https://github.com/KBRDevUz/infinite/releases/download/notepadpp.0.1.0/infinite-udl.xml) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/notepadpp.0.1.0/infinite-udl.xml.sha256) |
+| VS Code · vsc.0.2.3 | [infinite-language.vsix](https://github.com/KBRDevUz/infinite/releases/download/vsc.0.2.3/infinite-language.vsix) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/vsc.0.2.3/infinite-language.vsix.sha256) |
+| Cursor · cursor.0.2.3 | [infinite-language.vsix](https://github.com/KBRDevUz/infinite/releases/download/cursor.0.2.3/infinite-language.vsix) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/cursor.0.2.3/infinite-language.vsix.sha256) |
+| VSCodium · vscodium.0.2.3 | [infinite-language.vsix](https://github.com/KBRDevUz/infinite/releases/download/vscodium.0.2.3/infinite-language.vsix) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/vscodium.0.2.3/infinite-language.vsix.sha256) |
+| Sublime Text · sublime.0.1.1 | [Infinite.sublime-package](https://github.com/KBRDevUz/infinite/releases/download/sublime.0.1.1/Infinite.sublime-package) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/sublime.0.1.1/Infinite.sublime-package.sha256) |
+| Vim · vim.0.1.1 | [infinite-vim.zip](https://github.com/KBRDevUz/infinite/releases/download/vim.0.1.1/infinite-vim.zip) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/vim.0.1.1/infinite-vim.zip.sha256) |
+| Neovim · nvim.0.1.1 | [infinite-neovim.zip](https://github.com/KBRDevUz/infinite/releases/download/nvim.0.1.1/infinite-neovim.zip) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/nvim.0.1.1/infinite-neovim.zip.sha256) |
+| Emacs · emacs.0.1.1 | [infinite-mode.el](https://github.com/KBRDevUz/infinite/releases/download/emacs.0.1.1/infinite-mode.el) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/emacs.0.1.1/infinite-mode.el.sha256) |
+| Notepad++ · notepadpp.0.1.1 | [infinite-udl.xml](https://github.com/KBRDevUz/infinite/releases/download/notepadpp.0.1.1/infinite-udl.xml) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/notepadpp.0.1.1/infinite-udl.xml.sha256) |
 
 [DEVELOPER_TOOLS.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/DEVELOPER_TOOLS.md) · [STATE.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/STATE.md)
 
@@ -214,9 +219,10 @@ inf diagnostics prune
 
 ## Relizlar tarixi
 
-- [v0.1.0-alpha.2.1.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.1)
+- [v0.1.0-alpha.2.1.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.2)
 - [v0.1.0-alpha.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2)
 - [v0.1.0-alpha.2.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1)
+- [v0.1.0-alpha.2.1.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.1)
 
 ## To‘liq texnik ma’lumotnoma
 

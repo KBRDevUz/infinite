@@ -159,7 +159,7 @@ fn stable_numeric_edges() {
 fn cli_check_run_and_catalog() {
     let binary = env!("CARGO_BIN_EXE_inf");
     let output = std::process::Command::new(binary)
-        .args(["run", "examples/hello.inf"])
+        .args(["run", "examples/hello.infy"])
         .output()
         .unwrap();
     assert!(output.status.success());
@@ -168,7 +168,7 @@ fn cli_check_run_and_catalog() {
         "Hello, INFINITE\n42\n"
     );
     let output = std::process::Command::new(binary)
-        .args(["check", "examples/hello.inf"])
+        .args(["check", "examples/hello.infy"])
         .output()
         .unwrap();
     assert!(output.status.success());

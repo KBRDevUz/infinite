@@ -9,6 +9,7 @@ import json
 import re
 import subprocess
 import sys
+from urllib.parse import unquote, urlsplit
 
 MAX = 2 * 1024 * 1024
 IDENT = re.compile(r"\b(?:fn|class|record|let(?:\s+mut)?)\s+([A-Za-z_][A-Za-z_0-9]*)")
@@ -102,6 +103,11 @@ def completions(source, position, catalog):
     return items
 
 
+def supported_document(uri):
+    parsed = urlsplit(uri)
+    return parsed.scheme != "file" or unquote(parsed.path).endswith((".infy", ".infinite"))
+
+
 def serve(compiler, inp, out):
     docs = {}
     try:
@@ -130,16 +136,25 @@ def serve(compiler, inp, out):
             doc = params["textDocument"]
             uri = doc["uri"]
             source = doc["text"] if method.endswith("didOpen") else params["contentChanges"][-1]["text"]
-            docs[uri] = source
+            if supported_document(uri):
+                docs[uri] = source
+                reports = diagnostics(compiler, source)
+            else:
+                docs.pop(uri, None)
+                reports = [{"range": {"start": {"line": 0, "character": 0},
+                                      "end": {"line": 0, "character": 0}},
+                            "severity": 1, "source": "infinite",
+                            "message": "Source must use .infy or .infinite"}]
             send_message(out, {"jsonrpc": "2.0", "method": "textDocument/publishDiagnostics",
-                               "params": {"uri": uri, "diagnostics": diagnostics(compiler, source)}})
+                               "params": {"uri": uri, "diagnostics": reports}})
         elif method == "textDocument/didClose":
             uri = params["textDocument"]["uri"]
             docs.pop(uri, None)
             send_message(out, {"jsonrpc": "2.0", "method": "textDocument/publishDiagnostics",
                                "params": {"uri": uri, "diagnostics": []}})
         elif method == "textDocument/completion":
-            result = completions(docs.get(params["textDocument"]["uri"], ""), params["position"], catalog)
+            uri = params["textDocument"]["uri"]
+            result = completions(docs[uri], params["position"], catalog) if uri in docs else []
         elif method == "textDocument/hover":
             source = docs.get(params["textDocument"]["uri"], "")
             lines = source.split("\n")

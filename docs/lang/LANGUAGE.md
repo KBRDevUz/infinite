@@ -1,5 +1,7 @@
 # INFINITE experimental language specification
 
+**Source filenames:** use `.infy` (primary) or `.infinite` (equivalent). Both are case-sensitive. The old `.inf` suffix is rejected; manually rename files and update `inf.toml` entry paths. The `inf` CLI, manifest, lockfile and `.infapp` application format retain their names.
+
 ## Syntax
 A program contains one or more functions and exactly one zero-parameter, unit-returning `fn main()`. Function names are unique. User functions are declared `fn name(arg: type, ...) -> type { ... }`; omitted return annotation means unit. Declaration order is irrelevant; functions can recurse. Parameters are immutable.
 
@@ -28,7 +30,7 @@ No implicit int/float conversions. Equality accepts same non-unit type; ordering
 Direct LLVM/Cranelift backend, nested generic arrays, general imports, full ownership, references, async, and PHP/Python parity remain unsupported.
 
 
-`inf ir file.inf` parses/checks and lowers the program into verified typed stack instructions including source positions. `inf run-ir file.inf` executes verified IR using explicit call frames and operand stacks. `inf run file.inf` remains the reference AST interpreter. Both engines have bounded call depth 64 and 200,000 execution steps (steps are counted differently, so limits may be reached at different points). They share primitive arithmetic and standard-library semantics. These interpreter modes are not native code or a security sandbox.
+`inf ir file.infy` parses/checks and lowers the program into verified typed stack instructions including source positions. `inf run-ir file.infy` executes verified IR using explicit call frames and operand stacks. `inf run file.infy` remains the reference AST interpreter. Both engines have bounded call depth 64 and 200,000 execution steps (steps are counted differently, so limits may be reached at different points). They share primitive arithmetic and standard-library semantics. These interpreter modes are not native code or a security sandbox.
 
 ## Extended numeric types
 - `bigint`: signed arbitrary-precision integer (bounded to 16384 decimal digits); construct from a decimal string or explicit int conversion. Operators +, -, *, /, %, unary minus, and comparisons are exact within bounds. Division truncates toward zero and remainder has dividend sign.
@@ -40,13 +42,13 @@ Direct LLVM/Cranelift backend, nested generic arrays, general imports, full owne
 
 ## Optimized IR
 
-`inf ir-opt file.inf` displays verified optimized IR; `inf run-opt file.inf` executes it. Opt-in block-local literal folding preserves checked operations and source diagnostics; unreachable code and unused literal drops are pruned, branch targets remapped and verifier rerun. It does not evaluate calls or rearrange arithmetic. Resource instruction counts can differ; no wall-time or security-isolation guarantees.
+`inf ir-opt file.infy` displays verified optimized IR; `inf run-opt file.infy` executes it. Opt-in block-local literal folding preserves checked operations and source diagnostics; unreachable code and unused literal drops are pruned, branch targets remapped and verifier rerun. It does not evaluate calls or rearrange arithmetic. Resource instruction counts can differ; no wall-time or security-isolation guarantees.
 
 Polynomial and sampled numerical functions use ascending coefficient float vectors (up to 256 coefficients), degree -1 for the zero polynomial, interpolation of up to 64 distinct nodes, and grids up to 4096 samples. These algorithms use approximate floating point; ill-conditioned systems and extreme inputs may lose precision or fail. See [STDLIB](STDLIB.md).
 
 ## Experimental host-native build
 
-`inf emit-rust file.inf` emits standalone Rust source from verified optimized IR. `inf build file.inf -o output` compiles it with host `rustc` (Windows use .exe); requires an installed Rust toolchain and a filesystem supporting hard links. It does not run the compiled program and does not overwrite existing output paths. Native code uses direct Rust function calls, statically emitted basic blocks and shared checked values and built-ins. It retains optimized IR instruction budget, call depth, output limit and diagnostic spans; no claim of sandboxing, cross-target toolchains, direct LLVM API, ownership or guaranteed native performance.
+`inf emit-rust file.infy` emits standalone Rust source from verified optimized IR. `inf build file.infy -o output` compiles it with host `rustc` (Windows use .exe); requires an installed Rust toolchain and a filesystem supporting hard links. It does not run the compiled program and does not overwrite existing output paths. Native code uses direct Rust function calls, statically emitted basic blocks and shared checked values and built-ins. It retains optimized IR instruction budget, call depth, output limit and diagnostic spans; no claim of sandboxing, cross-target toolchains, direct LLVM API, ownership or guaranteed native performance.
 
 ## Explicit move (experimental)
 
@@ -64,7 +66,7 @@ Explicit generic functions and flat homogeneous `array<T>` values are supported 
 
 ## General differential equations and application embedding
 
-General explicit coupled IVP, adaptive RK4 and implicit backward Euler use validated bounded postfix equations, rather than dynamically evaluated .inf source. A linear Dirichlet BVP, bracketed two-state shooting, 1D heat/wave and rectangular 2D heat stencils are available. See [SCIENCE](SCIENCE.md).
+General explicit coupled IVP, adaptive RK4 and implicit backward Euler use validated bounded postfix equations, rather than dynamically evaluated .infy source. A linear Dirichlet BVP, bracketed two-state shooting, 1D heat/wave and rectangular 2D heat stencils are available. See [SCIENCE](SCIENCE.md).
 The application embedding API and static UI tooling are specified in [APPLICATIONS](APPLICATIONS.md). Execution across AST, VM, optimized VM and native also consumes a conservative aggregate built-in work quota. This distinct policy counter is not a time or memory sandbox.
 
 Larger matrices can be constructed with zeros, identity, diagonal and set.

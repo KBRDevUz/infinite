@@ -202,3 +202,52 @@ main>section{scroll-margin-top:95px}
 .header-actions .ui-popup{inset-inline-start:auto;inset-inline-end:0;min-width:100%;max-width:min(280px,calc(100vw - 24px))}
 .media-gallery{margin-block-start:20px}
 @media(max-width:600px){.select-wrap .ui-control{width:108px}.theme-control .ui-control{width:94px}.select-wrap .ui-select-button{padding-inline-start:24px;padding-inline-end:7px;font-size:.76rem;min-height:34px}.header-actions{gap:4px}}
+
+/* Portal refinements — original identity, better content density. */
+.route-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.route-card{align-items:flex-start;padding:18px;gap:13px}
+.route-card>div{align-self:flex-start}
+.route-card .route-arrow{align-self:flex-start;margin-block-start:13px}
+.gallery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.gallery-grid>.ui-card{min-width:0;max-width:100%;padding:18px}
+.gallery-grid .ui-code-samples{padding:10px}
+.gallery-grid .ui-code-samples .code{margin-inline:0}
+.code-head{flex-wrap:wrap;align-items:center;gap:8px;font-family:var(--ui-font)}
+.code-head>span{flex:1 1 145px;overflow-wrap:normal}
+.code-head>span b{min-width:0;overflow-wrap:normal;word-break:normal}
+.code-head .copy{margin-inline-start:auto;white-space:nowrap}
+.ui-code-samples summary{overflow-wrap:normal}
+.gallery-grid .code pre{white-space:pre;max-width:100%;overflow:auto;font-size:.82rem}
+.gallery-grid .ui-code-actions{gap:7px}
+.gallery-grid .ui-code-actions .ui-button{flex:1 0 auto;max-width:100%}
+.page-main{container-type:inline-size}
+.sidebar{position:sticky;isolation:isolate;overflow:auto;min-width:0;flex-basis:var(--sidebar)}
+.sidebar-tools{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin-block-end:13px;position:sticky;top:0;z-index:2;background:var(--ui-bg);padding:5px 0}
+.sidebar-tools button{min-height:34px;padding:6px;min-width:34px}
+.sidebar-tools .icon{width:17px;height:17px}
+.sidebar-resize{width:8px;flex:0 0 8px;align-self:stretch;cursor:col-resize;touch-action:none;outline-offset:-3px;background:transparent;position:relative}
+.sidebar-resize::after{content:"";position:sticky;display:block;top:calc(50vh - 20px);height:40px;width:3px;border-radius:4px;background:var(--ui-line);margin:auto}
+.sidebar-resize:hover::after,.sidebar-resize:focus-visible::after,.sidebar-resize[data-drag]::after{background:var(--ui-accent)}
+.site-shell[data-collapsed] .sidebar{width:64px;flex-basis:64px;padding-inline:7px}
+.site-shell[data-collapsed] .sidebar .side-link{justify-content:center;padding:10px}
+.site-shell[data-collapsed] .sidebar .side-link span{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+.site-shell[data-collapsed] .sidebar [data-sidebar-reset],.site-shell[data-collapsed] .sidebar-resize{display:none}
+.site-shell[data-collapsed] [data-sidebar-toggle] .icon{transform:scaleX(-1)}
+[data-sidebar-toggle] .icon{transition:transform var(--ui-duration) var(--ui-ease)}
+[dir=rtl] [data-sidebar-toggle] .icon{transform:scaleX(-1)}
+[dir=rtl] .site-shell[data-collapsed] [data-sidebar-toggle] .icon{transform:none}
+.ui-brand-icon{width:1.25em;height:1.25em;vertical-align:middle;flex:none}
+.platform-icon .ui-brand-icon{width:27px;height:27px}
+.hosting-logos{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-block:10px}
+.hosting-logos>span{display:inline-flex;align-items:center;gap:8px;font-weight:650}
+.hosting-logos .ui-brand-icon{width:25px;height:25px}
+.legacy-search{display:flex;gap:10px;align-items:center;margin:0 0 20px;flex-wrap:wrap}
+.legacy-search input{flex:1;min-width:min(220px,100%)}
+.legacy-search output{color:var(--ui-muted);font-family:var(--ui-mono)}
+.legacy-gallery .ui-card[hidden]{display:none!important}
+.input-grid{align-items:start}
+.input-grid fieldset{min-height:var(--ui-control-height);margin-block:0}
+@container(max-width:680px){.gallery-grid,.route-grid{grid-template-columns:1fr}.gallery-grid>.ui-card{padding:16px}}
+@media(max-width:900px){.sidebar-resize{display:none}.route-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.route-grid,.gallery-grid{grid-template-columns:1fr}.route-card{padding:14px}.code-head>span{flex-basis:110px}.gallery-grid>.ui-card{padding:14px}}
+@media(forced-colors:active){.sidebar-resize::after{background:CanvasText}}

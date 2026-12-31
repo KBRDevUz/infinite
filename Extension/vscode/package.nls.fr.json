@@ -23,6 +23,6 @@
   "runtime.projectError": "Erreur projet — voir sortie",
   "runtime.error": "Erreurs",
   "runtime.unavailable": "CLI indisponible",
-  "runtime.select": "Choisissez un fichier .inf enregistré",
+  "runtime.select": "Choisissez un fichier .infy enregistré",
   "runtime.exists": "Destination existante ; choisissez un nouveau nom"
 }

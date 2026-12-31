@@ -103,6 +103,8 @@ def verify(directory, expected, catalog, root=ROOT):
                     manifest=json.loads(archive.read("extension/package.json"))
                     if manifest["version"]!=tag.split(".",1)[1]:
                         raise ValueError("VSIX version mismatch")
+                    if manifest["contributes"]["languages"][0]["extensions"] != [".infy", ".infinite"]:
+                        raise ValueError("Invalid VSIX source extensions")
                     required={"extension/package.json","extension/extension.js","extension/editor-tools.js","extension/syntax.json","extension/language-configuration.json","extension/snippets/infinite.json","extension/themes/infinite-dark.json","extension/themes/infinite-light.json"}
                     required|={f"extension/package.nls.{lang}.json" for lang in LANGS if lang!="en"}
                     if not required<=set(archive.namelist()):
@@ -121,7 +123,7 @@ def verify(directory, expected, catalog, root=ROOT):
                         raise ValueError("Incomplete editor package")
         elif id_=="notepad++":
             import xml.etree.ElementTree as ET
-            if ET.fromstring(data).find("UserLang").get("ext")!="inf":
+            if ET.fromstring(data).find("UserLang").get("ext")!="infy infinite":
                 raise ValueError("Notepad++ syntax missing")
         elif id_=="emacs" and b"(define-derived-mode infinite-mode" not in data:
             raise ValueError("Emacs mode missing")

@@ -1,4 +1,4 @@
-//! Opt-in Linux namespace isolation for one .inf source file.
+//! Opt-in Linux namespace isolation for one .infy source file.
 //! Fail closed when the necessary host utilities or namespaces are unavailable.
 use std::path::Path;
 
@@ -6,11 +6,11 @@ use std::path::Path;
 pub fn run(source: &Path) -> Result<(), String> {
     use std::{env, process::Command};
 
-    if source.extension().and_then(|s| s.to_str()) != Some("inf")
+    if !crate::source::is_source(source)
         || !std::fs::symlink_metadata(source)
             .is_ok_and(|m| m.file_type().is_file() && m.len() <= 1024 * 1024)
     {
-        return Err("sandbox requires a single regular .inf source file".into());
+        return Err("sandbox requires a single regular .infy or .infinite source file".into());
     }
     let source = source.canonicalize().map_err(|e| e.to_string())?;
     let engine = env::current_exe().map_err(|e| e.to_string())?;
@@ -48,7 +48,7 @@ pub fn run(source: &Path) -> Result<(), String> {
         .arg("/inf")
         .arg("--ro-bind")
         .arg(source)
-        .arg("/program.inf")
+        .arg("/program.infy")
         .args([
             "--proc",
             "/proc",
@@ -61,7 +61,7 @@ pub fn run(source: &Path) -> Result<(), String> {
             "--",
             "/inf",
             "run-opt",
-            "/program.inf",
+            "/program.infy",
         ])
         .status()
         .map_err(|e| {

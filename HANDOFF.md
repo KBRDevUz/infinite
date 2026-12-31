@@ -1,5 +1,9 @@
 # INFINITE — continuation handoff (2026-12-30)
 
+## Source migration continuation
+
+Owner requires `.infy` and `.infinite` only. Use the new candidate branch, inspect CI, and resolve failures. No release without explicit permission. Website UI work remains in NEXT_AI_HANDOFF.md.
+
 > **LATEST NEXT-AI TASKS (2026-12-31):** Read [NEXT_AI_HANDOFF.md](NEXT_AI_HANDOFF.md) first. It records the owner’s new screenshot bugs, scrollbar/icon/sidebar/forms/media/chat requirements, PHP/Python hosting work-in-progress messaging, and real `.infy` / `.infinite` source-extension support. All are pending. Previous verified baseline is PR #11 / main 60de7bf; do not restore the blue design or make an unapproved release.
 
 Repository: https://github.com/KBRDevUz/infinite
@@ -62,7 +66,7 @@ Rust today). No rustc needed for VM per-app build or launch. Explicit Rust
 mode creates a host-native binary in the bundle; legacy standalone AOT
 continues working.
 
-    inf build main.inf -o hello.infapp
+    inf build main.infy -o hello.infapp
     inf build my_project -o app.infapp --engine auto
     inf build my_project -o app.infapp --engine infinite
     inf build my_project -o app-rust.infapp --engine rust
@@ -86,7 +90,7 @@ Input bounds do not constitute a security sandbox.
 2. Inspect branch and strict CI. Fix rustfmt/Clippy/compiler/test errors
    before publication. Run cargo fmt --all -- --check, cargo clippy --locked
    --all-targets -- -D warnings, cargo test --locked --all-targets,
-   cargo run -- run examples/hello.inf. If Rust missing, use actual GitHub
+   cargo run -- run examples/hello.infy. If Rust missing, use actual GitHub
    Actions logs. Python generator/reference check and syntax locally passed.
 3. Verify new app test coverage: no rustc, locked project source snapshot,
    custom and monochrome UI, rejected high-size/game policies, explicit

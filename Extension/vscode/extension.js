@@ -68,7 +68,8 @@ function command(args, {input='',timeout=5000,token,cwd}={}) {
     proc.stdin.end(input);
   });
 }
-function isLocal(doc){return doc.languageId==='infinite'&&doc.uri.scheme==='file';}
+function isSource(file){return ['.infy','.infinite'].includes(path.extname(file));}
+function isLocal(doc){return doc.languageId==='infinite'&&doc.uri.scheme==='file'&&isSource(doc.uri.fsPath);}
 function projectFor(doc){
   if(!isLocal(doc))return undefined;
   const folder=vscode.workspace.getWorkspaceFolder(doc.uri);
@@ -161,7 +162,7 @@ class Adapter {
       case 'initialize':
         this.reply(req,{supportsConfigurationDoneRequest:true,supportsTerminateRequest:true});break;
       case 'launch':
-        if(typeof a.program!=='string'||!a.program.endsWith('.inf')){this.reply(req,{},false,'Select an .inf file');break;}
+        if(typeof a.program!=='string'||!isSource(a.program)){this.reply(req,{},false,'Select an .infy or .infinite file');break;}
         this.start(a);this.reply(req);this.event('initialized');break;
       case 'setBreakpoints':{
         const same=a.source&&path.resolve(a.source.path||'')===path.resolve(this.program||'');
@@ -207,7 +208,7 @@ function activate(context) {
   }
   function displayStatus(){
     const doc=vscode.window.activeTextEditor?.document;
-    if(doc?.languageId!=='infinite'){status.hide();return;}
+    if(!doc||doc.languageId!=='infinite'||(doc.uri.scheme==='file'&&!isLocal(doc))){status.hide();return;}
     const item=tasks.get(doc.uri.toString());
     status.text='$(symbol-misc) INFINITE'+(item?.state?' · '+item.state:'');
     status.tooltip=tr('command.check');status.show();
@@ -227,7 +228,7 @@ function activate(context) {
     if(prior){tasks.delete(key);clearTimeout(prior.timer);prior.source.cancel();prior.source.dispose();}
   }
   function schedule(doc){
-    if(doc.languageId!=='infinite')return;
+    if(doc.languageId!=='infinite'||(doc.uri.scheme==='file'&&!isLocal(doc)))return;
     const key=doc.uri.toString();clearTask(key);
     diagnostics.delete(doc.uri);
     if(!vscode.workspace.isTrusted||!vscode.workspace.getConfiguration('infinite').get('diagnostics',true))return;
@@ -280,7 +281,7 @@ function activate(context) {
     buildNative:async()=>{
       const doc=vscode.window.activeTextEditor?.document;
       if(!doc||!isLocal(doc)){vscode.window.showWarningMessage(tr('runtime.select'));return;}
-      const folder=path.dirname(doc.uri.fsPath),name=path.basename(doc.uri.fsPath,'.inf')+(process.platform==='win32'?'.exe':'-native');
+      const folder=path.dirname(doc.uri.fsPath),name=path.basename(doc.uri.fsPath,path.extname(doc.uri.fsPath))+(process.platform==='win32'?'.exe':'-native');
       const target=await vscode.window.showSaveDialog({defaultUri:vscode.Uri.file(path.join(folder,name)),title:tr('command.buildNative')});
       if(target?.scheme==='file'){
         if(fs.existsSync(target.fsPath)){vscode.window.showWarningMessage(tr('runtime.exists'));return;}

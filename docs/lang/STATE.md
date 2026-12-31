@@ -66,7 +66,7 @@ The raw panic message, environment, guest source, arguments, tokens and process
 memory are not saved in the text report. The standard console panic behavior
 is retained. INFINITE_CRASH_REPORTS=0 disables automatic report capture.
 
-The process-isolated terminal and `inf supervise source.inf` also record
+The process-isolated terminal and `inf supervise source.infy` also record
 abnormal child exit codes/signals without logging stdout or source. Normal
 validation errors (exit 1) are not labelled crashes. Reports are best effort:
 power loss, process termination, filesystem failure and direct unhandled native
@@ -90,9 +90,9 @@ the user's temporary directory. Uninstall leaves state intact on every host.
 ## Developer workflows
 
 ```sh
-inf inspect examples/advanced.inf
-inf verify examples/native_full.inf --native
-inf supervise examples/hello.inf
+inf inspect examples/advanced.infy
+inf verify examples/native_full.infy --native
+inf supervise examples/hello.infy
 inf shell
 ```
 

@@ -1,6 +1,6 @@
 ---
 name: infinite-goal
-description: Continue the INFINITE programming language repository engineering work. Use when implementing or debugging the .inf lexer, parser, compiler, CLI, runtime, code generation, type system, standard library, multi-platform toolchain, tests, documentation, or package manager. Ground all progress in actual code and verified tests.
+description: Continue the INFINITE programming language repository engineering work. Use when implementing or debugging the .infy lexer, parser, compiler, CLI, runtime, code generation, type system, standard library, multi-platform toolchain, tests, documentation, or package manager. Ground all progress in actual code and verified tests.
 ---
 
 # INFINITE engineering continuation

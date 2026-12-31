@@ -130,7 +130,7 @@ fn cli_refuses_invalid_route_before_binding() {
     let result = std::process::Command::new(env!("CARGO_BIN_EXE_inf"))
         .args([
             "serve",
-            "examples/backend/main.inf",
+            "examples/backend/main.infy",
             "0",
             "--route",
             "POST",

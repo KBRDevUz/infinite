@@ -4,7 +4,7 @@ The experimental interpreter is **not sandboxed** and should not run untrusted s
 
 ## Opt-in isolated execution
 
-Linux `inf sandbox file.inf` uses bubblewrap namespaces (no network or home
+Linux `inf sandbox file.infy` uses bubblewrap namespaces (no network or home
 directory), prlimit (address space and CPU) and timeout (wall clock). It fails
 closed if the utilities, privileges or namespaces are unavailable. Regular
 run/build/serve remain trusted-local commands. Do not expose them to untrusted

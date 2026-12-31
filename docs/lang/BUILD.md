@@ -7,11 +7,11 @@ app. This is not yet self-hosting or an independent native code generator.
 ## Select the engine
 
 ```sh
-inf build main.inf -o hello.infapp
+inf build main.infy -o hello.infapp
 inf build my_project -o app.infapp --engine auto
 inf build my_project -o app.infapp --engine infinite
 inf build my_project -o app-rust.infapp --engine rust
-inf build main.inf -o hello.exe
+inf build main.infy -o hello.exe
 ```
 
 A .infapp output or explicit options select a launchable directory. The old
@@ -39,7 +39,7 @@ bridge, WebView integration, or a general-purpose UI/game compiler.
 
 ## Limits and safety
 
-The app builder supports a single .inf file or checked, locked .inf project.
+The app builder supports a single .infy file or checked, locked .infy project.
 The aggregate manifest/source/lock and input UI asset bytes must be at most
 5,000,000 bytes. Existing individual source (1 MiB), token, graph and
 runtime bounds also apply. It copies only declared project files, not

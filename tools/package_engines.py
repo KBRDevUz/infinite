@@ -78,7 +78,7 @@ def main():
         }
         (stage / "BUILTINS.txt").write_bytes(run(stage, cli, "builtins"))
         for fixture in FIXTURES:
-            program = stage / "examples" / f"{fixture}.inf"
+            program = stage / "examples" / f"{fixture}.infy"
             outputs = {
                 mode: run(stage, cli, mode, program)
                 for mode in ("run", "run-ir", "run-opt")
@@ -92,14 +92,14 @@ def main():
                 {"fixture": fixture, "passed": list(outputs), "stdout_sha256": hashlib.sha256(outputs["run"]).hexdigest()}
             )
             print(f"{fixture}: AST, IR, optimized IR and standalone native outputs match")
-        full = stage / "examples" / "native_full.inf"
+        full = stage / "examples" / "native_full.infy"
         standalone = native / ("full-runtime-assisted" + SUFFIX)
         expected = run(stage, cli, "run-opt", full)
         run(stage, cli, "build-native", full, "-o", standalone)
         if run(stage, standalone) != expected:
             raise RuntimeError("Runtime-assisted native image output mismatch")
         report["native_runtime_image_smoke_test"] = "passed"
-        ui_args = ["ui-native", stage / "examples" / "ui_tree.inf", "int", "0", "view",
+        ui_args = ["ui-native", stage / "examples" / "ui_tree.infy", "int", "0", "view",
                    "--event", "increment", "add", "int", "Change counter"]
         if b"Button(0)" not in run(stage, cli, *ui_args, "--describe"):
             raise RuntimeError("Native UI tree layout missing action")
@@ -114,9 +114,9 @@ def main():
             if b"Native widget smoke passed" not in run(stage, *prefix, cli, *extended, "--smoke"):
                 raise RuntimeError("Native widget width smoke failed")
         report["native_ui_widget_smoke_test"] = "passed"
-        run(stage, cli, "check", stage / "examples" / "backend" / "main.inf")
+        run(stage, cli, "check", stage / "examples" / "backend" / "main.infy")
         web = Path(temp) / "web-smoke"
-        run(stage, cli, "web-build", stage / "examples" / "web" / "main.inf",
+        run(stage, cli, "web-build", stage / "examples" / "web" / "main.infy",
             stage / "examples" / "web" / "app.css", "-o", web)
         for asset in ("index.html", "app.css"):
             if not (web / asset).is_file():
@@ -151,9 +151,9 @@ def main():
             raise RuntimeError("Registry catalog does not match bundled libraries")
         report["package_manager_smoke_test"] = "passed"
         app = Path(temp) / "hello.infapp"
-        run(stage, cli, "build", stage / "examples" / "hello.inf", "-o", app, "--engine", "infinite")
+        run(stage, cli, "build", stage / "examples" / "hello.infy", "-o", app, "--engine", "infinite")
         app_runtime = app / "runtime" / cli.name
-        if run(stage, app_runtime, "app-run", app, "--no-open") != run(stage, cli, "run-opt", stage / "examples" / "hello.inf"):
+        if run(stage, app_runtime, "app-run", app, "--no-open") != run(stage, cli, "run-opt", stage / "examples" / "hello.infy"):
             raise RuntimeError("INFINITE VM app output mismatch")
         if not (app / "ui" / "infinite-result.html").is_file():
             raise RuntimeError("Monochrome UI output missing")
@@ -194,7 +194,7 @@ def main():
         })
         for name in cases:
             run(stage, cli, "pkg", "builtin", library, name)
-        (library / "src" / "main.inf").write_text(
+        (library / "src" / "main.infy").write_text(
             "fn main() {\n" + "".join(f"print({expr});\n" for expr in cases.values()) + "}\n",
             encoding="utf-8")
         expected = run(stage, cli, "run", library)
@@ -207,7 +207,7 @@ def main():
         run(stage, cli, "build-native", library, "-o", image)
         if run(stage, image) != expected:
             raise RuntimeError("New library native conformance failed")
-        (library / "src" / "main.inf").write_text(
+        (library / "src" / "main.infy").write_text(
             "fn main() { print(probx.conditional(0.5, 0.0)); }\n", encoding="utf-8")
         for mode in ("run", "run-ir", "run-opt"):
             invalid = subprocess.run([str(cli), mode, str(library)], cwd=stage,
@@ -220,21 +220,21 @@ def main():
         if invalid.returncode == 0 or b"invalid conditional probability" not in invalid.stderr:
             raise RuntimeError("Invalid probability did not fail closed in native image")
         report["new_library_smoke_test"] = "passed"
-        if b"Verified AST, IR, optimized IR, native" not in run(stage, cli, "verify", stage / "examples" / "native_full.inf", "--native"):
+        if b"Verified AST, IR, optimized IR, native" not in run(stage, cli, "verify", stage / "examples" / "native_full.infy", "--native"):
             raise RuntimeError("Unified engine verification failed")
-        if b"Optimized instructions:" not in run(stage, cli, "inspect", stage / "examples" / "advanced.inf"):
+        if b"Optimized instructions:" not in run(stage, cli, "inspect", stage / "examples" / "advanced.infy"):
             raise RuntimeError("Compiler inspection failed")
         report["toolchain_verify_smoke_test"] = "passed"
         # These examples are byte-identical to the v0.1.0-alpha.1 tag. Test
         # current engine compatibility without claiming arbitrary old projects.
         for name in ("advanced", "classes", "generics", "hello", "ode_general", "precision", "science", "science_extended"):
-            old_example = stage / "examples" / (name + ".inf")
+            old_example = stage / "examples" / (name + ".infy")
             run(stage, cli, "compatibility", old_example)
             old_output = run(stage, cli, "run", old_example)
             for mode in ("run-ir", "run-opt"):
                 if run(stage, cli, mode, old_example) != old_output:
                     raise RuntimeError(f"Alpha.1 example mismatch: {name}/{mode}")
-        for name in ("backend/main.inf", "web/main.inf", "project"):
+        for name in ("backend/main.infy", "web/main.infy", "project"):
             run(stage, cli, "compatibility", stage / "examples" / name)
         report["alpha1_examples_smoke_test"] = "passed"
 
@@ -260,7 +260,7 @@ def main():
         # Debug/direct profile and all supported direct host machine formats.
         scalar_project = Path(temp) / "scalar_project"
         run(stage, cli, "new", scalar_project)
-        shutil.copy2(stage / "examples" / "direct_scalar.inf", scalar_project / "src" / "main.inf")
+        shutil.copy2(stage / "examples" / "direct_scalar.infy", scalar_project / "src" / "main.infy")
         direct_out = Path(temp) / "project-debug-direct"
         run(stage, cli, "build-project", scalar_project, "-o", direct_out, "--profile", "debug", "--backend", "direct")
         run(stage, cli, "verify-build", direct_out)
@@ -377,7 +377,7 @@ def main():
                 raise RuntimeError("Missing pinned extension registry")
             if log.exists() != (language == "ru"):
                 raise RuntimeError("Editor extension consent was not honored")
-            if language == "ru" and not (state / "extension-downloads/vsc.0.2.2/infinite-language.vsix").is_file():
+            if language == "ru" and not (state / "extension-downloads/vsc.0.2.3/infinite-language.vsix").is_file():
                 raise RuntimeError("Consented extension was not obtained separately")
             if not SUFFIX and (home / ".local/bin/inf").resolve() != (root / "inf").resolve():
                 raise RuntimeError("Install command link missing")
@@ -417,7 +417,7 @@ def main():
                                      env=env, timeout=120, capture_output=True)
             if refused.returncode == 0:
                 raise RuntimeError("Installer overwrote an existing installation")
-            unmanaged = root / "user-project.inf"
+            unmanaged = root / "user-project.inf"  # Never delete unmanaged legacy user files.
             unmanaged.write_text("preserve", encoding="utf-8")
             next_language = "ru" if language == "uz" else "uz"
             # A new locale must not replace an unrelated file at its intended destination.

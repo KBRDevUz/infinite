@@ -1,5 +1,23 @@
 # INFINITE task tracker
 
+## UI 1.2 checkpoint (PR #12)
+- [x] Implement old-design card/gallery reflow, shared custom scrollbars, SVG controls and licensed brand marks.
+- [x] Implement localized temporal UI, field alignment, media controls and three visible/downloadable sample sources.
+- [x] Implement sidebar collapse/resize, advanced fields, tabs, status controls and local attachment/voice chat.
+- [x] Cover the complete user-requested obsolete/modern tag list with safe alternatives, native examples and searchable inventory.
+- [x] Add PHP/Python hosting development status to all ten locale guides.
+- [x] Source migration and installer checks passed at e8da747, run 52934184292.
+- [x] Hosted Chromium, docs and VSIX passed at fd0a33b (run 52935866518, job 163889763960).
+- [x] Follow-up actual media/sidebar/calendar QA passed hosted Chromium at dacdbd1 (run 52936213748, job 163890909893).
+- [x] Default local web UI session uses the shared UI 1.2 stylesheet; add Rust HTTP regression.
+- [ ] Verify exact latest runtime UI candidate on all platform/package CI; consider Firefox/WebKit and manual screenshots.
+- [ ] Await owner authorization for release and live Pages deployment.
+
+## Source-extension migration
+
+- [x] Migrate repository source paths and shared source validation; update editor associations and documentation.
+- [ ] Verify exact candidate on CI across supported platforms before merging/releasing.
+
 - [x] Initial foundation, lexer/parser/interpreter and baseline CI verified in PR run 52699663706.
 - [x] Modular frontend, static checker, typed functions/control flow and source spans; cross-platform verified at 835ff42, run 52700771536.
 - [x] 154 standard library functions with per-function tests, numerical/domain checks and language/CLI regressions; cross-platform verified at 835ff42.
@@ -152,5 +170,5 @@ Detailed requirements and acceptance: [NEXT_AI_HANDOFF.md](NEXT_AI_HANDOFF.md).
 - [ ] Polish actual audio/video players and provide visible copyable HTML examples.
 - [ ] Resizable/collapsible navigation sidebar, keyboard/RTL/mobile support.
 - [ ] Max two responsive gallery cards per row, fix cramped code headings (screenshot 2), add real UI elements and polished textbox/chat composer with attachment, microphone, send icons.
-- [ ] Support real `.infy` and `.infinite` source files across toolchain, project/packages, docs and editor integrations; preserve legacy `.inf` compatibility unless explicitly removed.
+- [ ] Support real `.infy` and `.infinite` source files across toolchain, project/packages, docs and editor integrations; reject legacy `.inf` source input unless explicitly removed.
 - [ ] Verify all new behavior in real browser and strict multi-platform CI; merge only after checks pass; no new release without owner approval.

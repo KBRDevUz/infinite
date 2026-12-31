@@ -79,7 +79,7 @@ fn real_loopback_ui_serves_assets_and_authenticates_state_events() {
     let address = listener.local_addr().unwrap();
     let token = "abcdefghijklmnopqrstuvwxyz0123456789";
     let worker = std::thread::spawn(move || {
-        http::serve_ui(listener, &mut session(), token, 7).unwrap();
+        http::serve_ui(listener, &mut session(), token, 8).unwrap();
     });
     let auth = format!("Authorization: Bearer {token}\r\n");
     let page = request(address, "GET /", "", "");
@@ -87,6 +87,12 @@ fn real_loopback_ui_serves_assets_and_authenticates_state_events() {
     assert!(page.contains("script-src 'self'"));
     assert!(page.contains("aria-live"));
     assert!(request(address, "GET /app.js", "", "").contains("textContent"));
+    let style = request(address, "GET /app.css", "", "");
+    let (headers, stylesheet) = style.split_once("\r\n\r\n").unwrap();
+    assert!(headers.contains("text/css"));
+    assert!(stylesheet.starts_with(include_str!("../uilibs/infinite.css")));
+    assert!(stylesheet.contains(".inf-card"));
+    assert!(stylesheet.contains("--ui-bg: #111210"));
     assert!(request(address, "GET /state", "", "").starts_with("HTTP/1.1 401"));
     assert!(request(address, "POST /event/increment", "", "4").starts_with("HTTP/1.1 401"));
     assert!(request(address, "POST /event/increment", &auth, "4").ends_with("\r\n\r\n4"));

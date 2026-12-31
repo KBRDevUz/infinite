@@ -178,7 +178,11 @@
         "ui-temporal",
         "ui-temporal-picker",
         "ui-color-picker",
-        "ui-range-row"
+        "ui-range-row",
+        "ui-input-shell",
+        "ui-field-help",
+        "ui-field-error",
+        "ui-dropzone"
       ],
       "states": [
         "hover",
@@ -218,9 +222,19 @@
         "ui-loading-dots",
         "ui-skeleton",
         "ui-scroll-demo",
-        "ui-toast-demo"
+        "ui-toast-demo",
+        "ui-chat-toolbar",
+        "ui-chat-preview",
+        "ui-chat-attachment",
+        "ui-chat-time",
+        "ui-tabs",
+        "ui-tab-panel",
+        "ui-pagination",
+        "ui-breadcrumb",
+        "ui-avatar",
+        "ui-timeline"
       ],
-      "note": "Local echo chat, dismissible notifications, local clock and interactive loading demo provided by controls.js. Dialog uses native semantics; no AI or system notifications."
+      "note": "Local echo chat with multiline composer, file downloads and explicitly consented voice recording, tabs, pagination, notices, clock and loading. No network or AI."
     },
     {
       "name": "media",
@@ -239,7 +253,8 @@
         "object",
         "embed",
         "map",
-        "area"
+        "area",
+        "math"
       ],
       "classes": [
         "ui-media",
@@ -248,7 +263,9 @@
         "ui-media-player",
         "ui-media-controls",
         "ui-media-timeline",
-        "ui-media-buttons"
+        "ui-media-buttons",
+        "ui-math-demo",
+        "ui-vector-demo"
       ],
       "note": "Custom controls.js audio/video controls use actual media APIs. Trusted iframe content and canvas drawing need their own code. OS/plugin content is not universally styleable."
     },
@@ -267,8 +284,10 @@
         "font",
         "frame",
         "frameset",
+        "ilayer",
         "isindex",
         "keygen",
+        "layer",
         "listing",
         "marquee",
         "menuitem",
@@ -277,6 +296,8 @@
         "nobr",
         "noembed",
         "noframes",
+        "nolayer",
+        "param",
         "plaintext",
         "rb",
         "rtc",
@@ -299,10 +320,277 @@
         "legacy-isindex",
         "legacy-blink",
         "legacy-applet",
-        "legacy-plaintext"
+        "legacy-plaintext",
+        "legacy-nobr",
+        "ui-legacy-group",
+        "ui-legacy-row",
+        "ui-legacy-label",
+        "ui-legacy-preview",
+        "ui-legacy-columns",
+        "ui-legacy-layers",
+        "ui-legacy-embed",
+        "ui-legacy-object",
+        "ui-legacy-motion",
+        "ui-vector-demo",
+        "ui-math-demo",
+        "ui-ruby-demo"
       ],
-      "note": "Legacy HTML 1–4 and later obsolete extensions are compatibility styling only. Use semantic modern substitutes. No applets, flashing, frameset or raw plaintext activation."
+      "note": "Historical elements use safe modern substitutes; each mapping identifies native vs emulated. No obsolete plugin, key generation, forced flashing or raw plaintext/frame activation."
     }
   ],
-  "version": "1.1.0"
+  "version": "1.2.0",
+  "compatibility": [
+    {
+      "sample": "legacyText",
+      "obsolete": [
+        "acronym"
+      ],
+      "modern": [
+        "abbr"
+      ],
+      "mode": "safe-modern-substitute"
+    },
+    {
+      "sample": "legacyText",
+      "obsolete": [
+        "strike"
+      ],
+      "modern": [
+        "s",
+        "del"
+      ],
+      "mode": "safe-modern-substitute"
+    },
+    {
+      "sample": "legacyText",
+      "obsolete": [
+        "tt"
+      ],
+      "modern": [
+        "code",
+        "kbd",
+        "samp",
+        "var"
+      ],
+      "mode": "safe-modern-substitute"
+    },
+    {
+      "sample": "legacyText",
+      "obsolete": [
+        "nobr"
+      ],
+      "modern": [
+        "span"
+      ],
+      "mode": "safe-modern-substitute"
+    },
+    {
+      "sample": "legacyText",
+      "obsolete": [
+        "center",
+        "big",
+        "font",
+        "basefont"
+      ],
+      "modern": [
+        "div",
+        "span"
+      ],
+      "mode": "safe-modern-substitute"
+    },
+    {
+      "sample": "legacyRuby",
+      "obsolete": [
+        "rb",
+        "rtc"
+      ],
+      "modern": [
+        "ruby",
+        "rt",
+        "rp"
+      ],
+      "mode": "safe-modern-substitute"
+    },
+    {
+      "sample": "legacyRuby",
+      "obsolete": [],
+      "modern": [
+        "ruby"
+      ],
+      "mode": "native"
+    },
+    {
+      "sample": "legacyPre",
+      "obsolete": [
+        "listing",
+        "xmp",
+        "plaintext"
+      ],
+      "modern": [
+        "pre",
+        "code"
+      ],
+      "mode": "safe-modern-substitute"
+    },
+    {
+      "sample": "legacyLayout",
+      "obsolete": [
+        "spacer",
+        "multicol"
+      ],
+      "modern": [
+        "div",
+        "section"
+      ],
+      "mode": "safe-modern-substitute"
+    },
+    {
+      "sample": "legacyLayout",
+      "obsolete": [
+        "dir"
+      ],
+      "modern": [
+        "ul",
+        "ol",
+        "menu"
+      ],
+      "mode": "safe-modern-substitute"
+    },
+    {
+      "sample": "legacyLayout",
+      "obsolete": [
+        "layer",
+        "ilayer",
+        "nolayer"
+      ],
+      "modern": [
+        "div",
+        "section"
+      ],
+      "mode": "safe-modern-substitute"
+    },
+    {
+      "sample": "legacyActions",
+      "obsolete": [
+        "nextid"
+      ],
+      "modern": [
+        "button"
+      ],
+      "mode": "safe-modern-substitute"
+    },
+    {
+      "sample": "legacyActions",
+      "obsolete": [
+        "menuitem",
+        "command"
+      ],
+      "modern": [
+        "menu",
+        "button"
+      ],
+      "mode": "safe-modern-substitute"
+    },
+    {
+      "sample": "legacyActions",
+      "obsolete": [
+        "isindex"
+      ],
+      "modern": [
+        "input"
+      ],
+      "mode": "safe-modern-substitute"
+    },
+    {
+      "sample": "legacyActions",
+      "obsolete": [
+        "keygen"
+      ],
+      "modern": [
+        "button"
+      ],
+      "mode": "safe-modern-substitute"
+    },
+    {
+      "sample": "legacyActions",
+      "obsolete": [],
+      "modern": [
+        "button",
+        "dialog"
+      ],
+      "mode": "native"
+    },
+    {
+      "sample": "legacyEmbeds",
+      "obsolete": [
+        "frame",
+        "frameset",
+        "noframes"
+      ],
+      "modern": [
+        "iframe",
+        "div"
+      ],
+      "mode": "safe-modern-substitute"
+    },
+    {
+      "sample": "legacyEmbeds",
+      "obsolete": [
+        "applet",
+        "param",
+        "noembed"
+      ],
+      "modern": [
+        "object",
+        "embed"
+      ],
+      "mode": "safe-modern-substitute"
+    },
+    {
+      "sample": "legacyEmbeds",
+      "obsolete": [],
+      "modern": [
+        "canvas"
+      ],
+      "mode": "native"
+    },
+    {
+      "sample": "legacyMedia",
+      "obsolete": [
+        "bgsound"
+      ],
+      "modern": [
+        "audio",
+        "video"
+      ],
+      "mode": "safe-modern-substitute"
+    },
+    {
+      "sample": "legacyMedia",
+      "obsolete": [
+        "blink",
+        "marquee"
+      ],
+      "modern": [
+        "span"
+      ],
+      "mode": "safe-modern-substitute"
+    },
+    {
+      "sample": "legacyGraphics",
+      "obsolete": [],
+      "modern": [
+        "svg"
+      ],
+      "mode": "native"
+    },
+    {
+      "sample": "legacyGraphics",
+      "obsolete": [],
+      "modern": [
+        "math"
+      ],
+      "mode": "native"
+    }
+  ]
 }

@@ -93,7 +93,7 @@ now dispatches commands into separate INFINITE child processes.
 inf update check
 inf update download /existing/download/directory
 inf menu
-inf compatibility examples/hello.inf
+inf compatibility examples/hello.infy
 ```
 
 Use an existing absolute folder for the download; on Windows quote paths with spaces.

@@ -1,5 +1,16 @@
 # INFINITE development status
 
+## 2026-12-31 — UI 1.2 and source migration, PR #12 (unreleased)
+
+- Source migration and strict LSP alias acceptance verified by push CI 52934184292 at e8da7477a184bfde575f999958fe0681991af76b (docs, Chromium, Rust and installer/package verification on Linux, Windows and macOS).
+- UI 1.2 candidate implements the handoff checklist: balanced two-column cards, shared scrollbars, local licensed brand SVGs, localized calendar, file and form controls, icon-based media, HTML/CSS/INFINITE examples, persistent resizable sidebar, local chat/voice/file samples and searchable legacy/modern element catalog.
+- Local docs generator and comprehensive docs/portal static test pass: 357 generated files, 181 localized pages, ten locales, 28 actual libraries, alias sample coverage and release history.
+- Hosted Chromium / docs / VSIX job 163889763960 (run 52935866518 at fd0a33bf12591edf6bb8a96695054f979790ec74) passed. It exercised the actual palette, forms, calendar, media, sidebar, compatibility inventory, HTML copy, local chat recording/attachment, RTL and responsive layouts. Follow-up hosted Chromium and documentation job 163890909893 (run 52936213748, dacdbd1565c3717348fd3e7677cc5aaf842a1c71) also passed all ten locale month checks, actual sidebar widths, real media rate/volume/fullscreen, scrollbars, safe historical HTML, local recording and four responsive widths. The local authenticated web session now embeds the same UI stylesheet rather than a separate palette; Rust HTTP regression verifies the exact CSS prefix and no CSP weakening. Exact latest candidate and package CI still required; local Chromium executable is unavailable. PHP/Python hosting adapters remain planned. No release or main deployment yet.
+
+## 2026-12-31 — Unreleased source migration candidate
+
+Source extensions are `.infy` and `.infinite`; old `.inf` is rejected. Candidate 0.1.0-alpha.2.1.2; published 2.1.1 is unchanged. CI verification required before merge or release.
+
 Date: 2026-12-30. Experimental 0.1.0-alpha.1 candidate; no stable release.
 
 ## Verified

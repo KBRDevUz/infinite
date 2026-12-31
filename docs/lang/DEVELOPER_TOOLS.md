@@ -5,7 +5,7 @@ signature was intentionally removed. Versioned prereleases follow [RELEASE](RELE
 
 ## Debug and editor
 
-Run `inf debug examples/hello.inf`. Commands: `break LINE`, `clear LINE`,
+Run `inf debug examples/hello.infy`. Commands: `break LINE`, `clear LINE`,
 `clear-all`, `step` (next source line), `next` (step over), `stepi` (one IR
 instruction), `locals`, `stack`, `continue`, `quit`. Execution uses the
 checked, unoptimized IR so source positions and actual frame slots are
@@ -24,7 +24,7 @@ eleven setup languages), `infinite.diagnostics`, and machine-level
 `infinite.executable` in Settings. The default CLI fallback recognizes the
 remembered custom install path and managed legacy path when PATH has not yet refreshed.
 
-Open an .inf file or a project with inf.toml. Saved projects receive real
+Open an .infy file or a project with inf.toml. Saved projects receive real
 project checking; unsaved standalone files receive check-stdin diagnostics.
 Save modified project files to refresh full-project diagnostics. Only explicit
 commands run your source or build binaries: Check, Run, Run Optimized, Verify,

@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-[ "$#" = 1 ] || { echo "Usage: engine-compare.sh source.inf" >&2; exit 2; }
+[ "$#" = 1 ] || { echo "Usage: engine-compare.sh source.infy" >&2; exit 2; }
 base=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT HUP INT TERM

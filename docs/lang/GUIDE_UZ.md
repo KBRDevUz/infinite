@@ -17,7 +17,7 @@ Arxivni ochib, shu papkada terminalni ishga tushiring. Bash terminalida
 PowerShell da SHA-256: `Get-FileHash .\infinite-engines-windows-amd64.zip -Algorithm SHA256`;
 Linux da `sha256sum -c <archive>.sha256`, macOS da `shasum -a 256 -c <archive>.sha256`.
 
-`hello.inf` deb saqlang. Bitta `fn main()` bo'lishi kerak; bu kirish nuqtasi,
+`hello.infy` deb saqlang. Bitta `fn main()` bo'lishi kerak; bu kirish nuqtasi,
 parametr olmaydi, unit qaytaradi.
 
 <!-- inf:ok -->
@@ -31,21 +31,21 @@ fn main() {
 
 ```powershell
 .\inf.exe version
-.\inf.exe check hello.inf
-.\inf.exe run hello.inf
-.\inf.exe run-ir hello.inf
-.\inf.exe run-opt hello.inf
-.\inf.exe build hello.inf -o hello.exe
+.\inf.exe check hello.infy
+.\inf.exe run hello.infy
+.\inf.exe run-ir hello.infy
+.\inf.exe run-opt hello.infy
+.\inf.exe build hello.infy -o hello.exe
 .\hello.exe
 ```
 
 ```sh
 ./inf version
-./inf check hello.inf
-./inf run hello.inf
-./inf run-ir hello.inf
-./inf run-opt hello.inf
-./inf build hello.inf -o hello-native
+./inf check hello.infy
+./inf run hello.infy
+./inf run-ir hello.infy
+./inf run-opt hello.infy
+./inf build hello.infy -o hello-native
 ./hello-native
 ```
 
@@ -55,19 +55,19 @@ fn main() {
 | `version`, `--version` | Toolchain versiyasi |
 | `doctor` | OS/arxitektura va rustc mavjudligi |
 | `builtins` | Runtime'dagi real API signature va tavsiflari |
-| `check file.inf` | Parse + static type/flow tekshiruv; dasturni bajarmaydi |
-| `run file.inf` | AST interpreter (reference semantics) |
-| `ir file.inf` | Verified typed stack IR ni chiqaradi |
-| `run-ir file.inf` | Mustaqil stack VM |
-| `ir-opt file.inf` | Optimallashtirilgan, qayta tekshirilgan IR |
-| `run-opt file.inf` | Optimizatsiyalangan VM |
-| `emit-rust file.inf` | Rust manba kodini stdout'ga beradi |
-| `build file.inf -o app.exe` | Host uchun native dastur; o'rnatilgan rustc kerak |
+| `check file.infy` | Parse + static type/flow tekshiruv; dasturni bajarmaydi |
+| `run file.infy` | AST interpreter (reference semantics) |
+| `ir file.infy` | Verified typed stack IR ni chiqaradi |
+| `run-ir file.infy` | Mustaqil stack VM |
+| `ir-opt file.infy` | Optimallashtirilgan, qayta tekshirilgan IR |
+| `run-opt file.infy` | Optimizatsiyalangan VM |
+| `emit-rust file.infy` | Rust manba kodini stdout'ga beradi |
+| `build file.infy -o app.exe` | Host uchun native dastur; o'rnatilgan rustc kerak |
 | `new folder` | Yangi offline loyiha |
 | `lock [project]` | Mahalliy package graph uchun SHA-256 lock |
 | `source-map [project]` | Link qilingan manba qatorlarini xaritalash |
 | `web-build entry style -o folder` | Statik HTML/CSS/SCSS/JS assetlari |
-| `serve source.inf port --route ...` | Faqat trusted loopback HTTP adapter |
+| `serve source.infy port --route ...` | Faqat trusted loopback HTTP adapter |
 
 Native compiler chiqishni avtomatik ishga tushirmaydi, bor fayl ustiga yozmaydi.
 Generated Rust kodi va host toolchain ishlatiladi; direct LLVM/Cranelift API yoki
@@ -322,14 +322,14 @@ inf build calculator -o calculator-native
 name = "calculator"
 version = "0.1.0"
 kind = "bin"
-entry = "src/main.inf"
+entry = "src/main.infy"
 
 [dependencies]
 calc = "vendor/calc"
 ```
 
 `vendor/calc/inf.toml` o'z name/version bilan `kind = "lib"`,
-`entry = "src/lib.inf"`. Kutubxona main e'lon qilmaydi. Ildiz loyiha esa
+`entry = "src/lib.infy"`. Kutubxona main e'lon qilmaydi. Ildiz loyiha esa
 main e'lon qiladi va `calc.add(...)` kabi alias orqali chaqiradi.
 Dependency qo'shilsa/o'zgarsa `inf lock calculator` bilan tasdiqlang.
 Manifest version aynan X.Y.Z: tilning project manifesti prerelease string
@@ -356,8 +356,8 @@ fn main() {
 ```
 
 ```sh
-inf web-build examples/web/main.inf examples/web/app.css -o dist
-inf web-build examples/web/main.inf examples/web/app.scss -o dist-scss --sass sass
+inf web-build examples/web/main.infy examples/web/app.css -o dist
+inf web-build examples/web/main.infy examples/web/app.scss -o dist-scss --sass sass
 inf web-build external.html style.css -o dist-external --script app.js
 ```
 
@@ -387,7 +387,7 @@ fn main() {
 ```
 
 ```sh
-inf serve examples/backend/main.inf 8080 --route GET /health health text --max-requests 100
+inf serve examples/backend/main.infy 8080 --route GET /health health text --max-requests 100
 curl http://127.0.0.1:8080/health
 ```
 
@@ -402,8 +402,8 @@ transport va isolation uchun mas'ul. [APPLICATIONS.md](APPLICATIONS.md).
 
 ## 12. Xatoni topish, test va xavfsizlik
 
-1. `inf check file.inf` — grammar, tip, scope, function call, move-flow.
-2. `inf run file.inf` — reference execution; domain/overflow xatolar.
+1. `inf check file.infy` — grammar, tip, scope, function call, move-flow.
+2. `inf run file.infy` — reference execution; domain/overflow xatolar.
 3. `inf run-ir` va `inf run-opt` bilan output mosligini tekshiring.
 4. `inf build` va native output bilan taqqoslang; native error line/column
    linked project'da `source-map` orqali topiladi.
@@ -415,7 +415,7 @@ transport va isolation uchun mas'ul. [APPLICATIONS.md](APPLICATIONS.md).
 [ERRORS_UZ.md](ERRORS_UZ.md) to'g'ri/xato kod namunalari. Limitlar: call depth 64,
 200000 step, 1 MiB output, alohida aggregate heavy builtin weight, per-value
 chegaralar. Ular OS process sandbox, hard wall-time, native heap isolation
-yoki to'liq xavfsizlik auditi emas. Ishonchsiz .inf kodni public multi-user
+yoki to'liq xavfsizlik auditi emas. Ishonchsiz .infy kodni public multi-user
 serverda shu process ichida ishga tushirmang. Full borrow checker, remote package
 registry, native GUI, universal solver, mobile targets va tashqi runtimes hali
 qo'llab-quvvatlanmaydi.
@@ -424,7 +424,7 @@ qo'llab-quvvatlanmaydi.
 
 ```sh
 inf build my_app -o my_app.infapp
-inf build main.inf -o my_app.infapp --engine infinite
+inf build main.infy -o my_app.infapp --engine infinite
 inf build my_app -o native_app.infapp --engine rust
 inf app-run my_app.infapp --no-open
 ```

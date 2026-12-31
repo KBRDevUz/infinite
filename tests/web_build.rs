@@ -28,7 +28,7 @@ impl Drop for Temp {
 #[test]
 fn build_inf_css_and_external_html_js() {
     let dir = Temp::new();
-    let entry = dir.0.join("ui.inf");
+    let entry = dir.0.join("ui.infy");
     let style = dir.0.join("style.css");
     let script = dir.0.join("logic.js");
     let output = dir.0.join("dist");
@@ -52,6 +52,19 @@ fn build_inf_css_and_external_html_js() {
         fs::read(&script).unwrap()
     );
     assert!(web_build::build(&entry, &style, None, None, &output).is_err());
+    let alternate = dir.0.join("ui.infinite");
+    let legacy = dir.0.join("ui.inf");
+    fs::copy(&entry, &alternate).unwrap();
+    fs::copy(&entry, &legacy).unwrap();
+    let alias_output = dir.0.join("alias");
+    web_build::build(&alternate, &style, Some(&script), None, &alias_output).unwrap();
+    assert_eq!(
+        fs::read(alias_output.join("index.html")).unwrap(),
+        fs::read(output.join("index.html")).unwrap()
+    );
+    let rejected = dir.0.join("legacy");
+    assert!(web_build::build(&legacy, &style, None, None, &rejected).is_err());
+    assert!(!rejected.exists());
     let html = dir.0.join("external.html");
     fs::write(
         &html,
@@ -76,7 +89,7 @@ fn build_inf_css_and_external_html_js() {
 #[test]
 fn reject_oversize_bad_document_and_missing_sass() {
     let dir = Temp::new();
-    let entry = dir.0.join("app.inf");
+    let entry = dir.0.join("app.infy");
     let style = dir.0.join("style.scss");
     let output = dir.0.join("dist");
     fs::write(&entry, "fn main(){print(42);}").unwrap();

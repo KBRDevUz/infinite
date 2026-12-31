@@ -1,5 +1,7 @@
 # Application and backend foundation (experimental)
 
+**Hosting status:** adapters for ordinary/shared PHP hosting and Python hosting are under development. The current loopback HTTP backend is separate; compatibility with all shared hosts is not guaranteed, and production multi-user execution remains unsupported.
+
 ## Static UI
 
 The native INFINITE UI composition API generates standard HTML text:
@@ -14,12 +16,12 @@ fn main() {
 
 Build a local static UI from INFINITE, or an existing HTML entry:
 ```sh
-inf web-build examples/web/main.inf examples/web/app.css -o dist
-inf web-build examples/web/main.inf examples/web/app.scss -o dist-scss --sass sass
+inf web-build examples/web/main.infy examples/web/app.css -o dist
+inf web-build examples/web/main.infy examples/web/app.scss -o dist-scss --sass sass
 inf web-build external.html style.css -o dist-external --script app.js
 ```
 
-Output directory must not already exist. Output asset names are index.html, app.css and optional app.js. The HTML entry must produce a complete document beginning with a doctype. The INFINITE-generated document links local app.css, and links app.js only when the third argument to ui.document is true. External HTML must supply its own links, security policy, and document structure. JavaScript frameworks can be compiled by their existing toolchains and their single HTML/CSS/JS outputs packaged; a full multi-asset bundler, framework runtime, native widget toolkit, and foreign UI-language parser are not implemented. Native application WebView/OS integration is still needed.
+Output directory must not already exist. Output asset names are index.html, app.css and optional app.js. The HTML entry must produce a complete document beginning with a doctype. The INFINITE-generated document links local app.css, and links app.js only when the third argument to ui.document is true. External HTML must supply its own links, security policy, and document structure. JavaScript frameworks can be compiled by their existing toolchains and their single HTML/CSS/JS outputs packaged; a full multi-asset bundler, framework runtime, native widget toolkit, and foreign UI-language parser are not implemented. Native application WebView/OS integration is still needed. The default local web UI session embeds the shared INFINITE UI 1.2 stylesheet and token palette, followed by the session layout and explicitly supplied trusted custom styles. Its existing authenticated event transport and strict CSP remain unchanged; native controls act as fallbacks for CSS data-image cursors and selection arrows.
 
 SCSS is delegated to an explicitly chosen installed Sass CLI; the project does not include Sass or automatically install packages. The trusted external compiler can read its imports; do not invoke it on hostile code. HTML/CSS/JS assets are application-author code, not sanitized user input. Inputs and outputs are capped at 1 MiB per file. The build refuses to overwrite existing paths and uses fixed output asset names. The destination parent must be trusted (no adversarial concurrent writes). No external script runs during packaging. Browser scripts run when the resulting page is opened.
 
@@ -40,7 +42,7 @@ assert_eq!(invocation.value, Value::String("Hello Ada".into()));
 # Ok::<(), infinite::ast::Diagnostic>(())
 ```
 
-The host boundary supports int, finite float, bool, UTF-8 string, finite float vector, and unit return. Each invocation gets fresh execution frames, aggregate argument cap (1 MiB), checked signatures, bounded output, and VM/built-in work counters. Main does not run automatically when calling an export. Reject unknown or unlisted exports, wrong arity/type and non-finite arguments. This is a library API; the separate trusted loopback HTTP adapter is described below. The application host must choose routes, parse and validate requests, enforce credentials, authorization and transport security, use process isolation and wall-time/memory quotas, and avoid exposing arbitrary function dispatch. Do not execute hostile .inf programs in a production multi-user process. No FFI, persistent data, network/OS permission system, database driver, TLS server, cross-process sandbox or native GUI is claimed.
+The host boundary supports int, finite float, bool, UTF-8 string, finite float vector, and unit return. Each invocation gets fresh execution frames, aggregate argument cap (1 MiB), checked signatures, bounded output, and VM/built-in work counters. Main does not run automatically when calling an export. Reject unknown or unlisted exports, wrong arity/type and non-finite arguments. This is a library API; the separate trusted loopback HTTP adapter is described below. The application host must choose routes, parse and validate requests, enforce credentials, authorization and transport security, use process isolation and wall-time/memory quotas, and avoid exposing arbitrary function dispatch. Do not execute hostile .infy programs in a production multi-user process. No FFI, persistent data, network/OS permission system, database driver, TLS server, cross-process sandbox or native GUI is claimed.
 
 ## Planned compatibility layers and security acceptance
 
@@ -54,7 +56,7 @@ The static build and typed embedding tests are regression coverage, not evidence
 ## Local development HTTP adapter
 
 ```sh
-inf serve examples/backend/main.inf 8080 --route GET /health health text --route GET / page html
+inf serve examples/backend/main.infy 8080 --route GET /health health text --route GET / page html
 ```
 
 The adapter binds **only** to IPv4 127.0.0.1. HTTP/1.1 GET and POST routes are explicit exact paths. Every route handler must have two string parameters (raw query without the question mark, UTF-8 body) and a string return. No request can choose a function name. Formats text, html and json determine a fixed Content-Type; JSON handlers are responsible for encoded JSON output. HTML is trusted markup; escape request data with UI text or web.html_escape. Response CSP blocks scripts and other active content; static asset hosting and interactive UI bridging are not implemented by this adapter.
@@ -62,14 +64,14 @@ The adapter binds **only** to IPv4 127.0.0.1. HTTP/1.1 GET and POST routes are e
 POST requires a bearer secret supplied via an explicitly chosen environment variable. When configured, every route requires it; use a randomly generated secret (32–128 ASCII letters/digits/hyphen/underscore). No token is logged or sent to the handler. Set the variable in a trusted shell, then use:
 
 ```sh
-inf serve examples/backend/main.inf 8080 --route POST /echo echo json --token-env INFINITE_HTTP_TOKEN
+inf serve examples/backend/main.infy 8080 --route POST /echo echo json --token-env INFINITE_HTTP_TOKEN
 ```
 
 Use the matching Authorization: Bearer header from a local client. The default maximum is 10,000 accepted connections; use --max-requests to change it (1..1,000,000). A port of 0 selects an OS-assigned ephemeral port; the actual listening address is printed to stderr. Ctrl+C stops the server.
 
 The sequential adapter validates exact Host and origin/fetch-site when supplied to limit cross-site and DNS-rebinding access. It rejects duplicate headers, transfer encoding, upgrade and expect, noncanonical paths, non-UTF-8 body, oversize headers/body, and unsupported methods. Read deadline 3 seconds, header 16 KiB, body 64 KiB, response 1 MiB. It closes every connection and does not support pipelining, chunking, multipart, WebSocket, compression, HTTP/2, TLS, cookies, sessions, file serving, proxying, or public listening. Errors do not expose runtime diagnostics. Response status codes are adapter-controlled; application-controlled statuses/headers are not supported yet.
 
-Trusted local development only. Do not put this adapter behind a public reverse proxy or expose hostile .inf programs. VM counters are not OS process isolation, hard memory limits or a wall-clock deadline for handler execution. GET handlers must not perform application state changes. This is not hardened production authentication or a production HTTP implementation.
+Trusted local development only. Do not put this adapter behind a public reverse proxy or expose hostile .infy programs. VM counters are not OS process isolation, hard memory limits or a wall-clock deadline for handler execution. GET handlers must not perform application state changes. This is not hardened production authentication or a production HTTP implementation.
 
 ## Small application distribution
 
