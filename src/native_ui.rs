@@ -161,7 +161,13 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
     }
     let h = match node.kind {
         "heading" | "text" | "badge" | "caption" | "callout" | "code" | "list-item" => {
-            let (glyph, line) = if node.kind == "heading" { (10, 24) } else if node.kind == "caption" { (7, 19) } else { (8, 22) };
+            let (glyph, line) = if node.kind == "heading" {
+                (10, 24)
+            } else if node.kind == "caption" {
+                (7, 19)
+            } else {
+                (8, 22)
+            };
             let h = text_height(&node.text, w, glyph, line);
             let kind = match node.kind {
                 "heading" => Kind::Heading,
@@ -265,7 +271,15 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
                 label_h + field_h + control_h + gap
             } else {
                 let button_w = 84;
-                control(form, field, initial, x, y + label_h, w - button_w - gap, control_h);
+                control(
+                    form,
+                    field,
+                    initial,
+                    x,
+                    y + label_h,
+                    w - button_w - gap,
+                    control_h,
+                );
                 control(
                     form,
                     Kind::Button(index),
@@ -398,9 +412,11 @@ pub fn can_reuse(old: &Form, new: &Form) -> bool {
     old.controls.len() == new.controls.len()
         && old.surfaces == new.surfaces
         && old.actions.len() == new.actions.len()
-        && old.actions.iter().zip(&new.actions).all(|(a, b)| {
-            a.event == b.event && a.input == b.input && a.options == b.options
-        })
+        && old
+            .actions
+            .iter()
+            .zip(&new.actions)
+            .all(|(a, b)| a.event == b.event && a.input == b.input && a.options == b.options)
         && old.controls.iter().zip(&new.controls).all(|(a, b)| {
             (a.kind == b.kind || matches!((a.kind, b.kind), (Kind::Progress(_), Kind::Progress(_))))
                 && a.variant == b.variant
@@ -412,8 +428,8 @@ pub(crate) struct Reaction {
     pub clear_input: bool,
 }
 
-pub(crate) type React<'a> =
-    dyn FnMut(&Form, usize, String) -> Result<Reaction> + 'a;
+#[cfg(any(target_os = "linux", target_os = "windows"))]
+pub(crate) type React<'a> = dyn FnMut(&Form, usize, String) -> Result<Reaction> + 'a;
 
 #[cfg(target_os = "linux")]
 #[path = "native_ui_gtk.rs"]
@@ -481,7 +497,10 @@ pub fn run_with_window(session: &mut Session, window: &Window, smoke: bool) -> R
     let initial = Form::with_window(session, window, "")?;
     let mut started = std::time::Instant::now();
     let mut react = |form: &Form, index: usize, value: String| -> Result<Reaction> {
-        let action = form.actions.get(index).ok_or("invalid native event index")?;
+        let action = form
+            .actions
+            .get(index)
+            .ok_or("invalid native event index")?;
         let timed = action.input == "timed-input";
         let value = if timed {
             format!(

@@ -33,8 +33,7 @@ fn no_op_does_not_render_and_changed_value_keeps_widget_identity() {
             if name == "view" {
                 observed.set(observed.get() + 1);
                 return Ok(Value::String(
-                    format!("INFINITE-UI 1\nheading\tCounter\ntext\t{state}\nbutton\tinc")
-                        .into(),
+                    format!("INFINITE-UI 1\nheading\tCounter\ntext\t{state}\ncheckbox\tinc\tfalse").into(),
                 ));
             }
             Ok(Value::Int(*state + i64::from(args[1] == Value::Bool(true))))
@@ -77,25 +76,49 @@ fn main(){}
     for dark in [false, true] {
         let p = Palette::load(dark).unwrap();
         for (name, expected) in [
-            ("bg", p.bg), ("surface", p.surface), ("raised", p.raised),
-            ("text", p.text), ("muted", p.muted), ("line", p.line),
-            ("accent", p.accent), ("accent-strong", p.accent_strong),
-            ("on-accent", p.on_accent), ("focus", p.focus), ("selection", p.selection),
-            ("selection-text", p.selection_text), ("success", p.success), ("warning", p.warning),
-            ("danger", p.danger), ("code-bg", p.code_bg), ("code-keyword", p.code_keyword),
-            ("code-string", p.code_string), ("code-number", p.code_number), ("code-type", p.code_type),
-            ("code-comment", p.code_comment), ("code-call", p.code_call),
+            ("bg", p.bg),
+            ("surface", p.surface),
+            ("raised", p.raised),
+            ("text", p.text),
+            ("muted", p.muted),
+            ("line", p.line),
+            ("accent", p.accent),
+            ("accent-strong", p.accent_strong),
+            ("on-accent", p.on_accent),
+            ("focus", p.focus),
+            ("selection", p.selection),
+            ("selection-text", p.selection_text),
+            ("success", p.success),
+            ("warning", p.warning),
+            ("danger", p.danger),
+            ("code-bg", p.code_bg),
+            ("code-keyword", p.code_keyword),
+            ("code-string", p.code_string),
+            ("code-number", p.code_number),
+            ("code-type", p.code_type),
+            ("code-comment", p.code_comment),
+            ("code-call", p.code_call),
         ] {
-            let v = backend.invoke("color", vec![Value::String(name.into()), Value::Bool(dark)]).unwrap().value;
+            let v = backend
+                .invoke("color", vec![Value::String(name.into()), Value::Bool(dark)])
+                .unwrap()
+                .value;
             assert_eq!(v, Value::String(expected.css().into()));
         }
-        let v = backend.invoke("metric", vec![Value::String("control_height".into())]).unwrap().value;
+        let v = backend
+            .invoke("metric", vec![Value::String("control_height".into())])
+            .unwrap()
+            .value;
         assert_eq!(v, Value::Int(i64::from(p.control_height)));
     }
-    let mut session = Session::from_backend(backend, Value::Int(0), "view", vec![count_event()], true).unwrap();
+    let mut session =
+        Session::from_backend(backend, Value::Int(0), "view", vec![count_event()], true).unwrap();
     let before = Form::from_session(&session, 640, "").unwrap();
     assert_eq!(before.actions.len(), 1); // sanitized guest text cannot inject a second button
-    assert!(before.controls.iter().any(|c| c.kind == Kind::Trigger(0) && c.h >= before.palette.control_height));
+    assert!(before
+        .controls
+        .iter()
+        .any(|c| c.kind == Kind::Trigger(0) && c.h >= before.palette.control_height));
     session.dispatch("inc", "true").unwrap();
     let after = Form::from_session(&session, 640, "").unwrap();
     assert!(after.controls.iter().any(|c| c.kind == Kind::Progress(1)));

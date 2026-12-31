@@ -249,7 +249,11 @@ pub fn present_live(
                     let Some(index) = form.actions.iter().position(|a| a.input == "trigger") else {
                         return Ok(None);
                     };
-                    let button = form.controls.iter().position(|c| c.kind == Kind::Trigger(index)).ok_or("smoke trigger missing")?;
+                    let button = form
+                        .controls
+                        .iter()
+                        .position(|c| c.kind == Kind::Trigger(index))
+                        .ok_or("smoke trigger missing")?;
                     callbacks[index].fired = false;
                     (a.gtk_button_clicked)(controls.widgets[button]);
                     if !callbacks[index].fired {
@@ -282,7 +286,10 @@ pub fn present_live(
                     form = next;
                 }
                 if update.clear_input {
-                    if let Some(next) = form.actions.iter().position(|action| action.event == event && matches!(action.input.as_str(), "timed-input" | "password")) {
+                    if let Some(next) = form.actions.iter().position(|action| {
+                        action.event == event
+                            && matches!(action.input.as_str(), "timed-input" | "password")
+                    }) {
                         let entry = controls.entries[next];
                         if !entry.is_null() {
                             (a.gtk_entry_set_text)(entry, c"".as_ptr());
@@ -308,7 +315,6 @@ pub fn present_live(
         result
     }
 }
-
 
 struct Controls {
     surfaces: Vec<P>,
@@ -413,10 +419,14 @@ impl Controls {
                             }
                             entries[index] = w;
                             if (a.g_signal_connect_data)(
-                                w, c"activate".as_ptr(), click,
+                                w,
+                                c"activate".as_ptr(),
+                                click,
                                 &mut callbacks[index] as *mut Callback as P,
-                                std::ptr::null_mut(), 0,
-                            ) == 0 {
+                                std::ptr::null_mut(),
+                                0,
+                            ) == 0
+                            {
                                 return Err("cannot connect GTK entry submit".into());
                             }
                         }
@@ -508,7 +518,12 @@ impl Controls {
                 (a.gtk_widget_set_size_request)(widget, c.w, c.h);
                 (a.gtk_fixed_put)(fixed, widget, c.x, c.y);
                 widgets.push(widget);
-            }            Ok(Self { surfaces, widgets, entries })
+            }
+            Ok(Self {
+                surfaces,
+                widgets,
+                entries,
+            })
         }
     }
 
@@ -588,7 +603,9 @@ impl Controls {
 
     unsafe fn patch(&self, a: &Api, fixed: P, old: &Form, next: &Form) -> Result<()> {
         unsafe {
-            for ((previous, current), &widget) in old.controls.iter().zip(&next.controls).zip(&self.widgets) {
+            for ((previous, current), &widget) in
+                old.controls.iter().zip(&next.controls).zip(&self.widgets)
+            {
                 if previous == current {
                     continue;
                 }
@@ -611,18 +628,36 @@ unsafe fn update_value(a: &Api, widget: P, c: &Control, form: &Form) -> Result<(
     unsafe {
         let label = text(&c.text);
         match c.kind {
-            Kind::Heading | Kind::Label | Kind::Badge | Kind::Caption | Kind::Callout | Kind::Code | Kind::ListItem => (a.gtk_label_set_text)(widget, label.as_ptr()),
+            Kind::Heading
+            | Kind::Label
+            | Kind::Badge
+            | Kind::Caption
+            | Kind::Callout
+            | Kind::Code
+            | Kind::ListItem => (a.gtk_label_set_text)(widget, label.as_ptr()),
             Kind::Button(_) | Kind::Trigger(_) => (a.gtk_button_set_label)(widget, label.as_ptr()),
-            Kind::Input(_) | Kind::Password(_) | Kind::Time(_) => (a.gtk_entry_set_text)(widget, label.as_ptr()),
+            Kind::Input(_) | Kind::Password(_) | Kind::Time(_) => {
+                (a.gtk_entry_set_text)(widget, label.as_ptr())
+            }
             Kind::Progress(n) => (a.gtk_progress_bar_set_fraction)(widget, f64::from(n) / 100.0),
-            Kind::Checkbox(_) => (a.gtk_toggle_button_set_active)(widget, I::from(c.text == "true")),
+            Kind::Checkbox(_) => {
+                (a.gtk_toggle_button_set_active)(widget, I::from(c.text == "true"))
+            }
             Kind::Switch(_) => (a.gtk_switch_set_active)(widget, I::from(c.text == "true")),
             Kind::Select(index) => {
-                let selected = form.actions[index].options.iter().position(|option| option == &c.text).ok_or("invalid select value")?;
+                let selected = form.actions[index]
+                    .options
+                    .iter()
+                    .position(|option| option == &c.text)
+                    .ok_or("invalid select value")?;
                 (a.gtk_combo_box_set_active)(widget, selected as I);
             }
-            Kind::Slider(_) => (a.gtk_range_set_value)(widget, c.text.parse().map_err(|_| "invalid slider")?),
-            Kind::Number(_) => (a.gtk_spin_button_set_value)(widget, c.text.parse().map_err(|_| "invalid number")?),
+            Kind::Slider(_) => {
+                (a.gtk_range_set_value)(widget, c.text.parse().map_err(|_| "invalid slider")?)
+            }
+            Kind::Number(_) => {
+                (a.gtk_spin_button_set_value)(widget, c.text.parse().map_err(|_| "invalid number")?)
+            }
             Kind::Date(_) => {
                 let (y, m, d) = crate::ui_layout::date_parts(&c.text).ok_or("invalid date")?;
                 (a.gtk_calendar_select_month)(widget, u32::from(m - 1), u32::from(y));
@@ -630,12 +665,15 @@ unsafe fn update_value(a: &Api, widget: P, c: &Control, form: &Form) -> Result<(
             }
             Kind::Color(_) => {
                 let c = crate::ui_theme::Color::parse(&c.text)?;
-                (a.gtk_color_chooser_set_rgba)(widget, &Rgba {
-                    red: f64::from(c.0) / 255.0,
-                    green: f64::from(c.1) / 255.0,
-                    blue: f64::from(c.2) / 255.0,
-                    alpha: 1.0,
-                });
+                (a.gtk_color_chooser_set_rgba)(
+                    widget,
+                    &Rgba {
+                        red: f64::from(c.0) / 255.0,
+                        green: f64::from(c.1) / 255.0,
+                        blue: f64::from(c.2) / 255.0,
+                        alpha: 1.0,
+                    },
+                );
             }
             Kind::Divider => {}
         }

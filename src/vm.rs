@@ -136,7 +136,12 @@ pub(crate) struct PreparedModule {
 }
 
 fn index(module: &Module) -> HashMap<String, usize> {
-    module.functions.iter().enumerate().map(|(i, f)| (f.name.clone(), i)).collect()
+    module
+        .functions
+        .iter()
+        .enumerate()
+        .map(|(i, f)| (f.name.clone(), i))
+        .collect()
 }
 
 impl PreparedModule {
@@ -151,7 +156,10 @@ impl PreparedModule {
     }
 
     pub(crate) fn invoke(&self, entry: &str, args: Vec<Value>) -> Result<(Value, String)> {
-        run_machine(Machine::start(&self.module, Cow::Borrowed(&self.indices), entry, args)?, None)
+        run_machine(
+            Machine::start(&self.module, Cow::Borrowed(&self.indices), entry, args)?,
+            None,
+        )
     }
 }
 

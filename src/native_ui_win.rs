@@ -176,10 +176,22 @@ unsafe extern "system" {
 #[link(name = "gdi32")]
 unsafe extern "system" {
     fn CreateSolidBrush(color: u32) -> H;
-    fn CreateFontW(height: i32, width: i32, escapement: i32, orientation: i32,
-        weight: i32, italic: u32, underline: u32, strikeout: u32, charset: u32,
-        out_precision: u32, clip_precision: u32, quality: u32, pitch: u32,
-        face: *const u16) -> H;
+    fn CreateFontW(
+        height: i32,
+        width: i32,
+        escapement: i32,
+        orientation: i32,
+        weight: i32,
+        italic: u32,
+        underline: u32,
+        strikeout: u32,
+        charset: u32,
+        out_precision: u32,
+        clip_precision: u32,
+        quality: u32,
+        pitch: u32,
+        face: *const u16,
+    ) -> H;
     fn CreatePen(style: i32, width: i32, color: u32) -> H;
     fn DeleteObject(object: H) -> i32;
     fn SelectObject(dc: H, object: H) -> H;
@@ -736,7 +748,10 @@ pub fn present_live(
                         return Ok(None);
                     };
                     // Click a real HWND through its Win32 button message.
-                    let button = form.controls.iter().position(|c| c.kind == Kind::Trigger(index))
+                    let button = form
+                        .controls
+                        .iter()
+                        .position(|c| c.kind == Kind::Trigger(index))
                         .ok_or("smoke trigger missing")?;
                     SendMessageW(controls.widgets[button], 0x00f5, 0, 0);
                     if RESPONSE.with(Cell::get) != index as i32 {
@@ -757,7 +772,18 @@ pub fn present_live(
                         if msg.message == 0x0100 && msg.wparam == 0x0d {
                             let id = GetDlgCtrlID(msg.hwnd);
                             if (2000..2032).contains(&id)
-                                && form.actions.get((id - 2000) as usize).is_some_and(|a| matches!(a.input.as_str(), "int" | "float" | "string" | "number" | "timed-input" | "password")) {
+                                && form.actions.get((id - 2000) as usize).is_some_and(|a| {
+                                    matches!(
+                                        a.input.as_str(),
+                                        "int"
+                                            | "float"
+                                            | "string"
+                                            | "number"
+                                            | "timed-input"
+                                            | "password"
+                                    )
+                                })
+                            {
                                 RESPONSE.with(|r| r.set(id - 2000));
                                 continue;
                             }
@@ -805,7 +831,10 @@ pub fn present_live(
                     form = next;
                 }
                 if update.clear_input {
-                    if let Some(next) = form.actions.iter().position(|action| action.event == event && matches!(action.input.as_str(), "timed-input" | "password")) {
+                    if let Some(next) = form.actions.iter().position(|action| {
+                        action.event == event
+                            && matches!(action.input.as_str(), "timed-input" | "password")
+                    }) {
                         let entry = controls.entries[next];
                         if !entry.is_null() {
                             SetWindowTextW(entry, wide("").as_ptr());
@@ -827,23 +856,22 @@ pub fn present_live(
     }
 }
 
-
 fn configure_controls(form: &Form) {
-        SURFACES.with(|s| *s.borrow_mut() = form.surfaces.clone());
-        let mut button_styles = [Variant::Primary; 32];
-        for c in &form.controls {
-            if let Kind::Trigger(index) = c.kind {
-                button_styles[index] = c.variant;
-            }
+    SURFACES.with(|s| *s.borrow_mut() = form.surfaces.clone());
+    let mut button_styles = [Variant::Primary; 32];
+    for c in &form.controls {
+        if let Kind::Trigger(index) = c.kind {
+            button_styles[index] = c.variant;
         }
-        BUTTON_STYLES.with(|s| s.set(button_styles));
-        let mut color_ids = [false; 32];
-        for c in &form.controls {
-            if let Kind::Color(index) = c.kind {
-                color_ids[index] = true;
-            }
+    }
+    BUTTON_STYLES.with(|s| s.set(button_styles));
+    let mut color_ids = [false; 32];
+    for c in &form.controls {
+        if let Kind::Color(index) = c.kind {
+            color_ids[index] = true;
         }
-        COLOR_IDS.with(|s| s.set(color_ids));
+    }
+    COLOR_IDS.with(|s| s.set(color_ids));
 }
 
 struct Controls {
@@ -1062,12 +1090,27 @@ impl Controls {
     unsafe fn patch(&self, old: &Form, next: &Form) -> Result<()> {
         unsafe {
             let offset = SCROLL.with(Cell::get).0;
-            for ((previous, current), &widget) in old.controls.iter().zip(&next.controls).zip(&self.widgets) {
+            for ((previous, current), &widget) in
+                old.controls.iter().zip(&next.controls).zip(&self.widgets)
+            {
                 if previous == current {
                     continue;
                 }
-                if (previous.x, previous.y, previous.w, previous.h) != (current.x, current.y, current.w, current.h) {
-                    MoveWindow(widget, current.x, current.y - offset, current.w, if matches!(current.kind, Kind::Select(_)) { 160 } else { current.h }, 1);
+                if (previous.x, previous.y, previous.w, previous.h)
+                    != (current.x, current.y, current.w, current.h)
+                {
+                    MoveWindow(
+                        widget,
+                        current.x,
+                        current.y - offset,
+                        current.w,
+                        if matches!(current.kind, Kind::Select(_)) {
+                            160
+                        } else {
+                            current.h
+                        },
+                        1,
+                    );
                 }
                 if previous.text != current.text || previous.kind != current.kind {
                     update_value(widget, current, next)?;
@@ -1085,17 +1128,31 @@ unsafe fn update_value(widget: H, c: &Control, form: &Form) -> Result<()> {
                 SendMessageW(widget, 0x00f1, usize::from(c.text == "true"), 0);
             }
             Kind::Select(index) => {
-                let selected = form.actions[index].options.iter().position(|o| o == &c.text).ok_or("invalid select value")?;
+                let selected = form.actions[index]
+                    .options
+                    .iter()
+                    .position(|o| o == &c.text)
+                    .ok_or("invalid select value")?;
                 SendMessageW(widget, 0x014e, selected, 0);
             }
             Kind::Slider(_) => {
-                SendMessageW(widget, 0x0405, 1, c.text.parse().map_err(|_| "invalid slider")?);
+                SendMessageW(
+                    widget,
+                    0x0405,
+                    1,
+                    c.text.parse().map_err(|_| "invalid slider")?,
+                );
             }
             Kind::Progress(n) => {
                 SendMessageW(widget, 0x0402, n as usize, 0);
             }
             Kind::Date(_) | Kind::Time(_) => {
-                let mut value = SystemTime {year: 2026, month: 1, day: 1, ..SystemTime::default()};
+                let mut value = SystemTime {
+                    year: 2026,
+                    month: 1,
+                    day: 1,
+                    ..SystemTime::default()
+                };
                 if matches!(c.kind, Kind::Date(_)) {
                     let (y, m, d) = crate::ui_layout::date_parts(&c.text).ok_or("invalid date")?;
                     value.year = y;
@@ -1119,7 +1176,6 @@ unsafe fn update_value(widget: H, c: &Control, form: &Form) -> Result<()> {
     }
 }
 
-
 struct Fonts {
     fonts: [H; 4],
     fallback: H,
@@ -1127,21 +1183,45 @@ struct Fonts {
 impl Fonts {
     unsafe fn new(palette: Palette) -> Self {
         unsafe {
-            let make = |size: i32, weight: i32, name: &str| CreateFontW(-size, 0, 0, 0, weight,
-                0, 0, 0, 1, 0, 0, 5, 0, wide(name).as_ptr());
+            let make = |size: i32, weight: i32, name: &str| {
+                CreateFontW(
+                    -size,
+                    0,
+                    0,
+                    0,
+                    weight,
+                    0,
+                    0,
+                    0,
+                    1,
+                    0,
+                    0,
+                    5,
+                    0,
+                    wide(name).as_ptr(),
+                )
+            };
             Self {
-                fonts: [make(palette.body_size, 400, "Segoe UI"),
+                fonts: [
+                    make(palette.body_size, 400, "Segoe UI"),
                     make(palette.heading_size, 650, "Segoe UI"),
                     make(palette.caption_size, 400, "Segoe UI"),
-                    make(palette.body_size, 400, "Consolas")],
+                    make(palette.body_size, 400, "Consolas"),
+                ],
                 fallback: GetStockObject(17),
             }
         }
     }
     fn get(&self, i: usize) -> H {
-        if self.fonts[i].is_null() { self.fallback } else { self.fonts[i] }
+        if self.fonts[i].is_null() {
+            self.fallback
+        } else {
+            self.fonts[i]
+        }
     }
-    fn body(&self) -> H { self.get(0) }
+    fn body(&self) -> H {
+        self.get(0)
+    }
     fn for_kind(&self, kind: Kind) -> H {
         match kind {
             Kind::Heading => self.get(1),
@@ -1155,7 +1235,9 @@ impl Drop for Fonts {
     fn drop(&mut self) {
         for &font in &self.fonts {
             if !font.is_null() {
-                unsafe { DeleteObject(font); }
+                unsafe {
+                    DeleteObject(font);
+                }
             }
         }
     }

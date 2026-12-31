@@ -54,7 +54,8 @@ impl Backend {
             return Err(Diagnostic::new(HOST, "invalid backend export count"));
         }
         for &name in exports {
-            let function = module.module()
+            let function = module
+                .module()
                 .functions
                 .iter()
                 .find(|f| f.name == name)
@@ -85,7 +86,8 @@ impl Backend {
         if !self.exports.contains(name) {
             return None;
         }
-        self.module.module()
+        self.module
+            .module()
             .functions
             .iter()
             .find(|f| f.name == name)

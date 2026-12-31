@@ -106,8 +106,11 @@ fn desktop_examples_single_file_with_no_rustc_or_source() {
             let bytes = fs::read(&image).unwrap();
             let pe = u32::from_le_bytes(bytes[60..64].try_into().unwrap()) as usize;
             assert_eq!(&bytes[pe..pe + 4], b"PE\0\0");
-            assert_eq!(u16::from_le_bytes(bytes[pe + 92..pe + 94].try_into().unwrap()), 2,
-                "desktop image must use Windows GUI subsystem");
+            assert_eq!(
+                u16::from_le_bytes(bytes[pe + 92..pe + 94].try_into().unwrap()),
+                2,
+                "desktop image must use Windows GUI subsystem"
+            );
         }
         fs::remove_dir_all(&project).unwrap();
         assert!(ok(run(&image, &["--describe"])).contains("Native form"));
@@ -118,8 +121,19 @@ fn desktop_examples_single_file_with_no_rustc_or_source() {
         assert!(!run(&image, &["--events", "invalid"]).status.success());
         assert!(!run(&image, &["shell"]).status.success());
         if name == "calculator" {
-            assert!(ok(run(&image, &["--events", "digit7", "true", "equal", "true", "digit5", "true"])).contains(" 5\n"));
-            assert!(ok(run(&image, &["--events", "digit7", "true", "divide", "true", "digit0", "true", "equal", "true"])).contains("Error"));
+            assert!(ok(run(
+                &image,
+                &["--events", "digit7", "true", "equal", "true", "digit5", "true"]
+            ))
+            .contains(" 5\n"));
+            assert!(ok(run(
+                &image,
+                &[
+                    "--events", "digit7", "true", "divide", "true", "digit0", "true", "equal",
+                    "true"
+                ]
+            ))
+            .contains("Error"));
             let mut bytes = fs::read(&image).unwrap();
             let n = bytes.len();
             bytes[n - 89] ^= 1;
