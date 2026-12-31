@@ -7,7 +7,8 @@
 - [x] Cover the complete user-requested obsolete/modern tag list with safe alternatives, native examples and searchable inventory.
 - [x] Add PHP/Python hosting development status to all ten locale guides.
 - [x] Source migration and installer checks passed at e8da747, run 52934184292.
-- [ ] Verify the expanded UI candidate in hosted Chromium and all cross-platform CI; confirm layout screenshots and browser limitations.
+- [x] Hosted Chromium, docs and VSIX passed at fd0a33b (run 52935866518, job 163889763960).
+- [ ] Verify follow-up media/sidebar/calendar hardening on exact latest candidate across all CI; consider Firefox/WebKit and manual screenshots.
 - [ ] Await owner authorization for release and live Pages deployment.
 
 ## Source-extension migration

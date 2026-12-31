@@ -51,7 +51,7 @@ export const compatibilityGroups={
   row('','canvas','<canvas class="ui-legacy-canvas" data-ui-vector width="240" height="100" aria-label="INFINITE canvas"></canvas>')
  ]},
  legacyMedia:{title:'Media · motion',rows:[
-  row('bgsound','audio video','<div class="ui-stack"><div class="ui-media" data-ui-media><audio controls preload="none" src="__AUDIO__" aria-label="Local audio test"></audio></div><div class="ui-media" data-ui-media><video controls preload="metadata" muted playsinline src="__VIDEO__" aria-label="Local silent video"></video></div><p class="ui-muted" data-legacy-motion></p></div>'),
+  row('bgsound','audio video','<div class="ui-stack"><div class="ui-media-player" data-ui-media><audio controls preload="none" src="__AUDIO__" aria-label="Local audio test"></audio></div><div class="ui-media-player" data-ui-media><video controls preload="metadata" muted playsinline src="__VIDEO__" aria-label="Local silent video"></video></div><p class="ui-muted" data-legacy-motion></p></div>'),
   row('blink marquee','span','<div class="ui-legacy-motion"><span class="legacy-marquee">MARQUEE</span><span class="legacy-blink">BLINK</span></div><p class="ui-muted" data-legacy-motion></p>')
  ]},
  legacyGraphics:{title:'SVG · MathML',rows:[

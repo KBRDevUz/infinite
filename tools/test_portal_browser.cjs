@@ -78,6 +78,12 @@ const server=http.createServer((req,res)=>{
    await player.getByRole('button',{name:'Pauza',exact:true}).click();assert.equal(await media.evaluate(x=>x.paused),true);
    await player.getByRole('button',{name:'Ovozni o‘chirish',exact:true}).click();assert.equal(await media.evaluate(x=>x.muted),true);
    await player.locator('.ui-media-timeline input').fill('2');assert.ok(await media.evaluate(x=>Math.abs(x.currentTime-2)<.2));
+   await player.locator('.ui-media-buttons input[type=range]').fill('0.35');assert.ok(await media.evaluate(x=>Math.abs(x.volume-.35)<.03&&!x.muted));
+   const rate=player.locator('.ui-media-buttons .ui-select');await rate.getByRole('combobox').click();await rate.getByRole('option',{name:'1.5×',exact:true}).click();assert.equal(await media.evaluate(x=>x.playbackRate),1.5);
+   if(tag==='video'&&await page.evaluate(()=>document.fullscreenEnabled)){
+    await player.getByRole('button',{name:'To‘liq ekran',exact:true}).click();await page.waitForFunction(()=>!!document.fullscreenElement);
+    await player.getByRole('button',{name:'To‘liq ekrandan chiqish',exact:true}).click();await page.waitForFunction(()=>!document.fullscreenElement);
+   }
   }
 
   // Native source values, localized full month names and icon-only controls.
@@ -89,10 +95,10 @@ const server=http.createServer((req,res)=>{
   assert.ok(await page.locator('.ui-media-buttons button svg').count()>=4);
   // Sidebar and component width: actual keyboard and drag control, preserved across routes.
   const resize=page.locator('[data-sidebar-resize]'),toggle=page.locator('[data-sidebar-toggle]');
-  await resize.press('End');assert.equal(await resize.getAttribute('aria-valuenow'),'360');
+  await resize.press('End');assert.equal(await resize.getAttribute('aria-valuenow'),'360');assert.ok(Math.abs((await page.locator('.sidebar').boundingBox()).width-360)<2);
   await resize.press('Home');assert.equal(await resize.getAttribute('aria-valuenow'),'168');
   await page.evaluate(()=>window.scrollTo(0,0));const handle=await resize.boundingBox();const handleY=Math.max(handle.y+10,200);await page.mouse.move(handle.x+handle.width/2,handleY);await page.mouse.down();await page.mouse.move(handle.x+handle.width/2+50,handleY,{steps:5});await page.mouse.up();assert.ok(Number(await resize.getAttribute('aria-valuenow'))>168);
-  await toggle.click();assert.equal(await toggle.getAttribute('aria-expanded'),'false');await toggle.click();assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+  await toggle.click();assert.equal(await toggle.getAttribute('aria-expanded'),'false');assert.ok(Math.abs((await page.locator('.sidebar').boundingBox()).width-64)<2);await toggle.click();assert.equal(await toggle.getAttribute('aria-expanded'),'true');
   await page.locator('[data-sidebar-reset]').click();assert.equal(await resize.getAttribute('aria-valuenow'),'224');
   assert.ok(await page.locator('.gallery-grid').first().evaluate(g=>getComputedStyle(g).gridTemplateColumns.split(' ').length<=2));
   const scrolling=page.locator('.ui-scroll-demo');await scrolling.evaluate(el=>el.scrollTop=80);assert.ok(await scrolling.evaluate(el=>el.scrollTop>0));
@@ -128,6 +134,15 @@ const server=http.createServer((req,res)=>{
   await page.waitForURL('**/ar/uilibs/');assert.equal(await page.locator('html').getAttribute('dir'),'rtl');
   assert.equal(await page.locator('html').evaluate(x=>getComputedStyle(x).direction),'rtl');assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
 
+  // Full calendar labels and native ISO values in each supported locale.
+  for(const locale of ['en','uz','ru','zh','es','hi','ar','fr','pt','de']){
+   await page.goto(base+locale+'/uilibs/');
+   const field=page.locator('input[type=month]').first(),wrap=field.locator('../..');
+   await wrap.locator('.ui-temporal>button').click();
+   const expected=await page.evaluate(l=>new Intl.DateTimeFormat(l,{calendar:'gregory',month:'long'}).format(new Date(2026,0,1)),locale);
+   assert.equal(await wrap.locator('.ui-month-grid button').first().textContent(),expected,'month name '+locale);
+   await wrap.locator('.ui-month-grid button').first().click();await wrap.locator('.ui-primary').click();assert.equal(await field.inputValue(),'2026-01');
+  }
   for(const width of [1440,1024,768,390]){
    await page.setViewportSize({width,height:900});await page.goto(base+'en/uilibs/');
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'gallery overflow '+width);
@@ -144,6 +159,6 @@ const server=http.createServer((req,res)=>{
   await mobile.goto(base+'uz/comparison/');
   assert.equal(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   assert.deepEqual(errors,[]);
-  console.log('Chromium: original palette, options/keyboard, form controls, color/date/time, real media, chat/loading/clock/toast, license gap, syntax/clipboard, RTL and mobile passed.');
+  console.log('Chromium: original palette, options/keyboard, forms, localized month names (10), media playback/seek/rate/volume/fullscreen, sidebar resize, scrollbars, safe legacy tags, HTML/CSS/INFINITE samples, local chat attachments/recording, loading/clock/toast, license gap, clipboard, RTL and four responsive widths passed.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.close());
