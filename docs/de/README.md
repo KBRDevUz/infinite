@@ -1,0 +1,61 @@
+# INFINITE ∞
+
+**Eine eigenständige typisierte Sprache. Vom Quellcode zum nativen Programm.**
+
+INFINITE ist eine experimentelle Rust-basierte Programmiersprache und Werkzeugkette für Lernen, wissenschaftliche Berechnungen und kleine lokale Anwendungen. Statische Prüfung, mehrere Ausführungs-Engines und Wissenschaftsbibliothek. Alpha-Versionen können sich ändern; nur vertrauenswürdigen lokalen Code ausführen.
+
+**v0.1.0-alpha.2 · Keine stabile Version**
+
+[![ Herunterladen Windows x64 ](https://img.shields.io/badge/Windows%20x64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-windows-x64-setup.exe)
+[![ Herunterladen Linux x64 ](https://img.shields.io/badge/Linux%20x64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-linux-x64.run)
+[![ Herunterladen macOS ARM64 ](https://img.shields.io/badge/macOS%20ARM64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-macos-arm64.command)
+
+| OS | Herunterladen | Prüfsummen |
+|---|---|---|
+| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-windows-x64-setup.exe.sha256) |
+| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-linux-x64.run.sha256) |
+| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-macos-arm64.command.sha256) |
+
+[Alle Releases](https://github.com/KBRDevUz/infinite/releases) · [Star auf GitHub](https://github.com/KBRDevUz/infinite) · [Lizenz](https://github.com/KBRDevUz/infinite/blob/main/LICENSE) · [Problem melden](https://github.com/KBRDevUz/infinite/issues) · [INFINITE Web](https://kbrdevuz.github.io/infinite/)
+
+[English](https://github.com/KBRDevUz/infinite/tree/main/docs/en) · [O‘zbekcha](https://github.com/KBRDevUz/infinite/tree/main/docs/uz) · [Русский](https://github.com/KBRDevUz/infinite/tree/main/docs/ru) · [简体中文](https://github.com/KBRDevUz/infinite/tree/main/docs/zh) · [Español](https://github.com/KBRDevUz/infinite/tree/main/docs/es) · [हिन्दी](https://github.com/KBRDevUz/infinite/tree/main/docs/hi) · [العربية](https://github.com/KBRDevUz/infinite/tree/main/docs/ar) · [Français](https://github.com/KBRDevUz/infinite/tree/main/docs/fr) · [Português](https://github.com/KBRDevUz/infinite/tree/main/docs/pt) · [Deutsch](https://github.com/KBRDevUz/infinite/tree/main/docs/de)
+
+## New — Neuigkeiten — v0.1.0-alpha.2
+
+- Host-native AOT aller konkreten Typen mit geprüfter Werte-ABI, ohne Rust-Compiler zur Laufzeit.
+- Unabhängiger skalarer ELF64-, PE32+- und Apple-Silicon-Mach-O-Code; VM und Rust AOT bleiben.
+- Win32-, GTK3- und AppKit-Formulare mit typisierten Transaktionen und Breitenanpassung ohne Python/HTTP.
+- Ausführbare Installer, eine Dokumentsprache, Offline-VSIX nach Zustimmung und verwaltete Deinstallation.
+- Persistente Shell mit getrennten Prozessen, IR-Inspektion, AST/VM/native-Vergleich und lokale redigierte Diagnosen.
+- Hash-fixierter Offline-Cache und acht neue Bibliotheken (20 insgesamt); Zustand bleibt erhalten.
+
+## Bestehende Systeme
+
+- Statische Prüfung, geprüfte Arithmetik, explizite Generics, Wertsemantik und move-flow.
+- Begrenzte AST- und Stack-VM-Engine, optimiertes IR, Rust AOT und .infapp.
+- Wissenschaftsbibliothek, lokale Pakete, Lockfiles und hash-fixierte HTTPS-Kataloge.
+- Lokale Web-Ressourcen, typisiertes Backend, Debugger, VS Code, LSP und explizite Host-Funktionen.
+
+## Schnellstart
+
+~~~sh
+inf version
+inf new demo
+inf check demo
+inf run demo
+inf run-opt demo
+inf shell
+~~~
+
+## Dokumentation
+
+- [Schnellstart](START.md)
+- [Dokumentation — Installation und Deinstallation / Sprache und Typen / Engines und native Builds](GUIDE.md)
+- [New — Neuigkeiten](NEW.md)
+- [Bestehende Systeme](SYSTEMS.md)
+- [Vollständige technische Referenz (English, 426 API)](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/REFERENCE.md)
+- [Versionsverlauf](https://github.com/KBRDevUz/infinite/releases)
+
+## Lizenz
+
+[MIT License](https://github.com/KBRDevUz/infinite/blob/main/LICENSE) © 2026 KBRDevUz and INFINITE contributors.

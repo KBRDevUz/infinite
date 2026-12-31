@@ -1,0 +1,194 @@
+# INFINITE — Documentation
+
+INFINITE est un langage expérimental et une chaîne d’outils en Rust pour l’apprentissage, le calcul scientifique et les petites applications locales. Vérification statique, plusieurs moteurs et bibliothèque scientifique. Les versions alpha peuvent évoluer ; exécutez uniquement du code local de confiance.
+
+[Toutes les versions](https://github.com/KBRDevUz/infinite/releases) · [Star sur GitHub](https://github.com/KBRDevUz/infinite) · [Licence](https://github.com/KBRDevUz/infinite/blob/main/LICENSE) · [Signaler un problème](https://github.com/KBRDevUz/infinite/issues) · [INFINITE Web](https://kbrdevuz.github.io/infinite/)
+
+[English](https://github.com/KBRDevUz/infinite/tree/main/docs/en) · [O‘zbekcha](https://github.com/KBRDevUz/infinite/tree/main/docs/uz) · [Русский](https://github.com/KBRDevUz/infinite/tree/main/docs/ru) · [简体中文](https://github.com/KBRDevUz/infinite/tree/main/docs/zh) · [Español](https://github.com/KBRDevUz/infinite/tree/main/docs/es) · [हिन्दी](https://github.com/KBRDevUz/infinite/tree/main/docs/hi) · [العربية](https://github.com/KBRDevUz/infinite/tree/main/docs/ar) · [Français](https://github.com/KBRDevUz/infinite/tree/main/docs/fr) · [Português](https://github.com/KBRDevUz/infinite/tree/main/docs/pt) · [Deutsch](https://github.com/KBRDevUz/infinite/tree/main/docs/de)
+
+## New — Nouveautés — v0.1.0-alpha.2
+
+- AOT natif de l’hôte, tous les types concrets via ABI vérifiée, sans compilateur Rust à l’exécution.
+- Code scalaire indépendant ELF64, PE32+ et Mach-O Apple Silicon ; VM et Rust AOT conservés.
+- Formulaires Win32, GTK3, AppKit avec événements transactionnels et adaptation de largeur sans Python/HTTP.
+- Installateurs exécutables, une langue de documentation, VSIX hors ligne avec accord et désinstallation gérée.
+- Shell persistant à processus séparés, inspection IR, comparaison AST/VM/native et diagnostic local expurgé.
+- Cache hors ligne à empreintes fixées et huit bibliothèques ajoutées (20 au total) ; état conservé.
+
+## Systèmes existants
+
+- Vérification statique, arithmétique vérifiée, génériques explicites, sémantique de valeur et move-flow.
+- AST borné, VM à pile, IR optimisé, Rust AOT et petits paquets .infapp.
+- Bibliothèque scientifique, paquets locaux, verrous et catalogues HTTPS à empreintes.
+- Ressources web locales, backend typé, debugger, extension VS Code, LSP et capacités explicites.
+
+## Démarrage rapide
+
+~~~sh
+inf version
+inf new demo
+inf check demo
+inf run demo
+inf run-opt demo
+inf shell
+~~~
+
+## Installation et désinstallation
+
+Téléchargez l’installateur et son SHA-256 de la même version, puis comparez l’empreinte avant exécution. Windows x64 : C:\infinite, infinite.cmd et uninstall.exe ; Linux x64 et macOS Apple Silicon : ~/.local/share/infinite, infinite.sh et uninstall. chmod +x peut être nécessaire sous Unix. Désinstallez d’abord l’ancienne version gérée. Choisissez une langue ; VSIX pour VS Code, VSCodium ou Cursor nécessite votre accord. Mode silencieux : --yes --lang fr --no-editor. GTK3 et écran requis sous Linux pour les fenêtres natives. Installateurs non signés, macOS non notarisé ; respectez les règles du système. Les installateurs alpha.2 publiés contiennent les anciens guides de démarrage ; les guides étendus en dix langues sont en ligne et inclus dans les prochaines compilations d’installateurs. Exécutez examples/ depuis la racine du dépôt ou de l’installation et créez vos projets ailleurs.
+
+| OS | Télécharger | Sommes de contrôle |
+|---|---|---|
+| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-windows-x64-setup.exe.sha256) |
+| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-linux-x64.run.sha256) |
+| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-macos-arm64.command.sha256) |
+
+### Windows x64
+
+~~~sh
+Get-FileHash .\infinite-windows-x64-setup.exe -Algorithm SHA256
+~~~
+
+### Linux x64
+
+~~~sh
+sha256sum infinite-linux-x64.run
+chmod +x infinite-linux-x64.run
+./infinite-linux-x64.run
+~~~
+
+### macOS ARM64
+
+~~~sh
+shasum -a 256 infinite-macos-arm64.command
+chmod +x infinite-macos-arm64.command
+./infinite-macos-arm64.command
+~~~
+
+~~~sh
+inf version
+inf doctor
+inf shell
+~~~
+
+[INSTALL.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/INSTALL.md) · [RELEASE.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/RELEASE.md)
+
+## Langage et types
+
+Un exécutable a exactement une fn main() sans paramètre. let est immuable, let mut mutable ; fonctions typées, récursion, if/else, while, points-virgules. int est i64 vérifié, float binary64 fini, string UTF-8, bool logique, floats vecteur, unit uniquement en retour. Conversions explicites ; bigint, decimal, rational, complex, matrix, tableaux et enregistrements nominaux. Génériques spécialisés explicitement : identity::&lt;int&gt;(42). move rend la liaison source indisponible jusqu’à réaffectation. Pas de vérificateur complet d’emprunts/durées de vie. inf check n’exécute pas et des erreurs de domaine restent possibles.
+
+~~~inf
+fn area(radius: float) -> float {
+    return geometry.circle_area(radius);
+}
+
+fn main() {
+    let mut count: int = 1;
+    while count < 4 {
+        print(count);
+        count = count + 1;
+    }
+    print(area(5.0));
+}
+~~~
+
+[LANGUAGE.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/LANGUAGE.md) · [GENERICS.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/GENERICS.md) · [ERRORS_UZ.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/ERRORS_UZ.md)
+
+## Moteurs et compilation native
+
+run utilise l’AST, run-ir la VM à pile vérifiée, run-opt l’IR optimisé ; ir/ir-opt affichent l’IR. build-native produit un exécutable de l’hôte avec ABI de valeurs vérifiées pour tous les types concrets sans rustc, pas entièrement unboxed. build-direct couvre int/bool/unit : ELF64 Linux x64, PE32+ Windows x64, Mach-O Apple Silicon avec SDK/éditeur de liens local. L’ancien build requiert rustc. .infapp est un paquet local ; aucune sortie existante n’est écrasée. Utilisez .exe sous Windows.
+
+~~~sh
+inf check examples/hello.inf
+inf run examples/hello.inf
+inf run-ir examples/hello.inf
+inf run-opt examples/hello.inf
+inf ir-opt examples/hello.inf
+inf build-native examples/hello.inf -o hello-native
+inf build-direct examples/direct_scalar.inf -o scalar
+inf build examples/hello.inf -o hello.infapp
+inf app-run hello.infapp --no-open
+~~~
+
+[DIRECT_UI.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/DIRECT_UI.md) · [BUILD.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/BUILD.md)
+
+## Mathématiques et bibliothèques
+
+426 opérations : 405 signatures dans 25 espaces de noms et 21 opérations génériques de tableaux. stats, matrix, bigint, decimal, rational, complex, poly, signal, ode, robust, units, geometry, finance. Débordement int interdit, float approximatif, decimal à échelle bornée et arrondi half-even ; rational fournit des fractions exactes sous limites. Matrices jusqu’à 128×128. Les algorithmes ont des limites de domaine et convergence. Comparez des cas connus. inf builtins et la référence donnent signatures et exemples valides/invalides.
+
+~~~inf
+fn main() {
+    let samples: floats = [1.0, 2.0, 3.0];
+    print(stats.mean(samples));
+    print(int.factorial(10));
+    print(matrix.identity(2));
+}
+~~~
+
+[STDLIB.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/STDLIB.md) · [SCIENCE.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/SCIENCE.md) · [REFERENCE.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/REFERENCE.md)
+
+## Projets et paquets
+
+inf new crée inf.toml ; inf.lock fixe les empreintes des dépendances. Appel alias.function ; modifiez le verrou volontairement. Vingt bibliothèques sources avec pkg list/pkg builtin. Paquets distants feuilles : HTTPS/curl et SHA-256 séparés du manifeste et de la source ; l’empreinte ne certifie pas l’auteur. Aucun registre central, TOML arbitraire, script natif ou résolution SemVer automatique. Gardez les projets hors de l’installation.
+
+~~~sh
+inf new demo
+inf pkg list
+inf pkg builtin demo geomx
+inf lock demo
+inf check demo
+inf run-opt demo
+~~~
+
+[PROJECTS.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/PROJECTS.md)
+
+## Bureau, web et backend
+
+Fenêtres natives Win32, GTK3 ou AppKit sans Python ni HTTP. Événements typés et annulation d’état sur erreur ; arbre borné avec groupes, texte, actions et progression. Pas un système complet de widgets/accessibilité. ui-serve reste sur loopback avec jeton bearer aléatoire ; HTML/CSS/SCSS/JS locaux de confiance. web-build rassemble les ressources statiques. serve expose des routes typées locales explicites ; POST exige un jeton d’environnement. .infapp est un visualiseur local et non un serveur de production/moteur de jeu.
+
+~~~sh
+inf ui-native examples/ui_tree.inf int 0 view --event increment add int "Change counter"
+inf web-build examples/web/main.inf examples/web/app.css -o web-dist
+inf serve examples/backend/main.inf 8080 --route GET /health health text --max-requests 100
+~~~
+
+[APPLICATIONS.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/APPLICATIONS.md) · [DIRECT_UI.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/DIRECT_UI.md)
+
+## Outils, cache et diagnostic
+
+inf shell conserve la console après une erreur ; pwd, cd, exit. doctor vérifie l’environnement, inspect montre les transformations IR, verify compare AST/raw/optimized et native optionnel. debug : points d’arrêt/pas ; LSP Python facultatif, VSIX non publié sur Marketplace. État : Windows %LOCALAPPDATA%\INFINITE-data ; Linux $XDG_STATE_HOME/infinite ou ~/.local/state/infinite ; macOS ~/Library/Application Support/INFINITE. Cache online/offline/refresh/off avec empreintes exactes, objectif 64 MiB/256 objets, pas d’exécutables. Rapports locaux expurgés ; minidump Windows sur consentement explicite peut contenir des données privées. Pas de télémétrie ; désinstallation conserve l’état.
+
+~~~sh
+inf paths --init
+inf cache status
+inf cache list
+inf cache verify
+inf diagnostics status
+inf diagnostics list
+inf inspect examples/advanced.inf
+inf verify examples/native_full.inf --native
+inf supervise examples/hello.inf
+inf debug examples/hello.inf
+~~~
+
+[DEVELOPER_TOOLS.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/DEVELOPER_TOOLS.md) · [STATE.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/STATE.md)
+
+## Limites et sécurité
+
+Code, bibliothèques et UI de confiance uniquement. Les quotas ne sont pas un bac à sable ; les programmes natifs ont les droits de l’hôte. Pont FS/FFI explicite pour environnement de confiance. Pas de serveur multi-utilisateur de production, SDK mobile/WASM ni vérification complète de durées de vie. Tests interactifs d’accessibilité/GUI nécessaires. La désinstallation conserve projets non enregistrés et état. MIT autorise utilisation, modification et redistribution avec avis, sans garantie.
+
+~~~sh
+inf cache prune
+inf diagnostics prune
+~~~
+
+[RELEASE.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/RELEASE.md)
+
+## Historique des versions
+
+- [v0.1.0-alpha.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2)
+
+
+## Référence technique complète
+
+[API (426)](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/REFERENCE.md) · [Spec](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/LANGUAGE.md) · [MIT](https://github.com/KBRDevUz/infinite/blob/main/LICENSE)

@@ -1,43 +1,24 @@
-# INFINITE — Установка и первые шаги
+# INFINITE — Быстрый старт
 
-Откройте терминал INFINITE или добавьте каталог установки в PATH. Windows устанавливает в C:\infinite, Linux/macOS — в домашний каталог.
+INFINITE — экспериментальный язык и инструментарий на Rust для обучения, научных расчётов, локальных утилит и небольших приложений. Включает статическую проверку, несколько движков и научную библиотеку. В alpha поведение может меняться; запускайте только доверенный локальный код.
 
-Устанавливается документация только выбранного языка. Установка совместимого расширения VSIX добровольная и требует согласия.
+Скачайте установщик и SHA-256 из одного выпуска. Сравните хэш файла с контрольной суммой перед запуском. Windows x64: C:\infinite, infinite.cmd и uninstall.exe; Linux x64 и macOS Apple Silicon: ~/.local/share/infinite, infinite.sh и uninstall. Для Unix может понадобиться chmod +x. Сначала удалите прежнюю управляемую версию. Выберите один язык документации; VSIX для VS Code, VSCodium или Cursor устанавливается только с согласия. Тихий режим: --yes --lang ru --no-editor. Для Linux-форм нужны GTK3 и дисплей. Установщики не подписаны, macOS без нотариализации; соблюдайте политику ОС. Опубликованные установщики alpha.2 содержат прежние стартовые инструкции; расширенные руководства на десяти языках доступны онлайн и входят в последующие сборки установщиков. Команды examples/ запускайте из корня репозитория или установленного инструментария, проекты создавайте вне него.
 
-## Создание и проверка проекта
+| OS | Скачать | Контрольные суммы |
+|---|---|---|
+| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-windows-x64-setup.exe.sha256) |
+| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-linux-x64.run.sha256) |
+| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-macos-arm64.command.sha256) |
 
-```sh
+~~~sh
 inf version
 inf new demo
 inf check demo
 inf run demo
-inf run-ir demo
 inf run-opt demo
-inf build-native demo -o demo-native
-inf pkg list
-inf pkg builtin demo geomx
-inf lock demo
-```
-
-Ошибка команды не закрывает терминал. Для выхода введите exit. build-native не требует rustc; старый Rust AOT требует.
-
-```sh
 inf shell
-inf doctor
-inf help
-inf builtins
-```
+~~~
 
-Windows: `infinite.cmd`, `uninstall.exe`. Linux/macOS: `infinite.sh`, `uninstall`.
+inf shell не закрывается при ошибке дочерней команды; pwd, cd, exit. doctor проверяет инструменты, inspect показывает преобразования IR, verify сравнивает AST/raw/optimized и при необходимости native. debug — точки останова и шаги; Python LSP опционален, VSIX не опубликован в Marketplace. Состояние отдельно: Windows %LOCALAPPDATA%\INFINITE-data, Linux $XDG_STATE_HOME/infinite или ~/.local/state/infinite, macOS ~/Library/Application Support/INFINITE. Режимы кэша online/offline/refresh/off проверяют точные хэши; цели 64 MiB/256 объектов, без исполняемого кэша. Локальные отчёты скрывают текст panic; Windows minidump — только opt-in, может содержать частные данные. Нет телеметрии; удаление сохраняет состояние. Очищайте данные осознанно.
 
-Это экспериментальная версия. Выполняйте только доверенный локальный код. Лимиты ресурсов не являются песочницей.
-
-```sh
-inf paths --init
-inf cache status
-inf diagnostics status
-inf verify demo --native
-inf inspect demo
-```
-
-[STATE](STATE.md)
+[Документация](GUIDE.md) · [New — Новое](NEW.md) · [Существующие системы](SYSTEMS.md)

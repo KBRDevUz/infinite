@@ -17,8 +17,7 @@ VS Code: open the shipped `editors/vscode` directory in VS Code and press F5
 to launch an extension development host. Set `infinite.executable` to the
 installed CLI path if it is not on PATH. Open a single .inf file and use
 language diagnostics, builtin completion, hover, launch debug type
-`infinite`, breakpoints, stack/locals, step/continue. This is source extension
-distribution, not a published Marketplace extension or tested VSIX.
+`infinite`, breakpoints, stack/locals, step/continue. The installer also bundles an offline VSIX and asks before installing it into a compatible editor. Host package tests exercise consent/decline with a fake editor; actual GUI integration remains unverified. This is not a published Marketplace extension.
 
 Other editors can launch `python tools/infinite_lsp.py --inf /path/to/inf`
 using stdio JSON-RPC. Single-file diagnostics use the real checker;

@@ -1,4 +1,4 @@
-# INFINITE installation (alpha.2 candidate)
+# INFINITE installation (alpha.2)
 
 Download the installer for your host and its .sha256 file from GitHub Releases.
 Verify the SHA-256 before execution; no externally distributed ZIP/tar extraction.
@@ -22,8 +22,7 @@ normal trust policy; verify checksums and do not disable security controls.
 Choose en, uz, ru, zh, es, hi, ar, fr, pt, de or ja. The installer defaults
 to the detected OS language, falling back to English. Only one docs/<locale>
 is installed. The canonical detailed reference is in English; Uzbek also
-includes the earlier guide and error reference. Other locales currently
-include translated starting instructions, not full API translations.
+includes the earlier guide and error reference. Published alpha.2 installers include earlier start guides. The repository now maintains extended user guides for ten languages under docs/<locale>/GUIDE.md, with Japanese retained as an additional start guide; subsequent installers package the extended guides. The signature-level technical catalog remains canonical in English.
 
 Setup detects VS Code, VSCodium and Cursor CLI candidates and asks for
 permission to install the bundled offline VSIX. Other editors do not get

@@ -1,0 +1,61 @@
+# INFINITE ∞
+
+**Un lenguaje tipado original. Del código fuente al ejecutable nativo.**
+
+INFINITE es un lenguaje experimental y un conjunto de herramientas en Rust para aprendizaje, cálculo científico y aplicaciones locales pequeñas. Incluye comprobación estática, varios motores y una biblioteca científica. En alpha pueden cambiar las funciones; ejecuta únicamente código local de confianza.
+
+**v0.1.0-alpha.2 · Versión no estable**
+
+[![ Descargar Windows x64 ](https://img.shields.io/badge/Windows%20x64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-windows-x64-setup.exe)
+[![ Descargar Linux x64 ](https://img.shields.io/badge/Linux%20x64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-linux-x64.run)
+[![ Descargar macOS ARM64 ](https://img.shields.io/badge/macOS%20ARM64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-macos-arm64.command)
+
+| OS | Descargar | Sumas de verificación |
+|---|---|---|
+| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-windows-x64-setup.exe.sha256) |
+| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-linux-x64.run.sha256) |
+| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-macos-arm64.command.sha256) |
+
+[Todas las versiones](https://github.com/KBRDevUz/infinite/releases) · [Star en GitHub](https://github.com/KBRDevUz/infinite) · [Licencia](https://github.com/KBRDevUz/infinite/blob/main/LICENSE) · [Informar de un problema](https://github.com/KBRDevUz/infinite/issues) · [INFINITE Web](https://kbrdevuz.github.io/infinite/)
+
+[English](https://github.com/KBRDevUz/infinite/tree/main/docs/en) · [O‘zbekcha](https://github.com/KBRDevUz/infinite/tree/main/docs/uz) · [Русский](https://github.com/KBRDevUz/infinite/tree/main/docs/ru) · [简体中文](https://github.com/KBRDevUz/infinite/tree/main/docs/zh) · [Español](https://github.com/KBRDevUz/infinite/tree/main/docs/es) · [हिन्दी](https://github.com/KBRDevUz/infinite/tree/main/docs/hi) · [العربية](https://github.com/KBRDevUz/infinite/tree/main/docs/ar) · [Français](https://github.com/KBRDevUz/infinite/tree/main/docs/fr) · [Português](https://github.com/KBRDevUz/infinite/tree/main/docs/pt) · [Deutsch](https://github.com/KBRDevUz/infinite/tree/main/docs/de)
+
+## New — Novedades — v0.1.0-alpha.2
+
+- AOT nativo del host para todos los tipos concretos con ABI comprobada, sin compilador Rust en ejecución.
+- Código escalar ELF64, PE32+ y Mach-O Apple Silicon independiente; VM y AOT Rust se conservan.
+- Formularios Win32, GTK3 y AppKit, eventos transaccionales y adaptación de ancho sin Python/HTTP.
+- Instaladores ejecutables, un idioma de documentación, VSIX offline con consentimiento y desinstalación gestionada.
+- Shell persistente por procesos, inspección IR, comparación AST/VM/native y diagnósticos locales redactados.
+- Caché offline con hashes fijados y ocho bibliotecas nuevas (20 en total); estado conservado al desinstalar.
+
+## Sistemas existentes
+
+- Comprobación estática, aritmética comprobada, genéricos explícitos y move-flow.
+- AST acotado, VM de pila, IR optimizado, Rust AOT y paquetes .infapp.
+- Biblioteca científica, paquetes locales, lockfiles y catálogos HTTPS fijados por hash.
+- Recursos web locales, backend tipado, debugger, VS Code, LSP y capacidades explícitas.
+
+## Inicio rápido
+
+~~~sh
+inf version
+inf new demo
+inf check demo
+inf run demo
+inf run-opt demo
+inf shell
+~~~
+
+## Documentación
+
+- [Inicio rápido](START.md)
+- [Documentación — Instalación y desinstalación / Lenguaje y tipos / Motores y compilación nativa](GUIDE.md)
+- [New — Novedades](NEW.md)
+- [Sistemas existentes](SYSTEMS.md)
+- [Referencia técnica completa (English, 426 API)](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/REFERENCE.md)
+- [Historial de versiones](https://github.com/KBRDevUz/infinite/releases)
+
+## Licencia
+
+[MIT License](https://github.com/KBRDevUz/infinite/blob/main/LICENSE) © 2026 KBRDevUz and INFINITE contributors.

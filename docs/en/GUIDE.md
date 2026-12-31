@@ -1,0 +1,194 @@
+# INFINITE — Documentation
+
+INFINITE is an experimental programming language and Rust-based toolchain for learning, scientific computation, local tools and small applications. It has a static checker, multiple execution engines and a built-in scientific library. Alpha releases may change behavior; use trusted local code.
+
+[All releases](https://github.com/KBRDevUz/infinite/releases) · [Star on GitHub](https://github.com/KBRDevUz/infinite) · [License](https://github.com/KBRDevUz/infinite/blob/main/LICENSE) · [Report an issue](https://github.com/KBRDevUz/infinite/issues) · [INFINITE Web](https://kbrdevuz.github.io/infinite/)
+
+[English](https://github.com/KBRDevUz/infinite/tree/main/docs/en) · [O‘zbekcha](https://github.com/KBRDevUz/infinite/tree/main/docs/uz) · [Русский](https://github.com/KBRDevUz/infinite/tree/main/docs/ru) · [简体中文](https://github.com/KBRDevUz/infinite/tree/main/docs/zh) · [Español](https://github.com/KBRDevUz/infinite/tree/main/docs/es) · [हिन्दी](https://github.com/KBRDevUz/infinite/tree/main/docs/hi) · [العربية](https://github.com/KBRDevUz/infinite/tree/main/docs/ar) · [Français](https://github.com/KBRDevUz/infinite/tree/main/docs/fr) · [Português](https://github.com/KBRDevUz/infinite/tree/main/docs/pt) · [Deutsch](https://github.com/KBRDevUz/infinite/tree/main/docs/de)
+
+## New — v0.1.0-alpha.2
+
+- Host-native runtime-assisted AOT for every concrete language type, with independently checked machine image and no runtime Rust compiler.
+- Independent scalar ELF64, PE32+ and Apple Silicon Mach-O code generation; existing VM and Rust AOT remain.
+- Native Win32, GTK3 and AppKit forms with typed transactional events, responsive width layout and no Python/HTTP.
+- Directly runnable native installers, one selected documentation locale, consent-only offline editor extension and managed uninstall.
+- Persistent isolated-command shell, IR inspection, AST/VM/native output verification and local redacted crash diagnostics.
+- Hash-pinned offline package cache and eight additional bundled libraries (20 total); private state survives uninstall.
+
+## Existing systems
+
+- Static language checking, checked arithmetic, explicit generics, value semantics and move-flow checks.
+- Bounded AST interpreter, stack VM, optimized IR, legacy host Rust AOT and small .infapp bundles.
+- Scientific and general-purpose standard library, local packages, lockfiles and hash-pinned HTTPS catalogs.
+- Local web assets and typed backend routes; debugger, VS Code extension, optional LSP and explicit host capabilities.
+
+## Quick start
+
+~~~sh
+inf version
+inf new demo
+inf check demo
+inf run demo
+inf run-opt demo
+inf shell
+~~~
+
+## Installation and removal
+
+Download the installer and its SHA-256 from the same release. Compare the actual digest with the checksum before running it. Windows x64 installs at C:\infinite, with infinite.cmd and uninstall.exe; Linux x64 and macOS Apple Silicon use ~/.local/share/infinite and infinite.sh / uninstall. The Unix files may need chmod +x. Setup is a new installation: remove a previous managed installation first. Pick one documentation language; optional VSIX installation for VS Code, VSCodium or Cursor requires your consent. Use --yes --lang en --no-editor for a noninteractive setup. Linux native forms need GTK3 and a display. Installers are unsigned; macOS is not notarized. Follow your OS trust policy. The published alpha.2 installers contain the earlier start guides; the extended ten-language manuals are maintained online and included in subsequent installer builds. Run examples/ commands from the repository or installed toolchain root. Create personal projects outside it.
+
+| OS | Download | Checksums |
+|---|---|---|
+| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-windows-x64-setup.exe.sha256) |
+| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-linux-x64.run.sha256) |
+| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-macos-arm64.command.sha256) |
+
+### Windows x64
+
+~~~sh
+Get-FileHash .\infinite-windows-x64-setup.exe -Algorithm SHA256
+~~~
+
+### Linux x64
+
+~~~sh
+sha256sum infinite-linux-x64.run
+chmod +x infinite-linux-x64.run
+./infinite-linux-x64.run
+~~~
+
+### macOS ARM64
+
+~~~sh
+shasum -a 256 infinite-macos-arm64.command
+chmod +x infinite-macos-arm64.command
+./infinite-macos-arm64.command
+~~~
+
+~~~sh
+inf version
+inf doctor
+inf shell
+~~~
+
+[INSTALL.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/INSTALL.md) · [RELEASE.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/RELEASE.md)
+
+## Language and types
+
+Every executable has exactly one zero-argument fn main(). Declare immutable let or mutable let mut; typed functions can return values, use recursion, if/else and while. Semicolons terminate simple statements. int is checked signed 64-bit; float is finite binary64; string is UTF-8, bool is logical, floats is a finite float vector and unit is return-only. Use explicit conversions; bigint, decimal, rational, complex, matrix, arrays and nominal records support more domains. Generics are explicitly specialized, e.g. identity::&lt;int&gt;(42); move transfers a binding until reassigned. This is not a complete lifetime/borrow checker. inf check checks without executing; a runtime domain error can still occur.
+
+~~~inf
+fn area(radius: float) -> float {
+    return geometry.circle_area(radius);
+}
+
+fn main() {
+    let mut count: int = 1;
+    while count < 4 {
+        print(count);
+        count = count + 1;
+    }
+    print(area(5.0));
+}
+~~~
+
+[LANGUAGE.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/LANGUAGE.md) · [GENERICS.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/GENERICS.md) · [ERRORS_UZ.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/ERRORS_UZ.md)
+
+## Engines and native builds
+
+Use run for the reference AST interpreter, run-ir for the checked stack VM, run-opt for optimized IR; ir and ir-opt display the intermediate form. build-native produces a host-specific executable using a checked value ABI for all concrete types, without rustc; it is not fully unboxed native code. build-direct emits the independent scalar int/bool/unit subset: ELF64 on Linux x64, PE32+ on Windows x64, and Apple Silicon Mach-O with local SDK linkage. Legacy build emits Rust AOT and needs rustc. A .infapp output selects a bounded local app bundle. Builds refuse to overwrite existing destinations; use .exe on Windows.
+
+~~~sh
+inf check examples/hello.inf
+inf run examples/hello.inf
+inf run-ir examples/hello.inf
+inf run-opt examples/hello.inf
+inf ir-opt examples/hello.inf
+inf build-native examples/hello.inf -o hello-native
+inf build-direct examples/direct_scalar.inf -o scalar
+inf build examples/hello.inf -o hello.infapp
+inf app-run hello.infapp --no-open
+~~~
+
+[DIRECT_UI.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/DIRECT_UI.md) · [BUILD.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/BUILD.md)
+
+## Mathematics and libraries
+
+426 named operations: 405 fixed signatures in 25 namespaces and 21 generic array operations. Use stats, matrix, bigint, decimal, rational, complex, poly, signal, ode, robust, units, geometry, finance and other namespaces. int overflow is an error, float is approximate, decimal uses bounded scale and half-even rounding; use rational for exact fractions within bounds. Matrix dimensions are limited to 128×128. Scientific methods have domain and convergence limits; compare results with known cases rather than assume numerical accuracy. inf builtins and the reference give signatures and valid/invalid examples.
+
+~~~inf
+fn main() {
+    let samples: floats = [1.0, 2.0, 3.0];
+    print(stats.mean(samples));
+    print(int.factorial(10));
+    print(matrix.identity(2));
+}
+~~~
+
+[STDLIB.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/STDLIB.md) · [SCIENCE.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/SCIENCE.md) · [REFERENCE.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/REFERENCE.md)
+
+## Projects and packages
+
+inf new creates a project with inf.toml; use inf.lock for exact dependency fingerprints. Dependency aliases call library functions as alias.function. Lock changes must be intentional. Twenty bundled source libraries are available through pkg list and pkg builtin. Remote leaf packages require individually pinned manifest/source SHA-256 over HTTPS and curl; hashes establish integrity, not publisher identity. No central registry, arbitrary TOML, native package scripts or automatic SemVer resolution. Keep project files in your own directory, not the installation folder.
+
+~~~sh
+inf new demo
+inf pkg list
+inf pkg builtin demo geomx
+inf lock demo
+inf check demo
+inf run-opt demo
+~~~
+
+[PROJECTS.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/PROJECTS.md)
+
+## Desktop, web and backend
+
+Native desktop forms use Win32, GTK3 or AppKit, not Python or HTTP. UI events validate typed input and roll back on failure; bounded trees support text, groups, actions and progress. Width-dependent layouts are not a complete widget/accessibility system. Browser ui-serve needs a random bearer token and loopback only; custom HTML/CSS/SCSS/JS is trusted local content. web-build packages static assets. serve exposes explicitly declared typed loopback routes; POST requires an environment bearer token. A .infapp bundle provides a local browser output viewer, not a production server or game engine.
+
+~~~sh
+inf ui-native examples/ui_tree.inf int 0 view --event increment add int "Change counter"
+inf web-build examples/web/main.inf examples/web/app.css -o web-dist
+inf serve examples/backend/main.inf 8080 --route GET /health health text --max-requests 100
+~~~
+
+[APPLICATIONS.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/APPLICATIONS.md) · [DIRECT_UI.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/DIRECT_UI.md)
+
+## Developer tools, cache and diagnostics
+
+inf shell keeps a parent console alive after a child command fails; use pwd, cd and exit. doctor reports toolchain availability; inspect reports actual IR transformations, verify compares AST/raw/optimized and optional native output. debug provides breakpoints and stepping; optional Python LSP is single-file and the shipped VSIX is not a Marketplace release. Private state is separate: Windows %LOCALAPPDATA%\INFINITE-data, Linux $XDG_STATE_HOME/infinite or ~/.local/state/infinite, macOS ~/Library/Application Support/INFINITE. Cache modes online, offline, refresh and off use exact pins, not executable caching. Cache target 64 MiB/256 objects. Local reports redact panic contents; Windows minidumps are explicit opt-in and can contain private data. No telemetry; uninstall preserves state. Clear managed data only intentionally.
+
+~~~sh
+inf paths --init
+inf cache status
+inf cache list
+inf cache verify
+inf diagnostics status
+inf diagnostics list
+inf inspect examples/advanced.inf
+inf verify examples/native_full.inf --native
+inf supervise examples/hello.inf
+inf debug examples/hello.inf
+~~~
+
+[DEVELOPER_TOOLS.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/DEVELOPER_TOOLS.md) · [STATE.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/STATE.md)
+
+## Limits and safety
+
+Run only trusted code, libraries and UI. Finite resource limits are not a security sandbox. Native programs have host privileges. The optional host filesystem/FFI bridge is explicit and for trusted hosts. No production multi-tenant server, mobile/WASM SDK or full ownership/lifetime checker; native widgets and editor GUI need further interactive accessibility and compatibility testing. Uninstall preserves unrecorded projects and private state. MIT permits use, modification and redistribution with notice; the software is provided as is, without warranty.
+
+~~~sh
+inf cache prune
+inf diagnostics prune
+~~~
+
+[RELEASE.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/RELEASE.md)
+
+## Release history
+
+- [v0.1.0-alpha.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2)
+
+
+## Full technical reference
+
+[API (426)](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/REFERENCE.md) · [Spec](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/LANGUAGE.md) · [MIT](https://github.com/KBRDevUz/infinite/blob/main/LICENSE)

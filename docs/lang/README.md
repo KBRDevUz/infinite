@@ -1,4 +1,8 @@
-# INFINITE documentation
+# INFINITE canonical technical documentation
+
+[10 localized user guides](../README.md) · [INFINITE website](https://kbrdevuz.github.io/infinite/) · [Documentation update policy](../UPDATE_POLICY.md) · [Download Alpha 2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2)
+
+The localized guides complement these canonical, signature-level references.
 
 | Topic | Guide |
 |---|---|
@@ -15,5 +19,6 @@
 | Developer tools | [DEVELOPER_TOOLS](DEVELOPER_TOOLS.md) |
 | INFINITE Build | [BUILD](BUILD.md) |
 | Direct native compiler and reactive UI | [DIRECT_UI](DIRECT_UI.md) |
+| Private state, cache and crash diagnostics | [STATE](STATE.md) |
 | Release engineering | [RELEASE](RELEASE.md) |
 | Release notes | [RELEASE_NOTES](RELEASE_NOTES.md) |

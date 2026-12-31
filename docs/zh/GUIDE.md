@@ -1,0 +1,194 @@
+# INFINITE — 文档
+
+INFINITE 是基于 Rust 的实验性编程语言和工具链，面向学习、科学计算、本地工具和小型应用。提供静态检查、多种执行引擎和科学标准库。Alpha 版本可能变更行为，仅运行可信的本地代码。
+
+[全部版本](https://github.com/KBRDevUz/infinite/releases) · [在 GitHub 点 Star](https://github.com/KBRDevUz/infinite) · [许可证](https://github.com/KBRDevUz/infinite/blob/main/LICENSE) · [报告问题](https://github.com/KBRDevUz/infinite/issues) · [INFINITE Web](https://kbrdevuz.github.io/infinite/)
+
+[English](https://github.com/KBRDevUz/infinite/tree/main/docs/en) · [O‘zbekcha](https://github.com/KBRDevUz/infinite/tree/main/docs/uz) · [Русский](https://github.com/KBRDevUz/infinite/tree/main/docs/ru) · [简体中文](https://github.com/KBRDevUz/infinite/tree/main/docs/zh) · [Español](https://github.com/KBRDevUz/infinite/tree/main/docs/es) · [हिन्दी](https://github.com/KBRDevUz/infinite/tree/main/docs/hi) · [العربية](https://github.com/KBRDevUz/infinite/tree/main/docs/ar) · [Français](https://github.com/KBRDevUz/infinite/tree/main/docs/fr) · [Português](https://github.com/KBRDevUz/infinite/tree/main/docs/pt) · [Deutsch](https://github.com/KBRDevUz/infinite/tree/main/docs/de)
+
+## New — 新功能 — v0.1.0-alpha.2
+
+- 通过检查值 ABI 实现所有具体类型的主机原生 AOT，运行时无需 Rust 编译器。
+- 独立标量 ELF64、PE32+ 和 Apple Silicon Mach-O 机器码；保留 VM 与 Rust AOT。
+- Win32、GTK3 和 AppKit 原生窗体，事务化类型事件及宽度自适应，无需 Python/HTTP。
+- 可直接运行的安装器、单一文档语言、用户同意才安装离线 VSIX 和受管卸载。
+- 持久独立进程 shell、IR 检查、AST/VM/native 输出核对及本地脱敏崩溃诊断。
+- 哈希固定离线缓存和新增八个库（共 20 个）；卸载保留状态。
+
+## 现有系统
+
+- 静态检查、检查算术、显式泛型、值语义及 move-flow。
+- 有限 AST、栈 VM、优化 IR、Rust AOT 和小型 .infapp 包。
+- 科学标准库、本地软件包、锁文件和 SHA-256 固定 HTTPS 目录。
+- 本地网页资源、类型化后端、调试器、VS Code、可选 LSP 和显式主机能力。
+
+## 快速开始
+
+~~~sh
+inf version
+inf new demo
+inf check demo
+inf run demo
+inf run-opt demo
+inf shell
+~~~
+
+## 安装与卸载
+
+从同一发行版下载安装器和 SHA-256 文件，运行前核对实际哈希。Windows x64 安装到 C:\infinite，使用 infinite.cmd 与 uninstall.exe；Linux x64、macOS Apple Silicon 使用 ~/.local/share/infinite、infinite.sh 与 uninstall。Unix 可能需要 chmod +x。先卸载之前的受管版本。选择一种文档语言，VS Code、VSCodium、Cursor 的 VSIX 仅在同意后安装。静默安装：--yes --lang zh --no-editor。Linux 原生界面需要 GTK3 和显示环境。安装器未签名，macOS 未公证，请遵守系统信任策略。 已发布的 alpha.2 安装器包含早期入门指南；扩展的十语手册在线提供，并纳入后续安装器构建。examples/ 命令从仓库或安装根目录运行；个人项目请在其外创建。
+
+| OS | 下载 | 校验和 |
+|---|---|---|
+| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-windows-x64-setup.exe.sha256) |
+| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-linux-x64.run.sha256) |
+| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-macos-arm64.command.sha256) |
+
+### Windows x64
+
+~~~sh
+Get-FileHash .\infinite-windows-x64-setup.exe -Algorithm SHA256
+~~~
+
+### Linux x64
+
+~~~sh
+sha256sum infinite-linux-x64.run
+chmod +x infinite-linux-x64.run
+./infinite-linux-x64.run
+~~~
+
+### macOS ARM64
+
+~~~sh
+shasum -a 256 infinite-macos-arm64.command
+chmod +x infinite-macos-arm64.command
+./infinite-macos-arm64.command
+~~~
+
+~~~sh
+inf version
+inf doctor
+inf shell
+~~~
+
+[INSTALL.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/INSTALL.md) · [RELEASE.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/RELEASE.md)
+
+## 语言与类型
+
+可执行程序必须仅有一个无参数 fn main()。let 不可变，let mut 可变；支持类型化函数、递归、if/else、while，简单语句以分号结束。int 为检查溢出的 i64，float 为有限 binary64，string 为 UTF-8，bool 为布尔，floats 为有限向量，unit 仅用于返回。转换必须显式；支持 bigint、decimal、rational、complex、matrix、数组和名义记录。泛型显式实例化，如 identity::&lt;int&gt;(42)；move 使源绑定失效直到重新赋值。并非完整借用/生命周期检查器。inf check 不执行代码，运行时仍可能出现定义域错误。
+
+~~~inf
+fn area(radius: float) -> float {
+    return geometry.circle_area(radius);
+}
+
+fn main() {
+    let mut count: int = 1;
+    while count < 4 {
+        print(count);
+        count = count + 1;
+    }
+    print(area(5.0));
+}
+~~~
+
+[LANGUAGE.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/LANGUAGE.md) · [GENERICS.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/GENERICS.md) · [ERRORS_UZ.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/ERRORS_UZ.md)
+
+## 执行引擎与原生构建
+
+run 为 AST 解释器，run-ir 为检查过的栈虚拟机，run-opt 执行优化 IR；ir/ir-opt 显示 IR。build-native 通过检查值 ABI 支持所有具体类型并生成当前主机可执行程序，无需 rustc，但并非完全无装箱。build-direct 限于 int/bool/unit：Linux x64 ELF64、Windows x64 PE32+、Apple Silicon Mach-O（需要本地 SDK/链接器）。旧版 build 仍需 rustc。.infapp 为本地应用包。不会覆盖现有输出；Windows 使用 .exe。
+
+~~~sh
+inf check examples/hello.inf
+inf run examples/hello.inf
+inf run-ir examples/hello.inf
+inf run-opt examples/hello.inf
+inf ir-opt examples/hello.inf
+inf build-native examples/hello.inf -o hello-native
+inf build-direct examples/direct_scalar.inf -o scalar
+inf build examples/hello.inf -o hello.infapp
+inf app-run hello.infapp --no-open
+~~~
+
+[DIRECT_UI.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/DIRECT_UI.md) · [BUILD.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/BUILD.md)
+
+## 数学与库
+
+426 个命名操作：25 个命名空间的 405 个固定签名及 21 个泛型数组操作。包含 stats、matrix、bigint、decimal、rational、complex、poly、signal、ode、robust、units、geometry、finance 等。int 溢出报错，float 为近似值；decimal 有界小数位并采用 half-even 舍入，rational 在限制内提供精确分数。矩阵最大 128×128。科学算法有定义域和收敛限制，请用已知用例验证。inf builtins 和参考文档列出签名及正反例。
+
+~~~inf
+fn main() {
+    let samples: floats = [1.0, 2.0, 3.0];
+    print(stats.mean(samples));
+    print(int.factorial(10));
+    print(matrix.identity(2));
+}
+~~~
+
+[STDLIB.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/STDLIB.md) · [SCIENCE.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/SCIENCE.md) · [REFERENCE.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/REFERENCE.md)
+
+## 项目与软件包
+
+inf new 创建 inf.toml，inf.lock 记录依赖的精确哈希。用 alias.function 调用库，明确更新锁文件。pkg list 和 pkg builtin 提供 20 个源码库。远程叶子包要求 HTTPS/curl 以及清单和源码的独立 SHA-256；哈希不证明发布者身份。暂无中央仓库、任意 TOML、原生构建脚本或自动 SemVer 解析。项目放在安装目录之外。
+
+~~~sh
+inf new demo
+inf pkg list
+inf pkg builtin demo geomx
+inf lock demo
+inf check demo
+inf run-opt demo
+~~~
+
+[PROJECTS.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/PROJECTS.md)
+
+## 桌面、网页与后端
+
+原生窗体采用 Win32、GTK3 或 AppKit，无需 Python 或 HTTP；类型化事件验证输入并在错误时回滚。有限组件树支持文本、分组、动作和进度，尚非完整控件/无障碍系统。ui-serve 仅回环地址且需随机 bearer token；可信本地 HTML/CSS/SCSS/JS。web-build 打包静态资源。serve 提供显式类型化本地路由，POST 需要环境令牌。.infapp 是本地输出查看器，不是生产服务器或游戏引擎。
+
+~~~sh
+inf ui-native examples/ui_tree.inf int 0 view --event increment add int "Change counter"
+inf web-build examples/web/main.inf examples/web/app.css -o web-dist
+inf serve examples/backend/main.inf 8080 --route GET /health health text --max-requests 100
+~~~
+
+[APPLICATIONS.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/APPLICATIONS.md) · [DIRECT_UI.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/DIRECT_UI.md)
+
+## 开发工具、缓存和诊断
+
+inf shell 在子命令失败后保持控制台；pwd、cd、exit。doctor 检查工具，inspect 显示 IR 变换，verify 比较 AST/raw/optimized 和可选 native 输出。debug 提供断点和单步；Python LSP 可选，VSIX 未发布到 Marketplace。状态目录：Windows %LOCALAPPDATA%\INFINITE-data；Linux $XDG_STATE_HOME/infinite 或 ~/.local/state/infinite；macOS ~/Library/Application Support/INFINITE。缓存 online/offline/refresh/off 使用精确哈希，目标 64 MiB/256 对象，不缓存可执行文件。本地报告隐藏 panic 内容；Windows minidump 仅显式选择，可能含隐私。无遥测，卸载保留状态。
+
+~~~sh
+inf paths --init
+inf cache status
+inf cache list
+inf cache verify
+inf diagnostics status
+inf diagnostics list
+inf inspect examples/advanced.inf
+inf verify examples/native_full.inf --native
+inf supervise examples/hello.inf
+inf debug examples/hello.inf
+~~~
+
+[DEVELOPER_TOOLS.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/DEVELOPER_TOOLS.md) · [STATE.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/STATE.md)
+
+## 限制与安全
+
+仅运行可信代码、库及 UI。资源上限不是安全沙箱，原生程序拥有主机权限。FS/FFI 是显式可信桥接。暂无生产多租户服务、移动/WASM SDK 和完整生命周期检查；无障碍和编辑器 GUI 还需交互测试。卸载保留未登记项目和状态。MIT 允许使用、修改和再分发但需保留声明，无任何担保。
+
+~~~sh
+inf cache prune
+inf diagnostics prune
+~~~
+
+[RELEASE.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/RELEASE.md)
+
+## 版本历史
+
+- [v0.1.0-alpha.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2)
+
+
+## 完整技术参考
+
+[API (426)](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/REFERENCE.md) · [Spec](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/LANGUAGE.md) · [MIT](https://github.com/KBRDevUz/infinite/blob/main/LICENSE)

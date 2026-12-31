@@ -1,0 +1,194 @@
+# INFINITE — दस्तावेज़
+
+INFINITE Rust में बनी प्रयोगात्मक प्रोग्रामिंग भाषा और टूलचेन है। सीखने, वैज्ञानिक गणना, स्थानीय टूल और छोटे ऐप के लिए स्थैतिक जाँच, कई निष्पादन इंजन और वैज्ञानिक लाइब्रेरी उपलब्ध हैं। Alpha संस्करण बदल सकते हैं; केवल विश्वसनीय स्थानीय कोड चलाएँ।
+
+[सभी रिलीज़](https://github.com/KBRDevUz/infinite/releases) · [GitHub पर Star](https://github.com/KBRDevUz/infinite) · [लाइसेंस](https://github.com/KBRDevUz/infinite/blob/main/LICENSE) · [समस्या रिपोर्ट करें](https://github.com/KBRDevUz/infinite/issues) · [INFINITE Web](https://kbrdevuz.github.io/infinite/)
+
+[English](https://github.com/KBRDevUz/infinite/tree/main/docs/en) · [O‘zbekcha](https://github.com/KBRDevUz/infinite/tree/main/docs/uz) · [Русский](https://github.com/KBRDevUz/infinite/tree/main/docs/ru) · [简体中文](https://github.com/KBRDevUz/infinite/tree/main/docs/zh) · [Español](https://github.com/KBRDevUz/infinite/tree/main/docs/es) · [हिन्दी](https://github.com/KBRDevUz/infinite/tree/main/docs/hi) · [العربية](https://github.com/KBRDevUz/infinite/tree/main/docs/ar) · [Français](https://github.com/KBRDevUz/infinite/tree/main/docs/fr) · [Português](https://github.com/KBRDevUz/infinite/tree/main/docs/pt) · [Deutsch](https://github.com/KBRDevUz/infinite/tree/main/docs/de)
+
+## New — नई सुविधाएँ — v0.1.0-alpha.2
+
+- सभी ठोस प्रकारों के लिए जाँचे गए value ABI वाला host-native AOT, रनटाइम Rust compiler नहीं।
+- स्वतंत्र scalar ELF64, PE32+ और Apple Silicon Mach-O; VM और Rust AOT मौजूद।
+- Win32, GTK3, AppKit नेटिव फॉर्म, टाइपयुक्त transactional event और अनुकूल चौड़ाई, Python/HTTP नहीं।
+- सीधे चलने वाले installer, एक दस्तावेज़ भाषा, सहमति-आधारित offline VSIX और प्रबंधित uninstall।
+- अलग प्रक्रियाओं वाला स्थायी shell, IR निरीक्षण, AST/VM/native तुलना व स्थानीय संशोधित crash रिपोर्ट।
+- हैश-पिन offline cache, आठ नई लाइब्रेरी (कुल 20); uninstall के बाद state सुरक्षित।
+
+## मौजूदा सिस्टम
+
+- स्थैतिक जाँच, जाँची हुई गणना, स्पष्ट generics, value semantics और move-flow।
+- सीमित AST, stack VM, optimized IR, Rust AOT और छोटे .infapp।
+- वैज्ञानिक लाइब्रेरी, स्थानीय पैकेज, lockfile और हैश-पिन HTTPS कैटलॉग।
+- स्थानीय web संसाधन, टाइपयुक्त backend, debugger, VS Code, LSP और स्पष्ट host क्षमताएँ।
+
+## त्वरित शुरुआत
+
+~~~sh
+inf version
+inf new demo
+inf check demo
+inf run demo
+inf run-opt demo
+inf shell
+~~~
+
+## इंस्टॉल और अनइंस्टॉल
+
+एक ही रिलीज़ से इंस्टॉलर और SHA-256 डाउनलोड करें और चलाने से पहले हैश मिलाएँ। Windows x64: C:\infinite, infinite.cmd और uninstall.exe; Linux x64 और macOS Apple Silicon: ~/.local/share/infinite, infinite.sh और uninstall। Unix पर chmod +x आवश्यक हो सकता है। पुराना प्रबंधित संस्करण पहले हटाएँ। एक दस्तावेज़ भाषा चुनें; VS Code, VSCodium या Cursor VSIX केवल सहमति से। बिना संवाद: --yes --lang hi --no-editor। Linux नेटिव UI के लिए GTK3 और डिस्प्ले। इंस्टॉलर हस्ताक्षरित नहीं, macOS notarized नहीं; OS सुरक्षा नियम मानें। प्रकाशित alpha.2 इंस्टॉलर में पुराने शुरुआती गाइड हैं; दस भाषाओं के विस्तृत मैनुअल ऑनलाइन और बाद के इंस्टॉलर बिल्ड में हैं। examples/ कमांड repo या इंस्टॉल टूलचेन रूट से चलाएँ; निजी प्रोजेक्ट बाहर बनाएँ।
+
+| OS | डाउनलोड | चेकसम |
+|---|---|---|
+| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-windows-x64-setup.exe.sha256) |
+| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-linux-x64.run.sha256) |
+| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-macos-arm64.command.sha256) |
+
+### Windows x64
+
+~~~sh
+Get-FileHash .\infinite-windows-x64-setup.exe -Algorithm SHA256
+~~~
+
+### Linux x64
+
+~~~sh
+sha256sum infinite-linux-x64.run
+chmod +x infinite-linux-x64.run
+./infinite-linux-x64.run
+~~~
+
+### macOS ARM64
+
+~~~sh
+shasum -a 256 infinite-macos-arm64.command
+chmod +x infinite-macos-arm64.command
+./infinite-macos-arm64.command
+~~~
+
+~~~sh
+inf version
+inf doctor
+inf shell
+~~~
+
+[INSTALL.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/INSTALL.md) · [RELEASE.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/RELEASE.md)
+
+## भाषा और प्रकार
+
+निष्पादन योग्य प्रोग्राम में ठीक एक बिना पैरामीटर fn main() हो। let अपरिवर्तनीय, let mut परिवर्तनीय; टाइपयुक्त फ़ंक्शन, recursion, if/else, while और सेमीकोलन। int जाँचा गया i64, float सीमित binary64, string UTF-8, bool तार्किक, floats वेक्टर, unit केवल रिटर्न। स्पष्ट रूपांतरण; bigint, decimal, rational, complex, matrix, array, नामित record। identity::&lt;int&gt;(42) जैसे स्पष्ट generic; move स्रोत को नए assignment तक अनुपलब्ध करता है। पूर्ण borrow/lifetime checker नहीं। inf check कोड नहीं चलाता, रनटाइम domain त्रुटि संभव है।
+
+~~~inf
+fn area(radius: float) -> float {
+    return geometry.circle_area(radius);
+}
+
+fn main() {
+    let mut count: int = 1;
+    while count < 4 {
+        print(count);
+        count = count + 1;
+    }
+    print(area(5.0));
+}
+~~~
+
+[LANGUAGE.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/LANGUAGE.md) · [GENERICS.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/GENERICS.md) · [ERRORS_UZ.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/ERRORS_UZ.md)
+
+## इंजन और नेटिव बिल्ड
+
+run AST इंटरप्रेटर, run-ir जाँची हुई stack VM, run-opt अनुकूलित IR; ir/ir-opt IR दिखाते हैं। build-native सभी ठोस प्रकारों के जाँचे गए value ABI से host executable बनाता है, rustc नहीं चाहिए; पूरी तरह unboxed नहीं। build-direct केवल int/bool/unit: Linux x64 ELF64, Windows x64 PE32+, Apple Silicon Mach-O के लिए स्थानीय SDK/linker। पुराना build rustc चाहता है। .infapp स्थानीय ऐप बंडल है। मौजूदा आउटपुट नहीं मिटाता; Windows पर .exe।
+
+~~~sh
+inf check examples/hello.inf
+inf run examples/hello.inf
+inf run-ir examples/hello.inf
+inf run-opt examples/hello.inf
+inf ir-opt examples/hello.inf
+inf build-native examples/hello.inf -o hello-native
+inf build-direct examples/direct_scalar.inf -o scalar
+inf build examples/hello.inf -o hello.infapp
+inf app-run hello.infapp --no-open
+~~~
+
+[DIRECT_UI.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/DIRECT_UI.md) · [BUILD.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/BUILD.md)
+
+## गणित और लाइब्रेरी
+
+426 नामित ऑपरेशन: 25 namespace में 405 निश्चित signature और 21 generic array ऑपरेशन। stats, matrix, bigint, decimal, rational, complex, poly, signal, ode, robust, units, geometry, finance। int overflow त्रुटि, float अनुमानित, decimal सीमित scale और half-even rounding; rational सीमा में सटीक भिन्न। matrix अधिकतम 128×128। वैज्ञानिक विधियों की domain और convergence सीमाएँ हैं; ज्ञात उदाहरणों से जाँचें। inf builtins और संदर्भ में सही/गलत उदाहरण व signature हैं।
+
+~~~inf
+fn main() {
+    let samples: floats = [1.0, 2.0, 3.0];
+    print(stats.mean(samples));
+    print(int.factorial(10));
+    print(matrix.identity(2));
+}
+~~~
+
+[STDLIB.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/STDLIB.md) · [SCIENCE.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/SCIENCE.md) · [REFERENCE.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/REFERENCE.md)
+
+## प्रोजेक्ट और पैकेज
+
+inf new inf.toml बनाता है; inf.lock निर्भरताओं के सटीक हैश रखता है। alias.function से कॉल और lock सोचकर अपडेट करें। pkg list/pkg builtin से 20 स्रोत लाइब्रेरी। दूरस्थ leaf पैकेज के लिए HTTPS/curl और manifest/source के अलग SHA-256; हैश प्रकाशक की पहचान नहीं। केंद्रीय registry, मनमाना TOML, नेटिव स्क्रिप्ट या स्वचालित SemVer resolver नहीं। प्रोजेक्ट इंस्टॉल फ़ोल्डर से बाहर रखें।
+
+~~~sh
+inf new demo
+inf pkg list
+inf pkg builtin demo geomx
+inf lock demo
+inf check demo
+inf run-opt demo
+~~~
+
+[PROJECTS.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/PROJECTS.md)
+
+## डेस्कटॉप, वेब और बैकएंड
+
+नेटिव फॉर्म Win32, GTK3 या AppKit का उपयोग करते हैं, Python/HTTP नहीं। टाइपयुक्त event इनपुट जाँचता है, त्रुटि पर state rollback; सीमित tree में text, group, action, progress। पूरा widget/accessibility सिस्टम नहीं। ui-serve केवल loopback तथा यादृच्छिक bearer token; HTML/CSS/SCSS/JS विश्वसनीय स्थानीय सामग्री। web-build स्थिर संसाधन पैक करता है। serve स्पष्ट टाइपयुक्त स्थानीय route; POST के लिए environment token। .infapp स्थानीय आउटपुट viewer है, production server/game engine नहीं।
+
+~~~sh
+inf ui-native examples/ui_tree.inf int 0 view --event increment add int "Change counter"
+inf web-build examples/web/main.inf examples/web/app.css -o web-dist
+inf serve examples/backend/main.inf 8080 --route GET /health health text --max-requests 100
+~~~
+
+[APPLICATIONS.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/APPLICATIONS.md) · [DIRECT_UI.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/DIRECT_UI.md)
+
+## डेवलपर टूल, कैश और निदान
+
+inf shell त्रुटि के बाद भी खुला रहता है; pwd, cd, exit। doctor टूल जाँचता है, inspect IR बदलाव, verify AST/raw/optimized और वैकल्पिक native की तुलना। debug breakpoint/step; Python LSP वैकल्पिक, VSIX Marketplace पर नहीं। State: Windows %LOCALAPPDATA%\INFINITE-data; Linux $XDG_STATE_HOME/infinite या ~/.local/state/infinite; macOS ~/Library/Application Support/INFINITE। Cache online/offline/refresh/off सटीक हैश, लक्ष्य 64 MiB/256 वस्तु, executable नहीं। स्थानीय रिपोर्ट panic सामग्री हटाती हैं; Windows minidump स्पष्ट opt-in और निजी डेटा हो सकता है। टेलीमेट्री नहीं; uninstall state बचाता है।
+
+~~~sh
+inf paths --init
+inf cache status
+inf cache list
+inf cache verify
+inf diagnostics status
+inf diagnostics list
+inf inspect examples/advanced.inf
+inf verify examples/native_full.inf --native
+inf supervise examples/hello.inf
+inf debug examples/hello.inf
+~~~
+
+[DEVELOPER_TOOLS.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/DEVELOPER_TOOLS.md) · [STATE.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/STATE.md)
+
+## सीमाएँ और सुरक्षा
+
+केवल विश्वसनीय कोड, लाइब्रेरी और UI। संसाधन सीमा sandbox नहीं; नेटिव के पास host अधिकार हैं। FS/FFI स्पष्ट विश्वसनीय bridge। production multi-user server, mobile/WASM SDK या पूर्ण lifetime checker नहीं। accessibility और editor GUI परीक्षण शेष हैं। uninstall गैर-पंजीकृत प्रोजेक्ट और state रखता है। MIT नोटिस के साथ उपयोग, संशोधन और वितरण की अनुमति देता है; कोई वारंटी नहीं।
+
+~~~sh
+inf cache prune
+inf diagnostics prune
+~~~
+
+[RELEASE.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/RELEASE.md)
+
+## रिलीज़ इतिहास
+
+- [v0.1.0-alpha.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2)
+
+
+## पूरा तकनीकी संदर्भ
+
+[API (426)](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/REFERENCE.md) · [Spec](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/LANGUAGE.md) · [MIT](https://github.com/KBRDevUz/infinite/blob/main/LICENSE)

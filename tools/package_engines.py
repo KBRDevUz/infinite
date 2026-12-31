@@ -223,7 +223,10 @@ def main():
         # Canonical English reference stays generated; only English installations get it.
         for path in (ROOT / "docs" / "lang").glob("*.md"):
             if not path.stem.endswith("_UZ"):
-                shutil.copy2(path, installed_stage / "docs" / "en" / path.name)
+                destination = installed_stage / "docs" / "en" / path.name
+                # Keep the generated English landing guide instead of overwriting it.
+                if path.name != "README.md" or not destination.exists():
+                    shutil.copy2(path, destination)
             else:
                 shutil.copy2(path, installed_stage / "docs" / "uz" / path.name)
         helper_dir = installed_stage / "scripts"
@@ -301,6 +304,8 @@ def main():
                 raise RuntimeError("Installer installed more than one documentation locale")
             if not (root / "docs" / language / "START.md").is_file():
                 raise RuntimeError("Missing selected locale")
+            if language != "ja" and not all((root / "docs" / language / name).is_file() for name in ("README.md", "GUIDE.md", "NEW.md", "SYSTEMS.md")):
+                raise RuntimeError("Missing complete selected-language documentation")
             if not (state / "cache").is_dir() or not (state / "crashdumps").is_dir():
                 raise RuntimeError("Installer did not initialize separate mutable state")
             if b"Crash dumps:" not in installed_command(installed, "paths"):

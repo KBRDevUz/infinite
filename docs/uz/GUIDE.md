@@ -1,0 +1,194 @@
+# INFINITE — Hujjatlar
+
+INFINITE — o‘rganish, ilmiy hisoblash, lokal vositalar va kichik ilovalar uchun Rust asosida yaratilgan tajribaviy dasturlash tili. Statik tekshiruvchi, bir nechta bajarish dvigateli va ilmiy standart kutubxonasi bor. Alpha versiyalar o‘zgarishi mumkin; faqat ishonchli lokal kodni bajaring.
+
+[Barcha relizlar](https://github.com/KBRDevUz/infinite/releases) · [GitHub’da Star](https://github.com/KBRDevUz/infinite) · [Litsenziya](https://github.com/KBRDevUz/infinite/blob/main/LICENSE) · [Muammo haqida xabar berish](https://github.com/KBRDevUz/infinite/issues) · [INFINITE Web](https://kbrdevuz.github.io/infinite/)
+
+[English](https://github.com/KBRDevUz/infinite/tree/main/docs/en) · [O‘zbekcha](https://github.com/KBRDevUz/infinite/tree/main/docs/uz) · [Русский](https://github.com/KBRDevUz/infinite/tree/main/docs/ru) · [简体中文](https://github.com/KBRDevUz/infinite/tree/main/docs/zh) · [Español](https://github.com/KBRDevUz/infinite/tree/main/docs/es) · [हिन्दी](https://github.com/KBRDevUz/infinite/tree/main/docs/hi) · [العربية](https://github.com/KBRDevUz/infinite/tree/main/docs/ar) · [Français](https://github.com/KBRDevUz/infinite/tree/main/docs/fr) · [Português](https://github.com/KBRDevUz/infinite/tree/main/docs/pt) · [Deutsch](https://github.com/KBRDevUz/infinite/tree/main/docs/de)
+
+## New — Yangiliklar — v0.1.0-alpha.2
+
+- Barcha konkret turlar uchun host-native runtime-assisted AOT: mashina kodi tekshiriladi, bajarishda Rust kompilyatori kerak emas.
+- Mustaqil skalyar ELF64, PE32+ va Apple Silicon Mach-O mashina kodi; VM va Rust AOT saqlangan.
+- Win32, GTK3, AppKit native formalari: tiplangan tranzaksion hodisalar, kenglikka moslashish, Python/HTTP shart emas.
+- Bevosita ishga tushiriladigan native setup, bitta hujjat tili, rozilik asosidagi offline editor kengaytmasi va boshqariladigan uninstall.
+- Doimiy alohida jarayonli shell, IR inspect, AST/VM/native chiqishini tekshirish, lokal yashirilgan crash hisobotlari.
+- Xesh bilan pinlangan offline paket keshi, sakkizta yangi kutubxona (jami 20); private state uninstall’dan keyin saqlanadi.
+
+## Mavjud tizimlar
+
+- Statik tekshiruv, nazoratli arifmetika, oshkor generiklar, value semantics va move-flow.
+- Chegaralangan AST, stek VM, optimallashtirilgan IR, eski host Rust AOT va kichik .infapp to‘plamlar.
+- Ilmiy standart kutubxona, lokal paketlar, lockfile va xesh-pinli HTTPS kataloglari.
+- Lokal web assetlar va tipli backend route, debugger, VS Code kengaytmasi, ixtiyoriy LSP va oshkor host imkoniyatlari.
+
+## Tez boshlash
+
+~~~sh
+inf version
+inf new demo
+inf check demo
+inf run demo
+inf run-opt demo
+inf shell
+~~~
+
+## O‘rnatish va olib tashlash
+
+Bir relizdan o‘rnatuvchi va unga tegishli SHA-256 faylini yuklang. Ishga tushirishdan avval haqiqiy xeshni nazorat summasi bilan solishtiring. Windows x64: C:\infinite, infinite.cmd va uninstall.exe; Linux x64/macOS Apple Silicon: ~/.local/share/infinite, infinite.sh va uninstall. Unix fayllariga chmod +x kerak bo‘lishi mumkin. Yangisini o‘rnatishdan oldin avvalgi boshqariladigan versiyani olib tashlang. Bitta hujjat tilini tanlang; VS Code, VSCodium yoki Cursor uchun VSIX faqat rozilik bilan o‘rnatiladi. Avtomatik rejim: --yes --lang uz --no-editor. Linux native oynasi GTK3 va displeyni talab qiladi. O‘rnatuvchilar imzolanmagan, macOS notarizatsiya qilinmagan; OS xavfsizlik qoidalariga rioya qiling. Chop etilgan alpha.2 o‘rnatuvchilarida avvalgi boshlang‘ich yo‘riqnomalar bor; kengaytirilgan o‘n tilli qo‘llanmalar onlayn va keyingi installer buildlarida. examples/ buyruqlarini repo yoki o‘rnatilgan vositalar ildizidan bajaring. Shaxsiy loyihalarni undan tashqarida yarating.
+
+| OS | Yuklab olish | Nazorat summalari |
+|---|---|---|
+| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-windows-x64-setup.exe.sha256) |
+| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-linux-x64.run.sha256) |
+| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2/infinite-macos-arm64.command.sha256) |
+
+### Windows x64
+
+~~~sh
+Get-FileHash .\infinite-windows-x64-setup.exe -Algorithm SHA256
+~~~
+
+### Linux x64
+
+~~~sh
+sha256sum infinite-linux-x64.run
+chmod +x infinite-linux-x64.run
+./infinite-linux-x64.run
+~~~
+
+### macOS ARM64
+
+~~~sh
+shasum -a 256 infinite-macos-arm64.command
+chmod +x infinite-macos-arm64.command
+./infinite-macos-arm64.command
+~~~
+
+~~~sh
+inf version
+inf doctor
+inf shell
+~~~
+
+[INSTALL.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/INSTALL.md) · [RELEASE.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/RELEASE.md)
+
+## Til va ma’lumot turlari
+
+Har bir bajariluvchi dasturda parametrsiz fn main() bitta bo‘ladi. let o‘zgarmas, let mut o‘zgaruvchan bog‘lanish; funksiyalar qaytarish turi, rekursiya, if/else va while ishlatadi. Oddiy operatorlardan keyin nuqtali vergul kerak. int — tekshiriladigan i64, float — chekli binary64, string — UTF-8, bool — mantiqiy, floats — chekli float vektor, unit — faqat qaytish turi. Oshkor konvertatsiya ishlating; bigint, decimal, rational, complex, matrix, array va nominal record ham bor. identity::&lt;int&gt;(42) kabi generiklar oshkor ixtisoslashadi; move manbani qayta qiymat berilguncha yaroqsiz qiladi. To‘liq borrow/lifetime tizimi emas. inf check kodni bajarmaydi; bajarilish xatosi baribir bo‘lishi mumkin.
+
+~~~inf
+fn area(radius: float) -> float {
+    return geometry.circle_area(radius);
+}
+
+fn main() {
+    let mut count: int = 1;
+    while count < 4 {
+        print(count);
+        count = count + 1;
+    }
+    print(area(5.0));
+}
+~~~
+
+[LANGUAGE.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/LANGUAGE.md) · [GENERICS.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/GENERICS.md) · [ERRORS_UZ.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/ERRORS_UZ.md)
+
+## Dvigatellar va native kompilyatsiya
+
+run — AST interpretatori; run-ir — tekshirilgan stek VM; run-opt — optimallashtirilgan IR. ir va ir-opt oraliq kodni chiqaradi. build-native rustc ishlatmay, konkret turlar uchun tekshirilgan qiymat ABI bilan host executable yaratadi; barcha operatsiya to‘liq unboxed emas. build-direct faqat int/bool/unit skalyar qism: Linux x64 ELF64, Windows x64 PE32+, Apple Silicon Mach-O uchun lokal SDK/linker. Eski build Rust AOT va rustc talab qiladi. .infapp kichik lokal ilova to‘plamini bildiradi. Mavjud chiqish faylini bosib yozmaydi; Windows’da .exe ishlating.
+
+~~~sh
+inf check examples/hello.inf
+inf run examples/hello.inf
+inf run-ir examples/hello.inf
+inf run-opt examples/hello.inf
+inf ir-opt examples/hello.inf
+inf build-native examples/hello.inf -o hello-native
+inf build-direct examples/direct_scalar.inf -o scalar
+inf build examples/hello.inf -o hello.infapp
+inf app-run hello.infapp --no-open
+~~~
+
+[DIRECT_UI.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/DIRECT_UI.md) · [BUILD.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/BUILD.md)
+
+## Matematika va kutubxonalar
+
+426 nomlangan amal: 25 namespace’da 405 aniq signatura va 21 generik array amali. stats, matrix, bigint, decimal, rational, complex, poly, signal, ode, robust, units, geometry, finance kabi kutubxonalar mavjud. int toshishi xato, float taqribiy, decimal chegaralangan masshtab va half-even yaxlitlashdan foydalanadi; rational chegaralar doirasida aniq kasr beradi. Matritsa 128×128 gacha. Ilmiy usullarda aniqlik, soha va yaqinlashish chegaralari bor; natijalarni ma’lum misollar bilan tekshiring. inf builtins va ma’lumotnomada signatura, to‘g‘ri/xato misollar berilgan.
+
+~~~inf
+fn main() {
+    let samples: floats = [1.0, 2.0, 3.0];
+    print(stats.mean(samples));
+    print(int.factorial(10));
+    print(matrix.identity(2));
+}
+~~~
+
+[STDLIB.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/STDLIB.md) · [SCIENCE.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/SCIENCE.md) · [REFERENCE.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/REFERENCE.md)
+
+## Loyihalar va paketlar
+
+inf new inf.toml bilan loyiha yaratadi. inf.lock bog‘liqliklarning aynan xeshlarini saqlaydi. Kutubxona funksiyasiga alias.function orqali murojaat qiling; lockni faqat ongli ravishda yangilang. Yigirmata paket pkg list va pkg builtin orqali mavjud. Tashqi leaf paketlarda HTTPS/curl, manifest va manba uchun alohida SHA-256 pin shart; xesh muallifni tasdiqlamaydi. Markaziy registry, ixtiyoriy TOML, native install skript va avtomatik SemVer resolver yo‘q. Loyihalarni o‘rnatish papkasidan tashqarida saqlang.
+
+~~~sh
+inf new demo
+inf pkg list
+inf pkg builtin demo geomx
+inf lock demo
+inf check demo
+inf run-opt demo
+~~~
+
+[PROJECTS.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/PROJECTS.md)
+
+## Desktop, web va backend
+
+Native desktop Win32, GTK3 yoki AppKit ishlatadi; Python va HTTP talab qilmaydi. UI hodisalari tiplangan qiymatni tekshiradi, xatoda holatni qaytaradi; daraxtda matn, guruh, tugma va progress bor. Moslashuvchan joylashuv hali to‘liq widget/accessibility tizimi emas. Browser ui-serve faqat loopback va tasodifiy bearer token bilan; custom HTML/CSS/SCSS/JS ishonchli lokal kontent. web-build statik assetlarni yig‘adi. serve oshkor tipli loopback route, POST uchun environment token talab qiladi. .infapp lokal brauzer natija ko‘ruvchisi, production server yoki o‘yin dvigateli emas.
+
+~~~sh
+inf ui-native examples/ui_tree.inf int 0 view --event increment add int "Change counter"
+inf web-build examples/web/main.inf examples/web/app.css -o web-dist
+inf serve examples/backend/main.inf 8080 --route GET /health health text --max-requests 100
+~~~
+
+[APPLICATIONS.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/APPLICATIONS.md) · [DIRECT_UI.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/DIRECT_UI.md)
+
+## Dasturchi vositalari, kesh va diagnostika
+
+inf shell xato buyruqdan keyin ham ochiq qoladi; pwd, cd, exit ishlaydi. doctor vositalarni, inspect IR optimizatsiyasini ko‘rsatadi; verify AST, raw/optimized VM va ixtiyoriy native natijani solishtiradi. debug breakpoint va step beradi; Python LSP ixtiyoriy, VSIX Marketplace’da chiqarilmagan. Alohida holat papkasi Windows %LOCALAPPDATA%\INFINITE-data, Linux $XDG_STATE_HOME/infinite yoki ~/.local/state/infinite, macOS ~/Library/Application Support/INFINITE. Kesh online/offline/refresh/off, xesh bilan tekshiriladi, executable saqlamaydi; 64 MiB/256 obyekt maqsad. Lokal hisobotlarda panic matni yashiriladi; Windows minidump faqat opt-in, maxfiy ma’lumot saqlashi mumkin. Telemetriya yo‘q, uninstall holatni saqlaydi. Faqat ataylab boshqariladigan ma’lumotni tozalang.
+
+~~~sh
+inf paths --init
+inf cache status
+inf cache list
+inf cache verify
+inf diagnostics status
+inf diagnostics list
+inf inspect examples/advanced.inf
+inf verify examples/native_full.inf --native
+inf supervise examples/hello.inf
+inf debug examples/hello.inf
+~~~
+
+[DEVELOPER_TOOLS.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/DEVELOPER_TOOLS.md) · [STATE.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/STATE.md)
+
+## Cheklovlar va xavfsizlik
+
+Ishonchli kod, kutubxona va UI ishlating. Resurs chegarasi xavfsiz sandbox emas; native dasturlar host ruxsatlari bilan ishlaydi. FS/FFI ko‘prigi oshkor va ishonchli muhit uchun. Production ko‘p foydalanuvchili xizmat, mobile/WASM SDK va to‘liq ownership/lifetime tekshiruvi yo‘q. Native widget va editor GUI qo‘shimcha interaktiv accessibility va moslik sinoviga muhtoj. Uninstall ro‘yxatga olinmagan loyiha hamda private state’ni saqlaydi. MIT foydalanish, o‘zgartirish va tarqatishga bildirishnoma bilan ruxsat beradi; kafolat yo‘q.
+
+~~~sh
+inf cache prune
+inf diagnostics prune
+~~~
+
+[RELEASE.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/RELEASE.md)
+
+## Relizlar tarixi
+
+- [v0.1.0-alpha.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2)
+
+
+## To‘liq texnik ma’lumotnoma
+
+[API (426)](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/REFERENCE.md) · [Spec](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/LANGUAGE.md) · [MIT](https://github.com/KBRDevUz/infinite/blob/main/LICENSE)
