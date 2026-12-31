@@ -153,6 +153,18 @@ def main():
         if len(listed) != 28 or "geomx\t1.0.0" not in listed:
             raise RuntimeError("Registry catalog does not match bundled libraries")
         report["package_manager_smoke_test"] = "passed"
+        ui_project = Path(temp) / "native_kit_project"
+        run(stage, cli, "new", ui_project)
+        (ui_project / "src" / "main.infy").write_text(
+            'fn main(){print(uilibx.metric("control_height"));'
+            'print(uilibx.start()+uilibx.heading("Hello"));}\n', encoding="utf-8")
+        # Attach using a non-reserved namespace; "ui" is already a builtin.
+        run(stage, cli, "pkg", "add", ui_project, "uilibx", stage / "uilibs" / "native-kit")
+        expected = b"44"
+        if not run(stage, cli, "run-opt", ui_project).startswith(expected):
+            raise RuntimeError("Installed INFINITE UI kit did not link or execute")
+        report["native_kit_package_smoke_test"] = "passed"
+
         app = Path(temp) / "hello.infapp"
         run(stage, cli, "build", stage / "examples" / "hello.infy", "-o", app, "--engine", "infinite")
         app_runtime = app / "runtime" / cli.name
@@ -388,6 +400,8 @@ def main():
                 raise RuntimeError("Installer unexpectedly bundled extension executable data")
             if not (root / "Extension" / "REGISTRY.tsv").is_file():
                 raise RuntimeError("Missing pinned extension registry")
+            if not (root / "uilibs" / "native-kit" / "src" / "lib.infy").is_file():
+                raise RuntimeError("Installer omitted the INFINITE UI kit")
             if log.exists() != (language == "ru"):
                 raise RuntimeError("Editor extension consent was not honored")
             if language == "ru" and not (state / "extension-downloads/vsc.0.2.4/infinite-language.vsix").is_file():
