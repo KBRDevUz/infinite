@@ -23,6 +23,6 @@
   "runtime.projectError": "Project error — see Output",
   "runtime.error": "Errors",
   "runtime.unavailable": "CLI unavailable",
-  "runtime.select": "Select a saved .inf file",
+  "runtime.select": "Select a saved .infy file",
   "runtime.exists": "Destination exists; choose a new filename"
 }

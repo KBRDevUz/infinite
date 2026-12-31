@@ -1,19 +1,14 @@
 # INFINITE — Documentation
 
-INFINITE is an experimental programming language and Rust-based toolchain for learning, scientific computation, local tools and small applications. It has a static checker, multiple execution engines and a built-in scientific library. Alpha releases may change behavior; use trusted local code.
+INFINITE is an experimental programming language and Rust-based toolchain for learning, scientific computation, local tools and small applications. It has a static checker, multiple execution engines and a built-in scientific library. Alpha releases may change behavior; use trusted local code. Breaking source filename migration: .infy is the primary extension, .infinite is equivalent, and .inf is rejected. Rename files and update inf.toml entries. This version is a development candidate until its release is published; existing Alpha 2.1.1 binaries use the old format.
 
 [All releases](https://github.com/KBRDevUz/infinite/releases) · [Star on GitHub](https://github.com/KBRDevUz/infinite) · [License](https://github.com/KBRDevUz/infinite/blob/main/LICENSE) · [Report an issue](https://github.com/KBRDevUz/infinite/issues) · [INFINITE Web](https://kbrdevuz.github.io/infinite/)
 
 [English](https://github.com/KBRDevUz/infinite/tree/main/docs/en) · [O‘zbekcha](https://github.com/KBRDevUz/infinite/tree/main/docs/uz) · [Русский](https://github.com/KBRDevUz/infinite/tree/main/docs/ru) · [简体中文](https://github.com/KBRDevUz/infinite/tree/main/docs/zh) · [Español](https://github.com/KBRDevUz/infinite/tree/main/docs/es) · [हिन्दी](https://github.com/KBRDevUz/infinite/tree/main/docs/hi) · [العربية](https://github.com/KBRDevUz/infinite/tree/main/docs/ar) · [Français](https://github.com/KBRDevUz/infinite/tree/main/docs/fr) · [Português](https://github.com/KBRDevUz/infinite/tree/main/docs/pt) · [Deutsch](https://github.com/KBRDevUz/infinite/tree/main/docs/de)
 
-## New — v0.1.0-alpha.2.1.1
+## New — v0.1.0-alpha.2.1.2
 
-- Build projects from a checked snapshot: inf build-project demo -o demo-build --profile release --backend native; inf verify-build demo-build verifies the artifact receipt. Debug and direct/Rust backends are explicit.
-- Eight source libraries in INFINITE: buildx, validatex, algox, timex, budgetx, geometryx, layoutx and logx, bringing the bundled total to 28.
-- Choose the installation folder with --dir PATH. Windows defaults to a per-user Programs folder and recognizes a managed legacy C:\infinite install.
-- Eight separate editor releases: VS Code, Cursor, VSCodium, Sublime Text, Vim, Neovim, Emacs and Notepad++. Setup downloads only a consented, pinned package; the first three use the VSIX CLI, others require manual activation.
-- Use inf update check, inf update download EXISTING-DIRECTORY, and inf menu. Updates are verified downloads, not automatic execution; terminal progress uses colored Braille frames only in interactive terminals.
-- Native layout checks bounds and overlap; Linux forms still require GTK3/display. Linux namespace isolation has additional limits, not an audited production sandbox. Distribution remains unsigned; a full unboxed optimizer and complete alpha.1 compatibility are not guaranteed.
+- Breaking source filename migration: .infy is the primary extension, .infinite is equivalent, and .inf is rejected. Rename files and update inf.toml entries. This version is a development candidate until its release is published; existing Alpha 2.1.1 binaries use the old format.
 
 ## Existing systems
 
@@ -39,6 +34,15 @@ INFINITE is an experimental programming language and Rust-based toolchain for le
 - New INFINITE file and extension icons, syntax highlighting, optional light/dark themes and code snippets.
 - Editor navigation, scope-aware lexical completion, hover, signature help, document symbols, project checks and explicit compiler commands.
 
+### v0.1.0-alpha.2.1.1
+
+- Build projects from a checked snapshot: inf build-project demo -o demo-build --profile release --backend native; inf verify-build demo-build verifies the artifact receipt. Debug and direct/Rust backends are explicit.
+- Eight source libraries in INFINITE: buildx, validatex, algox, timex, budgetx, geometryx, layoutx and logx, bringing the bundled total to 28.
+- Choose the installation folder with --dir PATH. Windows defaults to a per-user Programs folder and recognizes a managed legacy C:\infinite install.
+- Eight separate editor releases: VS Code, Cursor, VSCodium, Sublime Text, Vim, Neovim, Emacs and Notepad++. Setup downloads only a consented, pinned package; the first three use the VSIX CLI, others require manual activation.
+- Use inf update check, inf update download EXISTING-DIRECTORY, and inf menu. Updates are verified downloads, not automatic execution; terminal progress uses colored Braille frames only in interactive terminals.
+- Native layout checks bounds and overlap; Linux forms still require GTK3/display. Linux namespace isolation has additional limits, not an audited production sandbox. Distribution remains unsigned; a full unboxed optimizer and complete alpha.1 compatibility are not guaranteed.
+
 ## Quick start
 
 ~~~sh
@@ -56,9 +60,9 @@ Download the installer and its SHA-256 from the same release. Compare the actual
 
 | OS | Download | Checksums |
 |---|---|---|
-| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.1/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.1/infinite-windows-x64-setup.exe.sha256) |
-| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.1/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.1/infinite-linux-x64.run.sha256) |
-| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.1/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.1/infinite-macos-arm64.command.sha256) |
+| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-windows-x64-setup.exe.sha256) |
+| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-linux-x64.run.sha256) |
+| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-macos-arm64.command.sha256) |
 
 ### Windows x64
 
@@ -116,14 +120,14 @@ fn main() {
 Use run for the reference AST interpreter, run-ir for the checked stack VM, run-opt for optimized IR; ir and ir-opt display the intermediate form. build-native produces a host-specific executable using a checked value ABI for all concrete types, without rustc; it is not fully unboxed native code. build-direct emits the independent scalar int/bool/unit subset: ELF64 on Linux x64, PE32+ on Windows x64, and Apple Silicon Mach-O with local SDK linkage. Legacy build emits Rust AOT and needs rustc. A .infapp output selects a bounded local app bundle. Builds refuse to overwrite existing destinations; use .exe on Windows.
 
 ~~~sh
-inf check examples/hello.inf
-inf run examples/hello.inf
-inf run-ir examples/hello.inf
-inf run-opt examples/hello.inf
-inf ir-opt examples/hello.inf
-inf build-native examples/hello.inf -o hello-native
-inf build-direct examples/direct_scalar.inf -o scalar
-inf build examples/hello.inf -o hello.infapp
+inf check examples/hello.infy
+inf run examples/hello.infy
+inf run-ir examples/hello.infy
+inf run-opt examples/hello.infy
+inf ir-opt examples/hello.infy
+inf build-native examples/hello.infy -o hello-native
+inf build-direct examples/direct_scalar.infy -o scalar
+inf build examples/hello.infy -o hello.infapp
 inf app-run hello.infapp --no-open
 ~~~
 
@@ -164,9 +168,9 @@ inf run-opt demo
 Native desktop forms use Win32, GTK3 or AppKit, not Python or HTTP. UI events validate typed input and roll back on failure; bounded trees support text, groups, actions and progress. Width-dependent layouts are not a complete widget/accessibility system. Browser ui-serve needs a random bearer token and loopback only; custom HTML/CSS/SCSS/JS is trusted local content. web-build packages static assets. serve exposes explicitly declared typed loopback routes; POST requires an environment bearer token. A .infapp bundle provides a local browser output viewer, not a production server or game engine.
 
 ~~~sh
-inf ui-native examples/ui_tree.inf int 0 view --event increment add int "Change counter"
-inf web-build examples/web/main.inf examples/web/app.css -o web-dist
-inf serve examples/backend/main.inf 8080 --route GET /health health text --max-requests 100
+inf ui-native examples/ui_tree.infy int 0 view --event increment add int "Change counter"
+inf web-build examples/web/main.infy examples/web/app.css -o web-dist
+inf serve examples/backend/main.infy 8080 --route GET /health health text --max-requests 100
 ~~~
 
 [APPLICATIONS.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/APPLICATIONS.md) · [DIRECT_UI.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/DIRECT_UI.md)
@@ -182,22 +186,22 @@ inf cache list
 inf cache verify
 inf diagnostics status
 inf diagnostics list
-inf inspect examples/advanced.inf
-inf verify examples/native_full.inf --native
-inf supervise examples/hello.inf
-inf debug examples/hello.inf
+inf inspect examples/advanced.infy
+inf verify examples/native_full.infy --native
+inf supervise examples/hello.infy
+inf debug examples/hello.infy
 ~~~
 
 | Extension | Download | SHA-256 |
 |---|---|---|
-| VS Code · vsc.0.2.2 | [infinite-language.vsix](https://github.com/KBRDevUz/infinite/releases/download/vsc.0.2.2/infinite-language.vsix) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/vsc.0.2.2/infinite-language.vsix.sha256) |
-| Cursor · cursor.0.2.2 | [infinite-language.vsix](https://github.com/KBRDevUz/infinite/releases/download/cursor.0.2.2/infinite-language.vsix) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/cursor.0.2.2/infinite-language.vsix.sha256) |
-| VSCodium · vscodium.0.2.2 | [infinite-language.vsix](https://github.com/KBRDevUz/infinite/releases/download/vscodium.0.2.2/infinite-language.vsix) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/vscodium.0.2.2/infinite-language.vsix.sha256) |
-| Sublime Text · sublime.0.1.0 | [Infinite.sublime-package](https://github.com/KBRDevUz/infinite/releases/download/sublime.0.1.0/Infinite.sublime-package) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/sublime.0.1.0/Infinite.sublime-package.sha256) |
-| Vim · vim.0.1.0 | [infinite-vim.zip](https://github.com/KBRDevUz/infinite/releases/download/vim.0.1.0/infinite-vim.zip) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/vim.0.1.0/infinite-vim.zip.sha256) |
-| Neovim · nvim.0.1.0 | [infinite-neovim.zip](https://github.com/KBRDevUz/infinite/releases/download/nvim.0.1.0/infinite-neovim.zip) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/nvim.0.1.0/infinite-neovim.zip.sha256) |
-| Emacs · emacs.0.1.0 | [infinite-mode.el](https://github.com/KBRDevUz/infinite/releases/download/emacs.0.1.0/infinite-mode.el) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/emacs.0.1.0/infinite-mode.el.sha256) |
-| Notepad++ · notepadpp.0.1.0 | [infinite-udl.xml](https://github.com/KBRDevUz/infinite/releases/download/notepadpp.0.1.0/infinite-udl.xml) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/notepadpp.0.1.0/infinite-udl.xml.sha256) |
+| VS Code · vsc.0.2.3 | [infinite-language.vsix](https://github.com/KBRDevUz/infinite/releases/download/vsc.0.2.3/infinite-language.vsix) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/vsc.0.2.3/infinite-language.vsix.sha256) |
+| Cursor · cursor.0.2.3 | [infinite-language.vsix](https://github.com/KBRDevUz/infinite/releases/download/cursor.0.2.3/infinite-language.vsix) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/cursor.0.2.3/infinite-language.vsix.sha256) |
+| VSCodium · vscodium.0.2.3 | [infinite-language.vsix](https://github.com/KBRDevUz/infinite/releases/download/vscodium.0.2.3/infinite-language.vsix) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/vscodium.0.2.3/infinite-language.vsix.sha256) |
+| Sublime Text · sublime.0.1.1 | [Infinite.sublime-package](https://github.com/KBRDevUz/infinite/releases/download/sublime.0.1.1/Infinite.sublime-package) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/sublime.0.1.1/Infinite.sublime-package.sha256) |
+| Vim · vim.0.1.1 | [infinite-vim.zip](https://github.com/KBRDevUz/infinite/releases/download/vim.0.1.1/infinite-vim.zip) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/vim.0.1.1/infinite-vim.zip.sha256) |
+| Neovim · nvim.0.1.1 | [infinite-neovim.zip](https://github.com/KBRDevUz/infinite/releases/download/nvim.0.1.1/infinite-neovim.zip) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/nvim.0.1.1/infinite-neovim.zip.sha256) |
+| Emacs · emacs.0.1.1 | [infinite-mode.el](https://github.com/KBRDevUz/infinite/releases/download/emacs.0.1.1/infinite-mode.el) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/emacs.0.1.1/infinite-mode.el.sha256) |
+| Notepad++ · notepadpp.0.1.1 | [infinite-udl.xml](https://github.com/KBRDevUz/infinite/releases/download/notepadpp.0.1.1/infinite-udl.xml) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/notepadpp.0.1.1/infinite-udl.xml.sha256) |
 
 [DEVELOPER_TOOLS.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/DEVELOPER_TOOLS.md) · [STATE.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/STATE.md)
 
@@ -214,9 +218,10 @@ inf diagnostics prune
 
 ## Release history
 
-- [v0.1.0-alpha.2.1.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.1)
+- [v0.1.0-alpha.2.1.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.2)
 - [v0.1.0-alpha.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2)
 - [v0.1.0-alpha.2.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1)
+- [v0.1.0-alpha.2.1.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.1)
 
 ## Full technical reference
 

@@ -22,7 +22,8 @@ assert.deepEqual(lex.callAt(lex.scan(generic),generic.length),{name:'identity',p
 assert.deepEqual(lex.parameters('map(a: array<int>, b: int) -> int'),['a: array<int>','b: int']);
 assert.deepEqual(lex.parseCatalog('stats.mean(samples: floats) -> float — Mean')[0],{name:'stats.mean',signature:'stats.mean(samples: floats) -> float',description:'Mean'});
 const pkg=read('package.json'), nls=read('package.nls.json'), keys=Object.keys(nls).sort();
-assert.equal(pkg.version,'0.2.2');
+assert.equal(pkg.version,'0.2.3');
+assert.deepEqual(pkg.contributes.languages[0].extensions,['.infy','.infinite']);
 for(const lang of ['uz','ru','zh','es','hi','ar','fr','pt','de','ja']){
   const localized=read('package.nls.'+lang+'.json');assert.deepEqual(Object.keys(localized).sort(),keys);assert(Object.values(localized).every(v=>typeof v==='string'&&v.trim()));
 }

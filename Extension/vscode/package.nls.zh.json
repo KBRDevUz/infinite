@@ -23,6 +23,6 @@
   "runtime.projectError": "项目错误，请查看输出",
   "runtime.error": "错误",
   "runtime.unavailable": "CLI 不可用",
-  "runtime.select": "选择已保存的 .inf 文件",
+  "runtime.select": "选择已保存的 .infy 文件",
   "runtime.exists": "目标已存在，请选择新文件名"
 }

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 // Translated descriptions match the actual exported functions; signatures are
-// generated from the .inf files rather than copied into documentation.
+// generated from the .infy files rather than copied into documentation.
 const order=['en','uz','ru','zh','es','hi','ar','fr','pt','de'];
 const rows={
 algox:'Integer algorithms, GCD, powers, primes and Fibonacci|Butun son algoritmlari, EKUB, daraja, tub son va Fibonachchi|НОД, степени, простые числа и Фибоначчи|整数算法、最大公约数、幂、素数和斐波那契|Algoritmos enteros, MCD, potencias, primos y Fibonacci|पूर्णांक एल्गोरिदम, GCD, घात, अभाज्य और फ़िबोनाची|خوارزميات الأعداد وGCD والأسس والأعداد الأولية وفيبوناتشي|Algorithmes entiers, PGCD, puissances, nombres premiers et Fibonacci|Algoritmos inteiros, MDC, potências, primos e Fibonacci|Ganzzahlalgorithmen, GGT, Potenzen, Primzahlen und Fibonacci',
@@ -34,14 +34,14 @@ vec2x:'2D dot/cross products, distance and rotation|2D skalyar/vektor ko‘paytm
 vectorx:'Vector norms, Euclidean distance and projection|Vektor normasi, Evklid masofasi va proyeksiya|Нормы вектора, евклидово расстояние и проекция|向量范数、欧氏距离和投影|Normas vectoriales, distancia euclídea y proyección|वेक्टर नॉर्म, यूक्लिड दूरी और प्रोजेक्शन|معايير المتجه والمسافة الإقليدية والإسقاط|Normes vectorielles, distance euclidienne et projection|Normas vetoriais, distância euclidiana e projeção|Vektornormen, euklidischer Abstand und Projektion'
 };
 export function libraryCatalog(root){
- return fs.readdirSync(path.join(root,'packages'),{withFileTypes:true}).filter(x=>x.isDirectory()&&fs.existsSync(path.join(root,'packages',x.name,'src/lib.inf'))).map(({name})=>{
+ return fs.readdirSync(path.join(root,'packages'),{withFileTypes:true}).filter(x=>x.isDirectory()&&fs.existsSync(path.join(root,'packages',x.name,'src/lib.infy'))).map(({name})=>{
   const dir=path.join(root,'packages',name);
-  const source=fs.readFileSync(path.join(dir,'src/lib.inf'),'utf8');
+  const source=fs.readFileSync(path.join(dir,'src/lib.infy'),'utf8');
   const manifest=fs.readFileSync(path.join(dir,'inf.toml'),'utf8');
   const version=manifest.match(/^version\s*=\s*"([^"]+)"/m)?.[1];
   const signatures=Array.from(source.matchAll(/^fn\s+([^\n{]+)\s*\{/gm),m=>'fn '+m[1].trim());
   const desc=rows[name]?.split('|');
   if(!version||!signatures.length||desc?.length!==order.length)throw Error('Missing library metadata or translation: '+name);
-  return {name,version,description:Object.fromEntries(order.map((id,i)=>[id,desc[i]])),signatures,source:'packages/'+name+'/src/lib.inf'};
+  return {name,version,description:Object.fromEntries(order.map((id,i)=>[id,desc[i]])),signatures,source:'packages/'+name+'/src/lib.infy'};
  }).sort((a,b)=>a.name.localeCompare(b.name,'en'));
 }

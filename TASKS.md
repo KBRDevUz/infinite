@@ -1,5 +1,10 @@
 # INFINITE task tracker
 
+## Source-extension migration
+
+- [x] Migrate repository source paths and shared source validation; update editor associations and documentation.
+- [ ] Verify exact candidate on CI across supported platforms before merging/releasing.
+
 - [x] Initial foundation, lexer/parser/interpreter and baseline CI verified in PR run 52699663706.
 - [x] Modular frontend, static checker, typed functions/control flow and source spans; cross-platform verified at 835ff42, run 52700771536.
 - [x] 154 standard library functions with per-function tests, numerical/domain checks and language/CLI regressions; cross-platform verified at 835ff42.
@@ -152,5 +157,5 @@ Detailed requirements and acceptance: [NEXT_AI_HANDOFF.md](NEXT_AI_HANDOFF.md).
 - [ ] Polish actual audio/video players and provide visible copyable HTML examples.
 - [ ] Resizable/collapsible navigation sidebar, keyboard/RTL/mobile support.
 - [ ] Max two responsive gallery cards per row, fix cramped code headings (screenshot 2), add real UI elements and polished textbox/chat composer with attachment, microphone, send icons.
-- [ ] Support real `.infy` and `.infinite` source files across toolchain, project/packages, docs and editor integrations; preserve legacy `.inf` compatibility unless explicitly removed.
+- [ ] Support real `.infy` and `.infinite` source files across toolchain, project/packages, docs and editor integrations; reject legacy `.inf` source input unless explicitly removed.
 - [ ] Verify all new behavior in real browser and strict multi-platform CI; merge only after checks pass; no new release without owner approval.

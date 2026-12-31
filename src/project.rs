@@ -170,9 +170,9 @@ pub fn parse_manifest(text: &str) -> PResult<Manifest> {
     };
     let entry = package.remove("entry").unwrap_or_else(|| {
         if library {
-            "src/lib.inf".into()
+            "src/lib.infy".into()
         } else {
-            "src/main.inf".into()
+            "src/main.infy".into()
         }
     });
     if !package.is_empty() {
@@ -184,10 +184,8 @@ pub fn parse_manifest(text: &str) -> PResult<Manifest> {
     if !semver(&version) {
         return Err("version must be numeric major.minor.patch".into());
     }
-    if !portable_path(&entry)
-        || Path::new(&entry).extension().and_then(|x| x.to_str()) != Some("inf")
-    {
-        return Err("invalid package entry path".into());
+    if !portable_path(&entry) || !crate::source::is_source(Path::new(&entry)) {
+        return Err("invalid package entry path; source must use .infy or .infinite".into());
     }
     for (alias, path) in &dependencies {
         if reserved_alias(alias) || !portable_path(path) {
@@ -606,11 +604,11 @@ pub fn new_project(path: &Path) -> PResult<()> {
     // The directory did not exist before this operation. Refuse any
     // concurrently created paths through create_new and leave partial files on error.
     fs::create_dir(path.join("src")).map_err(|e| e.to_string())?;
-    let manifest=format!("[package]\nname = \"{name}\"\nversion = \"0.1.0\"\nkind = \"bin\"\nentry = \"src/main.inf\"\n\n[dependencies]\n");
+    let manifest=format!("[package]\nname = \"{name}\"\nversion = \"0.1.0\"\nkind = \"bin\"\nentry = \"src/main.infy\"\n\n[dependencies]\n");
     for (name, content) in [
         ("inf.toml", manifest.as_str()),
         (
-            "src/main.inf",
+            "src/main.infy",
             "fn main() { print(\"Hello, INFINITE!\"); }\n",
         ),
     ] {

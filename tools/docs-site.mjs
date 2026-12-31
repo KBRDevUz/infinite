@@ -29,11 +29,11 @@ const refs=[['INSTALL.md','RELEASE.md'],['LANGUAGE.md','GENERICS.md','ERRORS_UZ.
 const examples=[
  ['sh','inf version\ninf doctor\ninf shell'],
  ['inf','fn area(radius: float) -> float {\n    return geometry.circle_area(radius);\n}\n\nfn main() {\n    let mut count: int = 1;\n    while count < 4 {\n        print(count);\n        count = count + 1;\n    }\n    print(area(5.0));\n}'],
- ['sh','inf check examples/hello.inf\ninf run examples/hello.inf\ninf run-ir examples/hello.inf\ninf run-opt examples/hello.inf\ninf ir-opt examples/hello.inf\ninf build-native examples/hello.inf -o hello-native\ninf build-direct examples/direct_scalar.inf -o scalar\ninf build examples/hello.inf -o hello.infapp\ninf app-run hello.infapp --no-open'],
+ ['sh','inf check examples/hello.infy\ninf run examples/hello.infy\ninf run-ir examples/hello.infy\ninf run-opt examples/hello.infy\ninf ir-opt examples/hello.infy\ninf build-native examples/hello.infy -o hello-native\ninf build-direct examples/direct_scalar.infy -o scalar\ninf build examples/hello.infy -o hello.infapp\ninf app-run hello.infapp --no-open'],
  ['inf','fn main() {\n    let samples: floats = [1.0, 2.0, 3.0];\n    print(stats.mean(samples));\n    print(int.factorial(10));\n    print(matrix.identity(2));\n}'],
  ['sh','inf new demo\ninf pkg list\ninf pkg builtin demo geomx\ninf lock demo\ninf check demo\ninf run-opt demo'],
- ['sh','inf ui-native examples/ui_tree.inf int 0 view --event increment add int "Change counter"\ninf web-build examples/web/main.inf examples/web/app.css -o web-dist\ninf serve examples/backend/main.inf 8080 --route GET /health health text --max-requests 100'],
- ['sh','inf paths --init\ninf cache status\ninf cache list\ninf cache verify\ninf diagnostics status\ninf diagnostics list\ninf inspect examples/advanced.inf\ninf verify examples/native_full.inf --native\ninf supervise examples/hello.inf\ninf debug examples/hello.inf'],
+ ['sh','inf ui-native examples/ui_tree.infy int 0 view --event increment add int "Change counter"\ninf web-build examples/web/main.infy examples/web/app.css -o web-dist\ninf serve examples/backend/main.infy 8080 --route GET /health health text --max-requests 100'],
+ ['sh','inf paths --init\ninf cache status\ninf cache list\ninf cache verify\ninf diagnostics status\ninf diagnostics list\ninf inspect examples/advanced.infy\ninf verify examples/native_full.infy --native\ninf supervise examples/hello.infy\ninf debug examples/hello.infy'],
  ['sh','inf cache prune\ninf diagnostics prune']
 ];
 const quick=['sh','inf version\ninf new demo\ninf check demo\ninf run demo\ninf run-opt demo\ninf shell'];

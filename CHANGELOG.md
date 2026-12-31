@@ -1,5 +1,9 @@
 # INFINITE changelog
 
+## Unreleased — v0.1.0-alpha.2.1.2
+
+- Breaking: adopt `.infy` and `.infinite` for source files, reject `.inf`; update CLI, package paths, editor associations, source exports and localized docs.
+
 ## 0.1.0-alpha.2.1.1 (candidate)
 
 - Verified build-project and receipt, selectable setup paths, terminal updater/menu.

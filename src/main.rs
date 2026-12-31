@@ -11,8 +11,8 @@ fn project_target(path: &Path) -> bool {
 }
 
 fn read_source(path: &Path) -> Result<String, String> {
-    if path.extension().and_then(|s| s.to_str()) != Some("inf") {
-        return Err("source must have .inf extension".into());
+    if !infinite::source::is_source(path) {
+        return Err("source must have .infy or .infinite extension; .inf is no longer supported".into());
     }
     infinite::web_build::read_bounded(path)
 }
@@ -74,7 +74,7 @@ fn execute(command: &str, path: &Path) -> Result<String, String> {
 
 fn serve_cli(args: &[String]) -> Result<String, String> {
     use infinite::http::{self, Route, Router};
-    let usage = "usage: inf serve <source.inf> <port> --route GET /path handler text [--route ...] [--token-env NAME] [--max-requests N]";
+    let usage = "usage: inf serve <source.infy> <port> --route GET /path handler text [--route ...] [--token-env NAME] [--max-requests N]";
     if args.len() < 7 {
         return Err(usage.into());
     }
@@ -130,7 +130,7 @@ fn serve_cli(args: &[String]) -> Result<String, String> {
 
 fn ui_serve_cli(args: &[String]) -> Result<String, String> {
     use infinite::ui_session::{parse_type, parse_value, Event, Session};
-    let usage = "usage: inf ui-serve <source.inf> <port> <state-type> <initial> <view> --token-env NAME --event ID HANDLER TYPE LABEL [--event ...] [--max-requests N] [--layout tree] [--html FILE] [--style CSS|SCSS] [--sass EXE] [--script JS]";
+    let usage = "usage: inf ui-serve <source.infy> <port> <state-type> <initial> <view> --token-env NAME --event ID HANDLER TYPE LABEL [--event ...] [--max-requests N] [--layout tree] [--html FILE] [--style CSS|SCSS] [--sass EXE] [--script JS]";
     if args.len() < 12 || args[5] != "--token-env" {
         return Err(usage.into());
     }
@@ -220,7 +220,7 @@ fn ui_serve_cli(args: &[String]) -> Result<String, String> {
 
 fn ui_native_cli(args: &[String]) -> Result<String, String> {
     use infinite::ui_session::{parse_type, parse_value, Event, Session};
-    let usage = "usage: inf ui-native <source.inf> <state-type> <initial> <view> --event ID HANDLER TYPE LABEL [--event ...] [--width N] [--describe|--smoke]";
+    let usage = "usage: inf ui-native <source.infy> <state-type> <initial> <view> --event ID HANDLER TYPE LABEL [--event ...] [--width N] [--describe|--smoke]";
     if args.len() < 9 {
         return Err(usage.into());
     }
@@ -376,7 +376,7 @@ fn verify_cli(args: &[String]) -> Result<String, String> {
     let (path, native) = match args {
         [path] => (path, false),
         [path, flag] if flag == "--native" => (path, true),
-        _ => return Err("usage: inf verify <file.inf|project> [--native]".into()),
+        _ => return Err("usage: inf verify <file.infy|project> [--native]".into()),
     };
     let path = Path::new(path);
     let expected = execute("run", path)?;
@@ -402,7 +402,7 @@ fn verify_cli(args: &[String]) -> Result<String, String> {
 
 fn cli(args: &[String]) -> Result<String, String> {
     match args.get(1).map(String::as_str){
-        None|Some("help"|"--help")=>Ok("INFINITE experimental toolchain\nUsage:\n  inf <run|run-ir|run-opt|check|ir|ir-opt|emit-rust> [file.inf|project]\n  inf build [file.inf|project] -o <output.infapp> [--engine auto|infinite|rust] [--ui auto|monochrome|none] [--kind app|game|large]\n  inf build [file.inf|project] -o <native-executable> (legacy Rust AOT)\n  inf build-project PROJECT -o NEW-DIRECTORY [--profile debug|release] [--backend native|direct|rust] [--target TARGET]\n  inf verify-build BUILD-DIRECTORY\n  inf app-run <app-directory> [--no-open]\n  inf build-native <file.inf|project> -o <host-executable> (all concrete types; no rustc)\n  inf build-direct <file.inf|project> -o <executable> [--target linux-x86_64|windows-x86_64|macos-aarch64]\n  inf emit-direct-object <file.inf|project> -o <file.o> [--target macos-aarch64]\n  inf ui-serve <source.inf> <port> <state-type> <initial> <view> --token-env NAME --event ID HANDLER TYPE LABEL [--max-requests N] [--layout tree] [--html FILE] [--style CSS|SCSS] [--sass EXE] [--script JS]\n  inf web-build <entry.inf|entry.html> <style.css|style.scss> -o <directory> [--script app.js] [--sass executable]\n  inf serve <source.inf> <port> --route GET /path handler text [--route ...] [--token-env NAME] [--max-requests N]\n  inf ui-native <source.inf> <state-type> <initial> <view> --event ID HANDLER TYPE LABEL [--width N] [--describe|--smoke]\n  inf ui-window <port> --mode tk|webview --python PATH --token-env NAME\n  inf new <directory>\n  inf lock [project]\n  inf source-map [project]\n  inf check-native [file.inf|project]\n  inf sandbox <file.inf> (Linux)\n  inf pkg list | installed <project> | builtin <project> <name> | add <project> <alias> <library-dir> | update-local <project> <alias> <library-dir> | remove <project> <alias> | install|update <project> <alias> <https-base-url> <manifest-sha256> <source-sha256> | registry <index> <index-sha256> | fetch|fetch-update <project> <alias> <index> <index-sha256> <name> <version>\n  inf debug <file.inf> [--machine]\n  inf check-stdin\n  inf parallel <file.inf> <export> <workers> <int>...\n  inf fs <root> <list|text|hex|stat|mkdir> <relative>\n  inf file-write <file.inf> <export> <root> <new-relative>\n  inf file-run <file.inf> <export> <root> <list|text|hex> <relative>\n  inf ffi-run <file.inf> <export> --trust-native <absolute-library> <symbol> <i64|f64> <value>\n  inf shell (process-isolated terminal; pwd, cd, exit)\n  inf verify <file.inf|project> [--native]\n  inf inspect <file.inf|project>\n  inf supervise <file.inf|project>\n  inf paths [--init]\n  inf cache status|list|verify|prune|clear --yes|import FILE SHA256\n  inf diagnostics status|list|report|show NAME|prune|clear --yes|dump --consent\n  inf update check | inf update download EXISTING-DIRECTORY [--version TAG]\n  inf menu | inf compatibility FILE-OR-PROJECT | inf doctor | inf builtins | inf version\n".into()),
+        None|Some("help"|"--help")=>Ok("INFINITE experimental toolchain\nSource files: .infy (primary) or .infinite; .inf is not supported.\nUsage:\n  inf <run|run-ir|run-opt|check|ir|ir-opt|emit-rust> [file.infy|project]\n  inf build [file.infy|project] -o <output.infapp> [--engine auto|infinite|rust] [--ui auto|monochrome|none] [--kind app|game|large]\n  inf build [file.infy|project] -o <native-executable> (legacy Rust AOT)\n  inf build-project PROJECT -o NEW-DIRECTORY [--profile debug|release] [--backend native|direct|rust] [--target TARGET]\n  inf verify-build BUILD-DIRECTORY\n  inf app-run <app-directory> [--no-open]\n  inf build-native <file.infy|project> -o <host-executable> (all concrete types; no rustc)\n  inf build-direct <file.infy|project> -o <executable> [--target linux-x86_64|windows-x86_64|macos-aarch64]\n  inf emit-direct-object <file.infy|project> -o <file.o> [--target macos-aarch64]\n  inf ui-serve <source.infy> <port> <state-type> <initial> <view> --token-env NAME --event ID HANDLER TYPE LABEL [--max-requests N] [--layout tree] [--html FILE] [--style CSS|SCSS] [--sass EXE] [--script JS]\n  inf web-build <entry.infy|entry.html> <style.css|style.scss> -o <directory> [--script app.js] [--sass executable]\n  inf serve <source.infy> <port> --route GET /path handler text [--route ...] [--token-env NAME] [--max-requests N]\n  inf ui-native <source.infy> <state-type> <initial> <view> --event ID HANDLER TYPE LABEL [--width N] [--describe|--smoke]\n  inf ui-window <port> --mode tk|webview --python PATH --token-env NAME\n  inf new <directory>\n  inf lock [project]\n  inf source-map [project]\n  inf check-native [file.infy|project]\n  inf sandbox <file.infy> (Linux)\n  inf pkg list | installed <project> | builtin <project> <name> | add <project> <alias> <library-dir> | update-local <project> <alias> <library-dir> | remove <project> <alias> | install|update <project> <alias> <https-base-url> <manifest-sha256> <source-sha256> | registry <index> <index-sha256> | fetch|fetch-update <project> <alias> <index> <index-sha256> <name> <version>\n  inf debug <file.infy> [--machine]\n  inf check-stdin\n  inf parallel <file.infy> <export> <workers> <int>...\n  inf fs <root> <list|text|hex|stat|mkdir> <relative>\n  inf file-write <file.infy> <export> <root> <new-relative>\n  inf file-run <file.infy> <export> <root> <list|text|hex> <relative>\n  inf ffi-run <file.infy> <export> --trust-native <absolute-library> <symbol> <i64|f64> <value>\n  inf shell (process-isolated terminal; pwd, cd, exit)\n  inf verify <file.infy|project> [--native]\n  inf inspect <file.infy|project>\n  inf supervise <file.infy|project>\n  inf paths [--init]\n  inf cache status|list|verify|prune|clear --yes|import FILE SHA256\n  inf diagnostics status|list|report|show NAME|prune|clear --yes|dump --consent\n  inf update check | inf update download EXISTING-DIRECTORY [--version TAG]\n  inf menu | inf compatibility FILE-OR-PROJECT | inf doctor | inf builtins | inf version\n".into()),
         Some("menu") if args.len() == 2 => terminal_menu(),
         Some("compatibility") if args.len() == 3 => {
             verified_module(Path::new(&args[2]))?;
@@ -568,7 +568,7 @@ fn cli(args: &[String]) -> Result<String, String> {
         Some("serve") => serve_cli(&args[2..]),
         Some("web-build") => {
             if args.len() < 6 || args[4] != "-o" {
-                return Err("usage: inf web-build <entry.inf|entry.html> <style.css|style.scss> -o <directory> [--script app.js] [--sass executable]".into());
+                return Err("usage: inf web-build <entry.infy|entry.html> <style.css|style.scss> -o <directory> [--script app.js] [--sass executable]".into());
             }
             let mut script = None;
             let mut sass = None;
@@ -594,7 +594,7 @@ fn cli(args: &[String]) -> Result<String, String> {
                 (Path::new("."), &args[2..])
             } else if args.len() >= 3 {
                 (Path::new(&args[2]), &args[3..])
-            } else { return Err("usage: inf build [file.inf|project] -o <output> [--engine auto|infinite|rust] [--ui auto|monochrome|none] [--kind app|game|large]".into()); };
+            } else { return Err("usage: inf build [file.infy|project] -o <output> [--engine auto|infinite|rust] [--ui auto|monochrome|none] [--kind app|game|large]".into()); };
             if options.len() < 2 || options[0] != "-o" { return Err("build requires -o <output>".into()); }
             let output = Path::new(&options[1]);
             let app = output.extension().is_some_and(|s| s == "infapp") || options.len() > 2;
@@ -623,7 +623,7 @@ fn cli(args: &[String]) -> Result<String, String> {
             infinite::app_build::run(Path::new(&args[2]), args.len()==4)
         }
         Some(command @ ("run"|"run-ir"|"run-opt"|"check"|"ir"|"ir-opt"|"emit-rust"))=>{
-            if args.len()>3{return Err(format!("usage: inf {command} [file.inf|project]"));}
+            if args.len()>3{return Err(format!("usage: inf {command} [file.infy|project]"));}
             execute(command,Path::new(args.get(2).map_or(".",String::as_str)))
         }
         Some(other)=>Err(format!("unknown command or invalid arguments '{other}'; see inf help")),
@@ -822,8 +822,8 @@ mod terminal_tests {
     #[test]
     fn quotes_and_windows_paths_are_preserved() {
         assert_eq!(
-            shell_words(r#"run "C:\My Project\main.inf""#).unwrap(),
-            ["run", r"C:\My Project\main.inf"]
+            shell_words(r#"run "C:\My Project\main.infy""#).unwrap(),
+            ["run", r"C:\My Project\main.infy"]
         );
         assert!(shell_words("run 'unfinished").is_err());
         assert!(shell_words("   ").unwrap().is_empty());

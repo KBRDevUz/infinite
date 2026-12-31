@@ -34,7 +34,7 @@ fn missing_rust_fails_before_creating_native_output() {
     let output = temp.0.join("test.exe");
     let result = Command::new(env!("CARGO_BIN_EXE_inf"))
         .env("RUSTC", temp.0.join("missing-rustc"))
-        .args(["build", "examples/hello.inf", "-o"])
+        .args(["build", "examples/hello.infy", "-o"])
         .arg(&output)
         .output()
         .unwrap();
@@ -47,7 +47,7 @@ fn missing_rust_fails_before_creating_native_output() {
 #[test]
 fn native_check_does_not_publish_executable() {
     let result = Command::new(env!("CARGO_BIN_EXE_inf"))
-        .args(["check-native", "examples/hello.inf"])
+        .args(["check-native", "examples/hello.infy"])
         .output()
         .unwrap();
     assert!(
@@ -67,7 +67,7 @@ fn bundled_libraries_install_and_execute_with_locked_dependencies() {
         packages::builtin(&root, name).unwrap();
     }
     fs::write(
-        root.join("src/main.inf"),
+        root.join("src/main.infy"),
         r#"fn main(){
         print(mathx.distance2(0.0,0.0,3.0,4.0));
         print(mathx.sigmoid(0.0));
@@ -93,7 +93,7 @@ fn bundled_libraries_install_and_execute_with_locked_dependencies() {
         "5\n0.5\n3\n273.15\nhi\n[a]\ntrue\ntrue\n0\n0\n1\n0\n"
     );
     assert!(packages::builtin(&root, "mathx").is_err());
-    fs::write(root.join("vendor/mathx/src/lib.inf"), "fn changed(){}").unwrap();
+    fs::write(root.join("vendor/mathx/src/lib.infy"), "fn changed(){}").unwrap();
     assert!(Project::load(&root).is_err());
 }
 
@@ -134,11 +134,11 @@ fn package_update_remove_and_reinstall_preserve_previous_files() {
     )
     .unwrap();
     fs::write(
-        root.join("src/main.inf"),
+        root.join("src/main.infy"),
         "fn main(){ print(calc.value()); }",
     )
     .unwrap();
-    let previous = fs::read(root.join("vendor/calc/src/lib.inf")).unwrap();
+    let previous = fs::read(root.join("vendor/calc/src/lib.infy")).unwrap();
     let old_manifest = fs::read(root.join("inf.toml")).unwrap();
     let old_lock = fs::read(root.join("inf.lock")).unwrap();
     assert!(project::remove_library(&root, "calc").is_err());
@@ -151,7 +151,7 @@ fn package_update_remove_and_reinstall_preserve_previous_files() {
     .is_ok());
     assert_eq!(Project::load(&root).unwrap().run().unwrap(), "x\n");
     assert_eq!(
-        fs::read(root.join("vendor/calc/src/lib.inf")).unwrap(),
+        fs::read(root.join("vendor/calc/src/lib.infy")).unwrap(),
         previous
     );
     let updated_manifest = fs::read(root.join("inf.toml")).unwrap();
@@ -164,7 +164,7 @@ fn package_update_remove_and_reinstall_preserve_previous_files() {
     assert!(project::installed_libraries(&root)
         .unwrap()
         .contains("calc\tcalc\t2.0.0\t"));
-    fs::write(root.join("src/main.inf"), "fn main(){}").unwrap();
+    fs::write(root.join("src/main.infy"), "fn main(){}").unwrap();
     project::remove_library(&root, "calc").unwrap();
     assert!(project::installed_libraries(&root).unwrap().is_empty());
     project::install_library(
@@ -178,7 +178,7 @@ fn package_update_remove_and_reinstall_preserve_previous_files() {
         .unwrap()
         .contains("1.0.0"));
     assert_eq!(
-        fs::read(root.join("vendor/calc/src/lib.inf")).unwrap(),
+        fs::read(root.join("vendor/calc/src/lib.infy")).unwrap(),
         previous
     );
 }
@@ -192,7 +192,7 @@ fn package_update_refuses_stale_lock_and_different_package_identity() {
     let old = fs::read(root.join("inf.toml")).unwrap();
     let other = "[package]\nname = \"other\"\nversion = \"1.0.0\"\nkind = \"lib\"\n";
     assert!(project::update_library(&root, "mathx", other, "fn x(){}").is_err());
-    fs::write(root.join("vendor/mathx/src/lib.inf"), "fn x(){}").unwrap();
+    fs::write(root.join("vendor/mathx/src/lib.infy"), "fn x(){}").unwrap();
     assert!(project::remove_library(&root, "mathx").is_err());
     assert_eq!(fs::read(root.join("inf.toml")).unwrap(), old);
 }
@@ -266,7 +266,7 @@ fn extended_bundled_libraries_execute_all_new_exports() {
         packages::builtin(&root, name).unwrap();
     }
     fs::write(
-        root.join("src/main.inf"),
+        root.join("src/main.infy"),
         r#"fn main() {
         print(geomx.rectangle_area(2.0,3.0));
         print(geomx.circle_area(0.0));
@@ -296,4 +296,52 @@ fn extended_bundled_libraries_execute_all_new_exports() {
         result,
         "6\n0\n6\n13\n2000\n0.5\n32\n0\n25\n30\n2.5\n1.12\n25\n5\n[0, 1]\n2\n42\n"
     );
+}
+
+#[test]
+fn source_suffixes_are_equivalent_and_legacy_suffix_is_rejected() {
+    let temp = Temp::new();
+    let primary = temp.0.join("my sample.infy");
+    let alternate = temp.0.join("my sample.infinite");
+    let legacy = temp.0.join("my sample.inf");
+    let wrong = temp.0.join("my sample.txt");
+    let source = "fn main() { print(42); }";
+    for path in [&primary, &alternate, &legacy, &wrong] {
+        fs::write(path, source).unwrap();
+    }
+    for mode in ["run", "run-ir", "run-opt", "check", "ir", "ir-opt"] {
+        let invoke = |path: &std::path::Path| {
+            Command::new(env!("CARGO_BIN_EXE_inf"))
+                .arg(mode)
+                .arg(path)
+                .output()
+                .unwrap()
+        };
+        let a = invoke(&primary);
+        let b = invoke(&alternate);
+        assert!(a.status.success(), "{}", String::from_utf8_lossy(&a.stderr));
+        assert!(b.status.success(), "{}", String::from_utf8_lossy(&b.stderr));
+        assert_eq!(a.stdout, b.stdout, "{mode}");
+        for path in [&legacy, &wrong] {
+            let rejected = invoke(path);
+            assert!(!rejected.status.success(), "{mode}");
+            assert!(String::from_utf8_lossy(&rejected.stderr).contains(".infinite"));
+        }
+    }
+    let root = temp.0.join("demo");
+    project::new_project(&root).unwrap();
+    let manifest = root.join("inf.toml");
+    let original = fs::read_to_string(&manifest).unwrap();
+    assert!(root.join("src/main.infy").is_file());
+    assert!(!root.join("src/main.inf").exists());
+    fs::rename(root.join("src/main.infy"), root.join("src/main.infinite")).unwrap();
+    fs::write(
+        &manifest,
+        original.replace("src/main.infy", "src/main.infinite"),
+    )
+    .unwrap();
+    assert!(Project::load(&root).unwrap().run().is_ok());
+    fs::rename(root.join("src/main.infinite"), root.join("src/main.inf")).unwrap();
+    fs::write(&manifest, original.replace("src/main.infy", "src/main.inf")).unwrap();
+    assert!(Project::load(&root).is_err());
 }

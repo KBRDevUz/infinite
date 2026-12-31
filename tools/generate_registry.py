@@ -25,11 +25,11 @@ def generate(directory, base_url):
         data = tomllib.loads(raw.decode("utf-8"))
         package = data["package"]
         name, version = package["name"], package["version"]
-        entry = package.get("entry", "src/lib.inf")
+        entry = package.get("entry", "src/lib.infy")
         if (package.get("kind") != "lib" or data.get("dependencies")
                 or name != folder.name or not re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]{0,63}", name)
                 or not re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", version)
-                or not re.fullmatch(r"[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*\.inf", entry)
+                or not re.fullmatch(r"[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*\.(?:infy|infinite)", entry)
                 or any(part in (".", "..") for part in entry.split("/"))):
             raise ValueError(f"not a portable leaf package: {folder}")
         source = (folder / entry).read_bytes()

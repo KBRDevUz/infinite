@@ -1,0 +1,7 @@
+// INFINITE example
+fn main() {
+    let name = "INFINITE";
+    let answer = 6 * 7;
+    print("Hello, " + name);
+    print(answer);
+}

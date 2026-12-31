@@ -6,7 +6,7 @@ use std::{
 #[test]
 fn inspect_reports_actual_optimizer_statistics() {
     let output = Command::new(env!("CARGO_BIN_EXE_inf"))
-        .args(["inspect", "examples/advanced.inf"])
+        .args(["inspect", "examples/advanced.infy"])
         .output()
         .unwrap();
     assert!(
@@ -23,7 +23,7 @@ fn inspect_reports_actual_optimizer_statistics() {
 #[test]
 fn native_verification_runs_all_four_modes() {
     let output = Command::new(env!("CARGO_BIN_EXE_inf"))
-        .args(["verify", "examples/native_full.inf", "--native"])
+        .args(["verify", "examples/native_full.infy", "--native"])
         .output()
         .unwrap();
     assert!(
@@ -61,11 +61,11 @@ fn terminal_remains_open_after_child_error_and_handles_pwd() {
 #[test]
 fn supervised_run_has_the_same_result_as_direct_execution() {
     let direct = Command::new(env!("CARGO_BIN_EXE_inf"))
-        .args(["run-opt", "examples/hello.inf"])
+        .args(["run-opt", "examples/hello.infy"])
         .output()
         .unwrap();
     let supervised = Command::new(env!("CARGO_BIN_EXE_inf"))
-        .args(["supervise", "examples/hello.inf"])
+        .args(["supervise", "examples/hello.infy"])
         .output()
         .unwrap();
     assert!(direct.status.success() && supervised.status.success());

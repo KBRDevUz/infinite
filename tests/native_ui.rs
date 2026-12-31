@@ -59,7 +59,7 @@ fn native_cli_describes_real_declarative_model_without_python_or_display() {
     let output = std::process::Command::new(env!("CARGO_BIN_EXE_inf"))
         .args([
             "ui-native",
-            "examples/ui_tree.inf",
+            "examples/ui_tree.infy",
             "int",
             "0",
             "view",

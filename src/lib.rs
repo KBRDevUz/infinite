@@ -27,6 +27,7 @@ mod primitives;
 pub mod project;
 mod runtime;
 pub mod sandbox;
+pub mod source;
 pub mod state;
 pub mod stdlib;
 pub mod tooling;

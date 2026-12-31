@@ -1,4 +1,4 @@
 augroup infinite_filetype
   autocmd!
-  autocmd BufRead,BufNewFile *.inf setfiletype infinite
+  autocmd BufRead,BufNewFile *.infy,*.infinite setfiletype infinite
 augroup END

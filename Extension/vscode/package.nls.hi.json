@@ -23,6 +23,6 @@
   "runtime.projectError": "प्रोजेक्ट त्रुटि — आउटपुट देखें",
   "runtime.error": "त्रुटियाँ",
   "runtime.unavailable": "CLI उपलब्ध नहीं",
-  "runtime.select": "सहेजी हुई .inf फ़ाइल चुनें",
+  "runtime.select": "सहेजी हुई .infy फ़ाइल चुनें",
   "runtime.exists": "गंतव्य मौजूद है; नया नाम चुनें"
 }

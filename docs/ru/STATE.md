@@ -37,9 +37,9 @@ MiniDumpNormal текущего процесса. Дамп может содер
 отправляются по сети.
 
 ```sh
-inf inspect examples/advanced.inf
-inf verify examples/native_full.inf --native
-inf supervise examples/hello.inf
+inf inspect examples/advanced.infy
+inf verify examples/native_full.infy --native
+inf supervise examples/hello.infy
 inf shell
 ```
 

@@ -164,4 +164,4 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--inf", default="inf")
     args = parser.parse_args()
-    serve(args.inf, sys.stdin.buffer, sys.stdout.buffer)
+    serve(args.infy, sys.stdin.buffer, sys.stdout.buffer)

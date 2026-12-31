@@ -152,7 +152,7 @@ fn trusted_native_bridge_calls_real_c_abi_library() {
             infinite::host_ffi::call_i64(std::path::Path::new("relative.so"), "twice", 1).is_err()
         );
     }
-    let source = root.join("bridge.inf");
+    let source = root.join("bridge.infy");
     std::fs::write(&source, "fn main(){} fn answer(x:int)->int{return x+1;}").unwrap();
     let out = std::process::Command::new(env!("CARGO_BIN_EXE_inf"))
         .arg("ffi-run")
@@ -205,7 +205,7 @@ fn explicit_host_writes_never_overwrite_and_reject_escape() {
             .create_text(Path::new("escape/inf-escape"), "no")
             .is_err());
     }
-    let source = root.join("generate.inf");
+    let source = root.join("generate.infy");
     std::fs::write(
         &source,
         "fn main(){} fn report()->string{return \"generated\";}",

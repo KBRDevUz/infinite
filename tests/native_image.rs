@@ -12,7 +12,7 @@ mod host {
     };
     static NEXT: AtomicU64 = AtomicU64::new(0);
     static PROCESS_FIXTURE: std::sync::Mutex<()> = std::sync::Mutex::new(());
-    const SOURCE: &str = include_str!("../examples/native_full.inf");
+    const SOURCE: &str = include_str!("../examples/native_full.infy");
     struct Temp(PathBuf);
     impl Temp {
         fn new() -> Self {
@@ -31,7 +31,7 @@ mod host {
         }
     }
     fn build(source: &str, temp: &Temp) -> PathBuf {
-        let input = temp.0.join("main.inf");
+        let input = temp.0.join("main.infy");
         let output = temp.0.join("program.exe");
         fs::write(&input, source).unwrap();
         let result = Command::new(env!("CARGO_BIN_EXE_inf"))
@@ -100,7 +100,7 @@ mod host {
         assert!(!result.status.success());
         assert!(result.stdout.is_empty());
         assert!(!result.stderr.is_empty());
-        let input = temp.0.join("main.inf");
+        let input = temp.0.join("main.infy");
         fs::write(&input, "fn main() { print(2); }").unwrap();
         let before = fs::read(&program).unwrap();
         let another = Command::new(env!("CARGO_BIN_EXE_inf"))

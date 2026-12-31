@@ -3,10 +3,10 @@
 ## Independent machine-code generation
 
 ```sh
-inf build-direct examples/direct_scalar.inf -o scalar --target linux-x86_64
-inf build-direct examples/direct_scalar.inf -o scalar.exe --target windows-x86_64
-inf build-direct examples/direct_scalar.inf -o scalar --target macos-aarch64
-inf emit-direct-object examples/direct_scalar.inf -o scalar.o
+inf build-direct examples/direct_scalar.infy -o scalar --target linux-x86_64
+inf build-direct examples/direct_scalar.infy -o scalar.exe --target windows-x86_64
+inf build-direct examples/direct_scalar.infy -o scalar --target macos-aarch64
+inf emit-direct-object examples/direct_scalar.infy -o scalar.o
 ```
 
 Default target follows the supported host. Linux x64 produces ELF64 and Windows
@@ -35,7 +35,7 @@ Set INFINITE_UI_TOKEN to a cryptographically random 32–128 character bearer
 token in your environment. Then run:
 
 ```sh
-inf ui-serve examples/ui_tree.inf 8080 int 0 view --token-env INFINITE_UI_TOKEN --event increment add int "Change counter" --layout tree
+inf ui-serve examples/ui_tree.infy 8080 int 0 view --token-env INFINITE_UI_TOKEN --event increment add int "Change counter" --layout tree
 ```
 
 Open http://127.0.0.1:8080, enter the token, and Connect. The view returns a
@@ -79,7 +79,7 @@ production sandbox isolation remain beyond this experimental checkpoint.
 ## Runtime-assisted native executable: all concrete language types
 
 ```sh
-inf build-native examples/native_full.inf -o app.exe
+inf build-native examples/native_full.infy -o app.exe
 ```
 
 Use the appropriate file name for the host (Windows .exe, Linux/macOS without
@@ -99,9 +99,9 @@ interpreter, VM and Rust AOT commands are retained.
 ## Python-independent native desktop window
 
 ```sh
-inf ui-native examples/ui_tree.inf int 0 view --event increment add int "Change counter"
-inf ui-native examples/ui_tree.inf int 0 view --event increment add int "Change counter" --width 400 --describe
-inf ui-native examples/ui_tree.inf int 0 view --event increment add int "Change counter" --smoke
+inf ui-native examples/ui_tree.infy int 0 view --event increment add int "Change counter"
+inf ui-native examples/ui_tree.infy int 0 view --event increment add int "Change counter" --width 400 --describe
+inf ui-native examples/ui_tree.infy int 0 view --event increment add int "Change counter" --smoke
 ```
 
 Windows uses Win32 common controls; macOS uses AppKit; Linux uses its locally

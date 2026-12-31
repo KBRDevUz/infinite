@@ -1,5 +1,9 @@
 # INFINITE development status
 
+## 2026-12-31 — Unreleased source migration candidate
+
+Source extensions are `.infy` and `.infinite`; old `.inf` is rejected. Candidate 0.1.0-alpha.2.1.2; published 2.1.1 is unchanged. CI verification required before merge or release.
+
 Date: 2026-12-30. Experimental 0.1.0-alpha.1 candidate; no stable release.
 
 ## Verified

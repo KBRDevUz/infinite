@@ -6,7 +6,7 @@ etiladi. Barcha quyidagi juftliklar documentation CI testiga kiritilgan.
 Output terminalda `error: path:line:column: ...`; format commandga bog'liq.
 Native output faylida source line/column bo'ladi, project mapping uchun
 `inf source-map`. Bir faylda ataylab xato va to'g'ri dasturlarni qo'shib qo'ymang.
-Har blokni alohida `.inf` faylga saqlang.
+Har blokni alohida `.infy` faylga saqlang.
 
 
 ## Nuqta-vergul
@@ -751,7 +751,7 @@ fn main(){print(ui.element("p","<script>text</script>","safe"));}
 
 | Xato | To'g'ri yo'l |
 |---|---|
-| .inf emas | Source fayl nomi .inf yoki package directory bo'lsin |
+| .infy emas | Source fayl nomi .infy yoki package directory bo'lsin |
 | Native output bor | Yangi filename tanlang; overwrite qilinmaydi |
 | rustc yo'q | Host rustc o'rnating yoki interpreter/VM dan foydalaning |
 | Lockfile eskirgan | Dependency o'zgarishini audit qilib inf lock bilan yangilang |

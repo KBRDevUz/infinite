@@ -21,6 +21,8 @@
   (setq-local tab-width 4)
   (setq-local indent-tabs-mode nil))
 ;;;###autoload
-(add-to-list 'auto-mode-alist '("\\.inf\\'" . infinite-mode))
+(add-to-list 'auto-mode-alist '("\\.infy\\'" . infinite-mode))
 (provide 'infinite-mode)
 ;;; infinite-mode.el ends here
+
+(add-to-list 'auto-mode-alist '("\\.infinite\\'" . infinite-mode))

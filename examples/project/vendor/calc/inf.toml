@@ -2,4 +2,4 @@
 name = "calculations"
 version = "0.1.0"
 kind = "lib"
-entry = "src/lib.inf"
+entry = "src/lib.infy"

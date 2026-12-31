@@ -2,7 +2,7 @@
 name = "example_app"
 version = "0.1.0"
 kind = "bin"
-entry = "src/main.inf"
+entry = "src/main.infy"
 
 [dependencies]
 calc = "vendor/calc"

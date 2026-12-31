@@ -43,10 +43,10 @@ def check(cli):
         for version, value in [("1.0.0", 7), ("2.0.0", 9)]:
             package = web / version
             (package / "src").mkdir(parents=True)
-            manifest = (f'[package]\nname = "calc"\nversion = "{version}"\nkind = "lib"\n').encode()
+            manifest = (f'[package]\nname = "calc"\nversion = "{version}"\nkind = "lib"\nentry = "src/lib.infinite"\n').encode()
             source = f"fn value() -> int {{ return {value}; }}\n".encode()
             (package / "inf.toml").write_bytes(manifest)
-            (package / "src" / "lib.inf").write_bytes(source)
+            (package / "src" / "lib.infinite").write_bytes(source)
             rows.append("\t".join(["calc", version, f"{base}/{version}", sha(manifest), sha(source)]))
         index = ("INFINITE-REGISTRY 1\n" + "\n".join(rows) + "\n").encode()
         (web / "registry.tsv").write_bytes(index)
@@ -70,11 +70,11 @@ def check(cli):
             assert invoke("pkg", "registry", *catalog_args) == b"calc\t1.0.0\ncalc\t2.0.0\n"
             invoke("new", app)
             invoke("pkg", "fetch", app, "calc", *catalog_args, "calc", "1.0.0")
-            (app / "src" / "main.inf").write_text("fn main(){print(calc.value());}\n", encoding="utf-8")
+            (app / "src" / "main.infy").write_text("fn main(){print(calc.value());}\n", encoding="utf-8")
             assert invoke("run-opt", app) == b"7\n"
             manifest = (app / "inf.toml").read_bytes()
             lock = (app / "inf.lock").read_bytes()
-            second = web / "2.0.0" / "src" / "lib.inf"
+            second = web / "2.0.0" / "src" / "lib.infinite"
             original = second.read_bytes()
             second.write_bytes(b"fn value()->int {return 99;}\n")
             invoke("pkg", "fetch-update", app, "calc", *catalog_args, "calc", "2.0.0", success=False)
@@ -92,7 +92,7 @@ def check(cli):
         offline = root / "offline"
         invoke("new", offline)
         invoke("pkg", "fetch", offline, "calc", *catalog_args, "calc", "2.0.0")
-        (offline / "src" / "main.inf").write_text("fn main(){print(calc.value());}\n", encoding="utf-8")
+        (offline / "src" / "main.infy").write_text("fn main(){print(calc.value());}\n", encoding="utf-8")
         assert invoke("run-opt", offline) == b"9\n"
         (root / "private-state" / "cache" / f"{sha(index)}.blob").write_bytes(b"tampered")
         invoke("pkg", "registry", *catalog_args, success=False)

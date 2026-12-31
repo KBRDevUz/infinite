@@ -2,7 +2,7 @@
   "name": "infinite-language",
   "displayName": "%extension.name%",
   "publisher": "KBRDevUz",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "engines": {
     "vscode": "^1.85.0"
   },
@@ -34,7 +34,8 @@
           "INFINITE"
         ],
         "extensions": [
-          ".inf"
+          ".infy",
+          ".infinite"
         ],
         "configuration": "./language-configuration.json",
         "icon": {
@@ -108,7 +109,7 @@
             "properties": {
               "program": {
                 "type": "string",
-                "description": "Path to a .inf file"
+                "description": "Path to a .infy file"
               },
               "stopOnEntry": {
                 "type": "boolean",

@@ -1,4 +1,4 @@
-// Generated from uilibs/infinite.css. Run: inf run uilibs/infinite-css.inf
+// Generated from uilibs/infinite.css. Run: inf run uilibs/infinite-css.infy
 fn main() {
     print("/* INFINITE UI — MIT. Semantic, dependency-free UI for trusted HTML and web-build. */");
     print(":root {");

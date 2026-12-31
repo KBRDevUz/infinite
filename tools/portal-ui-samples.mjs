@@ -18,7 +18,7 @@ export const sampleDefinitions={
  typography:{title:'Typography / keyboard',html:'<h2>INFINITE</h2><p><strong>Strong</strong> · <em>Emphasis</em> · <kbd>Ctrl</kbd> · <mark>Mark</mark></p><blockquote>INFINITE UI</blockquote>',selectors:['h1,h2','kbd{','mark{','blockquote{','code,kbd']},
  legacy:{title:'Legacy compatibility',html:'<span class="legacy-big">BIG</span><div class="legacy-center">CENTER</div><pre class="legacy-listing">LISTING / XMP / PLAINTEXT</pre>',selectors:['big,','center,','acronym,','listing,','marquee,','applet,']}
 };
-export const cssProgram=css=>'// Generated from uilibs/infinite.css. Run: inf run uilibs/infinite-css.inf\nfn main() {\n'+css.trimEnd().split('\n').map(line=>'    print('+JSON.stringify(line)+');').join('\n')+'\n}\n';
+export const cssProgram=css=>'// Generated from uilibs/infinite.css. Run: inf run uilibs/infinite-css.infy\nfn main() {\n'+css.trimEnd().split('\n').map(line=>'    print('+JSON.stringify(line)+');').join('\n')+'\n}\n';
 export const htmlProgram=html=>'// INFINITE program emits a complete HTML document.\nfn main() {\n'+html.trimEnd().split('\n').map(line=>'    print('+JSON.stringify(line)+');').join('\n')+'\n}\n';
 export function buildSamples(css){
  return Object.fromEntries(Object.entries(sampleDefinitions).map(([key,def])=>{

@@ -92,8 +92,8 @@ fn generated_programs_agree() {
 #[test]
 fn optimizer_is_idempotent_on_examples() {
     for source in [
-        include_str!("../examples/science.inf"),
-        include_str!("../examples/precision.inf"),
+        include_str!("../examples/science.infy"),
+        include_str!("../examples/precision.infy"),
     ] {
         let (first, _) = optimizer::optimize(&ir::compile(source).unwrap()).unwrap();
         let (second, _) = optimizer::optimize(&first).unwrap();
@@ -105,16 +105,16 @@ fn optimizer_is_idempotent_on_examples() {
 #[test]
 fn optimizer_cli_commands() {
     let run = std::process::Command::new(env!("CARGO_BIN_EXE_inf"))
-        .args(["run-opt", "examples/precision.inf"])
+        .args(["run-opt", "examples/precision.infy"])
         .output()
         .unwrap();
     assert!(run.status.success());
     assert_eq!(
         String::from_utf8(run.stdout).unwrap(),
-        run_ir(include_str!("../examples/precision.inf")).unwrap()
+        run_ir(include_str!("../examples/precision.infy")).unwrap()
     );
     let ir = std::process::Command::new(env!("CARGO_BIN_EXE_inf"))
-        .args(["ir-opt", "examples/precision.inf"])
+        .args(["ir-opt", "examples/precision.infy"])
         .output()
         .unwrap();
     assert!(ir.status.success());

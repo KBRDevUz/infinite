@@ -6,7 +6,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const http=require('node:http');
 const root=path.resolve(__dirname,'../page');
-const mime={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'application/javascript','.svg':'image/svg+xml','.json':'application/json','.inf':'text/plain; charset=utf-8','.wav':'audio/wav','.webm':'video/webm'};
+const mime={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'application/javascript','.svg':'image/svg+xml','.json':'application/json','.infy':'text/plain; charset=utf-8','.wav':'audio/wav','.webm':'video/webm'};
 const server=http.createServer((req,res)=>{
  try{
   let file=path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));

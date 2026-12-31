@@ -370,11 +370,11 @@ mod tests {
     fn update_preserves_unmanaged_files_and_switches_locale() {
         let root = root();
         install_files(&root, &records(b"old"), 1).unwrap();
-        fs::write(root.join("project.inf"), b"user").unwrap();
+        fs::write(root.join("project.infy"), b"user").unwrap();
         upgrade(&root, &records(b"new"), 2).unwrap();
         assert_eq!(existing_language(&root), Some(2));
         assert!(!root.join("docs/uz/START.md").exists());
-        assert_eq!(fs::read(root.join("project.inf")).unwrap(), b"user");
+        assert_eq!(fs::read(root.join("project.infy")).unwrap(), b"user");
         assert_eq!(fs::read(root.join("scripts/test.txt")).unwrap(), b"new");
         assert!(!has_lock(&root));
         fs::remove_dir_all(root.parent().unwrap()).unwrap();

@@ -41,7 +41,7 @@ fn ok(result: Output) -> String {
 #[test]
 fn auto_vm_build_runs_without_rust_and_renders_escaped_monochrome_output() {
     let tmp = Temp::new();
-    let input = tmp.0.join("main.inf");
+    let input = tmp.0.join("main.infinite");
     let output = tmp.0.join("app.infapp");
     fs::write(&input, "fn main() { print(\"<hello>&\"); }").unwrap();
     let source = input.to_str().unwrap();
@@ -79,7 +79,7 @@ fn project_bundle_retains_locked_dependencies_and_existing_ui() {
     ok(cli(&["new", root]));
     ok(cli(&["pkg", "builtin", root, "geomx"]));
     fs::write(
-        input.join("src/main.inf"),
+        input.join("src/main.infy"),
         "fn main(){ print(geomx.rectangle_area(2.0,3.0)); }",
     )
     .unwrap();
@@ -123,7 +123,7 @@ fn rejects_games_large_projects_and_over_budget_assets() {
 #[test]
 fn explicit_rust_application_builds_and_runs_native_program() {
     let tmp = Temp::new();
-    let input = tmp.0.join("main.inf");
+    let input = tmp.0.join("main.infy");
     let output = tmp.0.join("native.infapp");
     fs::write(&input, "fn main(){ print(19 + 23); }").unwrap();
     let result = Command::new(env!("CARGO_BIN_EXE_inf"))

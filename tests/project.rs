@@ -38,16 +38,16 @@ fn demo(root: &Path) {
         root,
         "app",
         "bin",
-        "src/main.inf",
+        "src/main.infy",
         "calc = \"vendor/calc\"\n",
         "fn main(){let x=\"hi\";print(calc.label(move x));print(calc.answer());}",
     );
-    pkg(&root.join("vendor/calc"),"calculator","lib","lib.inf","inner = \"inner\"\n","fn label(x:string)->string{return x+\"!\";}fn answer()->int{return inner.value()+helper();} fn helper()->int{return 2;}");
+    pkg(&root.join("vendor/calc"),"calculator","lib","lib.infy","inner = \"inner\"\n","fn label(x:string)->string{return x+\"!\";}fn answer()->int{return inner.value()+helper();} fn helper()->int{return 2;}");
     pkg(
         &root.join("vendor/calc/inner"),
         "helper_lib",
         "lib",
-        "src/lib.inf",
+        "src/lib.infy",
         "",
         "fn value()->int{return 40;}",
     );
@@ -58,7 +58,7 @@ fn strict_manifest() {
         "[package]\nname=\"demo\"\nversion=\"1.2.3\"\n[dependencies]\nfoo=\"vendor/foo\"\n",
     )
     .unwrap();
-    assert_eq!(m.entry, "src/main.inf");
+    assert_eq!(m.entry, "src/main.infy");
     assert_eq!(m.dependencies["foo"], "vendor/foo");
     assert!(!m.library);
 }
@@ -69,9 +69,9 @@ fn malformed_manifest_rejected() {
         "[package]\nname=\"demo\"\nversion=\"01.0.0\"",
         "[package]\nname=\"demo\"\nversion=\"1.0.0\"\nunknown=\"x\"",
         "[package]\nname=\"demo\"\nversion=\"1.0.0\"\n[dependencies]\nmath=\"lib\"",
-        "[package]\nname=\"demo\"\nversion=\"1.0.0\"\nentry=\"../secret.inf\"",
-        "[package]\nname=\"demo\"\nversion=\"1.0.0\"\nentry=\"C:/secret.inf\"",
-        "[package]\nname=\"demo\"\nversion=\"1.0.0\"\nentry=\"CON.inf\"",
+        "[package]\nname=\"demo\"\nversion=\"1.0.0\"\nentry=\"../secret.infy\"",
+        "[package]\nname=\"demo\"\nversion=\"1.0.0\"\nentry=\"C:/secret.infy\"",
+        "[package]\nname=\"demo\"\nversion=\"1.0.0\"\nentry=\"CON.infy\"",
         "[package]\nname=\"demo\"\nversion=\"1.0.0\"\n[dependencies]\na=\"../escape\"",
         "[package]\nname=\"demo\"\nversion=\"1.0.0\"\n[package]",
     ] {
@@ -106,7 +106,7 @@ fn dependency_graph_and_all_vm_modes() {
     assert_eq!(p.run_vm(false).unwrap(), p.run().unwrap());
     assert_eq!(p.run_vm(true).unwrap(), p.run().unwrap());
     assert!(p.ir().unwrap().dump().contains("calc.inner.value"));
-    assert!(p.source_map().contains("lib.inf"));
+    assert!(p.source_map().contains("lib.infy"));
 }
 #[test]
 fn dependency_change_invalidates_lock_and_refreshes() {
@@ -114,7 +114,7 @@ fn dependency_change_invalidates_lock_and_refreshes() {
     demo(&t.0);
     let a = project::lock(&t.0).unwrap();
     fs::write(
-        t.join("vendor/calc/inner/src/lib.inf"),
+        t.join("vendor/calc/inner/src/lib.infy"),
         "fn value()->int{return 41;}",
     )
     .unwrap();
@@ -131,7 +131,7 @@ fn root_source_edit_does_not_change_lock() {
     let t = Temp::new();
     demo(&t.0);
     let a = project::lock(&t.0).unwrap();
-    fs::write(t.join("src/main.inf"), "fn main(){print(calc.answer()+1);}").unwrap();
+    fs::write(t.join("src/main.infy"), "fn main(){print(calc.answer()+1);}").unwrap();
     assert_eq!(Project::load(&t.0).unwrap().run().unwrap(), "43\n");
     assert_eq!(project::lock(&t.0).unwrap(), a);
 }
@@ -151,7 +151,7 @@ fn package_scope_and_diagnostics() {
     let t = Temp::new();
     demo(&t.0);
     fs::write(
-        t.join("src/main.inf"),
+        t.join("src/main.infy"),
         "fn main(){print(calc.inner.value());}",
     )
     .unwrap();
@@ -159,21 +159,21 @@ fn package_scope_and_diagnostics() {
         .err()
         .unwrap()
         .contains("unresolved dependency"));
-    fs::write(t.join("src/main.inf"), "fn main(){print(calc.answer());}").unwrap();
+    fs::write(t.join("src/main.infy"), "fn main(){print(calc.answer());}").unwrap();
     fs::write(
-        t.join("vendor/calc/lib.inf"),
+        t.join("vendor/calc/lib.infy"),
         "fn answer()->int{return missing();}",
     )
     .unwrap();
     let error = project::lock(&t.0).unwrap_err();
-    assert!(error.contains("lib.inf:1:"), "{error}");
+    assert!(error.contains("lib.infy:1:"), "{error}");
     assert!(error.contains("unknown function"), "{error}");
 }
 #[test]
 fn library_main_and_duplicate_paths() {
     let t = Temp::new();
     demo(&t.0);
-    fs::write(t.join("vendor/calc/inner/src/lib.inf"), "fn main(){}").unwrap();
+    fs::write(t.join("vendor/calc/inner/src/lib.infy"), "fn main(){}").unwrap();
     assert!(project::lock(&t.0)
         .unwrap_err()
         .contains("cannot define main"));
@@ -195,7 +195,7 @@ fn symlink_escape_rejected() {
         &external.0,
         "external",
         "lib",
-        "lib.inf",
+        "lib.infy",
         "",
         "fn foo()->int{return 9;}",
     );
@@ -203,7 +203,7 @@ fn symlink_escape_rejected() {
         &t.0,
         "app",
         "bin",
-        "main.inf",
+        "main.infy",
         "escape=\"escape\"\n",
         "fn main(){print(escape.foo());}",
     );
@@ -241,7 +241,7 @@ fn project_cli_doctor_and_source_map() {
         .output()
         .unwrap();
     assert!(map.status.success());
-    assert!(String::from_utf8_lossy(&map.stdout).contains("main.inf"));
+    assert!(String::from_utf8_lossy(&map.stdout).contains("main.infy"));
 }
 #[test]
 fn compiled_project_with_nested_dependency_and_move() {
@@ -265,7 +265,7 @@ fn compiled_project_with_nested_dependency_and_move() {
 fn symlink_escape_rejected() {
     // Symlink creation may require privileges on Windows; test lexical escape here.
     assert!(parse_manifest(
-        "[package]\nname=\"demo\"\nversion=\"1.0.0\"\nentry=\"../../outside.inf\""
+        "[package]\nname=\"demo\"\nversion=\"1.0.0\"\nentry=\"../../outside.infy\""
     )
     .is_err());
 }
@@ -277,7 +277,7 @@ fn generic_package_specialization_and_native() {
         &t.0,
         "app",
         "bin",
-        "main.inf",
+        "main.infy",
         "tools = \"vendor/tools\"\n",
         "fn main(){print(tools.first::<string>(array.new::<string>(\"cross-package\")));}",
     );
@@ -285,7 +285,7 @@ fn generic_package_specialization_and_native() {
         &t.join("vendor/tools"),
         "tools",
         "lib",
-        "lib.inf",
+        "lib.infy",
         "nested = \"nested\"\n",
         "fn first<T>(a:array<T>)->T{return nested.first::<T>(a);}",
     );
@@ -293,7 +293,7 @@ fn generic_package_specialization_and_native() {
         &t.join("vendor/tools/nested"),
         "nested",
         "lib",
-        "lib.inf",
+        "lib.infy",
         "",
         "fn first<T>(a:array<T>)->T{return array.first::<T>(a);}",
     );
@@ -325,7 +325,7 @@ fn nominal_records_across_linked_packages_have_distinct_ids() {
         &t.0,
         "app",
         "bin",
-        "main.inf",
+        "main.infy",
         "lib = \"vendor/lib\"\n",
         "record Item { x:int; } fn main(){let a=Item(7);let b=lib.item();print(a.x);print(b.x);}",
     );
@@ -333,7 +333,7 @@ fn nominal_records_across_linked_packages_have_distinct_ids() {
         &t.join("vendor/lib"),
         "lib",
         "lib",
-        "lib.inf",
+        "lib.infy",
         "",
         "record Item{x:string;} fn item()->Item{return Item(\"linked\");}",
     );

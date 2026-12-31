@@ -23,6 +23,6 @@
   "runtime.projectError": "Projektfehler — Ausgabe ansehen",
   "runtime.error": "Fehler",
   "runtime.unavailable": "CLI nicht verfügbar",
-  "runtime.select": "Gespeicherte .inf-Datei wählen",
+  "runtime.select": "Gespeicherte .infy- oder .infinite-Datei wählen",
   "runtime.exists": "Ziel existiert; neuen Namen wählen"
 }

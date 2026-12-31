@@ -177,22 +177,22 @@ pub fn build(input: &Path, output: &Path, engine: Engine, ui: Ui, kind: &str) ->
     let mut files = Vec::new();
     let base;
     if project {
-        let loaded = Project::load(input).map_err(|e| format!("{e}; INFINITE requires a checked small .inf project (use Rust for native/large applications)"))?;
+        let loaded = Project::load(input).map_err(|e| format!("{e}; INFINITE requires a checked small .infy project (use Rust for native/large applications)"))?;
         base = loaded.root().to_path_buf();
         for (path, text) in loaded.snapshot() {
             count(&mut total, text.len())?;
             files.push((Path::new("project").join(path), text.as_bytes().to_vec()));
         }
     } else {
-        if input.extension().and_then(|s| s.to_str()) != Some("inf") {
+        if !crate::source::is_source(input) {
             return Err(
-                "INFINITE requires .inf source; use Rust for native/large applications".into(),
+                "INFINITE requires .infy or .infinite source; use Rust for native/large applications".into(),
             );
         }
         let source = web_build::read_bounded(input)?;
         crate::ir::compile(&source).map_err(|e| e.to_string())?;
         count(&mut total, source.len())?;
-        files.push((PathBuf::from("source.inf"), source.into_bytes()));
+        files.push((PathBuf::from("source.infy"), source.into_bytes()));
         base = input
             .canonicalize()
             .map_err(|e| e.to_string())?
@@ -241,7 +241,7 @@ pub fn build(input: &Path, output: &Path, engine: Engine, ui: Ui, kind: &str) ->
                 Project::load(&output.join("project"))?.build(&target)?;
             } else {
                 native::build(
-                    &web_build::read_bounded(&output.join("source.inf"))?,
+                    &web_build::read_bounded(&output.join("source.infy"))?,
                     &target,
                 )?;
             }
@@ -321,7 +321,7 @@ pub fn run(root: &Path, no_open: bool) -> Result<String> {
     } else if *entry == "project" {
         Project::load(&root.join("project"))?.run_vm(true)?
     } else {
-        crate::run_optimized(&web_build::read_bounded(&root.join("source.inf"))?)
+        crate::run_optimized(&web_build::read_bounded(&root.join("source.infy"))?)
             .map_err(|e| e.to_string())?
     };
     if *ui != "none" {

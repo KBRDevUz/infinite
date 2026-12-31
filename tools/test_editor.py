@@ -8,7 +8,7 @@ from infinite_lsp import read_message, send_message
 
 
 def check(cli):
-    uri = "file:///smoke.inf"
+    uri = "file:///smoke.infy"
     document = {"uri": uri}
     messages = [
         {"id": 1, "method": "initialize", "params": {}},

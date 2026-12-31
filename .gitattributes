@@ -1,5 +1,6 @@
 installers/*.cmd text eol=crlf
 # Shared UI generators emit canonical LF bytes on every platform.
 uilibs/*.css text eol=lf
-uilibs/*.inf text eol=lf
+uilibs/*.infy text eol=lf
 uilibs/*.js text eol=lf
+uilibs/*.infinite text eol=lf

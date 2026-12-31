@@ -38,7 +38,7 @@ NOTES = {
 
 def fixture_examples():
     examples = {}
-    for path in sorted((ROOT / "tests" / "fixtures").glob("native*.inf")):
+    for path in sorted((ROOT / "tests" / "fixtures").glob("native*.infy")):
         for line in path.read_text(encoding="utf-8").splitlines():
             match = re.fullmatch(r"\s*print\(([a-z]+\.[a-z_0-9]+)(?:::<\w+>)?\(.*\)\);\s*", line)
             if match:

@@ -1022,8 +1022,8 @@ fn registry_is_unique_and_covered() {
     assert_eq!(names.len(), 405);
     assert_eq!(names.len(), infinite::stdlib::BUILTINS.len());
     let fixtures = [
-        include_str!("fixtures/native_conformance.inf"),
-        include_str!("fixtures/native_additional_ode.inf"),
+        include_str!("fixtures/native_conformance.infy"),
+        include_str!("fixtures/native_additional_ode.infy"),
     ];
     for name in names {
         assert!(

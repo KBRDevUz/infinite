@@ -23,6 +23,6 @@
   "runtime.projectError": "プロジェクトエラー — 出力を確認",
   "runtime.error": "エラー",
   "runtime.unavailable": "CLI を利用できません",
-  "runtime.select": "保存済み .inf を選択",
+  "runtime.select": "保存済み .infy を選択",
   "runtime.exists": "出力先が存在します。新しい名前を選択"
 }

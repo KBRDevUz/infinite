@@ -1,5 +1,9 @@
 # Architecture decisions
 
+## 2026-12-31 — Breaking source extension migration
+
+Owner selected `.infy` as primary and `.infinite` as equal alias. No legacy `.inf` fallback. A shared source predicate governs CLI, manifests, app/web build and sandbox. Keep inf CLI/manifests/locks and .infapp unchanged. Existing releases are immutable.
+
 ## ADR-001 — Rust host (2026-12-30)
 Use stable Rust for a dependency-free first lexer/parser/interpreter. This **does not** mean INFINITE itself has a proven memory-safe ownership checker.
 

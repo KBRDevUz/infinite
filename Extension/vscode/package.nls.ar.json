@@ -23,6 +23,6 @@
   "runtime.projectError": "خطأ المشروع — راجع الإخراج",
   "runtime.error": "أخطاء",
   "runtime.unavailable": "CLI غير متاح",
-  "runtime.select": "اختر ملف .inf محفوظاً",
+  "runtime.select": "اختر ملف .infy محفوظاً",
   "runtime.exists": "الوجهة موجودة؛ اختر اسماً جديداً"
 }

@@ -54,20 +54,20 @@ function checkPortal(dir) {
    for(const lib of libraryCatalog(dir))assert.ok(html.includes('pkg builtin demo '+lib.name),'missing catalog '+lib.name);
    assert.ok(html.includes('id="lib-search"'));
   }
-  if(route==='uilibs'){assert.ok(html.includes('tokens.json'));assert.ok(html.includes('components.json'));assert.ok(html.includes('type="password"'));assert.ok(html.includes('<textarea'));assert.ok(html.includes('legacy-plaintext'));for(const key of Object.keys(sampleDefinitions)){assert.ok(html.includes('/samples/'+key+'.css'));assert.ok(html.includes('/samples/'+key+'.inf'));assert.ok(html.includes('/samples/'+key+'.html'));}for(const x of ['data-ui-chat','data-ui-media','data-ui-loading','data-ui-clock','data-show-toast','data-demo-frame','data-demo-canvas'])assert.ok(html.includes(x),x);}
+  if(route==='uilibs'){assert.ok(html.includes('tokens.json'));assert.ok(html.includes('components.json'));assert.ok(html.includes('type="password"'));assert.ok(html.includes('<textarea'));assert.ok(html.includes('legacy-plaintext'));for(const key of Object.keys(sampleDefinitions)){assert.ok(html.includes('/samples/'+key+'.css'));assert.ok(html.includes('/samples/'+key+'.infy'));assert.ok(html.includes('/samples/'+key+'.html'));}for(const x of ['data-ui-chat','data-ui-media','data-ui-loading','data-ui-clock','data-show-toast','data-demo-frame','data-demo-canvas'])assert.ok(html.includes(x),x);}
  }
- for(const f of ['infinite.css','tokens.json','components.json','example.html','example.inf','infinite-css.inf','controls.js','README.md'])assert.equal(fs.readFileSync(path.join(page,'assets/uilibs',f),'utf8'),fs.readFileSync(path.join(dir,'uilibs',f),'utf8'),'shared asset differs '+f);
+ for(const f of ['infinite.css','tokens.json','components.json','example.html','example.infy','infinite-css.infy','controls.js','README.md'])assert.equal(fs.readFileSync(path.join(page,'assets/uilibs',f),'utf8'),fs.readFileSync(path.join(dir,'uilibs',f),'utf8'),'shared asset differs '+f);
  const libs=JSON.parse(fs.readFileSync(path.join(page,'assets/libraries.json'),'utf8'));
  assert.deepEqual(libs,libraryCatalog(dir));
  assert.equal(libs.length,28);
  const css=fs.readFileSync(path.join(dir,'uilibs/infinite.css'),'utf8');
  const emit=program=>Array.from(program.matchAll(/^    print\((".*")\);$/gm),m=>JSON.parse(m[1])).join('\n')+'\n';
- assert.equal(emit(fs.readFileSync(path.join(dir,'uilibs/infinite-css.inf'),'utf8')),css);
- assert.equal(emit(fs.readFileSync(path.join(dir,'uilibs/example.inf'),'utf8')),fs.readFileSync(path.join(dir,'uilibs/example.html'),'utf8'));
+ assert.equal(emit(fs.readFileSync(path.join(dir,'uilibs/infinite-css.infy'),'utf8')),css);
+ assert.equal(emit(fs.readFileSync(path.join(dir,'uilibs/example.infy'),'utf8')),fs.readFileSync(path.join(dir,'uilibs/example.html'),'utf8'));
  const samples=buildSamples(css);
  for(const [key,sample] of Object.entries(samples)){
   const asset=ext=>fs.readFileSync(path.join(page,'assets/uilibs/samples',key+'.'+ext),'utf8');
-  assert.equal(emit(asset('inf')),asset('html'));assert.equal(asset('css'),sample.css);
+  assert.equal(emit(asset('infy')),asset('html'));assert.equal(asset('infy'),asset('infinite'));assert.ok(!fs.existsSync(path.join(page,'assets/uilibs/samples',key+'.inf')));assert.equal(asset('css'),sample.css);
   assert.ok(sample.css.length>100,key);
  }
  const tokens=JSON.parse(fs.readFileSync(path.join(dir,'uilibs/tokens.json'),'utf8'));
@@ -79,7 +79,7 @@ function checkPortal(dir) {
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'infinite-docs-'));
 try{
  const cp=p=>{const dest=path.join(tmp,p);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.copyFileSync(path.join(root,p),dest)};
- for(const p of ['tools/docs-site.mjs','tools/portal.mjs','tools/portal-locales.mjs','tools/portal-libraries.mjs','tools/portal-ui-samples.mjs','docs/content.json','Cargo.toml','LICENSE','Extension/extensions.json','page/style.css','page/icon.svg','page/assets/appearance.js','page/assets/portal.js','page/assets/media/test-tone.wav','page/assets/media/preview.webm','uilibs/infinite.css','uilibs/tokens.json','uilibs/components.json','uilibs/example.html','uilibs/example.inf','uilibs/infinite-css.inf','uilibs/controls.js','uilibs/README.md'])cp(p);
+ for(const p of ['tools/docs-site.mjs','tools/portal.mjs','tools/portal-locales.mjs','tools/portal-libraries.mjs','tools/portal-ui-samples.mjs','docs/content.json','Cargo.toml','LICENSE','Extension/extensions.json','page/style.css','page/icon.svg','page/assets/appearance.js','page/assets/portal.js','page/assets/media/test-tone.wav','page/assets/media/preview.webm','uilibs/infinite.css','uilibs/tokens.json','uilibs/components.json','uilibs/example.html','uilibs/example.infy','uilibs/infinite-css.infy','uilibs/controls.js','uilibs/README.md'])cp(p);
  for(const lib of libraryCatalog(root)){cp(lib.source);cp('packages/'+lib.name+'/inf.toml');}
  const run=(args=[],ok=true)=>{
   const r=spawnSync(process.execPath,['tools/docs-site.mjs',...args],{cwd:tmp,encoding:'utf8'});
