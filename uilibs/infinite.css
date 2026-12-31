@@ -363,3 +363,9 @@ tbody:last-child tr:last-child td,tbody:last-child tr:last-child th{border-block
 .ui-time-fields .ui-number-buttons button{font-size:.72rem;line-height:1}
 .ui-media-buttons .ui-control{flex:none}
 @media(max-width:420px){.ui-temporal-picker,.ui-color-picker{width:min(280px,100%);min-width:min(260px,100%)}}
+/* Chat stays inside its grid card, including expanded translations. */
+.ui-chat{min-width:0;max-width:100%;grid-template-columns:minmax(0,1fr)}
+.ui-chat-log,.ui-chat-form{min-width:0;max-width:100%}
+.ui-chat-form{flex-wrap:wrap}
+.ui-chat-form input{flex:1 1 0;width:0;min-width:min(100%,90px)}
+.ui-chat-form button{flex:0 0 auto;max-width:100%;white-space:normal;overflow-wrap:anywhere}

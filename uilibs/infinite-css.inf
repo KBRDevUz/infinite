@@ -365,4 +365,10 @@ fn main() {
     print(".ui-time-fields .ui-number-buttons button{font-size:.72rem;line-height:1}");
     print(".ui-media-buttons .ui-control{flex:none}");
     print("@media(max-width:420px){.ui-temporal-picker,.ui-color-picker{width:min(280px,100%);min-width:min(260px,100%)}}");
+    print("/* Chat stays inside its grid card, including expanded translations. */");
+    print(".ui-chat{min-width:0;max-width:100%;grid-template-columns:minmax(0,1fr)}");
+    print(".ui-chat-log,.ui-chat-form{min-width:0;max-width:100%}");
+    print(".ui-chat-form{flex-wrap:wrap}");
+    print(".ui-chat-form input{flex:1 1 0;width:0;min-width:min(100%,90px)}");
+    print(".ui-chat-form button{flex:0 0 auto;max-width:100%;white-space:normal;overflow-wrap:anywhere}");
 }
