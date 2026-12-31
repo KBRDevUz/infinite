@@ -137,4 +137,20 @@ New project build, source packages, separate editor artifacts, selectable locati
 - [x] Restore original portal palette and identity, improve component states and card spacing.
 - [x] Add real progressive controls, locally interactive gallery, source downloads and exact CSS emitter.
 - [x] Verify generated 181 pages and all sample sources offline.
-- [ ] Verify expanded real Chromium and three-host INFINITE emitter/build CI before deployment.
+- [x] Verified original UI 1.1 baseline: Chromium, cross-host INFINITE emitter/build and packages (#179/#180/#181); Pages #5 published.
+
+## NEXT AI — owner’s pending 2026-12-31 tasks
+
+Detailed requirements and acceptance: [NEXT_AI_HANDOFF.md](NEXT_AI_HANDOFF.md).
+
+- [ ] Home route cards: correct excessive row height/centring from screenshot 1.
+- [ ] True custom vertical/horizontal scrollbars throughout portal and shared UI.
+- [ ] Licensed local brand SVGs and real accessible icons replacing glyph controls.
+- [ ] Localized backend roadmap/status: PHP and Python ordinary-hosting targets are in development, not implemented.
+- [ ] Locale-correct month names, polished calendar/time controls and calendar/clock icons.
+- [ ] Align Fieldset and File heights/label rhythm and improve file control UI.
+- [ ] Polish actual audio/video players and provide visible copyable HTML examples.
+- [ ] Resizable/collapsible navigation sidebar, keyboard/RTL/mobile support.
+- [ ] Max two responsive gallery cards per row, fix cramped code headings (screenshot 2), add real UI elements and polished textbox/chat composer with attachment, microphone, send icons.
+- [ ] Support real `.infy` and `.infinite` source files across toolchain, project/packages, docs and editor integrations; preserve legacy `.inf` compatibility unless explicitly removed.
+- [ ] Verify all new behavior in real browser and strict multi-platform CI; merge only after checks pass; no new release without owner approval.
