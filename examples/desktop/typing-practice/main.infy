@@ -6,8 +6,10 @@ fn phrase(i:int)->string {
     return "build small dreams into real things";
 }
 fn attempt(s:string,input:string)->string {
+    if text.len(input)<=8 { return s; }
     let round=convert.parse_int(text.slice(s,0,1));
     let ms=convert.parse_int(text.slice(input,0,8));
+    if ms<1 { return s; }
     let typed=text.slice(input,8,text.len(input));
     let target=phrase(round);
     let mut i=0; let mut correct=0;

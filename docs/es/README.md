@@ -4,17 +4,17 @@
 
 INFINITE es un lenguaje experimental y un conjunto de herramientas en Rust para aprendizaje, cálculo científico y aplicaciones locales pequeñas. Incluye comprobación estática, varios motores y una biblioteca científica. En alpha pueden cambiar las funciones; ejecuta únicamente código local de confianza. Cambio incompatible de extensiones: .infy es la principal, .infinite es equivalente y .inf se rechaza. Renombra los archivos y actualiza entry en inf.toml. Alpha 2.1.1 publicada usa el formato anterior.
 
-**v0.1.0-alpha.2.1.3 · Versión no estable**
+**v0.1.0-alpha.2.1.4 · Versión no estable**
 
-[![ Descargar Windows x64 ](https://img.shields.io/badge/Windows%20x64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-windows-x64-setup.exe)
-[![ Descargar Linux x64 ](https://img.shields.io/badge/Linux%20x64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-linux-x64.run)
-[![ Descargar macOS ARM64 ](https://img.shields.io/badge/macOS%20ARM64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-macos-arm64.command)
+[![ Descargar Windows x64 ](https://img.shields.io/badge/Windows%20x64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-windows-x64-setup.exe)
+[![ Descargar Linux x64 ](https://img.shields.io/badge/Linux%20x64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-linux-x64.run)
+[![ Descargar macOS ARM64 ](https://img.shields.io/badge/macOS%20ARM64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-macos-arm64.command)
 
 | OS | Descargar | Sumas de verificación |
 |---|---|---|
-| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-windows-x64-setup.exe.sha256) |
-| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-linux-x64.run.sha256) |
-| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-macos-arm64.command.sha256) |
+| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-windows-x64-setup.exe.sha256) |
+| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-linux-x64.run.sha256) |
+| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-macos-arm64.command.sha256) |
 
 | Extension | Descargar | SHA-256 |
 |---|---|---|
@@ -31,15 +31,12 @@ INFINITE es un lenguaje experimental y un conjunto de herramientas en Rust para 
 
 [English](https://github.com/KBRDevUz/infinite/tree/main/docs/en) · [O‘zbekcha](https://github.com/KBRDevUz/infinite/tree/main/docs/uz) · [Русский](https://github.com/KBRDevUz/infinite/tree/main/docs/ru) · [简体中文](https://github.com/KBRDevUz/infinite/tree/main/docs/zh) · [Español](https://github.com/KBRDevUz/infinite/tree/main/docs/es) · [हिन्दी](https://github.com/KBRDevUz/infinite/tree/main/docs/hi) · [العربية](https://github.com/KBRDevUz/infinite/tree/main/docs/ar) · [Français](https://github.com/KBRDevUz/infinite/tree/main/docs/fr) · [Português](https://github.com/KBRDevUz/infinite/tree/main/docs/pt) · [Deutsch](https://github.com/KBRDevUz/infinite/tree/main/docs/de)
 
-## New — Novedades — v0.1.0-alpha.2.1.3
+## New — Novedades — v0.1.0-alpha.2.1.4
 
-- Las aplicaciones nativas de Windows, Linux y macOS usan un host dedicado más pequeño y controles persistentes, sin rustc o navegador al iniciar.
-- Tres demos originales: Calculator, Block Shift y Typing Practice, con fuentes INFINITE, SHA-256 y pruebas de controles y comportamiento.
-- Instalación y desinstalación nativas con idioma, ruta, confirmación y consentimiento de extensiones; asistente web opcional.
-- 39 ejemplos nativos y 50 registros de compatibilidad; CSS web conservado con valores de diseño Rust.
-- Instalación y desinstalación mantienen una ventana para idioma, ruta, revisión, progreso y resultado; cerrar no interrumpe la transacción gestionada.
-- La búsqueda localizada del portal encuentra páginas, categorías UI y 28 bibliotecas. VSIX añade compilación de escritorio y los editores compatibles herramientas IR.
-- Caché de llamadas VM e informes por etapas completadas; confirmación separada si el compilador externo no emite salida, no un monitor térmico.
+- Tarjetas de altura independiente, controles numéricos mejorados, cabecera, pie y búsqueda de componentes.
+- Árbol de proyecto y flujo interactivos con código web descargable y ejemplos nativos parciales.
+- Las sesiones nativas reutilizan la vista validada si el estado cambia sin modificar la interfaz.
+- Correcciones de Calculator, Block Shift y Typing Practice; archivos autónomos para Windows x64, Linux x64 y macOS Apple Silicon.
 
 ## Sistemas existentes
 
@@ -80,6 +77,16 @@ INFINITE es un lenguaje experimental y un conjunto de herramientas en Rust para 
 - INFINITE UI 1.2: sustitutos seguros de HTML antiguo, SVG/MathML nativos, ejemplos HTML/CSS/INFINITE, galería de dos columnas, barra lateral ajustable, calendario localizado, chat de voz y archivos e iconos de marca con licencia.
 - INFINITE UI 1.4–1.5: 17 catálogos con búsqueda, 50 ejemplos interactivos, ocho animaciones, portal en diez idiomas y asistente gráfico compartido en once idiomas.
 - Ocho logotipos de editores en el portal y el instalador. VSIX 0.2.4 añade referencias locales, resaltado, plegado, ejecución/inspección IR y fragmentos; las demás extensiones 0.1.2 mejoran sintaxis e integración CLI explícita.
+
+### v0.1.0-alpha.2.1.3
+
+- Las aplicaciones nativas de Windows, Linux y macOS usan un host dedicado más pequeño y controles persistentes, sin rustc o navegador al iniciar.
+- Tres demos originales: Calculator, Block Shift y Typing Practice, con fuentes INFINITE, SHA-256 y pruebas de controles y comportamiento.
+- Instalación y desinstalación nativas con idioma, ruta, confirmación y consentimiento de extensiones; asistente web opcional.
+- 39 ejemplos nativos y 50 registros de compatibilidad; CSS web conservado con valores de diseño Rust.
+- Instalación y desinstalación mantienen una ventana para idioma, ruta, revisión, progreso y resultado; cerrar no interrumpe la transacción gestionada.
+- La búsqueda localizada del portal encuentra páginas, categorías UI y 28 bibliotecas. VSIX añade compilación de escritorio y los editores compatibles herramientas IR.
+- Caché de llamadas VM e informes por etapas completadas; confirmación separada si el compilador externo no emite salida, no un monitor térmico.
 
 ## Inicio rápido
 

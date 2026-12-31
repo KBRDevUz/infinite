@@ -15,7 +15,7 @@ fn digit(s:string, d:string)->string {
     if operation(s)=="done" { return v+d+"|0|="; }
     return v+d+"|"+saved(s)+"|"+operation(s);
 }
-fn answer(s:string)->string {
+fn calculate(s:string)->string {
     let v=display(s); let a=saved(s); let op=operation(s);
     if v=="" { return a; }
     if v=="Error" { return "Error"; }
@@ -27,6 +27,7 @@ fn answer(s:string)->string {
     if y==0.0 { return "Error"; }
     return convert.float_string(x/y);
 }
+fn answer(s:string)->string { return try { calculate(s) } catch { "Error" }; }
 fn choose(s:string,op:string)->string {
     let a=answer(s); if a=="Error" { return "Error|0|="; }
     return "|"+a+"|"+op;
@@ -37,7 +38,9 @@ fn erase(s:string,yes:bool)->string {
     let v=display(s); if !yes { return s; }
     if operation(s)=="done" { return "0|0|="; }
     if text.len(v)<=1 || v=="Error" { return "0|"+saved(s)+"|"+operation(s); }
-    return text.slice(v,0,text.len(v)-1)+"|"+saved(s)+"|"+operation(s);
+    let r=text.slice(v,0,text.len(v)-1);
+    if r=="-" { return "0|"+saved(s)+"|"+operation(s); }
+    return r+"|"+saved(s)+"|"+operation(s);
 }
 fn digit0(s:string,yes:bool)->string { if yes { return digit(s,"0"); } return s; }
 fn digit1(s:string,yes:bool)->string { if yes { return digit(s,"1"); } return s; }

@@ -47,8 +47,8 @@ Native desktop programs can import the INFINITE [uilibx](native-kit/) package. I
 
 `inf pkg add path/to/project uilibx path/to/uilibs/native-kit` attaches the local package. Use `uilibx.start()`, `uilibx.card(...)`, `uilibx.heading(...)` and `uilibx.button(event, role)` to compose views. Win32, GTK and AppKit retain the window and update compatible controls, including panel geometry. AppKit uses inline palette-styled buttons. Rebuilt Windows GUI EXEs launch without a console window; CLI binaries stay console-enabled.
 The stylesheet stays web-only. No browser stylesheet is embedded in native executables.
-The [native catalog](native-samples/catalog.json) lists 39 buildable examples and
-explicit partial/web-only status for all 50 entries. In each native folder,
+The [native catalog](native-samples/catalog.json) lists 41 buildable examples and
+explicit partial/web-only status for all 52 entries. In each native folder,
 copy main.infy and ui/native.conf or download them from the gallery.
 System widgets and layout differ from the CSS preview; browser-only components are explicitly listed.
 The supported subset is listed in [native-components.json](native-components.json).
@@ -69,3 +69,5 @@ Cargo or rustc are required to build or launch it. Explicit --engine rust
 remains available and requires rustc. GTK 3 and a desktop are required on
 Linux; Apple AppKit uses shared label colors and system appearance. Native custom chrome is Windows-only.
 See [native UI build guide](../docs/lang/NATIVE_UI.md) for the manifest and limits.
+
+Project tree and workflow controls are interactive web samples, with downloadable native selection and stage demos in the catalog. Number controls use separated decrement and increment buttons.

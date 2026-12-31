@@ -225,3 +225,6 @@ See STATUS/TASKS and docs/lang/NATIVE_UI.md. User requested shared web/native st
 ## Alpha.2.1.3 setup continuation
 
 Use PR #17, retain release version 0.1.0-alpha.2.1.3; no force overwrite of existing tags. Do not merge or publish unless hosted exact-candidate tests and package verification are green. The user now explicitly authorized this prerelease.
+
+## Alpha 2.1.4 candidate
+Rebuild the catalog and desktop example archives (including Apple Silicon), preserve previous release assets, and require all exact-head push and PR checks before merging. Release only the version-matched main commit. Website uses measured independent card heights; tree and workflow are full web patterns with partial native examples.

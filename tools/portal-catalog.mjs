@@ -6,11 +6,11 @@ export const catalogCategories=[
  {slug:'forms',icon:'tools',keys:['select','checks','forms','advancedForms','fileStatus','searchBox']},
  {slug:'pickers',icon:'installation',keys:['datetime','color']},
  {slug:'sliders',icon:'tools',keys:['sliders']},
- {slug:'navigation',icon:'menu',keys:['navigationBar','navigationRail','navigationDrawer','appBars','toolbars','navigation']},
+ {slug:'navigation',icon:'menu',keys:['navigationBar','navigationRail','navigationDrawer','appBars','toolbars','navigation','tree']},
  {slug:'menus',icon:'menu',keys:['menus']},
  {slug:'cards',icon:'uilibs',keys:['cards','carousel']},
  {slug:'dialogs',icon:'applications',keys:['dialogs','bottomSheet','sideSheet']},
- {slug:'feedback',icon:'check',keys:['badgeVariants','snackbar','tooltips','clock']},
+ {slug:'feedback',icon:'check',keys:['badgeVariants','snackbar','tooltips','clock','workflow']},
  {slug:'loading',icon:'reset',keys:['loadingStyles']},
  {slug:'animations',icon:'reset',keys:['animations']},
  {slug:'media',icon:'applications',keys:['frames','media']},
@@ -38,6 +38,7 @@ export function catalogLocale(id='en'){
 }
 export const catalogRoutes=catalogCategories.map(c=>'uilibs/'+c.slug);
 export const catalogKeywords={
+ tree:"tree project files folder daraxt papka fayl",workflow:"workflow step sequence progress ish jarayoni build test review",
  buttonVariants:'button tugma knopka filled outline ghost primary secondary danger',
  buttonGroup:'button group tugmalar guruhi',iconButtons:'icon ikonka button',fabs:'floating action button fab',
  fabMenu:'floating action button menu fab',segmentedButtons:'segmented segment toggle',splitButtons:'split button dropdown',

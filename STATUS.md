@@ -281,3 +281,5 @@ Local targeted Rust tests (16 tests across app/native/UI suites) passed, includi
 ## Alpha.2.1.3 installer continuation
 
 PR #17 prior head passed PR checks on all three platforms; push Mac was cancelled before steps, so no merge. New retained wizard, stage progress, searchable portal and editor bumps require exact fresh QA and package verification before authorized release.
+
+Alpha 2.1.4 candidate: responsive catalog flow, header/footer, component search and number controls; new tree/workflow samples, unchanged-view cache and corrected desktop examples. Cross-platform hosted release checks required before publication.

@@ -6,15 +6,12 @@ INFINITE ist eine experimentelle Rust-basierte Programmiersprache und Werkzeugke
 
 [English](https://github.com/KBRDevUz/infinite/tree/main/docs/en) · [O‘zbekcha](https://github.com/KBRDevUz/infinite/tree/main/docs/uz) · [Русский](https://github.com/KBRDevUz/infinite/tree/main/docs/ru) · [简体中文](https://github.com/KBRDevUz/infinite/tree/main/docs/zh) · [Español](https://github.com/KBRDevUz/infinite/tree/main/docs/es) · [हिन्दी](https://github.com/KBRDevUz/infinite/tree/main/docs/hi) · [العربية](https://github.com/KBRDevUz/infinite/tree/main/docs/ar) · [Français](https://github.com/KBRDevUz/infinite/tree/main/docs/fr) · [Português](https://github.com/KBRDevUz/infinite/tree/main/docs/pt) · [Deutsch](https://github.com/KBRDevUz/infinite/tree/main/docs/de)
 
-## New — Neuigkeiten — v0.1.0-alpha.2.1.3
+## New — Neuigkeiten — v0.1.0-alpha.2.1.4
 
-- Native Apps für Windows, Linux und macOS verwenden einen kleineren Host und persistente Steuerelemente, ohne rustc oder Browser beim Start.
-- Drei originale Demos: Calculator, Block Shift und Typing Practice mit INFINITE-Quellen, SHA-256 sowie Widget- und Verhaltenstests.
-- Native Installation und Deinstallation mit Sprache, Pfad, expliziter Bestätigung und Editor-Zustimmung; Browser-Assistent optional.
-- 39 native Beispiele und 50 Kompatibilitätseinträge; Web-CSS bleibt mit gemeinsamen Rust-Designwerten erhalten.
-- Installation und Entfernung bleiben in einem Fenster für Sprache, Pfad, Prüfung, Fortschritt und Ergebnis; Schließen unterbricht keine verwaltete Transaktion.
-- Die lokalisierte Tastatursuche findet Seiten, UI-Kategorien und 28 Bibliotheken. VSIX erhält Desktop-Builds und unterstützte Editoren IR-Werkzeuge.
-- VM-Aufrufcache und echte Build-Etappen; separates Bestätigungsfenster bei stillem externem Compiler, keine Temperaturüberwachung.
+- Unabhängige Kartenhöhen, verbesserte Zahleneingabe, Kopf- und Fußbereich sowie Komponentensuche.
+- Interaktiver Projektbaum und Arbeitsablauf mit herunterladbarem Webcode und partiellen nativen Beispielen.
+- Native Sitzungen verwenden die validierte Ansicht erneut, wenn sich nur der interne Zustand ändert.
+- Korrekturen an Calculator, Block Shift und Typing Practice; eigenständige Archive für Windows x64, Linux x64 und Apple Silicon macOS.
 
 ## Bestehende Systeme
 
@@ -56,6 +53,16 @@ INFINITE ist eine experimentelle Rust-basierte Programmiersprache und Werkzeugke
 - INFINITE UI 1.4–1.5: 17 durchsuchbare Kataloge, 50 interaktive Beispiele, acht Animationen, Portal in zehn Sprachen und gemeinsamer grafischer Setup-/Uninstall-Assistent in elf Sprachen.
 - Acht Editor-Logos im Portal und Setup. VSIX 0.2.4 ergänzt lokale Referenzen, Hervorhebung, Faltung, IR-Ausführung/Inspektion und Snippets; andere Erweiterungen 0.1.2 verbessern Syntax und explizite CLI-Integration.
 
+### v0.1.0-alpha.2.1.3
+
+- Native Apps für Windows, Linux und macOS verwenden einen kleineren Host und persistente Steuerelemente, ohne rustc oder Browser beim Start.
+- Drei originale Demos: Calculator, Block Shift und Typing Practice mit INFINITE-Quellen, SHA-256 sowie Widget- und Verhaltenstests.
+- Native Installation und Deinstallation mit Sprache, Pfad, expliziter Bestätigung und Editor-Zustimmung; Browser-Assistent optional.
+- 39 native Beispiele und 50 Kompatibilitätseinträge; Web-CSS bleibt mit gemeinsamen Rust-Designwerten erhalten.
+- Installation und Entfernung bleiben in einem Fenster für Sprache, Pfad, Prüfung, Fortschritt und Ergebnis; Schließen unterbricht keine verwaltete Transaktion.
+- Die lokalisierte Tastatursuche findet Seiten, UI-Kategorien und 28 Bibliotheken. VSIX erhält Desktop-Builds und unterstützte Editoren IR-Werkzeuge.
+- VM-Aufrufcache und echte Build-Etappen; separates Bestätigungsfenster bei stillem externem Compiler, keine Temperaturüberwachung.
+
 ## Schnellstart
 
 ~~~sh
@@ -73,9 +80,9 @@ Installer und SHA-256 aus derselben Veröffentlichung laden und vor Ausführung 
 
 | OS | Herunterladen | Prüfsummen |
 |---|---|---|
-| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-windows-x64-setup.exe.sha256) |
-| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-linux-x64.run.sha256) |
-| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-macos-arm64.command.sha256) |
+| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-windows-x64-setup.exe.sha256) |
+| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-linux-x64.run.sha256) |
+| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-macos-arm64.command.sha256) |
 
 ### Windows x64
 
@@ -231,11 +238,12 @@ inf diagnostics prune
 
 ## Versionsverlauf
 
-- [v0.1.0-alpha.2.1.3](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.3)
+- [v0.1.0-alpha.2.1.4](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.4)
 - [v0.1.0-alpha.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2)
 - [v0.1.0-alpha.2.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1)
 - [v0.1.0-alpha.2.1.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.1)
 - [v0.1.0-alpha.2.1.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.2)
+- [v0.1.0-alpha.2.1.3](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.3)
 
 ## Vollständige technische Referenz
 

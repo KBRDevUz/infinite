@@ -66,6 +66,8 @@ add('legacyText','Text elements',view('heading\tTitle','text\tParagraph','captio
 add('legacyPre','Preformatted code',view('heading\tCode','code\tfn main() {}',button('show','outline')),[b('show','Show','Code selected')],partial('Code label, not a full preformatted editor.'));
 add('legacyLayout','Layout',view('heading\tResponsive layout','grid',...card('First','text\tContent'),...card('Second','text\tContent'),'end',button('show')),[b('show','Show','Layout active')],partial('Rows, columns, cards and grid, not arbitrary HTML layout.'));
 add('legacyActions','Actions',view('heading\tNative actions',...row(button('submit'),button('clear','outline'))),[b('submit','Submit'),b('clear','Clear','Ready')],partial('Typed buttons instead of HTML links and form submission.'));
+add('tree','Project tree',view('heading\tProject tree','card','heading\tINFINITE',button('src','secondary'),button('ui','secondary'),button('manifest','outline'),'end'),[set('src','src / main.infy','src/main.infy'),set('ui','ui / native.conf','ui/native.conf'),set('manifest','inf.toml','inf.toml')],{initial:'src/main.infy',...partial('Native folder shortcuts and file selection; nested expansion is web-only.')});
+add('workflow','Workflow',view('heading\tWorkflow','caption\tSelect a stage',button('plan','secondary'),button('build','secondary'),button('test','secondary'),button('review','secondary'),button('reset','outline')),[set('plan','Plan','1 / 4 - Plan'),set('build','Build','2 / 4 - Build'),set('test','Test','3 / 4 - Test'),set('review','Review','4 / 4 - Review'),set('reset','Reset','1 / 4 - Plan')],{initial:'1 / 4 - Plan',...partial('Native selectable stages; the web sample adds a graphical progress tracker.')});
 const unsupported={
  fileStatus:'Native file chooser and upload status are not implemented.',
  tooltips:'Native hover tooltip positioning and timing are not implemented.',
@@ -82,6 +84,8 @@ const unsupported={
 for(const [key,note] of Object.entries(unsupported))catalog[key]={support:'web',note};
 // Uzbek limitations on the Uzbek catalog, alongside canonical technical English.
 const uzNotes={
+ tree:"Native papka yo‘llari va fayl tanlash; ichma-ich ochish faqat web namunada.",
+ workflow:"Native bosqich tanlash; web namunada grafik progress ham bor.",
  buttonGroup:'Guruhlangan native tugmalar; tutash CSS chegaralari hali yo‘q.',
  iconButtons:'Matn belgisi va label; web SVG ikonlari emas.',
  fabs:'Native amallar; suzuvchi/absolute joylashuv hali yo‘q.',

@@ -125,3 +125,37 @@ fn main(){}
     assert!(after.controls.iter().any(|c| c.kind == Kind::Progress(1)));
     assert!(can_reuse(&before, &after));
 }
+
+#[test]
+fn invisible_state_change_reuses_validated_view_and_keeps_transactional_state() {
+    let mut session = Session::with_invoker(
+        Value::Int(0),
+        "view",
+        vec![count_event()],
+        true,
+        |name, args| {
+            let Value::Int(state) = &args[0] else {
+                unreachable!()
+            };
+            if name == "view" {
+                let text = if *state < 2 {
+                    "INFINITE-UI 1\nheading\tReady\ncheckbox\tinc\tfalse"
+                } else {
+                    "INFINITE-UI 1\nheading\tDone\ncheckbox\tinc\tfalse"
+                };
+                return Ok(Value::String(text.into()));
+            }
+            Ok(Value::Int(*state + i64::from(args[1] == Value::Bool(true))))
+        },
+    )
+    .unwrap();
+    let initial = session.text().to_owned();
+    session.dispatch("inc", "true").unwrap();
+    assert_eq!(session.state(), &Value::Int(1));
+    assert_eq!(session.text(), initial);
+    assert_eq!(session.revision(), 0);
+    session.dispatch("inc", "true").unwrap();
+    assert_eq!(session.state(), &Value::Int(2));
+    assert_eq!(session.revision(), 1);
+    assert_ne!(session.text(), initial);
+}

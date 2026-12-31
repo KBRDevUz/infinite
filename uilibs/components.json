@@ -358,9 +358,28 @@
         "ui-page-heading",
         "ui-layout-grid"
       ]
+    },
+    {
+      "name": "project-patterns",
+      "elements": [
+        "details",
+        "summary",
+        "progress",
+        "output"
+      ],
+      "classes": [
+        "ui-tree",
+        "ui-tree-branch",
+        "ui-tree-leaf",
+        "ui-tree-status",
+        "ui-workflow",
+        "ui-workflow-steps",
+        "ui-workflow-index",
+        "ui-number-step"
+      ]
     }
   ],
-  "version": "1.5.0",
+  "version": "1.6.0",
   "compatibility": [
     {
       "sample": "legacyText",

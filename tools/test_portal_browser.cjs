@@ -74,6 +74,24 @@ const server=http.createServer((req,res)=>{
   await page.fill('#ui-catalog-search','no-such-component');assert.ok(await page.locator('[data-catalog-empty]').isVisible());
   await page.locator('#ui-catalog-search').press('Escape');assert.equal(await page.locator('#ui-catalog-results').isVisible(),false);
   await page.goto(base+'uz/uilib/buttons/');await page.waitForURL('**/uz/uilibs/buttons/');
+  // Independent card heights must remain non-overlapping after opening a long sample.
+  await ui('buttons');
+  const grid=page.locator('.ui-catalog-section .gallery-grid').first();
+  await page.waitForFunction(()=>document.querySelector('.ui-catalog-section .gallery-grid[data-masonry] > *')?.style.gridRowEnd.startsWith('span'));
+  const first=grid.locator(':scope > section').first();
+  await first.locator('details').first().evaluate(el=>el.open=true);
+  await page.waitForFunction(()=>{const grid=document.querySelector('.ui-catalog-section .gallery-grid');const item=grid.firstElementChild;return parseInt(item.style.gridRowEnd.replace('span ',''))*2>=item.getBoundingClientRect().height+16});
+  assert.ok(await grid.evaluate(el=>{const rects=[...el.children].map(x=>x.getBoundingClientRect());return rects.every((a,i)=>rects.slice(i+1).every(b=>a.right<=b.left+1||b.right<=a.left+1||a.bottom<=b.top+1||b.bottom<=a.top+1))}),'catalog cards overlap');
+  await ui('navigation');
+  const tree=page.locator('[data-ui-tree]');
+  await tree.locator('[data-tree-file="src/math.infy"]').click();
+  assert.equal(await tree.locator('output').evaluate(el=>el.value),'src/math.infy');
+  await ui('feedback');
+  const flow=page.locator('[data-ui-workflow]');
+  await flow.locator('[data-workflow-next]').click();
+  assert.equal(await flow.locator('progress').evaluate(el=>el.value),1);
+  await flow.locator('[data-workflow-reset]').click();
+  assert.equal(await flow.locator('progress').evaluate(el=>el.value),0);
   await ui('forms');
   assert.equal(await page.locator('html').evaluate(el=>getComputedStyle(el).getPropertyValue('--ui-bg').trim()),'#fafaf8');
   await enhanced('#demo-select').click();
@@ -88,6 +106,7 @@ const server=http.createServer((req,res)=>{
   const radio=page.locator('input[name=demo-choice]').last();await radio.check();assert.equal(await radio.isChecked(),true);
   const switcher=page.locator('input.ui-switch').first();await switcher.check();assert.equal(await switcher.isChecked(),true);
   const num=page.locator('[data-demo-number]');await num.locator('..').getByRole('button',{name:'Oshirish',exact:true}).click();assert.equal(await num.inputValue(),'6');
+  await num.locator('..').locator('.ui-number-step').first().click();assert.equal(await num.inputValue(),'5');
   await ui('pickers');
   const color=page.locator('input[type=color]').first();await color.locator('..').locator('.ui-color-button').click();await color.locator('..').getByRole('button',{name:'#355b88',exact:true}).click();assert.equal(await color.inputValue(),'#355b88');await color.locator('..').locator('.ui-picker-actions .ui-primary').click();
   const date=page.locator('input[type=date]').first();const dateWrap=date.locator('../..');await dateWrap.locator('.ui-temporal>button').click();await dateWrap.getByRole('button',{name:'2026-12-15',exact:true}).click();await dateWrap.locator('.ui-primary').click();assert.equal(await date.inputValue(),'2026-12-15');
