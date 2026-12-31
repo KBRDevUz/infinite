@@ -144,3 +144,5 @@ statement-block exception handling, or finally syntax is provided yet.
 ## Application builds
 
 See [BUILD](BUILD.md) for bounded application packaging, automatic UI selection, and the host Rust AOT alternative.
+
+See [runtime-assisted AOT and Python-independent native UI](DIRECT_UI.md) for `build-native` and `ui-native`. The former supports all concrete language types via a checked value ABI; the latter uses native OS widgets without Python.

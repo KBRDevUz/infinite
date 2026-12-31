@@ -1,0 +1,16 @@
+fn kinetic_energy(mass: float, velocity: float) -> float {
+    if mass < 0.0 { throw { "negative mass" }; }
+    return 0.5 * mass * velocity * velocity;
+}
+fn momentum(mass: float, velocity: float) -> float {
+    if mass < 0.0 { throw { "negative mass" }; }
+    return mass * velocity;
+}
+fn displacement(v: float, a: float, t: float) -> float {
+    if t < 0.0 { throw { "negative time" }; }
+    return v * t + 0.5 * a * t * t;
+}
+fn spring_energy(k: float, x: float) -> float {
+    if k < 0.0 { throw { "negative stiffness" }; }
+    return 0.5 * k * x * x;
+}

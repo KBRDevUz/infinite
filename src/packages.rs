@@ -1,7 +1,8 @@
 //! Explicit, hash-pinned HTTPS installation of source-only leaf packages.
-use crate::{digest::sha256, project};
+use crate::{digest::sha256, project, state::Cache};
 use std::{
     collections::BTreeMap,
+    env,
     fs::File,
     io::Read,
     path::Path,
@@ -42,6 +43,44 @@ fn download(url: &str, max: usize, expected: &str) -> Result<String, String> {
     if !valid_hash(expected) {
         return Err("expected a 64-character SHA-256 digest".into());
     }
+    let mode = match env::var("INFINITE_CACHE_MODE") {
+        Ok(mode) => mode,
+        Err(env::VarError::NotPresent) => "online".into(),
+        Err(env::VarError::NotUnicode(_)) => {
+            return Err("INFINITE_CACHE_MODE must be valid Unicode".into());
+        }
+    };
+    if !matches!(mode.as_str(), "online" | "offline" | "refresh" | "off") {
+        return Err("INFINITE_CACHE_MODE must be online, offline, refresh or off".into());
+    }
+    let cache = if mode == "off" {
+        None
+    } else {
+        match Cache::discover() {
+            Ok(cache) => Some(cache),
+            Err(error) if mode == "offline" => {
+                return Err(format!("Offline cache unavailable: {error}"))
+            }
+            Err(_) => None,
+        }
+    };
+    if matches!(mode.as_str(), "online" | "offline") {
+        if let Some(cache) = &cache {
+            match cache.get(expected, max) {
+                Ok(Some(bytes)) => {
+                    return String::from_utf8(bytes)
+                        .map_err(|_| "Cached package is not UTF-8".into());
+                }
+                Err(error) if mode == "offline" => {
+                    return Err(format!("Offline cache rejected object: {error}"))
+                }
+                _ => {}
+            }
+        }
+        if mode == "offline" {
+            return Err("Offline cache miss; no network request made".into());
+        }
+    }
     // No shell, curl config, redirects, protocol fallback, archive extraction,
     // or installer execution. The stream itself is bounded even if the server
     // omits its length or curl does not enforce max-filesize.
@@ -81,7 +120,12 @@ fn download(url: &str, max: usize, expected: &str) -> Result<String, String> {
         return Err("package download failed".into());
     }
     verify_hash(&bytes, expected)?;
-    String::from_utf8(bytes).map_err(|_| "package is not UTF-8".into())
+    let text = String::from_utf8(bytes).map_err(|_| "package is not UTF-8".to_owned())?;
+    if let Some(cache) = &cache {
+        // An unavailable or read-only cache must not break verified online use.
+        let _ = cache.put(expected, text.as_bytes());
+    }
+    Ok(text)
 }
 
 fn download_leaf(
@@ -249,7 +293,9 @@ impl Registry {
 }
 
 pub const BUNDLED: &[&str] = &[
-    "decimalx", "geomx", "mathx", "statsx", "textx", "unitsx", "vectorx",
+    "anglesx", "colorx", "combinx", "decimalx", "geomx", "integerx", "interpx", "mathx", "metricx",
+    "motionx", "physicsx", "probx", "rangesx", "scalex", "seriesx", "statsx", "textx", "unitsx",
+    "vec2x", "vectorx",
 ];
 
 pub fn builtin(root: &Path, name: &str) -> Result<(), String> {
@@ -281,6 +327,58 @@ pub fn builtin(root: &Path, name: &str) -> Result<(), String> {
         "vectorx" => (
             include_str!("../packages/vectorx/inf.toml"),
             include_str!("../packages/vectorx/src/lib.inf"),
+        ),
+        "interpx" => (
+            include_str!("../packages/interpx/inf.toml"),
+            include_str!("../packages/interpx/src/lib.inf"),
+        ),
+        "probx" => (
+            include_str!("../packages/probx/inf.toml"),
+            include_str!("../packages/probx/src/lib.inf"),
+        ),
+        "physicsx" => (
+            include_str!("../packages/physicsx/inf.toml"),
+            include_str!("../packages/physicsx/src/lib.inf"),
+        ),
+        "integerx" => (
+            include_str!("../packages/integerx/inf.toml"),
+            include_str!("../packages/integerx/src/lib.inf"),
+        ),
+        "colorx" => (
+            include_str!("../packages/colorx/inf.toml"),
+            include_str!("../packages/colorx/src/lib.inf"),
+        ),
+        "anglesx" => (
+            include_str!("../packages/anglesx/inf.toml"),
+            include_str!("../packages/anglesx/src/lib.inf"),
+        ),
+        "combinx" => (
+            include_str!("../packages/combinx/inf.toml"),
+            include_str!("../packages/combinx/src/lib.inf"),
+        ),
+        "motionx" => (
+            include_str!("../packages/motionx/inf.toml"),
+            include_str!("../packages/motionx/src/lib.inf"),
+        ),
+        "rangesx" => (
+            include_str!("../packages/rangesx/inf.toml"),
+            include_str!("../packages/rangesx/src/lib.inf"),
+        ),
+        "seriesx" => (
+            include_str!("../packages/seriesx/inf.toml"),
+            include_str!("../packages/seriesx/src/lib.inf"),
+        ),
+        "scalex" => (
+            include_str!("../packages/scalex/inf.toml"),
+            include_str!("../packages/scalex/src/lib.inf"),
+        ),
+        "metricx" => (
+            include_str!("../packages/metricx/inf.toml"),
+            include_str!("../packages/metricx/src/lib.inf"),
+        ),
+        "vec2x" => (
+            include_str!("../packages/vec2x/inf.toml"),
+            include_str!("../packages/vec2x/src/lib.inf"),
         ),
         _ => return Err("unknown bundled package; use inf pkg list".into()),
     };

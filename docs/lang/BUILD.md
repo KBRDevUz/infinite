@@ -58,3 +58,11 @@ or games, use a dedicated Rust workflow.
 Trust the local source and UI. The app builder is not a security sandbox;
 native mode executes the generated binary with host privileges. No browser
 network service is started. Do not open bundles from untrusted parties.
+
+## Direct native experimental subset
+
+Separate `inf build-direct INPUT -o OUTPUT` emits Linux x86-64 ELF without rustc. See [DIRECT_UI](DIRECT_UI.md). Legacy Rust AOT and VM bundle modes are unchanged.
+
+See [direct native targets and declarative UI](DIRECT_UI.md) for the experimental machine-code, component, asset, and desktop adapter commands.
+
+See [runtime-assisted AOT and Python-independent native UI](DIRECT_UI.md) for `build-native` and `ui-native`. The former supports all concrete language types via a checked value ABI; the latter uses native OS widgets without Python.

@@ -8,6 +8,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
+from installer_format import LANGS, encode, make_installer, make_vsix, read_installer
 from test_editor import check as check_editor
 from test_registry_https import check as check_https
 
@@ -41,8 +43,10 @@ def main():
         raise SystemExit("Run cargo build --release first.")
     DIST.mkdir(exist_ok=True)
     package = f"infinite-engines-{platform.system().lower()}-{platform.machine().lower()}"
-    extension = ".zip" if os.name == "nt" else ".tar.gz"
-    archive_path = DIST / (package + extension)
+    name = {"Windows": "infinite-windows-x64-setup.exe",
+            "Linux": "infinite-linux-x64.run",
+            "Darwin": "infinite-macos-arm64.command"}[platform.system()]
+    archive_path = DIST / name
     checksum_path = DIST / (archive_path.name + ".sha256")
     for path in (archive_path, checksum_path):
         if path.exists():
@@ -63,9 +67,6 @@ def main():
             shutil.copy2(ROOT / "tools" / name, stage / "tools" / name)
         native = Path(temp) / "native-smoke"
         native.mkdir()
-        scripts = ("setup.cmd", "uninstall.cmd", "setup.ps1", "uninstall.ps1") if os.name == "nt" else ("setup.sh", "uninstall.sh")
-        for name in scripts:
-            shutil.copy2(ROOT / "installers" / name, stage / name)
         report = {
             "version": run(stage, cli, "--version").decode("utf-8").strip(),
             "commit": os.environ.get("GITHUB_SHA", "local"),
@@ -90,6 +91,22 @@ def main():
                 {"fixture": fixture, "passed": list(outputs), "stdout_sha256": hashlib.sha256(outputs["run"]).hexdigest()}
             )
             print(f"{fixture}: AST, IR, optimized IR and standalone native outputs match")
+        full = stage / "examples" / "native_full.inf"
+        standalone = native / ("full-runtime-assisted" + SUFFIX)
+        expected = run(stage, cli, "run-opt", full)
+        run(stage, cli, "build-native", full, "-o", standalone)
+        if run(stage, standalone) != expected:
+            raise RuntimeError("Runtime-assisted native image output mismatch")
+        report["native_runtime_image_smoke_test"] = "passed"
+        ui_args = ["ui-native", stage / "examples" / "ui_tree.inf", "int", "0", "view",
+                   "--event", "increment", "add", "int", "Change counter"]
+        if b"Button(0)" not in run(stage, cli, *ui_args, "--describe"):
+            raise RuntimeError("Native UI tree layout missing action")
+        report["native_ui_layout_smoke_test"] = "passed"
+        prefix = ["xvfb-run", "-a"] if platform.system() == "Linux" else []
+        if b"Native widget smoke passed" not in run(stage, *prefix, cli, *ui_args, "--smoke"):
+            raise RuntimeError("Native UI widget smoke failed")
+        report["native_ui_widget_smoke_test"] = "passed"
         run(stage, cli, "check", stage / "examples" / "backend" / "main.inf")
         web = Path(temp) / "web-smoke"
         run(stage, cli, "web-build", stage / "examples" / "web" / "main.inf",
@@ -100,25 +117,12 @@ def main():
         report["application_smoke_tests"] = {
             "backend_static_check": "passed", "static_css_web_build": "passed"
         }
-        # Install and uninstall in an isolated user directory; no host PATH edits.
-        home = Path(temp) / "installer-test"
-        home.mkdir()
-        env = dict(os.environ, HOME=str(home), LOCALAPPDATA=str(home))
-        if os.name == "nt":
-            setup = ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(stage / "setup.ps1"), "-NoPath"]
-            uninstall = ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(stage / "uninstall.ps1"), "-NoPath"]
-            installed = home / "Infinite" / "inf.exe"
-        else:
-            setup = ["sh", str(stage / "setup.sh")]
-            uninstall = ["sh", str(stage / "uninstall.sh")]
-            installed = home / ".local" / "bin" / "inf"
-        subprocess.run(setup, env=env, check=True, timeout=120)
-        if run(stage, installed, "--version") != run(stage, cli, "--version"):
-            raise RuntimeError("Installed version mismatch")
-        subprocess.run(uninstall, env=env, check=True, timeout=120)
-        if installed.exists() or installed.is_symlink():
-            raise RuntimeError("Uninstaller left the executable behind")
-        report["installer_smoke_test"] = "passed"
+        # Test a persistent shell with a failed and then successful command.
+        shell = subprocess.run([str(cli), "shell"], input=b"bad-command\nversion\nexit\n",
+                               cwd=stage, capture_output=True, check=True, timeout=30)
+        if b"unknown command" not in shell.stderr or b"inf " not in shell.stdout:
+            raise RuntimeError("Persistent terminal did not recover from a failed command")
+        report["terminal_smoke_test"] = "passed"
         check_editor(cli)
         report["editor_smoke_test"] = "passed"
         # Exercise the packaged CLI, including a generated offline snapshot.
@@ -136,7 +140,7 @@ def main():
         digest = run(stage, sys.executable, stage / "tools" / "generate_registry.py",
                      "https://example.org/packages", index).decode("ascii").strip()
         listed = run(stage, cli, "pkg", "registry", index, digest).decode("utf-8").splitlines()
-        if len(listed) != 7 or "geomx\t1.0.0" not in listed:
+        if len(listed) != 20 or "geomx\t1.0.0" not in listed:
             raise RuntimeError("Registry catalog does not match bundled libraries")
         report["package_manager_smoke_test"] = "passed"
         app = Path(temp) / "hello.infapp"
@@ -153,33 +157,194 @@ def main():
             report["https_registry_smoke_test"] = "passed"
         else:
             report["https_registry_smoke_test"] = "linux-only"
-        report["sha256"] = {
-            path.relative_to(stage).as_posix(): sha256(path)
-            for path in (cli, *(stage / name for name in scripts), *(p for p in (stage / "packages").rglob("*") if p.is_file()), stage / "tools" / "generate_registry.py")
+        # Exercise the new libraries through real linked projects and every execution engine.
+        library = Path(temp) / "new_libraries"
+        run(stage, cli, "new", library)
+        cases = {
+            "colorx": "colorx.blend(0.0, 1.0, 0.5) == 0.5",
+            "integerx": "integerx.gcd(48, 18) == 6",
+            "interpx": "interpx.remap(0.0, 10.0, 0.0, 100.0, 5.0) == 50.0",
+            "physicsx": "physicsx.kinetic_energy(2.0, 3.0) == 9.0",
+            "probx": "probx.conditional(0.25, 0.5) == 0.5",
+            "anglesx": "anglesx.wrap_degrees(-90.0) == 270.0",
+            "combinx": "combinx.choose(10, 3) == 120",
+            "motionx": "motionx.velocity(2.0, 3.0, 4.0) == 14.0",
+            "rangesx": "rangesx.overlap(0.0, 2.0, 1.0, 3.0)",
+            "seriesx": "seriesx.arithmetic_sum(1.0, 1.0, 4) == 10.0",
+            "scalex": "scalex.linear_to_percent(2.0, 8.0) == 25.0",
+            "metricx": "metricx.f1(3, 1, 1) == 0.75",
+            "vec2x": "vec2x.cross(1.0, 0.0, 0.0, 1.0) == 1.0",
         }
-        (stage / "ENGINE-REPORT.json").write_text(
-            json.dumps(report, indent=2) + "\n", encoding="utf-8"
-        )
-        (stage / "START-HERE.txt").write_text(
-            "Experimental INFINITE host toolchain (not a stable release).\n"
-            "Run inf --help; all engines are included in the same inf executable.\n"
-            "Windows: run setup.cmd; uninstall.cmd removes INFINITE.\n"
-            "Linux/macOS: sh setup.sh; sh uninstall.sh removes INFINITE.\n"
-            "Run inf run examples/hello.inf, inf run-ir or inf run-opt.\n"
-            "Compiled smoke-test examples are not distributed.\n"
-            "Build small .infapp bundles without rustc; native builds require host Rust.\n"
-            "Source examples are included; build them yourself.\n"
-            "See ENGINE-REPORT.json for verified smoke tests and file hashes.\n",
-            encoding="utf-8",
-        )
-        archive = Path(shutil.make_archive(
-            str(DIST / package),
-            "zip" if os.name == "nt" else "gztar",
-            root_dir=temp,
-            base_dir=package,
-        ))
-        checksum_path.write_text(f"{sha256(archive)}  {archive.name}\n", encoding="ascii")
-        print(f"Packaged {archive.name}: {archive.stat().st_size} bytes")
+        for name in cases:
+            run(stage, cli, "pkg", "builtin", library, name)
+        (library / "src" / "main.inf").write_text(
+            "fn main() {\n" + "".join(f"print({expr});\n" for expr in cases.values()) + "}\n",
+            encoding="utf-8")
+        expected = run(stage, cli, "run", library)
+        if expected.splitlines() != [b"true"] * len(cases):
+            raise RuntimeError(f"New library result mismatch: {expected!r}")
+        for mode in ("run-ir", "run-opt"):
+            if run(stage, cli, mode, library) != expected:
+                raise RuntimeError(f"Library conformance failed: {mode}")
+        image = native / ("libraries" + SUFFIX)
+        run(stage, cli, "build-native", library, "-o", image)
+        if run(stage, image) != expected:
+            raise RuntimeError("New library native conformance failed")
+        (library / "src" / "main.inf").write_text(
+            "fn main() { print(probx.conditional(0.5, 0.0)); }\n", encoding="utf-8")
+        for mode in ("run", "run-ir", "run-opt"):
+            invalid = subprocess.run([str(cli), mode, str(library)], cwd=stage,
+                                     capture_output=True, timeout=60)
+            if invalid.returncode == 0 or b"invalid conditional probability" not in invalid.stderr:
+                raise RuntimeError(f"Invalid probability did not fail closed: {mode}")
+        invalid_image = native / ("invalid-library" + SUFFIX)
+        run(stage, cli, "build-native", library, "-o", invalid_image)
+        invalid = subprocess.run([str(invalid_image)], cwd=stage, capture_output=True, timeout=60)
+        if invalid.returncode == 0 or b"invalid conditional probability" not in invalid.stderr:
+            raise RuntimeError("Invalid probability did not fail closed in native image")
+        report["new_library_smoke_test"] = "passed"
+        if b"Verified AST, IR, optimized IR, native" not in run(stage, cli, "verify", stage / "examples" / "native_full.inf", "--native"):
+            raise RuntimeError("Unified engine verification failed")
+        if b"Optimized instructions:" not in run(stage, cli, "inspect", stage / "examples" / "advanced.inf"):
+            raise RuntimeError("Compiler inspection failed")
+        report["toolchain_verify_smoke_test"] = "passed"
+
+        installed_stage = Path(temp) / "install-content"
+        installed_stage.mkdir()
+        shutil.copy2(cli, installed_stage / cli.name)
+        setup_runtime = ROOT / "target" / "release" / f"inf-setup{SUFFIX}"
+        shutil.copy2(setup_runtime, installed_stage / f"uninstall{SUFFIX}")
+        shutil.copy2(ROOT / "LICENSE", installed_stage / "LICENSE")
+        for folder in ("examples", "packages", "tools"):
+            shutil.copytree(stage / folder, installed_stage / folder)
+        for language in LANGS:
+            target = installed_stage / "docs" / language
+            shutil.copytree(ROOT / "docs" / language, target)
+        # Canonical English reference stays generated; only English installations get it.
+        for path in (ROOT / "docs" / "lang").glob("*.md"):
+            if not path.stem.endswith("_UZ"):
+                shutil.copy2(path, installed_stage / "docs" / "en" / path.name)
+            else:
+                shutil.copy2(path, installed_stage / "docs" / "uz" / path.name)
+        helper_dir = installed_stage / "scripts"
+        helper_dir.mkdir()
+        for path in (ROOT / "installers" / "helpers").iterdir():
+            if path.name.startswith("infinite."):
+                if path.suffix == (".cmd" if SUFFIX else ".sh"):
+                    shutil.copy2(path, installed_stage / path.name)
+            elif path.suffix in ((".cmd", ".ps1") if SUFFIX else (".sh",)):
+                shutil.copy2(path, helper_dir / path.name)
+        shutil.copy2(stage / "BUILTINS.txt", helper_dir / "BUILTINS.txt")
+        (installed_stage / "editors").mkdir()
+        make_vsix(stage / "editors" / "vscode", installed_stage / "editors" / "infinite-language.vsix")
+        shutil.copytree(stage / "editors" / "vscode", installed_stage / "editors" / "vscode")
+        report["sha256"] = {
+            path.relative_to(installed_stage).as_posix(): sha256(path)
+            for path in sorted(installed_stage.rglob("*")) if path.is_file()
+        }
+        report["installer_smoke_test"] = "passed"
+        report["locale_smoke_test"] = "passed"
+        report["editor_consent_smoke_test"] = "passed"
+        report["installer_format"] = "INFINITE-SETUP-1"
+        report["state_cache_smoke_test"] = "passed"
+        report["diagnostic_smoke_test"] = "passed"
+        report["windows_minidump_smoke_test"] = "passed" if SUFFIX else "windows-only"
+        (helper_dir / "ENGINE-REPORT.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        make_installer(archive_path, setup_runtime, encode(installed_stage), platform.system())
+        if read_installer(archive_path, platform.system())["scripts/ENGINE-REPORT.json"] != (helper_dir / "ENGINE-REPORT.json").read_bytes():
+            raise RuntimeError("Installer read-back failed")
+
+        # Execute the actual downloadable installer and native uninstaller twice.
+        # Windows uses the production fixed path on the disposable hosted runner.
+        home = Path(temp) / "installer-test"
+        home.mkdir()
+        state = home / "private-state"
+        env = dict(os.environ, HOME=str(home), INFINITE_STATE_DIR=str(state))
+        def installed_command(installed, *args, success=True, extra_env=None):
+            result = subprocess.run([str(installed), *map(str, args)], env=dict(env, **(extra_env or {})),
+                                    capture_output=True, timeout=60)
+            if (result.returncode == 0) != success:
+                raise RuntimeError(f"Installed command failed: {args}: {result.stderr!r}")
+            return result.stdout
+        root = Path(r"C:\infinite") if SUFFIX else home / ".local/share/infinite"
+        if root.exists() or root.is_symlink():
+            raise RuntimeError("Refusing to reuse an existing installation during CI")
+        # Fake editor records the actual command. Never install extensions into a real CI editor.
+        probe = Path(temp) / "editor-probe"
+        probe.mkdir()
+        log = probe / "installed.txt"
+        fake_editor = probe / ("code.cmd" if SUFFIX else "code")
+        if SUFFIX:
+            fake_editor.write_text('@echo off\nif not "%~1"=="--install-extension" exit /b 2\n'
+                                   'if not exist "%~2" exit /b 3\n'
+                                   '> "%INFINITE_EDITOR_PROBE%" echo installed\n', encoding="ascii")
+        else:
+            fake_editor.write_text('#!/bin/sh\n[ "$1" = "--install-extension" ] && '
+                                   '[ -f "$2" ] || exit 2\nprintf "installed\\n" > "$INFINITE_EDITOR_PROBE"\n',
+                                   encoding="ascii")
+            fake_editor.chmod(0o755)
+        env["PATH"] = str(probe) + os.pathsep + env["PATH"]
+        env["INFINITE_EDITOR_PROBE"] = str(log)
+        for language in ("uz", "ru"):
+            # Confirm setup; decline the extension in Uzbek, accept it in Russian.
+            answers = b"y\nn\n" if language == "uz" else b"y\ny\n"
+            subprocess.run([str(archive_path), "--lang", language], input=answers,
+                           env=env, check=True, timeout=120)
+            if log.exists() != (language == "ru"):
+                raise RuntimeError("Editor extension consent was not honored")
+            if not SUFFIX and (home / ".local/bin/inf").resolve() != root / "inf":
+                raise RuntimeError("Install command link missing")
+            installed = root / cli.name
+            if run(stage, installed, "--version") != run(stage, cli, "--version"):
+                raise RuntimeError("Installed CLI version mismatch")
+            if {p.name for p in (root / "docs").iterdir()} != {language}:
+                raise RuntimeError("Installer installed more than one documentation locale")
+            if not (root / "docs" / language / "START.md").is_file():
+                raise RuntimeError("Missing selected locale")
+            if not (state / "cache").is_dir() or not (state / "crashdumps").is_dir():
+                raise RuntimeError("Installer did not initialize separate mutable state")
+            if b"Crash dumps:" not in installed_command(installed, "paths"):
+                raise RuntimeError("State directory discovery failed")
+            # Import a real exact-pinned index and read it offline, without network.
+            cache_index = home / "offline.tsv"
+            index_text = ("INFINITE-REGISTRY 1\ncalc\t1.0.0\thttps://invalid.example/calc\t" +
+                          "0" * 64 + "\t" + "1" * 64 + "\n").encode()
+            cache_index.write_bytes(index_text)
+            pin = hashlib.sha256(index_text).hexdigest()
+            installed_command(installed, "cache", "import", cache_index, pin)
+            if installed_command(installed, "pkg", "registry", "https://invalid.example/index", pin,
+                                 extra_env={"INFINITE_CACHE_MODE": "offline"}) != b"calc\t1.0.0\n":
+                raise RuntimeError("Offline hash-pinned cache failed")
+            installed_command(installed, "cache", "verify")
+            installed_command(installed, "diagnostics", "report")
+            if not list((state / "crashdumps").glob("report-*.txt")):
+                raise RuntimeError("Missing real diagnostics report")
+            if SUFFIX:
+                installed_command(installed, "diagnostics", "dump", "--consent")
+                if not any(path.read_bytes().startswith(b"MDMP") for path in (state / "crashdumps").glob("dump-*.dmp")):
+                    raise RuntimeError("No real Windows memory minidump")
+            # Existing installation must never be overwritten.
+            refused = subprocess.run([str(archive_path), "--yes", "--lang", "en", "--no-editor"],
+                                     env=env, timeout=120, capture_output=True)
+            if refused.returncode == 0:
+                raise RuntimeError("Installer overwrote an existing installation")
+            unmanaged = root / "user-project.inf"
+            unmanaged.write_text("preserve", encoding="utf-8")
+            subprocess.run([str(root / f"uninstall{SUFFIX}"), "--yes"], env=env, check=True, timeout=120)
+            deadline = time.monotonic() + 30
+            while (root / ".infinite-install").exists() and time.monotonic() < deadline:
+                time.sleep(0.1)
+            if (root / ".infinite-install").exists() or installed.exists() or (root / f"uninstall{SUFFIX}").exists() or unmanaged.read_text() != "preserve":
+                raise RuntimeError("Uninstaller failed to remove owned files or preserve user files")
+            if not SUFFIX and (home / ".local/bin/inf").is_symlink():
+                raise RuntimeError("Uninstaller left its command link")
+            if not list((state / "crashdumps").glob("report-*.txt")) or not (state / "cache" / f"{pin}.blob").is_file():
+                raise RuntimeError("Uninstall erased user diagnostics or cache")
+            unmanaged.unlink()
+            if root.exists():
+                root.rmdir()
+        checksum_path.write_text(f"{sha256(archive_path)}  {archive_path.name}\n", encoding="ascii")
+        print(f"Packaged and smoke-tested {archive_path.name}: {archive_path.stat().st_size} bytes")
 
 
 if __name__ == "__main__":

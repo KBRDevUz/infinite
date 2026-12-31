@@ -63,7 +63,7 @@ fn compile_scss(path: &Path, sass: &Path) -> BuildResult<String> {
     String::from_utf8(bytes).map_err(|_| "Sass output must be UTF-8".into())
 }
 
-fn stylesheet(path: &Path, sass: Option<&Path>) -> BuildResult<String> {
+pub fn stylesheet(path: &Path, sass: Option<&Path>) -> BuildResult<String> {
     match extension(path) {
         Some("css") => read_bounded(path),
         Some("scss") => compile_scss(

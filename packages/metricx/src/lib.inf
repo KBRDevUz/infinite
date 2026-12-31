@@ -1,0 +1,17 @@
+fn precision(tp: int, fp: int) -> float {
+    if tp < 0 || fp < 0 || (tp == 0 && fp == 0) { throw { "invalid confusion counts" }; }
+    return convert.float(tp) / (convert.float(tp) + convert.float(fp));
+}
+fn recall(tp: int, fn_count: int) -> float { return precision(tp,fn_count); }
+fn f1(tp: int, fp: int, fn_count: int) -> float {
+    if tp < 0 || fp < 0 || fn_count < 0 || (tp == 0 && fp == 0 && fn_count == 0) { throw { "invalid confusion counts" }; }
+    let hits = 2.0 * convert.float(tp);
+    return hits / (hits + convert.float(fp) + convert.float(fn_count));
+}
+fn accuracy(tp: int, tn: int, fp: int, fn_count: int) -> float {
+    if tp < 0 || tn < 0 || fp < 0 || fn_count < 0 { throw { "negative confusion count" }; }
+    let correct = convert.float(tp) + convert.float(tn);
+    let total = correct + convert.float(fp) + convert.float(fn_count);
+    if total == 0.0 { throw { "empty confusion counts" }; }
+    return correct / total;
+}

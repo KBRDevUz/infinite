@@ -1,0 +1,18 @@
+fn channel(value: float) -> float {
+    if value < 0.0 { return 0.0; }
+    if value > 1.0 { return 1.0; }
+    return value;
+}
+fn luminance(r: float, g: float, b: float) -> float {
+    return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+}
+fn blend(a: float, b: float, opacity: float) -> float {
+    let t = channel(opacity);
+    return channel(a) * (1.0 - t) + channel(b) * t;
+}
+fn contrast_ratio(light: float, dark: float) -> float {
+    let a = channel(light);
+    let b = channel(dark);
+    if a >= b { return (a + 0.05) / (b + 0.05); }
+    return (b + 0.05) / (a + 0.05);
+}

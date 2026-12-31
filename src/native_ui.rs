@@ -1,0 +1,252 @@
+//! Native desktop UI using system widgets and the same typed transactional
+//! component tree as the browser. No Python, network server, JS or shell.
+use crate::{ui_layout::Node, ui_session::Session};
+
+const GAP: i32 = 8;
+type Result<T> = std::result::Result<T, String>;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Kind {
+    Heading,
+    Label,
+    Badge,
+    Divider,
+    Progress(u8),
+    Input(usize),
+    Button(usize),
+}
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Control {
+    pub kind: Kind,
+    pub text: String,
+    pub x: i32,
+    pub y: i32,
+    pub w: i32,
+    pub h: i32,
+}
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Action {
+    pub event: String,
+    pub label: String,
+    pub input: String,
+}
+#[derive(Clone, Debug)]
+pub struct Form {
+    pub width: i32,
+    pub height: i32,
+    pub controls: Vec<Control>,
+    pub actions: Vec<Action>,
+}
+
+fn control(form: &mut Form, kind: Kind, text: &str, x: i32, y: i32, w: i32, h: i32) {
+    form.controls.push(Control {
+        kind,
+        text: text.into(),
+        x,
+        y,
+        w,
+        h,
+    });
+}
+fn text_height(text: &str, width: i32, glyph_width: i32, line_height: i32) -> i32 {
+    let columns = (width / glyph_width).max(1) as usize;
+    let lines: usize = text
+        .split('\n')
+        .map(|line| line.chars().count().div_ceil(columns).max(1))
+        .sum();
+    ((lines.min(512) as i32) * line_height + 8).max(line_height + 8)
+}
+
+fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
+    if matches!(node.kind, "row" | "grid" | "column" | "card") {
+        let pad = if node.kind == "card" && w >= 80 {
+            10
+        } else {
+            0
+        };
+        let w = (w - 2 * pad).max(1);
+        let cols = if matches!(node.kind, "row" | "grid") {
+            let fit = ((w + GAP) / (180 + GAP)).max(1) as usize;
+            let limit = if node.kind == "grid" { 2 } else { 4 };
+            fit.min(limit).min(node.children.len().max(1))
+        } else {
+            1
+        };
+        let cell = (w - (cols as i32 - 1) * GAP) / cols as i32;
+        let mut top = y + pad;
+        for row in node.children.chunks(cols) {
+            let mut bottom = top;
+            for (col, child) in row.iter().enumerate() {
+                bottom = bottom.max(layout(
+                    form,
+                    child,
+                    x + pad + (col as i32) * (cell + GAP),
+                    top,
+                    cell,
+                )?);
+            }
+            top = bottom + GAP;
+        }
+        return Ok(top + pad);
+    }
+    let h = match node.kind {
+        "heading" | "text" | "badge" => {
+            let h = text_height(&node.text, w, 12, 24);
+            let kind = match node.kind {
+                "heading" => Kind::Heading,
+                "badge" => Kind::Badge,
+                _ => Kind::Label,
+            };
+            control(form, kind, &node.text, x, y, w, h);
+            h
+        }
+        "divider" => {
+            control(form, Kind::Divider, "", x, y, w, 4);
+            4
+        }
+        "progress" => {
+            let n = node
+                .text
+                .parse::<u8>()
+                .map_err(|_| "invalid native progress")?;
+            if n > 100 {
+                return Err("invalid native progress".into());
+            }
+            control(form, Kind::Progress(n), &format!("{n}%"), x, y, w, 24);
+            24
+        }
+        "action" => {
+            let (event, input) = node.input.split_once(':').ok_or("invalid native action")?;
+            if !matches!(input, "int" | "float" | "bool" | "string") {
+                return Err("invalid native input type".into());
+            }
+            let index = form.actions.len();
+            if index >= 32 {
+                return Err("native form permits at most 32 visible actions".into());
+            }
+            form.actions.push(Action {
+                event: event.into(),
+                label: node.text.clone(),
+                input: input.into(),
+            });
+            let label_h = text_height(&node.text, w, 12, 22);
+            control(form, Kind::Label, &node.text, x, y, w, label_h);
+            let initial = if input == "bool" { "true" } else { "" };
+            if w < 220 {
+                control(form, Kind::Input(index), initial, x, y + label_h, w, 32);
+                control(
+                    form,
+                    Kind::Button(index),
+                    "Apply",
+                    x,
+                    y + label_h + 32 + GAP,
+                    w,
+                    32,
+                );
+                label_h + 64 + GAP
+            } else {
+                let button_w = 84;
+                control(
+                    form,
+                    Kind::Input(index),
+                    initial,
+                    x,
+                    y + label_h,
+                    w - button_w - GAP,
+                    32,
+                );
+                control(
+                    form,
+                    Kind::Button(index),
+                    "Apply",
+                    x + w - button_w,
+                    y + label_h,
+                    button_w,
+                    32,
+                );
+                label_h + 32
+            }
+        }
+        _ => return Err("unknown native component".into()),
+    };
+    Ok(y + h)
+}
+impl Form {
+    pub fn from_session(session: &Session, width: i32, status: &str) -> Result<Self> {
+        if !(360..=1200).contains(&width) {
+            return Err("native window width must be 360..1200".into());
+        }
+        let node = session
+            .model()
+            .ok_or("native desktop requires a declarative UI tree")?;
+        let mut form = Self {
+            width,
+            height: 0,
+            controls: Vec::new(),
+            actions: Vec::new(),
+        };
+        let mut bottom = layout(&mut form, node, 12, 12, width - 24)?;
+        if !status.is_empty() {
+            let status: String = status.chars().take(512).collect();
+            let height = text_height(&status, width - 24, 12, 22);
+            control(
+                &mut form,
+                Kind::Label,
+                &status,
+                12,
+                bottom + 8,
+                width - 24,
+                height,
+            );
+            bottom += height + 8;
+        }
+        form.height = bottom + 16;
+        Ok(form)
+    }
+    pub fn describe(&self) -> String {
+        use std::fmt::Write;
+        let mut s = format!("Native form {}x{}\n", self.width, self.height);
+        for c in &self.controls {
+            writeln!(s, "{:?} {} {} {} {} {}", c.kind, c.x, c.y, c.w, c.h, c.text).unwrap();
+        }
+        s
+    }
+}
+#[cfg(target_os = "linux")]
+#[path = "native_ui_gtk.rs"]
+mod platform;
+#[cfg(target_os = "windows")]
+#[path = "native_ui_win.rs"]
+mod platform;
+#[cfg(target_os = "macos")]
+#[path = "native_ui_mac.rs"]
+mod platform;
+#[cfg(not(any(target_os = "linux", target_os = "windows", target_os = "macos")))]
+mod platform {
+    pub fn present(_: &super::Form, _: bool) -> super::Result<Option<(usize, String)>> {
+        Err("no native desktop adapter for this host".into())
+    }
+}
+
+/// Native events use the same Session::dispatch validation/rollback as web,
+/// but cross no HTTP or foreign scripting boundary.
+pub fn run(session: &mut Session, width: i32, smoke: bool) -> Result<()> {
+    let mut status = String::new();
+    loop {
+        let form = Form::from_session(session, width, &status)?;
+        let Some((index, value)) = platform::present(&form, smoke)? else {
+            return Ok(());
+        };
+        let action = form
+            .actions
+            .get(index)
+            .ok_or("invalid native event index")?;
+        status = match session.dispatch(&action.event, &value) {
+            Ok(_) => String::new(),
+            Err(error) => error,
+        };
+        if smoke {
+            return Ok(());
+        }
+    }
+}

@@ -1,0 +1,8 @@
+// Trusted local reactive application. The view returns plain text.
+fn view(count: int) -> string {
+    return "Count: " + convert.int_string(count);
+}
+fn add(count: int, delta: int) -> int {
+    return count + delta;
+}
+fn main() {}

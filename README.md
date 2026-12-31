@@ -91,7 +91,7 @@ Loopback only, explicit typed routes, POST requires an environment-supplied bear
 
 ## Download experimental host engine builds
 
-Successful push runs in [GitHub Actions](https://github.com/KBRDevUz/infinite/actions) publish platform/architecture-specific engine artifacts for Windows, Linux and macOS after strict checks. Download the artifact, extract the contained ZIP or tar.gz, and run `setup.cmd` (Windows) or `sh setup.sh` (Unix). Each package includes the unified AST interpreter, verified IR VM, optimized IR VM and experimental host-native compiler; the installer payload is the only executable; compiled smoke examples are not shipped. Read `START-HERE.txt` and `ENGINE-REPORT.json` for the included checks and hashes. Rust remains necessary to compile your own native programs. CI artifacts are temporary, whereas explicit verified prereleases publish downloadable assets in [Releases](https://github.com/KBRDevUz/infinite/releases). See [release process](docs/lang/RELEASE.md). No stable release.
+New alpha.2 candidate release files are directly runnable installers: Windows x64 `infinite-windows-x64-setup.exe`, Linux x64 `infinite-linux-x64.run`, and macOS Apple Silicon `infinite-macos-arm64.command`, each with a SHA-256 checksum. Windows installs in `C:\infinite` and provides `uninstall.exe`; Unix installs under `~/.local/share/infinite`. Unix downloads may require `chmod +x`. Open the installed terminal launcher or use `inf shell`. Setup chooses one of eleven documentation locales and asks before installing the offline VSIX in a compatible editor. Existing directories are never overwritten. Native image generation does not require rustc; legacy Rust AOT still does. All host and independent installer checks are mandatory before the experimental prerelease is published. See [installation](docs/lang/INSTALL.md), [O‘zbekcha](docs/uz/START.md), [English](docs/en/START.md), [Русский](docs/ru/START.md), and [release engineering](docs/lang/RELEASE.md).
 
 See [installation](docs/lang/INSTALL.md) for setup/uninstall, native toolchain checks, pinned packages and opt-in Linux isolation.
 
@@ -112,3 +112,34 @@ inf app-run my_app.infapp --no-open
 ```
 
 Build bounded, launchable app directories with the shipped VM runtime, a custom local UI or the default monochrome output viewer; select Rust AOT explicitly when desired. See [BUILD](docs/lang/BUILD.md) and the [documentation index](docs/lang/README.md).
+
+## Experimental direct native compiler and reactive UI
+
+`inf build-direct examples/direct_scalar.inf -o scalar` emits an independent Linux x86-64 ELF for the supported scalar subset, without rustc. `inf ui-serve` starts a trusted local bearer-authenticated typed reactive UI. See [direct compiler and UI](docs/lang/DIRECT_UI.md); other native targets and native widgets are not yet supported.
+
+## Cross-platform machine code and declarative UI checkpoint
+
+Authored direct Windows x86-64 PE32+ and Apple Silicon AArch64 Mach-O object emitters; macOS executable linking uses platform SDK/linker, never rustc. Linux ELF retained. Added target selection, portable machine-image checks and host-execution conformance/error tests. Expanded transactional UI with bounded component tree, responsive browser widgets and explicit trusted HTML/CSS/SCSS/JS; optional tkinter/ttk and pywebview adapters use loopback only. See [Direct native and UI reference](docs/lang/DIRECT_UI.md). This checkpoint is experimental: strict CI and actual desktop interaction still need verification. Advanced allocation, wider typed machine-code IR, additional architectures, full native widget/accessibility implementation and production isolation are not represented as complete. Keep release gates unchanged.
+
+## Native runtime-assisted AOT and Python-independent desktop candidate
+
+The previous 28f6cea35dd7cde25eb0be755105561e1807a31a checkpoint passed exact PR workflow 52778283881 on Linux x64, Windows x64 and macOS ARM64: 597 tests per host, zero failures, strict fmt/Clippy and release builds. The main alpha.1 release commit is 69a400ba79ef5a8ec3b973e4464f476cbaa056f9; publication is still gated on its cancelled/retried macOS archive job. Never overwrite or skip that release.
+
+Candidate alpha.2 adds `inf build-native`: host-specific runtime-assisted AOT emits actual x86-64/AArch64 machine blocks from optimized verified concrete IR into fixed RX slots of the precompiled runtime image. A bounded serialized IR data slot is read-only; launch decodes and independently verifies the IR and canonical code bytes before entry. The block callback uses the checked value ABI for all language concrete types and builtins, including strings, floats, vectors, bigint/decimal/rational/complex/matrix, arrays and nominal records, call frames and recovery. No runtime Rust compiler, assembler, guest source or VM dispatch loop. The value operations and per-instruction semantics are intentionally shared with the VM; this is not fully unboxed native code for every operation or a public ABI. macOS uses its platform ad-hoc signing tool after patching the host executable. Bare scalar `build-direct` and legacy Rust AOT/VM remain unchanged.
+
+`inf ui-native` consumes the same validated declarative model directly, using system GTK3, Win32 or AppKit controls without Python, HTTP or scripting. Responsive width-dependent layout, native text/input/button/progress controls, typed dispatch/rollback, bounded scrollable form and explicit smoke/describe commands. Browser assets, CSS/SCSS and prior optional WebView adapter remain available; native system toolkits/display are required, and platform accessibility and interactive WebView testing remain incomplete. Safety/resource limits retained. New cross-engine all-types conformance, malformed IR, native UI layout/rollback and real host-widget creation smoke tests are authored. New package verification requires native image and native UI smoke reports. Strict CI for this candidate is pending. Do not claim publication or unlimited resource guarantees.
+
+
+## Alpha.2 developer state and much larger toolchain update
+
+The new private state subsystem provides a hash-pinned, bounded offline package
+cache, local redacted crash reports, explicit Windows-only native memory
+minidumps, process-isolated shell, verified engine comparison and optimizer
+inspection. Start with `inf paths --init`, `inf cache status`, `inf diagnostics
+status`, `inf verify SOURCE --native` and `inf inspect SOURCE`. See
+[State and diagnostics](docs/lang/STATE.md), [O‘zbekcha](docs/uz/STATE.md) and
+[Русский](docs/ru/STATE.md). Installation remains fixed C:\infinite on Windows;
+private mutable state uses the per-user data directory, preserved on uninstall.
+Eight new libraries bring bundled leaf libraries to 20. No telemetry and no
+automatic native-code cache. Windows dump creation is opt-in. New test/CI
+coverage is required before the alpha.2 prerelease.
