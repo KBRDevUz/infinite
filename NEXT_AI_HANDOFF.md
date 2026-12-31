@@ -105,3 +105,24 @@ Key tracked sources (never hand-edit generated routes as the only fix):
 5. Only merge tested exact candidate after checks pass; verify main tree and Pages deployment. Open live site and confirm both themes, real controls and no clipping. Do NOT create toolchain or extension release tags unless owner explicitly authorizes. Update CHANGELOG/DECISIONS/STATUS/TASKS/HANDOFF with real outcomes and remaining limitations, not claims of 100% completeness.
 
 **Prompt for the next AI:** "Read NEXT_AI_HANDOFF.md and repository AGENTS.md first. Implement every pending requirement in order, preserve the original INFINITE monochrome identity and existing localized portal, test actual controls and source-extension compatibility, fix failures without weakening the tests, and only merge a verified candidate. Do not publish a new toolchain release without my permission."
+
+## 11. Complete legacy and modern HTML element gallery (owner request, 2026-12-31)
+
+The owner renewed their usage allowance and requested continuing this work directly. Keep this checklist as a durable engineering handoff; update completed tasks and actual evidence as work progresses. Source files are ONLY `.infy` and `.infinite`; old `.inf` is intentionally rejected. Continue from existing PR #12 until its cross-platform CI and package verification are green; do not release without authorization.
+
+### Required elements (all names must appear in searchable inventory, with a usable demo and corresponding downloadable code)
+
+- Text and semantics: `acronym` → `abbr`; `strike` → `s` / `del`; `tt` → `code` / `kbd` / `samp` / `var`; `nobr`, `center`, `big`, `font`, `basefont`, `ruby`, `rb`, `rtc`, `rt`, `rp`, `pre`, `listing`, `xmp`, `plaintext`.
+- Layout and lists: `spacer`, `multicol`, `dir`, `ul`, `ol`, `menu`, `layer`, `ilayer`, `nolayer`.
+- Interactions: `button`, native `dialog`, `menuitem`, `command`, `keygen`, `isindex`, `nextid`.
+- Embedding and media: `iframe`, `canvas`, `object`, `embed`, `noembed`, `param`, `frame`, `frameset`, `noframes`, `applet`, `bgsound`, `audio`, `video`.
+- Graphics and maths: actual inline SVG and MathML (`svg`, `math` with real children).
+- Historical animation: `blink`, `marquee`. Show static, reduced-motion-friendly modern equivalents; do not activate obsolete continuous flashing or forced scrolling.
+
+### Implementation rules
+
+1. Obsolete tags that the browser ignores, parses dangerously or requires unavailable plugins must not be interpreted as active document markup. In particular never insert raw `plaintext`, `xmp`, `frameset`, `frame`, obsolete Java/Flash applets, autoplay bgsound, keygen or global basefont on the live portal. Use semantic equivalents (pre/code escaped text, grids, details, local media with explicit play, inert examples) with tag-labelled safe demonstrations. Distinguish native support from compatibility emulation. Include escaped historical snippets where useful, not active untrusted HTML.
+2. Maintain old warm monochrome theme, CSS variables, contrast, keyboard focus, light/dark, Arabic RTL and reduced motion. Keep component cards max 2 per row and one on small viewports. Use real interactive modern controls and accessibility semantics. SVG and MathML use no remote resources or unsafe scripts.
+3. Every demo must have visible syntax-highlighted, copyable HTML, CSS and INFINITE code; downloads in both `.infy` and `.infinite` produce the identical HTML. Keep JSON inventory complete, link to actual shared CSS/JS, document required assets and API limitations. Modern demo code uses explicit local/sandboxed content; no external embeds, executables, autoplay or credential gathering.
+4. Include search/filter and clearly distinguish historical elements, current native elements, and emulated replacements in all ten site locales. Test each required tag is covered, both downloads match, real dialog works, SVG and MathML render, no raw dangerous legacy elements in DOM, no page overflow/overlaps at 1440/1024/768/390 px, and source output still generates byte-identical HTML/CSS.
+5. Preserve all preceding tasks. Fix verified CI failures; do not skip checks. No release tag until owner authorizes.
