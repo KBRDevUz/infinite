@@ -219,6 +219,19 @@ def main():
         if b"Optimized instructions:" not in run(stage, cli, "inspect", stage / "examples" / "advanced.inf"):
             raise RuntimeError("Compiler inspection failed")
         report["toolchain_verify_smoke_test"] = "passed"
+        # These examples are byte-identical to the v0.1.0-alpha.1 tag. Test
+        # current engine compatibility without claiming arbitrary old projects.
+        for name in ("advanced", "classes", "generics", "hello", "ode_general", "precision", "science", "science_extended"):
+            old_example = stage / "examples" / (name + ".inf")
+            run(stage, cli, "compatibility", old_example)
+            old_output = run(stage, cli, "run", old_example)
+            for mode in ("run-ir", "run-opt"):
+                if run(stage, cli, mode, old_example) != old_output:
+                    raise RuntimeError(f"Alpha.1 example mismatch: {name}/{mode}")
+        for name in ("backend/main.inf", "web/main.inf", "project"):
+            run(stage, cli, "compatibility", stage / "examples" / name)
+        report["alpha1_examples_smoke_test"] = "passed"
+
 
         build_project = Path(temp) / "build_project_source"
         run(stage, cli, "new", build_project)
@@ -297,7 +310,7 @@ def main():
             raise RuntimeError("Installer read-back failed")
 
         # Execute the actual downloadable installer and native uninstaller twice.
-        # Windows uses the production fixed path on the disposable hosted runner.
+        # All hosts test a custom location with spaces on the disposable runner.
         home = Path(temp) / "installer-test"
         home.mkdir()
         state = home / "private-state"

@@ -694,7 +694,12 @@ fn shell() -> Result<String, String> {
         env!("CARGO_PKG_VERSION")
     );
     loop {
-        if interactive && infinite::console::enabled() { eprint!("\x1b[36minf> \x1b[0m"); io::stderr().flush().map_err(|e| e.to_string())?; } else { print!("inf> "); }
+        if interactive && infinite::console::enabled() {
+            eprint!("\x1b[36minf> \x1b[0m");
+            io::stderr().flush().map_err(|e| e.to_string())?;
+        } else {
+            print!("inf> ");
+        }
         io::stdout().flush().map_err(|e| e.to_string())?;
         // Release the stdin lock before spawning a command.
         let bytes = match shell_line(&mut input.lock()) {
@@ -754,24 +759,36 @@ fn terminal_menu() -> Result<String, String> {
         println!("\nINFINITE {}\n[1] Check for updates\n[2] Download a verified update\n[3] Doctor\n[4] State and cache paths\n[0] Exit", env!("CARGO_PKG_VERSION"));
         print!("> ");
         io::stdout().flush().map_err(|e| e.to_string())?;
-        let Some(line) = shell_line(&mut input.lock()).map_err(|e| e.to_string())? else { break; };
+        let Some(line) = shell_line(&mut input.lock()).map_err(|e| e.to_string())? else {
+            break;
+        };
         let line = String::from_utf8(line).map_err(|e| e.to_string())?;
         let result = match line.trim() {
             "1" => infinite::distribution::command(&["check".into()]),
             "2" => {
                 print!("Existing download directory (empty to cancel): ");
                 io::stdout().flush().map_err(|e| e.to_string())?;
-                let Some(dir) = shell_line(&mut input.lock()).map_err(|e| e.to_string())? else { break; };
+                let Some(dir) = shell_line(&mut input.lock()).map_err(|e| e.to_string())? else {
+                    break;
+                };
                 let dir = String::from_utf8(dir).map_err(|e| e.to_string())?;
-                if dir.trim().is_empty() { continue; }
-                infinite::distribution::command(&["download".into(),dir.trim().into()])
-            },
+                if dir.trim().is_empty() {
+                    continue;
+                }
+                infinite::distribution::command(&["download".into(), dir.trim().into()])
+            }
             "3" => Ok(doctor()),
             "4" => infinite::tooling::paths(&[]),
             "0" => break,
-            _ => { eprintln!("Choose 0–4."); continue; }
+            _ => {
+                eprintln!("Choose 0–4.");
+                continue;
+            }
         };
-        match result { Ok(output) => print!("{output}"), Err(error) => eprintln!("error: {error}") }
+        match result {
+            Ok(output) => print!("{output}"),
+            Err(error) => eprintln!("error: {error}"),
+        }
     }
     Ok(String::new())
 }

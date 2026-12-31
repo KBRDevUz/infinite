@@ -1,17 +1,23 @@
 //! TTY-only terminal status. Plain logs/pipes never receive animation or ANSI.
 use std::io::{self, IsTerminal, Write};
-use std::sync::{Arc, atomic::{AtomicBool, Ordering}};
+use std::sync::{
+    atomic::{AtomicBool, Ordering},
+    Arc,
+};
 use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
 pub fn enabled() -> bool {
-    io::stderr().is_terminal() && std::env::var_os("NO_COLOR").is_none()
+    io::stderr().is_terminal()
+        && std::env::var_os("NO_COLOR").is_none()
         && std::env::var("TERM").as_deref() != Ok("dumb")
         && ansi()
 }
 
 #[cfg(not(windows))]
-fn ansi() -> bool { true }
+fn ansi() -> bool {
+    true
+}
 
 #[cfg(windows)]
 fn ansi() -> bool {
@@ -36,15 +42,21 @@ pub struct Progress {
 }
 impl Progress {
     pub fn start(label: &str) -> Self {
-        let label = label.chars().filter(|ch| !ch.is_control()).take(180).collect::<String>();
+        let label = label
+            .chars()
+            .filter(|ch| !ch.is_control())
+            .take(180)
+            .collect::<String>();
         let stop = Arc::new(AtomicBool::new(false));
         let worker = if enabled() {
             let running = Arc::clone(&stop);
             let text = label.clone();
             Some(thread::spawn(move || {
-                let frames = ["⠋","⠙","⠹","⠸","⠼","⠴","⠦","⠧","⠇","⠏"];
+                let frames = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
                 for frame in frames.iter().cycle() {
-                    if running.load(Ordering::Relaxed) { break; }
+                    if running.load(Ordering::Relaxed) {
+                        break;
+                    }
                     let mut stderr = io::stderr().lock();
                     let _ = write!(stderr, "\r\x1b[36m{frame}\x1b[0m {text}\x1b[K");
                     let _ = stderr.flush();
@@ -52,15 +64,26 @@ impl Progress {
                     thread::sleep(Duration::from_millis(85));
                 }
             }))
-        } else { None };
-        Self { stop, worker, label }
+        } else {
+            None
+        };
+        Self {
+            stop,
+            worker,
+            label,
+        }
     }
     pub fn finish(mut self, ok: bool) {
         self.close();
         if enabled() {
-            eprintln!("\x1b[{}m{}\x1b[0m {}", if ok { "32" } else { "31" }, if ok {"✓"} else {"×"}, self.label);
+            eprintln!(
+                "\x1b[{}m{}\x1b[0m {}",
+                if ok { "32" } else { "31" },
+                if ok { "✓" } else { "×" },
+                self.label
+            );
         } else {
-            eprintln!("{} {}", if ok {"[OK]"} else {"[!]"}, self.label);
+            eprintln!("{} {}", if ok { "[OK]" } else { "[!]" }, self.label);
         }
     }
     fn close(&mut self) {
@@ -72,5 +95,7 @@ impl Progress {
     }
 }
 impl Drop for Progress {
-    fn drop(&mut self) { self.close(); }
+    fn drop(&mut self) {
+        self.close();
+    }
 }

@@ -6,12 +6,12 @@ use std::{
     process::{self, Command},
 };
 
+#[path = "installer/extensions.rs"]
+mod extensions;
 #[path = "installer/i18n.rs"]
 mod i18n;
 #[path = "installer/location.rs"]
 mod location;
-#[path = "installer/extensions.rs"]
-mod extensions;
 #[path = "installer/update.rs"]
 mod update;
 use i18n::{affirmative, tr, Msg};
@@ -592,37 +592,71 @@ fn install_extension(path: &Path, extension: &Path) -> bool {
 
 fn editors(root: &Path, language: Lang) -> Result<(), String> {
     let registry = match extensions::registry(root) {
-        Ok(registry)=>registry,
-        Err(error)=>{print_detail(language,Msg::ExtensionFail,error);return Ok(());}
+        Ok(registry) => registry,
+        Err(error) => {
+            print_detail(language, Msg::ExtensionFail, error);
+            return Ok(());
+        }
     };
     let found = compatible_editors();
     for (name, path) in &found {
-        println!("{}: {name} ({})",tr(language, Msg::Detect),display_path(path));
+        println!(
+            "{}: {name} ({})",
+            tr(language, Msg::Detect),
+            display_path(path)
+        );
         if yes(language, Msg::Editor)? {
-            match registry.get(*name).filter(|entry|entry.kind=="vsix").ok_or_else(||"Missing pinned extension".to_owned()).and_then(|entry|extensions::download(entry,language)) {
-                Ok(extension) if install_extension(path,&extension)=>println!("{}: {name}",tr(language,Msg::ExtensionOk)),
-                Ok(extension)=>eprintln!("{}: {name} ({})",tr(language,Msg::ExtensionFail),display_path(&extension)),
-                Err(error)=>print_detail(language,Msg::ExtensionFail,error),
-            }
-        }else{ println!("{}",tr(language,Msg::NoEditor)); }
-    }
-    let mut any=!found.is_empty();
-    for name in ["vim", "nvim", "subl", "notepad++", "emacs"] {
-        if !editor_candidates(name).is_empty() {
-            any=true;
-            println!("{}: {name}",tr(language,Msg::Detect));
-            if affirmative(language,&input(extensions::manual_prompt(language))?) {
-                if let Some(entry)=registry.get(name) {
-                    match extensions::download(entry,language) {
-                        Ok(path)=>println!("{}: {}",extensions::manual_ready(language),display_path(&path)),
-                        Err(error)=>print_detail(language,Msg::ExtensionFail,error),
-                    }
+            match registry
+                .get(*name)
+                .filter(|entry| entry.kind == "vsix")
+                .ok_or_else(|| "Missing pinned extension".to_owned())
+                .and_then(|entry| extensions::download(entry, language))
+            {
+                Ok(extension) if install_extension(path, &extension) => {
+                    println!("{}: {name}", tr(language, Msg::ExtensionOk))
                 }
-            }else{println!("{}",tr(language,Msg::NoEditor));}
+                Ok(extension) => eprintln!(
+                    "{}: {name} ({})",
+                    tr(language, Msg::ExtensionFail),
+                    display_path(&extension)
+                ),
+                Err(error) => print_detail(language, Msg::ExtensionFail, error),
+            }
+        } else {
+            println!("{}", tr(language, Msg::NoEditor));
         }
     }
-    if !editor_candidates("idea").is_empty() {println!("{}: idea. {}",tr(language,Msg::Detect),tr(language,Msg::Unsupported));}
-    if !any {println!("{}",tr(language,Msg::None));}
+    let mut any = !found.is_empty();
+    for name in ["vim", "nvim", "subl", "notepad++", "emacs"] {
+        if !editor_candidates(name).is_empty() {
+            any = true;
+            println!("{}: {name}", tr(language, Msg::Detect));
+            if affirmative(language, &input(extensions::manual_prompt(language))?) {
+                if let Some(entry) = registry.get(name) {
+                    match extensions::download(entry, language) {
+                        Ok(path) => println!(
+                            "{}: {}",
+                            extensions::manual_ready(language),
+                            display_path(&path)
+                        ),
+                        Err(error) => print_detail(language, Msg::ExtensionFail, error),
+                    }
+                }
+            } else {
+                println!("{}", tr(language, Msg::NoEditor));
+            }
+        }
+    }
+    if !editor_candidates("idea").is_empty() {
+        println!(
+            "{}: idea. {}",
+            tr(language, Msg::Detect),
+            tr(language, Msg::Unsupported)
+        );
+    }
+    if !any {
+        println!("{}", tr(language, Msg::None));
+    }
     Ok(())
 }
 
@@ -635,8 +669,14 @@ fn run(language: &mut Lang) -> Result<(), String> {
     let upgrade = args.iter().any(|x| x == "--upgrade");
     let recover = args.iter().any(|x| x == "--recover");
     let mut root = if removing && !worker {
-        location::validate(current.parent().ok_or("Uninstaller lacks installation directory")?)?
-    } else { location::default_root()? };
+        location::validate(
+            current
+                .parent()
+                .ok_or("Uninstaller lacks installation directory")?,
+        )?
+    } else {
+        location::default_root()?
+    };
     *language =
         update::existing_language(&root).unwrap_or_else(|| locale_index(&os_locale()).unwrap_or(0));
     let mut explicit = None;
@@ -664,11 +704,17 @@ fn run(language: &mut Lang) -> Result<(), String> {
         }
         index += 1;
     }
-    if worker && explicit_root.is_none() { return Err("Removal worker requires its installation root".into()); }
+    if worker && explicit_root.is_none() {
+        return Err("Removal worker requires its installation root".into());
+    }
     if let Some(path) = &explicit_root {
-        if removing && !worker && *path != root { return Err("Uninstaller cannot select another installation".into()); }
+        if removing && !worker && *path != root {
+            return Err("Uninstaller cannot select another installation".into());
+        }
         root = path.clone();
-        if explicit.is_none() { *language = update::existing_language(&root).unwrap_or(*language); }
+        if explicit.is_none() {
+            *language = update::existing_language(&root).unwrap_or(*language);
+        }
     }
     if (removing && (upgrade || recover)) || (upgrade && recover) {
         return Err(tr(*language, Msg::Usage).into());
@@ -705,9 +751,20 @@ fn run(language: &mut Lang) -> Result<(), String> {
         }
     }
     let lang = *language;
-    if !noninteractive && explicit_root.is_none() && !recover && !upgrade && io::stdin().is_terminal() {
-        let value=input(&format!("{} [{}]:",location::prompt(lang),display_path(&root)))?;
-        if !value.is_empty(){ root=location::validate(Path::new(&value))?; }
+    if !noninteractive
+        && explicit_root.is_none()
+        && !recover
+        && !upgrade
+        && io::stdin().is_terminal()
+    {
+        let value = input(&format!(
+            "{} [{}]:",
+            location::prompt(lang),
+            display_path(&root)
+        ))?;
+        if !value.is_empty() {
+            root = location::validate(Path::new(&value))?;
+        }
     }
     println!(
         "INFINITE {} — {}: {}",
@@ -758,7 +815,10 @@ fn run(language: &mut Lang) -> Result<(), String> {
     } else {
         embedded(&data)?
     })?;
-    let progress=infinite::console::Progress::start(tr(lang, if existing { Msg::Current } else { Msg::Target }));
+    let progress = infinite::console::Progress::start(tr(
+        lang,
+        if existing { Msg::Current } else { Msg::Target },
+    ));
     if existing {
         if let Err(error) = update::upgrade(&root, &records, lang) {
             progress.finish(false);
@@ -778,7 +838,9 @@ fn run(language: &mut Lang) -> Result<(), String> {
         }
     }
     progress.finish(true);
-    if let Err(error)=location::remember(&root){ print_detail(lang,Msg::StateFail,error); }
+    if let Err(error) = location::remember(&root) {
+        print_detail(lang, Msg::StateFail, error);
+    }
     match infinite::state::StatePaths::discover().and_then(|paths| paths.initialize()) {
         Ok(paths) => {
             println!("{}: {}", tr(lang, Msg::State), display_path(&paths.root));

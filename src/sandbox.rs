@@ -6,7 +6,10 @@ use std::path::Path;
 pub fn run(source: &Path) -> Result<(), String> {
     use std::{env, process::Command};
 
-    if source.extension().and_then(|s| s.to_str()) != Some("inf") || !std::fs::symlink_metadata(source).is_ok_and(|m| m.file_type().is_file() && m.len() <= 1024*1024) {
+    if source.extension().and_then(|s| s.to_str()) != Some("inf")
+        || !std::fs::symlink_metadata(source)
+            .is_ok_and(|m| m.file_type().is_file() && m.len() <= 1024 * 1024)
+    {
         return Err("sandbox requires a single regular .inf source file".into());
     }
     let source = source.canonicalize().map_err(|e| e.to_string())?;

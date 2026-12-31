@@ -275,14 +275,18 @@ pub fn upgrade(root: &Path, records: &[(&str, &[u8])], language: Lang) -> Result
                 .as_bytes(),
         )?;
         locked = true;
-        if managed_names(root)? != old { return Err("Installation changed during staging; retry update".into()); }
+        if managed_names(root)? != old {
+            return Err("Installation changed during staging; retry update".into());
+        }
         validate_installation(root, &old, &next)?;
         Ok::<Vec<String>, String>(next)
     })();
     let next = match prepare {
         Ok(next) => next,
         Err(error) => {
-            if !locked || fs::remove_file(root.join(LOCK)).is_ok() { let _ = fs::remove_dir_all(&tx); }
+            if !locked || fs::remove_file(root.join(LOCK)).is_ok() {
+                let _ = fs::remove_dir_all(&tx);
+            }
             return Err(error);
         }
     };

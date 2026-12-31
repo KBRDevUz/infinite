@@ -73,3 +73,5 @@ inf build-project demo -o demo-build --profile release --backend native
 inf verify-build demo-build
 ```
 Use `--profile debug` for raw verified IR or `--backend direct` for supported scalar IR, with optional `--target linux-x86_64|windows-x86_64|macos-aarch64`. `--backend rust` is an explicit legacy choice. A new output directory and artifact receipt prevent silent overwrite. Runtime-assisted native compilation remains necessary for complex objects; a general unboxed compiler optimizer is not yet implemented.
+
+The 12 original example source files at tag v0.1.0-alpha.1 (commit 69a400ba79ef5a8ec3b973e4464f476cbaa056f9) are byte-identical in this candidate. Packaged compatibility checks compile them (including the original project) and compare AST/raw/optimized output for eight standalone examples. This is not a guarantee for every third-party alpha.1 program.

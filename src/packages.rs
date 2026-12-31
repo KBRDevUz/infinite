@@ -293,10 +293,34 @@ impl Registry {
 }
 
 pub const BUNDLED: &[&str] = &[
-    "anglesx", "colorx", "combinx", "decimalx", "geomx", "integerx", "interpx", "mathx", "metricx",
-    "motionx", "physicsx", "probx", "rangesx", "scalex", "seriesx", "statsx", "textx", "unitsx",
-    "vec2x", "vectorx",
-    "buildx", "validatex", "algox", "timex", "budgetx", "geometryx", "layoutx", "logx",
+    "anglesx",
+    "colorx",
+    "combinx",
+    "decimalx",
+    "geomx",
+    "integerx",
+    "interpx",
+    "mathx",
+    "metricx",
+    "motionx",
+    "physicsx",
+    "probx",
+    "rangesx",
+    "scalex",
+    "seriesx",
+    "statsx",
+    "textx",
+    "unitsx",
+    "vec2x",
+    "vectorx",
+    "buildx",
+    "validatex",
+    "algox",
+    "timex",
+    "budgetx",
+    "geometryx",
+    "layoutx",
+    "logx",
 ];
 
 pub fn builtin(root: &Path, name: &str) -> Result<(), String> {
