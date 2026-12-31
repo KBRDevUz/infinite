@@ -63,12 +63,7 @@ fn graphical_error(language: Lang, error: &str) {
     use std::ffi::c_void;
     #[link(name = "user32")]
     extern "system" {
-        fn MessageBoxW(
-            owner: *mut c_void,
-            text: *const u16,
-            title: *const u16,
-            style: u32,
-        ) -> i32;
+        fn MessageBoxW(owner: *mut c_void, text: *const u16, title: *const u16, style: u32) -> i32;
     }
     let title: Vec<u16> = format!("INFINITE — {}", tr(language, Msg::Error))
         .encode_utf16()

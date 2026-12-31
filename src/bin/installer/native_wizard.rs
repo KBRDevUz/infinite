@@ -88,7 +88,11 @@ fn window_title(lang: Lang, removing: bool) -> String {
     ];
     format!(
         "INFINITE — {}",
-        if removing { removal[lang] } else { WORDS[lang][0] }
+        if removing {
+            removal[lang]
+        } else {
+            WORDS[lang][0]
+        }
     )
 }
 
