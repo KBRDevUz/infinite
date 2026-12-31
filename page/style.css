@@ -269,3 +269,45 @@ main>section{scroll-margin-top:95px}
 .ui-catalog-section .ui-x-fab-stage{min-height:185px}
 .ui-catalog-section .ui-code-samples .code{max-width:100%}
 .ui-upstream-links{display:flex;flex-wrap:wrap;gap:10px;font-size:.85rem;margin:12px 0}
+
+/* Small category pages: no monolithic gallery, no horizontal overflow. */
+.ui-catalog-search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 12px;position:relative;margin-block:16px 10px;min-width:0}
+.ui-catalog-search>label{grid-column:1/-1;font-size:.84rem;font-weight:650}
+.ui-catalog-search .search-wrap{min-width:0}
+.ui-catalog-search .search-wrap input{width:100%}
+.ui-catalog-search output{align-self:center;font:600 .85rem var(--ui-mono);color:var(--ui-muted)}
+.ui-catalog-results{grid-column:1/-1;border:1px solid var(--ui-line);border-radius:12px;padding:8px;background:var(--ui-surface);max-height:min(365px,45vh);overflow:auto;overscroll-behavior:contain;box-shadow:var(--ui-shadow)}
+.ui-catalog-results[hidden],.ui-catalog-result[hidden],.ui-catalog-results [hidden]{display:none!important}
+.ui-catalog-result-list{display:grid;gap:3px}
+.ui-catalog-result{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid transparent;border-radius:8px;text-decoration:none;color:var(--ui-text);min-width:0}
+.ui-catalog-result span{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:650}
+.ui-catalog-result small{flex:0 1 auto;text-align:end;overflow-wrap:anywhere}
+.ui-catalog-result:hover,.ui-catalog-result:focus-visible{background:var(--ui-raised);border-color:var(--ui-line);color:var(--ui-text)}
+.ui-catalog-result svg{flex:none;width:16px;height:16px}
+.ui-catalog-results p{margin:8px;color:var(--ui-muted)}
+.ui-catalog-nav{margin-block:12px 20px;gap:6px}
+.ui-catalog-nav a[aria-current=page]{background:var(--ui-accent);color:var(--ui-on-accent);border-color:var(--ui-accent)}
+.ui-catalog-categories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ui-catalog-category{display:flex;align-items:flex-start;gap:12px;min-width:0;border:1px solid var(--ui-line);background:var(--ui-surface);border-radius:14px;padding:17px;color:var(--ui-text);text-decoration:none;transition:background-color .18s,border-color .18s,transform .18s,box-shadow .18s}
+.ui-catalog-category>div{min-width:0;flex:1}
+.ui-catalog-category h3{font-size:1.05rem;margin:0 0 7px}
+.ui-catalog-category p{font-size:.82rem;color:var(--ui-muted);line-height:1.5;margin:0;overflow-wrap:anywhere}
+.ui-catalog-category>.icon{flex:none;align-self:center;width:17px;height:17px;transition:transform .18s}
+.ui-catalog-category:hover{color:var(--ui-text);border-color:var(--ui-muted);background:var(--ui-raised);transform:translateY(-2px);box-shadow:0 7px 20px #0001}
+.ui-catalog-category:hover>.icon{transform:translateX(3px)}
+[dir=rtl] .ui-catalog-category>.icon{transform:scaleX(-1)}
+[dir=rtl] .ui-catalog-category:hover>.icon{transform:scaleX(-1) translateX(3px)}
+.ui-catalog-component{scroll-margin-top:94px}
+.ui-catalog-category,.ui-catalog-component{animation:catalog-enter .24s ease backwards}
+.ui-catalog-category:nth-child(2n),.ui-catalog-component:nth-child(2n){animation-delay:.04s}
+.ui-catalog-category:nth-child(3n),.ui-catalog-component:nth-child(3n){animation-delay:.08s}
+.ui-catalog-section .ui-card{min-width:0}
+.ui-catalog-section .ui-code-samples[open]>:not(summary){animation:catalog-reveal .2s ease}
+.ui-catalog-next{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--ui-line);padding-block:15px;margin-block-start:24px}
+.ui-catalog-legacy-anchors a{display:none}
+.ui-catalog-legacy-anchors a:target{display:inline-flex}
+@keyframes catalog-enter{from{opacity:0;translate:0 5px}to{opacity:1;translate:0 0}}
+@keyframes catalog-reveal{from{opacity:0}to{opacity:1}}
+@container(max-width:680px){.ui-catalog-categories{grid-template-columns:1fr}}
+@media(max-width:650px){.ui-catalog-categories{grid-template-columns:1fr}.ui-catalog-category{padding:13px}.ui-catalog-result{flex-wrap:wrap}.ui-catalog-result small{font-size:.72rem}}
+@media(prefers-reduced-motion:reduce){.ui-catalog-category,.ui-catalog-component,.ui-catalog-section .ui-code-samples[open]>:not(summary){animation:none!important;transition:none!important}.ui-catalog-category:hover{transform:none}}

@@ -1,5 +1,9 @@
 # INFINITE — next AI engineering handoff
 
+## 2026-12-31 — UI 1.4 component catalog
+
+The canonical mapping and localized category labels live in `tools/portal-catalog.mjs`. Generated portal routes are `/<locale>/uilibs/<category>/`, with singular `uilib/` redirects. Update the manifest, sample generator and browser/static tests together for any new component. Preserve one canonical gallery per sample, stable historical download aliases, palette, localized picker semantics, and motion accessibility. Verify exact CI and GitHub Pages revision; do not publish a binary release for website-only updates.
+
 ## 2026-12-31 — UI 1.3 continuation
 
 Current UI-only candidate adds 27 component sample families and replaces anchored temporal pickers with top-layer calendar/clock modals. Verify exact branch CI, particularly `tools/test_portal_browser.cjs` (analog clock, month names, short viewport footer, all new interaction groups). Do not release the toolchain for this documentation-only change. Preserve the original CSS tokens, native form values, `.infy`/`.infinite` suffixes and immutable Pages revisions. Material Web and ReUI attribution is in `uilibs/third-party/NOTICE.md`.
