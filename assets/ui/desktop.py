@@ -93,7 +93,7 @@ def tkinter_window(request):
         if kind == "button":
             event, _ = node["input"].split(":", 1)
             return ttk.Button(parent, text=text, command=lambda: refresh(event, "true"))
-        if kind in ("action","input","checkbox","switch","select","slider","number","password","date","time","color"):
+        if kind in ("action","timed-input","input","checkbox","switch","select","slider","number","password","date","time","color"):
             event, typ = node["input"].split(":", 1)
             frame = ttk.Frame(parent)
             ttk.Label(frame, text=text).pack(anchor="w")
@@ -112,7 +112,12 @@ def tkinter_window(request):
             else:
                 field = ttk.Entry(frame, textvariable=value, show="*" if kind=="password" else "")
             field.pack(side="left", fill="x", expand=True)
-            ttk.Button(frame, text="Apply", command=lambda: refresh(event, str(value.get()))).pack(side="right", padx=4)
+            import time
+            started = time.monotonic()
+            def submit():
+                prefix = f"{min(99999999, max(1, round((time.monotonic() - started) * 1000))):08d}" if kind == "timed-input" else ""
+                refresh(event, prefix + str(value.get()))
+            ttk.Button(frame, text="Apply", command=submit).pack(side="right", padx=4)
             return frame
         raise ValueError("unknown component")
 

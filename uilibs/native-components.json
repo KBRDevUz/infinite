@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "renderer": "Rust AOT with Win32, GTK 3 or AppKit system widgets",
+  "renderer": "INFINITE precompiled IR runtime with Win32 or GTK 3; optional Rust AOT with Win32, GTK 3 or AppKit system widgets",
   "source": "INFINITE-UI 1",
   "config": "INFINITE-NATIVE 1",
   "components": {
@@ -30,6 +30,7 @@
     "slider": "int 0–100",
     "number": "int 0–100",
     "input": "typed initial value and apply",
+    "timed-input": "string input and monotonic elapsed milliseconds at Apply",
     "password": "masked string input, no initial secret",
     "date": "Gregorian YYYY-MM-DD",
     "time": "HH:mm (GTK text fallback)",

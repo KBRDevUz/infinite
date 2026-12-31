@@ -1,5 +1,10 @@
 # INFINITE development status
 
+## Alpha.2.1.3 — standalone INFINITE desktop and native installer
+
+Default native UI builds on Windows/Linux no longer launch rustc or Cargo. A single checked IR application image embeds the precompiled runtime and native widgets. Three INFINITE demo programs and native setup/uninstall are included. Linux automated headless event assertions and actual GTK widget creation passed; native visual and Windows real interactive transactions remain unverified locally. Exact hosted CI and release publication are still required. The compiler/runtime implementation is still Rust; no self-hosting claim.
+
+
 ## 2026-12-31 — native UI catalog extension (unreleased)
 
 Pure Rust token conversion (all shared color, radius, spacing; no web CSS in the AOT runtime), expanded typed widgets, native catalog 39/50 examples and explicit partial/web-only support for all entries. Native catalog tests, exact token verification, Linux and Windows target compilation, and 351 portal page checks passed locally. Full host visual parity, Mac runtime, CI, merge and deployment are pending.

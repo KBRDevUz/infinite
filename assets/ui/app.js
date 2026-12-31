@@ -67,11 +67,12 @@ function component(node, depth) {
       element.addEventListener("click", () => invoke("/event/" + id, "true"));
       break;
     }
-    case "action": case "input": case "checkbox": case "switch": case "select": case "slider": case "number": case "password": case "date": case "time": case "color": {
+    case "action": case "timed-input": case "input": case "checkbox": case "switch": case "select": case "slider": case "number": case "password": case "date": case "time": case "color": {
       const [id, kind] = node.input.split(":");
       if (!/^[A-Za-z0-9_]{1,64}$/.test(id)) throw new Error("Invalid UI action");
       element = document.createElement("form");
       element.dataset.event = id;
+      if (node.kind === "timed-input") element.dataset.started = String(performance.now());
       const label = document.createElement("label");
       label.textContent = node.text;
       let input;
@@ -91,7 +92,7 @@ function component(node, depth) {
         if (input.type === "checkbox") input.checked = node.value === "true";
         else input.value = node.value || "";
         if (input.type === "number" || input.type === "range") {input.min="0";input.max="100";input.step="1";}
-        input.maxLength = 4096;
+        input.maxLength = node.kind === "timed-input" ? 4088 : 4096;
         if (kind === "int") input.inputMode = "numeric";
         if (kind === "float") input.inputMode = "decimal";
       }
@@ -112,5 +113,10 @@ document.addEventListener("submit", (event) => {
   if (!(form instanceof HTMLFormElement) || !form.matches("form[data-event]")) return;
   event.preventDefault();
   const input = form.querySelector("input,select");
-  if (input) invoke("/event/" + form.dataset.event, input.type === "checkbox" ? String(input.checked) : input.value);
+  if (input) {
+    const value = input.type === "checkbox" ? String(input.checked) : input.value;
+    const timing = form.dataset.started;
+    const prefix = timing === undefined ? "" : String(Math.max(1, Math.min(99999999, Math.round(performance.now() - Number(timing))))).padStart(8, "0");
+    invoke("/event/" + form.dataset.event, prefix + value);
+  }
 });

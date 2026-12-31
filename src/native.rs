@@ -344,7 +344,7 @@ fn emit_ui_main(
         include_str!("../uilibs/native-tokens.rs"),
     );
     module(out, "ui_theme", &theme);
-    let mut widgets = include_str!("native_ui.rs").to_owned();
+    let mut widgets = include_str!("native_ui.rs").replace("\r\n", "\n");
     for (name, code) in [
         ("native_ui_win.rs", include_str!("native_ui_win.rs")),
         ("native_ui_gtk.rs", include_str!("native_ui_gtk.rs")),

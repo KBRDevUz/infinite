@@ -6,7 +6,7 @@ use crate::{direct::Target, ir::Module};
 use std::path::Path;
 
 #[path = "native_image_ir.rs"]
-mod codec;
+pub(crate) mod codec;
 
 type Result<T> = std::result::Result<T, String>;
 const CODE_CAP: usize = 1_048_576;

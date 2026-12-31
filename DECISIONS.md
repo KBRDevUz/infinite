@@ -1,5 +1,10 @@
 # Architecture decisions
 
+## 2026-12-31 — standalone INFINITE desktop (alpha.2.1.3)
+
+Compile GUI programs to optimized verified IR plus bounded native config, append integrity-checked image to the prebuilt CLI runtime, and verify on launch. Default native GUI build has no Rust toolchain dependency; explicit Rust AOT remains available. Preserve CSS as a separate web implementation. Setup/uninstall use existing native Form renderer and managed transaction code by default; web wizard is explicit compatibility mode. Keep host-specific Windows/Linux outputs and clearly disclose incomplete native parity and Rust implementation of the toolchain.
+
+
 ## 2026-12-31 — native UI catalog extension (unreleased)
 
 The canonical style contract is tokens.json. Native AOT includes Rust constants and widget properties, not the web stylesheet. Separate catalog samples preserve native source and web HTML/CSS as distinct implementations. Report partial parity explicitly rather than treating HTML as native UI.

@@ -1,4 +1,4 @@
-# INFINITE installation (alpha.2.1.1)
+# INFINITE installation (alpha.2.1.3)
 
 Download the installer for your host and its .sha256 file from GitHub Releases.
 Verify the SHA-256 before execution; no externally distributed ZIP/tar extraction.
@@ -17,6 +17,8 @@ Linux/macOS: downloads may require chmod +x. Launch the .run/.command file or
 execute it from a terminal. The macOS launcher preserves the original native
 Mach-O executable, which is not notarized. Follow the operating system's
 normal trust policy; verify checksums and do not disable security controls.
+
+Windows and Linux setup/uninstall default to the native INFINITE widget wizard. It reviews the selected path, language, operation and editor consent before mutation, then displays progress and the result. Use `--gui --web-gui` explicitly for the former browser wizard, or `--yes` for terminal automation. The native wizard requires a graphical session (GTK3 on Linux). Use `--gui --native-describe` or `--gui --native-smoke` to inspect without installing or removing files.
 
 Choose en, uz, ru, zh, es, hi, ar, fr, pt, de or ja. The installer defaults
 to the detected OS language, falling back to English. Only one docs/<locale>
@@ -58,8 +60,8 @@ in the user's temporary directory.
 Root contains the CLI and terminal/uninstall launchers, scripts/, examples/,
 packages/, language-specific docs/, Extension/, tools/ and the MIT LICENSE.
 No root README is required. Scripts implement actual workflows; do not inflate
-scripts to an arbitrary size. `inf build-native` needs no rustc. Legacy
-`inf build` Rust AOT requires rustc, optional editor LSP currently uses Python.
+scripts to an arbitrary size. `inf build-native` needs no rustc. Default `inf build` needs no rustc; explicit
+`--engine rust` requires rustc, optional editor LSP currently uses Python.
 GTK3 and a display are necessary for Linux native desktop.
 
 ```sh

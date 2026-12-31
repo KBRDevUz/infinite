@@ -6,12 +6,12 @@ INFINITE Rust में बनी प्रयोगात्मक प्रो
 
 [English](https://github.com/KBRDevUz/infinite/tree/main/docs/en) · [O‘zbekcha](https://github.com/KBRDevUz/infinite/tree/main/docs/uz) · [Русский](https://github.com/KBRDevUz/infinite/tree/main/docs/ru) · [简体中文](https://github.com/KBRDevUz/infinite/tree/main/docs/zh) · [Español](https://github.com/KBRDevUz/infinite/tree/main/docs/es) · [हिन्दी](https://github.com/KBRDevUz/infinite/tree/main/docs/hi) · [العربية](https://github.com/KBRDevUz/infinite/tree/main/docs/ar) · [Français](https://github.com/KBRDevUz/infinite/tree/main/docs/fr) · [Português](https://github.com/KBRDevUz/infinite/tree/main/docs/pt) · [Deutsch](https://github.com/KBRDevUz/infinite/tree/main/docs/de)
 
-## New — नई सुविधाएँ — v0.1.0-alpha.2.1.2
+## New — नई सुविधाएँ — v0.1.0-alpha.2.1.3
 
-- स्रोत फ़ाइल एक्सटेंशन में असंगत बदलाव: .infy मुख्य है, .infinite समान है और .inf अस्वीकृत है। फ़ाइलों के नाम और inf.toml की entry बदलें। प्रकाशित Alpha 2.1.1 पुराना प्रारूप उपयोग करता है।
-- INFINITE UI 1.2: पुराने HTML के सुरक्षित विकल्प, नेटिव SVG/MathML, HTML/CSS/INFINITE उदाहरण, दो-कॉलम गैलरी, आकार बदलने योग्य साइडबार, स्थानीय कैलेंडर, वॉइस व फ़ाइल चैट और लाइसेंस वाले ब्रांड आइकन।
-- INFINITE UI 1.4–1.5: 17 खोजयोग्य कैटलॉग, 50 इंटरैक्टिव उदाहरण, आठ ऐनिमेशन, दस भाषाओं का पोर्टल और 11 भाषाओं का ग्राफिकल सेटअप/अनइंस्टॉल।
-- पोर्टल व सेटअप में आठ संपादकों के ब्रांड लोगो। VSIX 0.2.4 में स्थानीय संदर्भ, हाइलाइट, ब्लॉक फोल्डिंग, IR रन/निरीक्षण और स्निपेट; अन्य 0.1.2 एक्सटेंशन में सिंटैक्स और स्पष्ट CLI एकीकरण बेहतर।
+- Windows और Linux के स्वतंत्र INFINITE UI ऐप सत्यापित optimized IR और नेटिव विजेट रखते हैं; प्रत्येक ऐप के लिए rustc, Cargo या ब्राउज़र नहीं चाहिए।
+- तीन मूल डेमो: Calculator, Block Shift और Typing Practice; INFINITE स्रोत, SHA-256 और विजेट/व्यवहार परीक्षण।
+- नेटिव setup और uninstall में भाषा, पथ, स्पष्ट पुष्टि और एडिटर सहमति; ब्राउज़र विकल्प अलग।
+- 39 नेटिव उदाहरण, 50 संगतता रिकॉर्ड, साझा Rust डिज़ाइन मान और मौजूदा वेब CSS।
 
 ## मौजूदा सिस्टम
 
@@ -46,6 +46,13 @@ INFINITE Rust में बनी प्रयोगात्मक प्रो
 - inf update check, inf update download EXISTING-DIRECTORY और inf menu का उपयोग करें। सत्यापित डाउनलोड अपने आप नहीं चलते; रंगीन ब्रेल एनीमेशन केवल इंटरैक्टिव टर्मिनल में।
 - नेटिव लेआउट सीमाएँ और ओवरलैप जाँचता है; Linux को GTK3 और डिस्प्ले चाहिए। अतिरिक्त Linux नेमस्पेस सीमाएँ ऑडिटेड प्रोडक्शन सैंडबॉक्स नहीं हैं। हस्ताक्षर नहीं है; पूर्ण unboxed ऑप्टिमाइज़र और alpha.1 संगतता की गारंटी नहीं।
 
+### v0.1.0-alpha.2.1.2
+
+- स्रोत फ़ाइल एक्सटेंशन में असंगत बदलाव: .infy मुख्य है, .infinite समान है और .inf अस्वीकृत है। फ़ाइलों के नाम और inf.toml की entry बदलें। प्रकाशित Alpha 2.1.1 पुराना प्रारूप उपयोग करता है।
+- INFINITE UI 1.2: पुराने HTML के सुरक्षित विकल्प, नेटिव SVG/MathML, HTML/CSS/INFINITE उदाहरण, दो-कॉलम गैलरी, आकार बदलने योग्य साइडबार, स्थानीय कैलेंडर, वॉइस व फ़ाइल चैट और लाइसेंस वाले ब्रांड आइकन।
+- INFINITE UI 1.4–1.5: 17 खोजयोग्य कैटलॉग, 50 इंटरैक्टिव उदाहरण, आठ ऐनिमेशन, दस भाषाओं का पोर्टल और 11 भाषाओं का ग्राफिकल सेटअप/अनइंस्टॉल।
+- पोर्टल व सेटअप में आठ संपादकों के ब्रांड लोगो। VSIX 0.2.4 में स्थानीय संदर्भ, हाइलाइट, ब्लॉक फोल्डिंग, IR रन/निरीक्षण और स्निपेट; अन्य 0.1.2 एक्सटेंशन में सिंटैक्स और स्पष्ट CLI एकीकरण बेहतर।
+
 ## त्वरित शुरुआत
 
 ~~~sh
@@ -59,13 +66,13 @@ inf shell
 
 ## इंस्टॉल और अनइंस्टॉल
 
-एक ही रिलीज़ से इंस्टॉलर और SHA-256 डाउनलोड करें और चलाने से पहले हैश मिलाएँ। Windows x64: %LOCALAPPDATA%\Programs\INFINITE, infinite.cmd और uninstall.exe; Linux x64 और macOS Apple Silicon: ~/.local/share/infinite, infinite.sh और uninstall। Unix पर chmod +x आवश्यक हो सकता है। INFINITE के चल रहे प्रोग्राम बंद करें और नए इंस्टॉलर में प्रबंधित फ़ाइलों को बदलने की पुष्टि करें। मौन अपडेट: --yes --upgrade --lang hi --no-editor। रुकावट के बाद अन्य सेटअप बंद करें और --yes --recover --lang hi चलाएँ। अन्य फ़ाइलें अधिलेखित नहीं होतीं। एक दस्तावेज़ भाषा चुनें; VS Code, VSCodium या Cursor VSIX केवल सहमति से। बिना संवाद: --yes --lang hi --no-editor। Linux नेटिव UI के लिए GTK3 और डिस्प्ले। इंस्टॉलर हस्ताक्षरित नहीं, macOS notarized नहीं; OS सुरक्षा नियम मानें। Alpha.2.1.1 में दस पूर्ण मैनुअल और जापानी शुरुआती गाइड शामिल हैं। अनइंस्टॉल के लिए भाषा याद रहती है; एक्सटेंशन अपडेट को अलग अनुमति चाहिए। examples/ कमांड repo या इंस्टॉल टूलचेन रूट से चलाएँ; निजी प्रोजेक्ट बाहर बनाएँ। --dir PATH से स्थापना फ़ोल्डर चुनें। Windows में डिफ़ॉल्ट उपयोगकर्ता Programs फ़ोल्डर है और प्रबंधित पुराने C:\infinite को पहचानता है। VS Code, Cursor, VSCodium, Sublime Text, Vim, Neovim, Emacs और Notepad++ के आठ अलग रिलीज़। सेटअप केवल सहमति और निर्धारित हैश वाला पैकेज डाउनलोड करता है; पहले तीन VSIX CLI से, बाकी मैन्युअल सक्रिय करें। Alpha.2.1.2: setup या uninstall खोलकर INFINITE UI का ग्राफिकल विज़ार्ड चलाएँ। Windows पर उपलब्ध Edge ऐप विंडो या स्थानीय ब्राउज़र में ऑफ़लाइन काम करता है। भाषा, पथ और वैकल्पिक संपादक एक्सटेंशन चुनें, फिर स्थापना, अपडेट, रिकवरी या हटाने की पुष्टि करें। स्वचालन फ़्लैग बने रहते हैं। पुराने प्रकाशित बाइनरी में यह ग्राफिकल इंस्टॉलर नहीं है।
+एक ही रिलीज़ से इंस्टॉलर और SHA-256 डाउनलोड करें और चलाने से पहले हैश मिलाएँ। Windows x64: %LOCALAPPDATA%\Programs\INFINITE, infinite.cmd और uninstall.exe; Linux x64 और macOS Apple Silicon: ~/.local/share/infinite, infinite.sh और uninstall। Unix पर chmod +x आवश्यक हो सकता है। INFINITE के चल रहे प्रोग्राम बंद करें और नए इंस्टॉलर में प्रबंधित फ़ाइलों को बदलने की पुष्टि करें। मौन अपडेट: --yes --upgrade --lang hi --no-editor। रुकावट के बाद अन्य सेटअप बंद करें और --yes --recover --lang hi चलाएँ। अन्य फ़ाइलें अधिलेखित नहीं होतीं। एक दस्तावेज़ भाषा चुनें; VS Code, VSCodium या Cursor VSIX केवल सहमति से। बिना संवाद: --yes --lang hi --no-editor। Linux नेटिव UI के लिए GTK3 और डिस्प्ले। इंस्टॉलर हस्ताक्षरित नहीं, macOS notarized नहीं; OS सुरक्षा नियम मानें। Alpha.2.1.1 में दस पूर्ण मैनुअल और जापानी शुरुआती गाइड शामिल हैं। अनइंस्टॉल के लिए भाषा याद रहती है; एक्सटेंशन अपडेट को अलग अनुमति चाहिए। examples/ कमांड repo या इंस्टॉल टूलचेन रूट से चलाएँ; निजी प्रोजेक्ट बाहर बनाएँ। --dir PATH से स्थापना फ़ोल्डर चुनें। Windows में डिफ़ॉल्ट उपयोगकर्ता Programs फ़ोल्डर है और प्रबंधित पुराने C:\infinite को पहचानता है। VS Code, Cursor, VSCodium, Sublime Text, Vim, Neovim, Emacs और Notepad++ के आठ अलग रिलीज़। सेटअप केवल सहमति और निर्धारित हैश वाला पैकेज डाउनलोड करता है; पहले तीन VSIX CLI से, बाकी मैन्युअल सक्रिय करें। Alpha.2.1.3: setup और uninstall नेटिव INFINITE UI खोलते हैं, ब्राउज़र नहीं। --gui --web-gui संगतता विकल्प है; Linux को GTK3 और डेस्कटॉप चाहिए।
 
 | OS | डाउनलोड | चेकसम |
 |---|---|---|
-| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-windows-x64-setup.exe.sha256) |
-| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-linux-x64.run.sha256) |
-| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-macos-arm64.command.sha256) |
+| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-windows-x64-setup.exe.sha256) |
+| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-linux-x64.run.sha256) |
+| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-macos-arm64.command.sha256) |
 
 ### Windows x64
 
@@ -120,7 +127,7 @@ fn main() {
 
 ## इंजन और नेटिव बिल्ड
 
-run AST इंटरप्रेटर, run-ir जाँची हुई stack VM, run-opt अनुकूलित IR; ir/ir-opt IR दिखाते हैं। build-native सभी ठोस प्रकारों के जाँचे गए value ABI से host executable बनाता है, rustc नहीं चाहिए; पूरी तरह unboxed नहीं। build-direct केवल int/bool/unit: Linux x64 ELF64, Windows x64 PE32+, Apple Silicon Mach-O के लिए स्थानीय SDK/linker। पुराना build rustc चाहता है। .infapp स्थानीय ऐप बंडल है। मौजूदा आउटपुट नहीं मिटाता; Windows पर .exe।
+run AST इंटरप्रेटर, run-ir जाँची हुई stack VM, run-opt अनुकूलित IR; ir/ir-opt IR दिखाते हैं। build-native सभी ठोस प्रकारों के जाँचे गए value ABI से host executable बनाता है, rustc नहीं चाहिए; पूरी तरह unboxed नहीं। build-direct केवल int/bool/unit: Linux x64 ELF64, Windows x64 PE32+, Apple Silicon Mach-O के लिए स्थानीय SDK/linker। पुराना build rustc चाहता है। .infapp स्थानीय ऐप बंडल है। मौजूदा आउटपुट नहीं मिटाता; Windows पर .exe। Windows और Linux के स्वतंत्र INFINITE UI ऐप सत्यापित optimized IR और नेटिव विजेट रखते हैं; प्रत्येक ऐप के लिए rustc, Cargo या ब्राउज़र नहीं चाहिए।
 
 ~~~sh
 inf check examples/hello.infy
@@ -221,10 +228,11 @@ inf diagnostics prune
 
 ## रिलीज़ इतिहास
 
-- [v0.1.0-alpha.2.1.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.2)
+- [v0.1.0-alpha.2.1.3](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.3)
 - [v0.1.0-alpha.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2)
 - [v0.1.0-alpha.2.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1)
 - [v0.1.0-alpha.2.1.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.1)
+- [v0.1.0-alpha.2.1.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.2)
 
 ## पूरा तकनीकी संदर्भ
 

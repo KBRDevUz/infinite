@@ -134,6 +134,7 @@ pub fn parse(source: &str, events: &[Event]) -> Result<Node, String> {
             "select" => layout("select"),
             "slider" => layout("slider"),
             "password" => layout("password"),
+            "timed-input" => layout("timed-input"),
             "date" => layout("date"),
             "color" => layout("color"),
             "time" => layout("time"),
@@ -157,6 +158,7 @@ pub fn parse(source: &str, events: &[Event]) -> Result<Node, String> {
                 | "select"
                 | "slider"
                 | "password"
+                | "timed-input"
                 | "date"
                 | "color"
                 | "time"
@@ -234,9 +236,12 @@ pub fn parse(source: &str, events: &[Event]) -> Result<Node, String> {
                     }
                     node.value = parts[1].into();
                 }
-                "password" => {
+                "timed-input" | "password" => {
                     if event.input != Type::String || parts.len() != 1 {
-                        return Err("password requires string event without initial value".into());
+                        return Err(
+                            "password/timed-input requires string event without initial value"
+                                .into(),
+                        );
                     }
                 }
                 "input" => {
@@ -290,6 +295,11 @@ pub fn validate_input(node: &Node, event: &str, input: &str) -> Result<(), Strin
             "select" => node.options.iter().any(|option| option == input),
             "slider" | "number" => input.parse::<u8>().is_ok_and(|n| n <= 100),
             "button" => input == "true",
+            "timed-input" => {
+                input.as_bytes().get(..8).is_some_and(|prefix| {
+                    prefix.iter().all(u8::is_ascii_digit) && prefix != b"00000000"
+                }) && input.len() <= 4096
+            }
             "date" | "color" | "time" => picker_valid(node.kind, input),
             _ => true,
         };

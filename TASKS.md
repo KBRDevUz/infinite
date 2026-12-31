@@ -1,5 +1,15 @@
 # INFINITE task tracker
 
+## Alpha.2.1.3 release candidate
+
+- [x] Single-file native UI applications, verified IR, no external compiler.
+- [x] Native setup/uninstall selection, review and progress; explicit browser fallback.
+- [x] Calculator, original Block Shift and typing practice with state/event checks.
+- [x] Add Windows and Linux example archives to verified release gate.
+- [ ] Exact hosted CI, merge and release publication.
+- [ ] Full interactive screenshot parity, fully self-hosted compiler, generalized native graphics, cross-platform builds.
+
+
 ## 2026-12-31 — native UI catalog extension (unreleased)
 
 - [x] Generate pure Rust design tokens; retain CSS and browser gallery.

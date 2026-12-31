@@ -6,12 +6,12 @@ INFINITE — экспериментальный язык и инструмент
 
 [English](https://github.com/KBRDevUz/infinite/tree/main/docs/en) · [O‘zbekcha](https://github.com/KBRDevUz/infinite/tree/main/docs/uz) · [Русский](https://github.com/KBRDevUz/infinite/tree/main/docs/ru) · [简体中文](https://github.com/KBRDevUz/infinite/tree/main/docs/zh) · [Español](https://github.com/KBRDevUz/infinite/tree/main/docs/es) · [हिन्दी](https://github.com/KBRDevUz/infinite/tree/main/docs/hi) · [العربية](https://github.com/KBRDevUz/infinite/tree/main/docs/ar) · [Français](https://github.com/KBRDevUz/infinite/tree/main/docs/fr) · [Português](https://github.com/KBRDevUz/infinite/tree/main/docs/pt) · [Deutsch](https://github.com/KBRDevUz/infinite/tree/main/docs/de)
 
-## New — Новое — v0.1.0-alpha.2.1.2
+## New — Новое — v0.1.0-alpha.2.1.3
 
-- Несовместимое изменение расширений: .infy — основное, .infinite — равнозначное, .inf отклоняется. Переименуйте файлы и исправьте entry в inf.toml. выпущенная Alpha 2.1.1 использует старый формат.
-- INFINITE UI 1.2: безопасные аналоги старых HTML-тегов, SVG/MathML, примеры HTML/CSS/INFINITE, двухколоночная галерея, изменяемая панель, локализованный календарь, голосовой чат с файлами и лицензированные брендовые иконки.
-- INFINITE UI 1.4–1.5: 17 каталогов с поиском, 50 интерактивных примеров, восемь анимаций, портал на десяти языках и общий графический установщик/удаление на 11 языках.
-- Восемь логотипов редакторов в портале и установщике. VSIX 0.2.4: локальные ссылки, подсветка вхождений, свёртка блоков, запуск/инспекция IR и сниппеты; расширения 0.1.2 улучшают синтаксис и явную интеграцию CLI.
+- Самостоятельные приложения INFINITE UI для Windows и Linux содержат проверенный оптимизированный IR и нативные виджеты; сборка и запуск не требуют rustc, Cargo или браузера.
+- Три оригинальных приложения: Calculator, Block Shift и Typing Practice, исходники INFINITE, SHA-256 и тесты виджетов и поведения.
+- Нативные setup и uninstall с выбором языка и пути, явным подтверждением и согласием на расширения; браузерный мастер доступен отдельно.
+- 39 нативных примеров и 50 записей совместимости; общие Rust-токены сохраняют веб-CSS.
 
 ## Существующие системы
 
@@ -46,6 +46,13 @@ INFINITE — экспериментальный язык и инструмент
 - inf update check, inf update download EXISTING-DIRECTORY и inf menu. Загрузка проверяется без автоматического запуска; цветная анимация Брайля только в интерактивном терминале.
 - Проверяются границы и перекрытия интерфейса; Linux требует GTK3/дисплей. Изоляция Linux с дополнительными лимитами не является проверенной промышленной песочницей. Подписи нет, полная unboxed-оптимизация и совместимость alpha.1 не гарантированы.
 
+### v0.1.0-alpha.2.1.2
+
+- Несовместимое изменение расширений: .infy — основное, .infinite — равнозначное, .inf отклоняется. Переименуйте файлы и исправьте entry в inf.toml. выпущенная Alpha 2.1.1 использует старый формат.
+- INFINITE UI 1.2: безопасные аналоги старых HTML-тегов, SVG/MathML, примеры HTML/CSS/INFINITE, двухколоночная галерея, изменяемая панель, локализованный календарь, голосовой чат с файлами и лицензированные брендовые иконки.
+- INFINITE UI 1.4–1.5: 17 каталогов с поиском, 50 интерактивных примеров, восемь анимаций, портал на десяти языках и общий графический установщик/удаление на 11 языках.
+- Восемь логотипов редакторов в портале и установщике. VSIX 0.2.4: локальные ссылки, подсветка вхождений, свёртка блоков, запуск/инспекция IR и сниппеты; расширения 0.1.2 улучшают синтаксис и явную интеграцию CLI.
+
 ## Быстрый старт
 
 ~~~sh
@@ -59,13 +66,13 @@ inf shell
 
 ## Установка и удаление
 
-Скачайте установщик и SHA-256 из одного выпуска. Сравните хэш файла с контрольной суммой перед запуском. Windows x64: %LOCALAPPDATA%\Programs\INFINITE, infinite.cmd и uninstall.exe; Linux x64 и macOS Apple Silicon: ~/.local/share/infinite, infinite.sh и uninstall. Для Unix может понадобиться chmod +x. Закройте работающие программы INFINITE и подтвердите замену управляемых файлов новым установщиком. Обновление без диалога: --yes --upgrade --lang ru --no-editor. При прерывании закройте другие процессы установки и запустите --yes --recover --lang ru. Чужие папки и файлы не перезаписываются. Выберите один язык документации; VSIX для VS Code, VSCodium или Cursor устанавливается только с согласия. Тихий режим: --yes --lang ru --no-editor. Для Linux-форм нужны GTK3 и дисплей. Установщики не подписаны, macOS без нотариализации; соблюдайте политику ОС. Alpha.2.1.1 включает полные руководства на десяти языках и японское введение. Язык сохраняется для удаления; обновление расширения требует отдельного согласия. Команды examples/ запускайте из корня репозитория или установленного инструментария, проекты создавайте вне него. Каталог установки выбирается через --dir PATH. Windows по умолчанию использует пользовательскую папку Programs и распознаёт управляемую старую установку C:\infinite. Восемь отдельных релизов редакторов: VS Code, Cursor, VSCodium, Sublime Text, Vim, Neovim, Emacs, Notepad++. Установщик скачивает только одобренный пакет с закреплённым хэшем; первые три через VSIX CLI, остальные активируются вручную. Alpha.2.1.2: двойной щелчок по setup или uninstall открывает графический мастер INFINITE UI. В Windows он работает автономно в окне приложения Edge при наличии, иначе в локальном браузере. Выберите язык, путь и расширения редакторов, затем подтвердите установку, обновление, восстановление или удаление. Флаги автоматизации сохранены. Графический установщик не входит в прежние опубликованные версии.
+Скачайте установщик и SHA-256 из одного выпуска. Сравните хэш файла с контрольной суммой перед запуском. Windows x64: %LOCALAPPDATA%\Programs\INFINITE, infinite.cmd и uninstall.exe; Linux x64 и macOS Apple Silicon: ~/.local/share/infinite, infinite.sh и uninstall. Для Unix может понадобиться chmod +x. Закройте работающие программы INFINITE и подтвердите замену управляемых файлов новым установщиком. Обновление без диалога: --yes --upgrade --lang ru --no-editor. При прерывании закройте другие процессы установки и запустите --yes --recover --lang ru. Чужие папки и файлы не перезаписываются. Выберите один язык документации; VSIX для VS Code, VSCodium или Cursor устанавливается только с согласия. Тихий режим: --yes --lang ru --no-editor. Для Linux-форм нужны GTK3 и дисплей. Установщики не подписаны, macOS без нотариализации; соблюдайте политику ОС. Alpha.2.1.1 включает полные руководства на десяти языках и японское введение. Язык сохраняется для удаления; обновление расширения требует отдельного согласия. Команды examples/ запускайте из корня репозитория или установленного инструментария, проекты создавайте вне него. Каталог установки выбирается через --dir PATH. Windows по умолчанию использует пользовательскую папку Programs и распознаёт управляемую старую установку C:\infinite. Восемь отдельных релизов редакторов: VS Code, Cursor, VSCodium, Sublime Text, Vim, Neovim, Emacs, Notepad++. Установщик скачивает только одобренный пакет с закреплённым хэшем; первые три через VSIX CLI, остальные активируются вручную. Alpha.2.1.3: setup и uninstall открывают нативный INFINITE UI, не браузер. --gui --web-gui — режим совместимости; Linux требует GTK3 и экран.
 
 | OS | Скачать | Контрольные суммы |
 |---|---|---|
-| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-windows-x64-setup.exe.sha256) |
-| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-linux-x64.run.sha256) |
-| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-macos-arm64.command.sha256) |
+| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-windows-x64-setup.exe.sha256) |
+| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-linux-x64.run.sha256) |
+| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-macos-arm64.command.sha256) |
 
 ### Windows x64
 
@@ -120,7 +127,7 @@ fn main() {
 
 ## Движки и машинный код
 
-run — эталонный AST-интерпретатор, run-ir — проверенная стековая VM, run-opt — оптимизированный IR; ir/ir-opt показывают представление. build-native создаёт исполняемый файл для текущей платформы с ABI проверяемых значений всех конкретных типов без rustc, но не полностью unboxed. build-direct — независимое скалярное подмножество int/bool/unit: ELF64 Linux x64, PE32+ Windows x64, Mach-O Apple Silicon с локальным SDK/linker. Старый build требует rustc. Выход .infapp — локальный пакет приложения. Существующий результат не перезаписывается; на Windows нужен .exe.
+run — эталонный AST-интерпретатор, run-ir — проверенная стековая VM, run-opt — оптимизированный IR; ir/ir-opt показывают представление. build-native создаёт исполняемый файл для текущей платформы с ABI проверяемых значений всех конкретных типов без rustc, но не полностью unboxed. build-direct — независимое скалярное подмножество int/bool/unit: ELF64 Linux x64, PE32+ Windows x64, Mach-O Apple Silicon с локальным SDK/linker. Старый build требует rustc. Выход .infapp — локальный пакет приложения. Существующий результат не перезаписывается; на Windows нужен .exe. Самостоятельные приложения INFINITE UI для Windows и Linux содержат проверенный оптимизированный IR и нативные виджеты; сборка и запуск не требуют rustc, Cargo или браузера.
 
 ~~~sh
 inf check examples/hello.infy
@@ -221,10 +228,11 @@ inf diagnostics prune
 
 ## История выпусков
 
-- [v0.1.0-alpha.2.1.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.2)
+- [v0.1.0-alpha.2.1.3](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.3)
 - [v0.1.0-alpha.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2)
 - [v0.1.0-alpha.2.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1)
 - [v0.1.0-alpha.2.1.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.1)
+- [v0.1.0-alpha.2.1.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.2)
 
 ## Полный технический справочник
 

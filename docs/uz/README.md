@@ -4,17 +4,17 @@
 
 INFINITE — o‘rganish, ilmiy hisoblash, lokal vositalar va kichik ilovalar uchun Rust asosida yaratilgan tajribaviy dasturlash tili. Statik tekshiruvchi, bir nechta bajarish dvigateli va ilmiy standart kutubxonasi bor. Alpha versiyalar o‘zgarishi mumkin; faqat ishonchli lokal kodni bajaring. Manba fayllari uchun moslikni buzuvchi o‘zgarish: .infy asosiy, .infinite teng muqobil, .inf rad etiladi. Fayllarni qayta nomlang va inf.toml yozuvlarini yangilang. Alpha 2.1.1 binarlari eski formatdan foydalanadi.
 
-**v0.1.0-alpha.2.1.2 · Barqaror reliz emas**
+**v0.1.0-alpha.2.1.3 · Barqaror reliz emas**
 
-[![ Yuklab olish Windows x64 ](https://img.shields.io/badge/Windows%20x64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-windows-x64-setup.exe)
-[![ Yuklab olish Linux x64 ](https://img.shields.io/badge/Linux%20x64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-linux-x64.run)
-[![ Yuklab olish macOS ARM64 ](https://img.shields.io/badge/macOS%20ARM64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-macos-arm64.command)
+[![ Yuklab olish Windows x64 ](https://img.shields.io/badge/Windows%20x64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-windows-x64-setup.exe)
+[![ Yuklab olish Linux x64 ](https://img.shields.io/badge/Linux%20x64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-linux-x64.run)
+[![ Yuklab olish macOS ARM64 ](https://img.shields.io/badge/macOS%20ARM64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-macos-arm64.command)
 
 | OS | Yuklab olish | Nazorat summalari |
 |---|---|---|
-| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-windows-x64-setup.exe.sha256) |
-| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-linux-x64.run.sha256) |
-| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-macos-arm64.command.sha256) |
+| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-windows-x64-setup.exe.sha256) |
+| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-linux-x64.run.sha256) |
+| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-macos-arm64.command.sha256) |
 
 | Extension | Yuklab olish | SHA-256 |
 |---|---|---|
@@ -31,12 +31,12 @@ INFINITE — o‘rganish, ilmiy hisoblash, lokal vositalar va kichik ilovalar uc
 
 [English](https://github.com/KBRDevUz/infinite/tree/main/docs/en) · [O‘zbekcha](https://github.com/KBRDevUz/infinite/tree/main/docs/uz) · [Русский](https://github.com/KBRDevUz/infinite/tree/main/docs/ru) · [简体中文](https://github.com/KBRDevUz/infinite/tree/main/docs/zh) · [Español](https://github.com/KBRDevUz/infinite/tree/main/docs/es) · [हिन्दी](https://github.com/KBRDevUz/infinite/tree/main/docs/hi) · [العربية](https://github.com/KBRDevUz/infinite/tree/main/docs/ar) · [Français](https://github.com/KBRDevUz/infinite/tree/main/docs/fr) · [Português](https://github.com/KBRDevUz/infinite/tree/main/docs/pt) · [Deutsch](https://github.com/KBRDevUz/infinite/tree/main/docs/de)
 
-## New — Yangiliklar — v0.1.0-alpha.2.1.2
+## New — Yangiliklar — v0.1.0-alpha.2.1.3
 
-- Manba fayllari uchun moslikni buzuvchi o‘zgarish: .infy asosiy, .infinite teng muqobil, .inf rad etiladi. Fayllarni qayta nomlang va inf.toml yozuvlarini yangilang. Alpha 2.1.1 binarlari eski formatdan foydalanadi.
-- INFINITE UI 1.2: eski HTML teglarining xavfsiz muqobillari, nativ SVG/MathML, HTML/CSS/INFINITE kod namunalari, ikki ustunli galereya, o‘lchami o‘zgaradigan yon panel, mahalliylashtirilgan kalendar, ovozli va faylli chat namunalari, litsenziyali brend ikonkalari.
-- INFINITE UI 1.4–1.5: qidiriladigan 17 katalog, 50 jonli komponent namunasi, sakkiz animatsiya, o‘n tilli portal va 11 tildagi umumiy grafik setup/uninstall.
-- Portal va setup uchun sakkizta editorning haqiqiy brend logosi. VSIX 0.2.4 da lokal havolalar, foydalanish joylarini belgilash, bloklarni yig‘ish, IR bajarish/tekshirish va snippetlar; boshqa 0.1.2 kengaytmalarda sintaksis va CLI integratsiyasi yaxshilandi.
+- Windows va Linux uchun mustaqil INFINITE UI ilovalari tekshirilgan optimallashtirilgan IR va native vidjetlarni joylaydi; har bir ilovani build qilish yoki ishga tushirishda Rust kompilyatori, Cargo, brauzer va manba fayllari talab qilinmaydi.
+- Uchta original yuklab olinadigan demo: Kalkulyator, Block Shift va Typing Practice; INFINITE manbalari, alohida SHA-256 va native vidjet/amallar testlari bilan.
+- Setup va uninstall native INFINITE UI da ishlaydi: til va manzil tanlash, aniq tasdiqlash, editor uchun rozilik; eski brauzer ustasi faqat tanlov asosida.
+- 39 ta native komponent namunasi va 50 ta katalog moslik yozuvi; umumiy Rust dizayn qiymatlari mavjud web CSS kutubxonasini saqlaydi.
 
 ## Mavjud tizimlar
 
@@ -70,6 +70,13 @@ INFINITE — o‘rganish, ilmiy hisoblash, lokal vositalar va kichik ilovalar uc
 - 8 mustaqil editor relizi: VS Code, Cursor, VSCodium, Sublime Text, Vim, Neovim, Emacs va Notepad++. Setup faqat rozilik berilgan, xeshi mahkamlangan paketni yuklaydi; dastlabki uchtasi VSIX CLI orqali, boshqalari qo‘lda faollashtiriladi.
 - inf update check, inf update download EXISTING-DIRECTORY va inf menu. Yangilanish yuklanib tekshiriladi, avtomatik ishga tushmaydi; interaktiv terminalda rangli Braille animatsiyasi bor.
 - Native layout chegaralar va ustma-ust chiqishni tekshiradi. Linux GTK3/displey talab qiladi. Linux namespace chegaralari kuchaytirildi, ammo auditlangan production sandbox emas. Imzo yo‘q; to‘liq unboxed optimizator va alpha.1 bilan to‘liq moslik kafolatlanmagan.
+
+### v0.1.0-alpha.2.1.2
+
+- Manba fayllari uchun moslikni buzuvchi o‘zgarish: .infy asosiy, .infinite teng muqobil, .inf rad etiladi. Fayllarni qayta nomlang va inf.toml yozuvlarini yangilang. Alpha 2.1.1 binarlari eski formatdan foydalanadi.
+- INFINITE UI 1.2: eski HTML teglarining xavfsiz muqobillari, nativ SVG/MathML, HTML/CSS/INFINITE kod namunalari, ikki ustunli galereya, o‘lchami o‘zgaradigan yon panel, mahalliylashtirilgan kalendar, ovozli va faylli chat namunalari, litsenziyali brend ikonkalari.
+- INFINITE UI 1.4–1.5: qidiriladigan 17 katalog, 50 jonli komponent namunasi, sakkiz animatsiya, o‘n tilli portal va 11 tildagi umumiy grafik setup/uninstall.
+- Portal va setup uchun sakkizta editorning haqiqiy brend logosi. VSIX 0.2.4 da lokal havolalar, foydalanish joylarini belgilash, bloklarni yig‘ish, IR bajarish/tekshirish va snippetlar; boshqa 0.1.2 kengaytmalarda sintaksis va CLI integratsiyasi yaxshilandi.
 
 ## Tez boshlash
 

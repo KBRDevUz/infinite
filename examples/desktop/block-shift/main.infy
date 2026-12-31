@@ -1,0 +1,73 @@
+// Block Shift: original turn-based drop-and-match puzzle, not a Tetris clone.
+// 4 columns, 6 rows, three tile types. Match three identical tiles in a line.
+fn initial()->string { return "00000000000000000000000010"; }
+fn tile(board:string, i:int)->string { return text.slice(board,i,i+1); }
+fn put(board:string,i:int,v:string)->string { return text.slice(board,0,i)+v+text.slice(board,i+1,24); }
+fn matched(board:string,i:int)->bool {
+    let t=tile(board,i); if t=="0" { return false; }
+    let mut offset=0;
+    while offset<3 {
+        let start=i-offset;
+        if start>=0 && start/4==i/4 && start%4<=1 {
+            if tile(board,start)==t && tile(board,start+1)==t && tile(board,start+2)==t { return true; }
+        }
+        let vertical=i-offset*4;
+        if vertical>=0 && vertical+8<24 {
+            if tile(board,vertical)==t && tile(board,vertical+4)==t && tile(board,vertical+8)==t { return true; }
+        }
+        offset=offset+1;
+    }
+    return false;
+}
+fn compact(board:string)->string {
+    let mut out="000000000000000000000000";
+    let mut col=0;
+    while col<4 {
+        let mut row=5; let mut write=5;
+        while row>=0 {
+            let t=tile(board,row*4+col);
+            if t!="0" { out=put(out,write*4+col,t); write=write-1; }
+            row=row-1;
+        }
+        col=col+1;
+    }
+    return out;
+}
+fn drop(s:string,col:int)->string {
+    let mut board=text.slice(s,0,24);
+    if tile(board,col)!="0" { return s; }
+    let next=tile(s,24); let mut score=convert.parse_int(text.slice(s,25,text.len(s)));
+    let mut row=5; while tile(board,row*4+col)!="0" { row=row-1; }
+    board=put(board,row*4+col,next);
+    let mut cascade=true;
+    while cascade {
+        cascade=false; let mut cleared=board; let mut i=0;
+        while i<24 {
+            if matched(board,i) { cleared=put(cleared,i,"0"); score=score+10; cascade=true; }
+            i=i+1;
+        }
+        board=compact(cleared);
+    }
+    return board+convert.int_string(convert.parse_int(next)%3+1)+convert.int_string(score);
+}
+fn c1(s:string,p:bool)->string { if p { return drop(s,0); } return s; }
+fn c2(s:string,p:bool)->string { if p { return drop(s,1); } return s; }
+fn c3(s:string,p:bool)->string { if p { return drop(s,2); } return s; }
+fn c4(s:string,p:bool)->string { if p { return drop(s,3); } return s; }
+fn reset(s:string,p:bool)->string { if p { return initial(); } return s; }
+fn symbol(t:string)->string {
+    if t=="1" { return "◆"; } if t=="2" { return "●"; } if t=="3" { return "■"; } return "·";
+}
+fn view(s:string)->string {
+    let mut out="INFINITE-UI 1\nheading\tBlock Shift\ncaption\tDrop a tile. Match any three identical shapes in a row or column.\nrow\ncard\ncaption\tScore\nheading\t"+text.slice(s,25,text.len(s))+"\nend\ncard\ncaption\tNext tile\nheading\t"+symbol(tile(s,24))+"\nend\nend\npanel\n";
+    let mut y=0;
+    while y<6 {
+        out=out+"row\n"; let mut x=0;
+        while x<4 { out=out+"card\nheading\t"+symbol(tile(s,y*4+x))+"\nend\n"; x=x+1; }
+        out=out+"end\n"; y=y+1;
+    }
+    out=out+"end\nrow\nbutton\tc1\nbutton\tc2\nbutton\tc3\nbutton\tc4\nend\nbutton\treset\toutline\n";
+    if tile(s,0)!="0" && tile(s,1)!="0" && tile(s,2)!="0" && tile(s,3)!="0" { out=out+"callout\tBoard full - start a new round."; }
+    return out;
+}
+fn main() {}

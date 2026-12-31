@@ -1,5 +1,14 @@
 # INFINITE changelog
 
+## 0.1.0-alpha.2.1.3 (candidate)
+
+- Standalone Windows/Linux INFINITE native UI executables without rustc/Cargo.
+- Native installer/uninstaller, retaining explicit web and terminal modes.
+- Timed-input widget, calculator, original Block Shift puzzle and typing exercise.
+- Add verified example archives and release notes; preserve web CSS and optional Rust AOT.
+- Fix Windows CRLF module emission and portal browser-test selector ambiguity.
+
+
 ## 2026-12-31 — native UI catalog extension (unreleased)
 
 - Shared CSS tokens compile into pure Rust constants; extended native widgets include forms, date/time/color, palettes, button styles and panels.

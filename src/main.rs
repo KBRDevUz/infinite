@@ -404,7 +404,7 @@ fn verify_cli(args: &[String]) -> Result<String, String> {
 
 fn cli(args: &[String]) -> Result<String, String> {
     match args.get(1).map(String::as_str){
-        None|Some("help"|"--help")=>Ok("INFINITE experimental toolchain\nSource files: .infy (primary) or .infinite; .inf is not supported.\nUsage:\n  inf <run|run-ir|run-opt|check|ir|ir-opt|emit-rust> [file.infy|project]\n  inf build [file.infy|project] -o <output.infapp> [--engine auto|infinite|rust] [--ui auto|monochrome|native|none] [--kind app|game|large]\n  inf build [file.infy|project] -o <native-executable> (legacy Rust AOT)\n  inf build-project PROJECT -o NEW-DIRECTORY [--profile debug|release] [--backend native|direct|rust] [--target TARGET]\n  inf verify-build BUILD-DIRECTORY\n  inf app-run <app-directory> [--no-open]\n  inf build-native <file.infy|project> -o <host-executable> (all concrete types; no rustc)\n  inf build-direct <file.infy|project> -o <executable> [--target linux-x86_64|windows-x86_64|macos-aarch64]\n  inf emit-direct-object <file.infy|project> -o <file.o> [--target macos-aarch64]\n  inf ui-serve <source.infy> <port> <state-type> <initial> <view> --token-env NAME --event ID HANDLER TYPE LABEL [--max-requests N] [--layout tree] [--html FILE] [--style CSS|SCSS] [--sass EXE] [--script JS]\n  inf web-build <entry.infy|entry.html> <style.css|style.scss> -o <directory> [--script app.js] [--sass executable]\n  inf serve <source.infy> <port> --route GET /path handler text [--route ...] [--token-env NAME] [--max-requests N]\n  inf emit-ui-rust <file.infy|project> <native.conf>\n  inf ui-native <source.infy> <state-type> <initial> <view> --event ID HANDLER TYPE LABEL [--width N] [--describe|--smoke]\n  inf ui-window <port> --mode tk|webview --python PATH --token-env NAME\n  inf new <directory>\n  inf lock [project]\n  inf source-map [project]\n  inf check-native [file.infy|project]\n  inf sandbox <file.infy> (Linux)\n  inf pkg list | installed <project> | builtin <project> <name> | add <project> <alias> <library-dir> | update-local <project> <alias> <library-dir> | remove <project> <alias> | install|update <project> <alias> <https-base-url> <manifest-sha256> <source-sha256> | registry <index> <index-sha256> | fetch|fetch-update <project> <alias> <index> <index-sha256> <name> <version>\n  inf debug <file.infy> [--machine]\n  inf check-stdin\n  inf parallel <file.infy> <export> <workers> <int>...\n  inf fs <root> <list|text|hex|stat|mkdir> <relative>\n  inf file-write <file.infy> <export> <root> <new-relative>\n  inf file-run <file.infy> <export> <root> <list|text|hex> <relative>\n  inf ffi-run <file.infy> <export> --trust-native <absolute-library> <symbol> <i64|f64> <value>\n  inf shell (process-isolated terminal; pwd, cd, exit)\n  inf verify <file.infy|project> [--native]\n  inf inspect <file.infy|project>\n  inf supervise <file.infy|project>\n  inf paths [--init]\n  inf cache status|list|verify|prune|clear --yes|import FILE SHA256\n  inf diagnostics status|list|report|show NAME|prune|clear --yes|dump --consent\n  inf update check | inf update download EXISTING-DIRECTORY [--version TAG]\n  inf menu | inf compatibility FILE-OR-PROJECT | inf doctor | inf builtins | inf version\n".into()),
+        None|Some("help"|"--help")=>Ok("INFINITE experimental toolchain\nSource files: .infy (primary) or .infinite; .inf is not supported.\nUsage:\n  inf <run|run-ir|run-opt|check|ir|ir-opt|emit-rust> [file.infy|project]\n  inf build [file.infy|project] -o <output.infapp> [--engine auto|infinite|rust] [--ui auto|monochrome|native|none] [--kind app|game|large]\n  inf build [file.infy|project] -o <executable> [--engine infinite|rust] [--ui auto|native|none] (default: no rustc)\n  inf build-project PROJECT -o NEW-DIRECTORY [--profile debug|release] [--backend native|direct|rust] [--target TARGET]\n  inf verify-build BUILD-DIRECTORY\n  inf app-run <app-directory> [--no-open]\n  inf build-native <file.infy|project> -o <host-executable> (all concrete types; no rustc)\n  inf build-direct <file.infy|project> -o <executable> [--target linux-x86_64|windows-x86_64|macos-aarch64]\n  inf emit-direct-object <file.infy|project> -o <file.o> [--target macos-aarch64]\n  inf ui-serve <source.infy> <port> <state-type> <initial> <view> --token-env NAME --event ID HANDLER TYPE LABEL [--max-requests N] [--layout tree] [--html FILE] [--style CSS|SCSS] [--sass EXE] [--script JS]\n  inf web-build <entry.infy|entry.html> <style.css|style.scss> -o <directory> [--script app.js] [--sass executable]\n  inf serve <source.infy> <port> --route GET /path handler text [--route ...] [--token-env NAME] [--max-requests N]\n  inf emit-ui-rust <file.infy|project> <native.conf>\n  inf ui-native <source.infy> <state-type> <initial> <view> --event ID HANDLER TYPE LABEL [--width N] [--describe|--smoke]\n  inf ui-window <port> --mode tk|webview --python PATH --token-env NAME\n  inf new <directory>\n  inf lock [project]\n  inf source-map [project]\n  inf check-native [file.infy|project]\n  inf sandbox <file.infy> (Linux)\n  inf pkg list | installed <project> | builtin <project> <name> | add <project> <alias> <library-dir> | update-local <project> <alias> <library-dir> | remove <project> <alias> | install|update <project> <alias> <https-base-url> <manifest-sha256> <source-sha256> | registry <index> <index-sha256> | fetch|fetch-update <project> <alias> <index> <index-sha256> <name> <version>\n  inf debug <file.infy> [--machine]\n  inf check-stdin\n  inf parallel <file.infy> <export> <workers> <int>...\n  inf fs <root> <list|text|hex|stat|mkdir> <relative>\n  inf file-write <file.infy> <export> <root> <new-relative>\n  inf file-run <file.infy> <export> <root> <list|text|hex> <relative>\n  inf ffi-run <file.infy> <export> --trust-native <absolute-library> <symbol> <i64|f64> <value>\n  inf shell (process-isolated terminal; pwd, cd, exit)\n  inf verify <file.infy|project> [--native]\n  inf inspect <file.infy|project>\n  inf supervise <file.infy|project>\n  inf paths [--init]\n  inf cache status|list|verify|prune|clear --yes|import FILE SHA256\n  inf diagnostics status|list|report|show NAME|prune|clear --yes|dump --consent\n  inf update check | inf update download EXISTING-DIRECTORY [--version TAG]\n  inf menu | inf compatibility FILE-OR-PROJECT | inf doctor | inf builtins | inf version\n".into()),
         Some("menu") if args.len() == 2 => terminal_menu(),
         Some("compatibility") if args.len() == 3 => {
             verified_module(Path::new(&args[2]))?;
@@ -605,13 +605,7 @@ fn cli(args: &[String]) -> Result<String, String> {
             } else { return Err("usage: inf build [file.infy|project] -o <output> [--engine auto|infinite|rust] [--ui auto|monochrome|native|none] [--kind app|game|large]".into()); };
             if options.len() < 2 || options[0] != "-o" { return Err("build requires -o <output>".into()); }
             let output = Path::new(&options[1]);
-            let app = output.extension().is_some_and(|s| s == "infapp") || options.len() > 2;
-            if !app {
-                infinite::native::compiler()?;
-                if project_target(path){Project::load(path)?.build(output)?;}
-                else{infinite::native::build(&read_source(path)?,output).map_err(|e|format!("{}:{e}",path.display()))?;}
-                return Ok(format!("Built {}\n",output.display()));
-            }
+            let app = output.extension().is_some_and(|s| s == "infapp");
             let mut engine = None;
             let mut ui = None;
             let mut kind = None;
@@ -625,7 +619,11 @@ fn cli(args: &[String]) -> Result<String, String> {
                     _=>return Err("unknown or duplicate build option".into()),
                 }
             }
-            infinite::app_build::build(path,output,engine.unwrap_or(Engine::Auto),ui.unwrap_or(Ui::Auto),kind.unwrap_or("app"))
+            let engine=engine.unwrap_or(Engine::Auto);
+            let ui=ui.unwrap_or(Ui::Auto);
+            let kind=kind.unwrap_or("app");
+            if app { infinite::app_build::build(path,output,engine,ui,kind) }
+            else { infinite::app_build::build_executable(path,output,engine,ui,kind) }
         }
         Some("app-run") if args.len()==3 || (args.len()==4 && args[3]=="--no-open") => {
             infinite::app_build::run(Path::new(&args[2]), args.len()==4)
@@ -804,16 +802,18 @@ fn terminal_menu() -> Result<String, String> {
 
 fn main() {
     infinite::state::install_panic_hook();
-    let result = infinite::native_image::embedded().unwrap_or_else(|| {
-        let args: Vec<String> = env::args().collect();
-        if (args.len() == 2 && args[1] == "shell")
-            || (args.len() == 1 && io::stdin().is_terminal() && io::stdout().is_terminal())
-        {
-            shell()
-        } else {
-            cli(&args)
-        }
-    });
+    let result = infinite::app_image::embedded()
+        .or_else(infinite::native_image::embedded)
+        .unwrap_or_else(|| {
+            let args: Vec<String> = env::args().collect();
+            if (args.len() == 2 && args[1] == "shell")
+                || (args.len() == 1 && io::stdin().is_terminal() && io::stdout().is_terminal())
+            {
+                shell()
+            } else {
+                cli(&args)
+            }
+        });
     match result {
         Ok(output) => print!("{output}"),
         Err(error) => {

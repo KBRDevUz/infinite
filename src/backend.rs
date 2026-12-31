@@ -43,6 +43,12 @@ impl Backend {
     /// explicit allowlist of callable functions, not request-controlled names.
     pub fn compile(source: &str, exports: &[&str]) -> Result<Self> {
         let (module, _) = optimizer::optimize(&ir::compile(source)?)?;
+        Self::from_module(module, exports)
+    }
+
+    /// Construct from already compiled, independently verified IR.
+    pub fn from_module(module: ir::Module, exports: &[&str]) -> Result<Self> {
+        module.verify()?;
         let mut allowed = HashSet::new();
         if exports.is_empty() || exports.len() > 128 {
             return Err(Diagnostic::new(HOST, "invalid backend export count"));

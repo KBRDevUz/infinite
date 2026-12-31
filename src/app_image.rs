@@ -1,0 +1,169 @@
+//! Standalone host desktop image. The compiler emits bounded optimized IR,
+//! not Rust source. The installed precompiled INFINITE CLI supplies the VM
+//! and native OS widgets. The payload is independently verified on launch.
+use crate::{
+    backend::Backend,
+    digest::sha256,
+    ir::Module,
+    native_image::codec,
+    ui_config,
+    ui_session::{self, Session},
+};
+use std::{
+    fs::{self, File, OpenOptions},
+    io::{Read, Seek, SeekFrom, Write},
+    path::Path,
+};
+
+type Result<T> = std::result::Result<T, String>;
+const MAGIC: &[u8; 16] = b"INF_APP_IMAGE_V1";
+const FOOTER: usize = 16 + 8 + 64;
+const CONFIG_CAP: usize = 32_768;
+const CAP: usize = codec::MAX_BYTES + CONFIG_CAP + 4;
+fn ioerr(e: std::io::Error) -> String {
+    e.to_string()
+}
+
+fn backend(module: Module, config: &ui_config::Config) -> Result<Backend> {
+    let mut exports = vec![config.view.as_str()];
+    for event in &config.events {
+        if !exports.contains(&event.handler.as_str()) {
+            exports.push(&event.handler);
+        }
+    }
+    let backend = Backend::from_module(module, &exports).map_err(|e| e.to_string())?;
+    ui_session::validate_signatures(&backend, &config.state, &config.view, &config.events)?;
+    Ok(backend)
+}
+
+fn payload(module: &Module, config: &str) -> Result<Vec<u8>> {
+    let cfg = ui_config::parse(config)?;
+    let (module, _) = crate::optimizer::optimize(module).map_err(|e| e.to_string())?;
+    let ir = codec::encode(&module)?;
+    backend(module, &cfg)?; // Check signatures without invoking guest code.
+    let mut data = Vec::with_capacity(4 + config.len() + ir.len());
+    data.extend_from_slice(&(config.len() as u32).to_le_bytes());
+    data.extend_from_slice(config.as_bytes());
+    data.extend_from_slice(&ir);
+    Ok(data)
+}
+
+fn decode(data: &[u8]) -> Result<(Backend, ui_config::Config)> {
+    if data.len() < 4 || data.len() > CAP {
+        return Err("invalid application image size".into());
+    }
+    let size = u32::from_le_bytes(data[..4].try_into().unwrap()) as usize;
+    if size > CONFIG_CAP || size > data.len() - 4 {
+        return Err("invalid application config length".into());
+    }
+    let config = ui_config::parse(
+        std::str::from_utf8(&data[4..4 + size]).map_err(|_| "invalid application config UTF-8")?,
+    )?;
+    let module = codec::decode(&data[4 + size..])?;
+    Ok((backend(module, &config)?, config))
+}
+
+fn read_payload(file: &mut File) -> Result<Option<Vec<u8>>> {
+    let len = file.metadata().map_err(ioerr)?.len();
+    if len < FOOTER as u64 {
+        return Ok(None);
+    }
+    file.seek(SeekFrom::End(-(FOOTER as i64))).map_err(ioerr)?;
+    let mut footer = [0u8; FOOTER];
+    file.read_exact(&mut footer).map_err(ioerr)?;
+    if &footer[..16] != MAGIC {
+        return Ok(None);
+    }
+    let size = u64::from_le_bytes(footer[16..24].try_into().unwrap());
+    if size < 4 || size > CAP as u64 || size > len - FOOTER as u64 {
+        return Err("invalid application image payload length".into());
+    }
+    let offset = len - FOOTER as u64 - size;
+    file.seek(SeekFrom::Start(offset)).map_err(ioerr)?;
+    let mut data = vec![0; size as usize];
+    file.read_exact(&mut data).map_err(ioerr)?;
+    if sha256(&data).as_bytes() != &footer[24..] {
+        return Err("application image checksum mismatch".into());
+    }
+    Ok(Some(data))
+}
+
+/// Emit one executable on the current Windows/Linux host. No child compiler,
+/// temp source, browser, runtime installation or GUI invocation is required.
+pub fn build(module: &Module, config: &str, output: &Path) -> Result<()> {
+    if !cfg!(any(target_os = "windows", target_os = "linux")) {
+        return Err("standalone native UI images currently support Windows and Linux hosts".into());
+    }
+    let data = payload(module, config)?;
+    let current = std::env::current_exe().map_err(ioerr)?;
+    let mut runtime = File::open(&current).map_err(ioerr)?;
+    if read_payload(&mut runtime)?.is_some() {
+        return Err("cannot use an application as compiler".into());
+    }
+    runtime.seek(SeekFrom::Start(0)).map_err(ioerr)?;
+    let permissions = runtime.metadata().map_err(ioerr)?.permissions();
+    let mut file = OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(output)
+        .map_err(ioerr)?;
+    let result = (|| {
+        std::io::copy(&mut runtime, &mut file).map_err(ioerr)?;
+        file.write_all(&data).map_err(ioerr)?;
+        file.write_all(MAGIC).map_err(ioerr)?;
+        file.write_all(&(data.len() as u64).to_le_bytes())
+            .map_err(ioerr)?;
+        file.write_all(sha256(&data).as_bytes()).map_err(ioerr)?;
+        file.sync_all().map_err(ioerr)?;
+        drop(file);
+        fs::set_permissions(output, permissions).map_err(ioerr)
+    })();
+    if result.is_err() {
+        let _ = fs::remove_file(output);
+    }
+    result
+}
+
+fn run(data: &[u8], args: &[String]) -> Result<String> {
+    let (backend, config) = decode(data)?;
+    let mut session =
+        Session::from_backend(backend, config.state, &config.view, config.events, true)?;
+    match args {
+        [] => {
+            crate::native_ui::run_with_window(&mut session, &config.window, false)?;
+            Ok(String::new())
+        }
+        [flag] if flag == "--smoke" => {
+            crate::native_ui::run_with_window(&mut session, &config.window, true)?;
+            Ok("Native widget smoke passed\n".into())
+        }
+        [flag] if flag == "--describe" => {
+            Ok(crate::native_ui::Form::with_window(&session, &config.window, "")?.describe())
+        }
+        [flag, rest @ ..] if flag == "--event" || flag == "--events" => {
+            if rest.is_empty()
+                || rest.len() > 128
+                || rest.len() % 2 != 0
+                || (flag == "--event" && rest.len() != 2)
+            {
+                return Err("expected event ID/value pairs".into());
+            }
+            for pair in rest.as_chunks::<2>().0 {
+                session.dispatch(&pair[0], &pair[1])?;
+            }
+            Ok(crate::native_ui::Form::with_window(&session, &config.window, "")?.describe())
+        }
+        _ => Err(
+            "usage: app [--describe | --smoke | --event ID VALUE | --events ID VALUE ...]".into(),
+        ),
+    }
+}
+
+pub fn embedded() -> Option<Result<String>> {
+    let mut exe = File::open(std::env::current_exe().ok()?).ok()?;
+    match read_payload(&mut exe) {
+        Ok(Some(payload)) => Some(run(&payload, &std::env::args().skip(1).collect::<Vec<_>>())),
+        Ok(None) => None,
+        Err(error) => Some(Err(error)),
+    }
+}

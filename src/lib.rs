@@ -1,4 +1,5 @@
 pub mod app_build;
+pub mod app_image;
 pub mod ast;
 pub mod backend;
 pub mod build_project;

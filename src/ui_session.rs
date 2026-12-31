@@ -19,16 +19,17 @@ impl Session {
         exports.extend(events.iter().map(|event| event.handler.as_str()));
         let backend = Backend::compile(source, &exports.into_iter().collect::<Vec<_>>())
             .map_err(|e| e.to_string())?;
-        if backend.signature(view) != Some((&[state.ty()][..], Type::String)) {
-            return Err("UI view must take state and return string".into());
-        }
-        for event in &events {
-            if backend.signature(&event.handler)
-                != Some((&[state.ty(), event.input][..], state.ty()))
-            {
-                return Err("UI handler must take state and typed input and return state".into());
-            }
-        }
+        Self::from_backend(backend, state, view, events, tree)
+    }
+
+    pub fn from_backend(
+        backend: Backend,
+        state: Value,
+        view: &str,
+        events: Vec<Event>,
+        tree: bool,
+    ) -> Result<Self, String> {
+        validate_signatures(&backend, &state, view, &events)?;
         Self::with_invoker(state, view, events, tree, move |name, args| {
             backend
                 .invoke(name, args)
@@ -62,6 +63,23 @@ impl Session {
         page.push_str("</section><p id=\"status\" role=\"status\"></p></main></body></html>");
         page
     }
+}
+
+pub fn validate_signatures(
+    backend: &Backend,
+    state: &Value,
+    view: &str,
+    events: &[Event],
+) -> Result<(), String> {
+    if backend.signature(view) != Some((&[state.ty()][..], Type::String)) {
+        return Err("UI view must take state and return string".into());
+    }
+    for event in events {
+        if backend.signature(&event.handler) != Some((&[state.ty(), event.input][..], state.ty())) {
+            return Err("UI handler must take state and typed input and return state".into());
+        }
+    }
+    Ok(())
 }
 
 fn escape(value: &str) -> String {

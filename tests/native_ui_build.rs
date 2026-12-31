@@ -94,6 +94,7 @@ fn real_rust_aot_ui_is_embedded_and_runs_without_source_or_browser() {
         .arg(&source)
         .arg("-o")
         .arg(&dest)
+        .args(["--engine", "rust"])
         .output()
         .unwrap();
     assert!(

@@ -190,7 +190,7 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
             24
         }
         "button" | "action" | "checkbox" | "switch" | "select" | "slider" | "password"
-        | "number" | "input" | "date" | "time" | "color" => {
+        | "number" | "input" | "date" | "time" | "color" | "timed-input" => {
             let (event, input) = node.input.split_once(':').ok_or("invalid native action")?;
             if !matches!(input, "int" | "float" | "bool" | "string") {
                 return Err("invalid native input type".into());
@@ -439,6 +439,15 @@ pub fn run(session: &mut Session, width: i32, smoke: bool) -> Result<()> {
     )
 }
 
+/// Present a validated form once, returning its selected action and typed value.
+/// Trusted host workflows (such as native setup) use this same renderer.
+pub fn present_form(form: &Form, smoke: bool) -> Result<Option<(usize, String)>> {
+    if form.window.custom && !cfg!(windows) {
+        return Err("custom window chrome is currently supported on Windows only".into());
+    }
+    platform::present(form, smoke)
+}
+
 pub fn run_with_window(session: &mut Session, window: &Window, smoke: bool) -> Result<()> {
     if window.custom && !cfg!(windows) {
         return Err("custom window chrome is currently supported on Windows only".into());
@@ -446,6 +455,7 @@ pub fn run_with_window(session: &mut Session, window: &Window, smoke: bool) -> R
     let mut status = String::new();
     loop {
         let form = Form::with_window(session, window, &status)?;
+        let started = std::time::Instant::now();
         let Some((index, value)) = platform::present(&form, smoke)? else {
             return Ok(());
         };
@@ -453,6 +463,14 @@ pub fn run_with_window(session: &mut Session, window: &Window, smoke: bool) -> R
             .actions
             .get(index)
             .ok_or("invalid native event index")?;
+        let value = if action.input == "timed-input" {
+            format!(
+                "{:08}{value}",
+                started.elapsed().as_millis().clamp(1, 99_999_999)
+            )
+        } else {
+            value
+        };
         status = match session.dispatch(&action.event, &value) {
             Ok(_) => String::new(),
             Err(error) => error,

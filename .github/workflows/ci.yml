@@ -72,6 +72,23 @@ jobs:
             "$program" --describe
             if [[ "$RUNNER_OS" == "Linux" ]]; then xvfb-run -a "$program" --smoke; else "$program" --smoke; fi
           done
+      - name: Smoke native setup and no-rustc desktop examples
+        shell: bash
+        run: |
+          cargo build --bin inf --bin inf-setup
+          setup=target/debug/inf-setup
+          cli=target/debug/inf
+          if [[ "$RUNNER_OS" == "Windows" ]]; then setup="$setup.exe"; cli="$cli.exe"; fi
+          if [[ "$RUNNER_OS" == "Linux" ]]; then xvfb-run -a "$setup" --gui --native-smoke; else "$setup" --gui --native-smoke; fi
+          if [[ "$RUNNER_OS" != "macOS" ]]; then
+            for demo in calculator block-shift typing-practice; do
+              program="demo-$demo"
+              if [[ "$RUNNER_OS" == "Windows" ]]; then program="$program.exe"; fi
+              RUSTC=nonexistent "$cli" build "examples/desktop/$demo/main.infy" -o "$program" --engine infinite --ui native
+              "./$program" --describe
+              if [[ "$RUNNER_OS" == "Linux" ]]; then xvfb-run -a "./$program" --smoke; else "./$program" --smoke; fi
+            done
+          fi
       - run: cargo run -- run examples/hello.infy
       - run: cargo run -- run examples/hello.infinite
       - run: cargo run -- check examples/science.infy
@@ -112,6 +129,13 @@ jobs:
       - name: Package release-mode engines and test packaged binaries
         if: github.event_name == 'push'
         run: python tools/package_engines.py
+      - name: Build and smoke standalone desktop release examples (no rustc)
+        if: github.event_name == 'push' && runner.os != 'macOS'
+        shell: bash
+        run: |
+          cli=target/release/inf
+          if [[ "$RUNNER_OS" == "Windows" ]]; then cli="$cli.exe"; fi
+          python tools/desktop_examples.py --cli "$cli"
       - name: Upload tested host installer
         if: github.event_name == 'push'
         uses: actions/upload-artifact@v4
@@ -121,6 +145,8 @@ jobs:
             dist/*.exe
             dist/*.run
             dist/*.command
+            dist/*.zip
+            dist/*.tar.gz
             dist/*.sha256
           if-no-files-found: error
           retention-days: 30

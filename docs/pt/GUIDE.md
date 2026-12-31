@@ -6,12 +6,12 @@ INFINITE é uma linguagem experimental com ferramentas em Rust para aprendizagem
 
 [English](https://github.com/KBRDevUz/infinite/tree/main/docs/en) · [O‘zbekcha](https://github.com/KBRDevUz/infinite/tree/main/docs/uz) · [Русский](https://github.com/KBRDevUz/infinite/tree/main/docs/ru) · [简体中文](https://github.com/KBRDevUz/infinite/tree/main/docs/zh) · [Español](https://github.com/KBRDevUz/infinite/tree/main/docs/es) · [हिन्दी](https://github.com/KBRDevUz/infinite/tree/main/docs/hi) · [العربية](https://github.com/KBRDevUz/infinite/tree/main/docs/ar) · [Français](https://github.com/KBRDevUz/infinite/tree/main/docs/fr) · [Português](https://github.com/KBRDevUz/infinite/tree/main/docs/pt) · [Deutsch](https://github.com/KBRDevUz/infinite/tree/main/docs/de)
 
-## New — Novidades — v0.1.0-alpha.2.1.2
+## New — Novidades — v0.1.0-alpha.2.1.3
 
-- Mudança incompatível das extensões: .infy é a principal, .infinite é equivalente e .inf é rejeitada. Renomeie os arquivos e atualize entry em inf.toml. Alpha 2.1.1 publicada usa o formato antigo.
-- INFINITE UI 1.2: substitutos seguros de HTML antigo, SVG/MathML nativos, exemplos HTML/CSS/INFINITE, galeria em duas colunas, barra lateral ajustável, calendário localizado, chat de voz e arquivos e ícones de marca licenciados.
-- INFINITE UI 1.4–1.5: 17 catálogos pesquisáveis, 50 exemplos interativos, oito animações, portal em dez idiomas e instalador/desinstalador gráfico em onze idiomas.
-- Oito logos de editores no portal e instalador. VSIX 0.2.4 adiciona referências locais, destaque, recolhimento de blocos, execução/inspeção IR e snippets; demais extensões 0.1.2 melhoram sintaxe e integração CLI explícita.
+- Aplicativos INFINITE UI independentes para Windows e Linux com IR otimizado verificado e controles nativos, sem rustc, Cargo ou navegador por aplicativo.
+- Três demos originais: Calculator, Block Shift e Typing Practice, com fontes INFINITE, SHA-256 e testes de controles/comportamento.
+- Instalação e remoção nativas com idioma, caminho, confirmação explícita e consentimento de editor; assistente web opcional.
+- 39 exemplos nativos e 50 registros de compatibilidade; CSS web preservado com valores Rust compartilhados.
 
 ## Sistemas existentes
 
@@ -46,6 +46,13 @@ INFINITE é uma linguagem experimental com ferramentas em Rust para aprendizagem
 - Use inf update check, inf update download EXISTING-DIRECTORY e inf menu. Download verificado sem execução automática; animação Braille colorida apenas no terminal interativo.
 - O layout nativo verifica limites e sobreposições; Linux precisa de GTK3 e tela. Isolamento Linux reforçado não é sandbox de produção auditado. Sem assinatura nem garantia de otimização unboxed completa ou compatibilidade alpha.1.
 
+### v0.1.0-alpha.2.1.2
+
+- Mudança incompatível das extensões: .infy é a principal, .infinite é equivalente e .inf é rejeitada. Renomeie os arquivos e atualize entry em inf.toml. Alpha 2.1.1 publicada usa o formato antigo.
+- INFINITE UI 1.2: substitutos seguros de HTML antigo, SVG/MathML nativos, exemplos HTML/CSS/INFINITE, galeria em duas colunas, barra lateral ajustável, calendário localizado, chat de voz e arquivos e ícones de marca licenciados.
+- INFINITE UI 1.4–1.5: 17 catálogos pesquisáveis, 50 exemplos interativos, oito animações, portal em dez idiomas e instalador/desinstalador gráfico em onze idiomas.
+- Oito logos de editores no portal e instalador. VSIX 0.2.4 adiciona referências locais, destaque, recolhimento de blocos, execução/inspeção IR e snippets; demais extensões 0.1.2 melhoram sintaxe e integração CLI explícita.
+
 ## Início rápido
 
 ~~~sh
@@ -59,13 +66,13 @@ inf shell
 
 ## Instalação e remoção
 
-Baixe o instalador e SHA-256 da mesma versão; confira o hash antes da execução. Windows x64: %LOCALAPPDATA%\Programs\INFINITE, infinite.cmd e uninstall.exe; Linux x64/macOS Apple Silicon: ~/.local/share/infinite, infinite.sh e uninstall. Unix pode exigir chmod +x. Feche os programas INFINITE e confirme a troca dos arquivos gerenciados. Atualização silenciosa: --yes --upgrade --lang pt --no-editor. Após interrupção, feche os demais instaladores e execute --yes --recover --lang pt. Arquivos alheios não são sobrescritos. Escolha um idioma; VSIX para VS Code, VSCodium ou Cursor só com consentimento. Modo silencioso: --yes --lang pt --no-editor. GTK3 e tela para UI nativa Linux. Instaladores sem assinatura, macOS sem notarização; respeite as regras do sistema. Alpha.2.1.1 inclui dez manuais completos e guia inicial japonês. O idioma é preservado para desinstalar; atualizar a extensão requer consentimento separado. Execute examples/ a partir da raiz do repositório ou da instalação e crie projetos pessoais fora dela. Escolha a pasta com --dir PATH. Windows usa Programs do usuário por padrão e reconhece a instalação gerenciada antiga C:\infinite. Oito versões independentes para VS Code, Cursor, VSCodium, Sublime Text, Vim, Neovim, Emacs e Notepad++. Baixa apenas o pacote autorizado com hash fixo; os três primeiros via VSIX CLI, os outros manualmente. Alpha.2.1.2: abra setup ou uninstall para iniciar o assistente gráfico do INFINITE UI. Funciona offline em janela de aplicativo do Edge quando disponível no Windows, ou no navegador local. Escolha idioma, caminho e extensões opcionais, depois confirme instalação, atualização, recuperação ou remoção. As opções de automação continuam disponíveis. As versões anteriores publicadas não incluem esse instalador gráfico.
+Baixe o instalador e SHA-256 da mesma versão; confira o hash antes da execução. Windows x64: %LOCALAPPDATA%\Programs\INFINITE, infinite.cmd e uninstall.exe; Linux x64/macOS Apple Silicon: ~/.local/share/infinite, infinite.sh e uninstall. Unix pode exigir chmod +x. Feche os programas INFINITE e confirme a troca dos arquivos gerenciados. Atualização silenciosa: --yes --upgrade --lang pt --no-editor. Após interrupção, feche os demais instaladores e execute --yes --recover --lang pt. Arquivos alheios não são sobrescritos. Escolha um idioma; VSIX para VS Code, VSCodium ou Cursor só com consentimento. Modo silencioso: --yes --lang pt --no-editor. GTK3 e tela para UI nativa Linux. Instaladores sem assinatura, macOS sem notarização; respeite as regras do sistema. Alpha.2.1.1 inclui dez manuais completos e guia inicial japonês. O idioma é preservado para desinstalar; atualizar a extensão requer consentimento separado. Execute examples/ a partir da raiz do repositório ou da instalação e crie projetos pessoais fora dela. Escolha a pasta com --dir PATH. Windows usa Programs do usuário por padrão e reconhece a instalação gerenciada antiga C:\infinite. Oito versões independentes para VS Code, Cursor, VSCodium, Sublime Text, Vim, Neovim, Emacs e Notepad++. Baixa apenas o pacote autorizado com hash fixo; os três primeiros via VSIX CLI, os outros manualmente. Alpha.2.1.3: setup e uninstall abrem INFINITE UI nativa, não navegador. --gui --web-gui é compatibilidade; Linux requer GTK3 e desktop.
 
 | OS | Baixar | Checksums |
 |---|---|---|
-| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-windows-x64-setup.exe.sha256) |
-| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-linux-x64.run.sha256) |
-| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-macos-arm64.command.sha256) |
+| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-windows-x64-setup.exe.sha256) |
+| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-linux-x64.run.sha256) |
+| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-macos-arm64.command.sha256) |
 
 ### Windows x64
 
@@ -120,7 +127,7 @@ fn main() {
 
 ## Motores e compilação nativa
 
-run AST, run-ir VM de pilha verificada, run-opt IR otimizado; ir/ir-opt exibem IR. build-native gera executável do host com ABI de valores verificados para todos os tipos concretos, sem rustc; não totalmente unboxed. build-direct limita int/bool/unit: ELF64 Linux x64, PE32+ Windows x64 e Mach-O Apple Silicon com SDK/linker local. build antigo exige rustc. .infapp é pacote local; não sobrescreve a saída. Use .exe no Windows.
+run AST, run-ir VM de pilha verificada, run-opt IR otimizado; ir/ir-opt exibem IR. build-native gera executável do host com ABI de valores verificados para todos os tipos concretos, sem rustc; não totalmente unboxed. build-direct limita int/bool/unit: ELF64 Linux x64, PE32+ Windows x64 e Mach-O Apple Silicon com SDK/linker local. build antigo exige rustc. .infapp é pacote local; não sobrescreve a saída. Use .exe no Windows. Aplicativos INFINITE UI independentes para Windows e Linux com IR otimizado verificado e controles nativos, sem rustc, Cargo ou navegador por aplicativo.
 
 ~~~sh
 inf check examples/hello.infy
@@ -221,10 +228,11 @@ inf diagnostics prune
 
 ## Histórico de versões
 
-- [v0.1.0-alpha.2.1.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.2)
+- [v0.1.0-alpha.2.1.3](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.3)
 - [v0.1.0-alpha.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2)
 - [v0.1.0-alpha.2.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1)
 - [v0.1.0-alpha.2.1.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.1)
+- [v0.1.0-alpha.2.1.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.2)
 
 ## Referência técnica completa
 

@@ -2,6 +2,10 @@
 
 **Hosting status:** adapters for ordinary/shared PHP hosting and Python hosting are under development. The current loopback HTTP backend is separate; compatibility with all shared hosts is not guaranteed, and production multi-user execution remains unsupported.
 
+## Standalone desktop UI
+
+Use `inf build main.infy -o app.exe --ui native` on Windows or an executable filename on Linux. Native build needs no rustc, Cargo or browser and packages verified IR with the installed runtime. The runtime itself remains implemented in Rust. See [Native UI](NATIVE_UI.md), [Build](BUILD.md) and [three desktop examples](../../examples/desktop/README.md).
+
 ## Static UI
 
 The native INFINITE UI composition API generates standard HTML text:

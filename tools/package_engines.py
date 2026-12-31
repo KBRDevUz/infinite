@@ -85,7 +85,7 @@ def main():
                 for mode in ("run", "run-ir", "run-opt")
             }
             executable = native / (fixture + SUFFIX)
-            run(stage, cli, "build", program, "-o", executable)
+            run(stage, cli, "build", program, "-o", executable, "--engine", "rust")
             outputs["native"] = run(stage, executable)
             if any(output != outputs["run"] for output in outputs.values()):
                 raise RuntimeError(f"Engine output mismatch for {fixture}")
@@ -310,6 +310,7 @@ def main():
             path.relative_to(installed_stage).as_posix(): sha256(path)
             for path in sorted(installed_stage.rglob("*")) if path.is_file()
         }
+        report["native_setup_widget_smoke_test"] = "passed"
         report["installer_smoke_test"] = "passed"
         report["installer_upgrade_smoke_test"] = "passed"
         report["installer_i18n_smoke_test"] = "passed"
@@ -343,6 +344,15 @@ def main():
         root = home / "Custom INFINITE directory"
         if root.exists() or root.is_symlink():
             raise RuntimeError("Refusing to reuse an existing installation during CI")
+        def native_setup_smoke(path, location):
+            prefix = ["xvfb-run", "-a"] if platform.system() == "Linux" else []
+            result = subprocess.run([*prefix, str(path), "--gui", "--native-smoke", "--lang", "uz", "--dir", str(location)],
+                                    env=env, capture_output=True, check=True, timeout=60)
+            if b"Native setup widget smoke passed" not in result.stdout:
+                raise RuntimeError(f"Native setup widget creation failed: {result.stderr!r}")
+        native_setup_smoke(archive_path, root)
+        if root.exists():
+            raise RuntimeError("Native setup smoke unexpectedly installed files")
         # Fake editor records the actual command. Never install extensions into a real CI editor.
         probe = Path(temp) / "editor-probe"
         probe.mkdir()
@@ -447,6 +457,7 @@ def main():
                     or run(stage, installed, "--version") != run(stage, cli, "--version")
                     or not (state / "cache" / f"{pin}.blob").is_file()):
                 raise RuntimeError(f"In-place upgrade failed: {upgraded.stdout!r}")
+            native_setup_smoke(root / f"uninstall{SUFFIX}", root)
             subprocess.run([str(root / f"uninstall{SUFFIX}"), "--yes"], env=env, check=True, timeout=120)
             deadline = time.monotonic() + 30
             while (root / ".infinite-install").exists() and time.monotonic() < deadline:

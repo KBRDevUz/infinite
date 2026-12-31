@@ -205,9 +205,6 @@ pub fn build(input: &Path, output: &Path, engine: Engine, ui: Ui, kind: &str) ->
             && fs::symlink_metadata(&native_path).is_ok()
             && !base.join("ui/index.html").exists());
     let native_config = if native {
-        if engine == Engine::Infinite {
-            return Err("native GUI requires --engine rust (or auto)".into());
-        }
         if !fs::symlink_metadata(base.join("ui"))
             .map_err(|e| e.to_string())?
             .file_type()
@@ -227,11 +224,7 @@ pub fn build(input: &Path, output: &Path, engine: Engine, ui: Ui, kind: &str) ->
         None
     };
     let engine = if engine == Engine::Auto {
-        if native {
-            Engine::Rust
-        } else {
-            Engine::Infinite
-        }
+        Engine::Infinite
     } else {
         engine
     };
@@ -269,7 +262,7 @@ pub fn build(input: &Path, output: &Path, engine: Engine, ui: Ui, kind: &str) ->
             &runtime,
         )
         .map_err(|e| e.to_string())?;
-        if engine == Engine::Rust {
+        if native || engine == Engine::Rust {
             let target = output.join(native_file());
             if let Some(config) = &native_config {
                 let module = if project {
@@ -278,7 +271,11 @@ pub fn build(input: &Path, output: &Path, engine: Engine, ui: Ui, kind: &str) ->
                     crate::ir::compile(&web_build::read_bounded(&output.join("source.infy"))?)
                         .map_err(|e| e.to_string())?
                 };
-                native::build_ui(&module, config, &target)?;
+                if engine == Engine::Rust {
+                    native::build_ui(&module, config, &target)?;
+                } else {
+                    crate::app_image::build(&module, config, &target)?;
+                }
                 file(&output.join("ui/native.conf"), config.as_bytes())?;
             } else if project {
                 Project::load(&output.join("project"))?.build(&target)?;
@@ -347,6 +344,100 @@ pub fn build(input: &Path, output: &Path, engine: Engine, ui: Ui, kind: &str) ->
     result
 }
 
+/// Build a single file. Existing HTML applications remain directory bundles;
+/// a native manifest is compiled into a self-contained desktop image.
+pub fn build_executable(
+    input: &Path,
+    output: &Path,
+    engine: Engine,
+    ui: Ui,
+    kind: &str,
+) -> Result<String> {
+    if kind != "app" {
+        return Err(
+            "only bounded small applications are supported; use Rust for large/game engines".into(),
+        );
+    }
+    if fs::symlink_metadata(output).is_ok() {
+        return Err("output already exists".into());
+    }
+    let project = input.is_dir() || input.file_name().and_then(|s| s.to_str()) == Some("inf.toml");
+    let mut total = 0;
+    let (module, base) = if project {
+        let loaded = Project::load(input)?;
+        for (_, source) in loaded.snapshot() {
+            count(&mut total, source.len())?;
+        }
+        (loaded.ir()?, loaded.root().to_path_buf())
+    } else {
+        if !crate::source::is_source(input) {
+            return Err("expected .infy or .infinite source".into());
+        }
+        let source = web_build::read_bounded(input)?;
+        count(&mut total, source.len())?;
+        let base = input
+            .canonicalize()
+            .map_err(|e| e.to_string())?
+            .parent()
+            .ok_or("invalid source path")?
+            .to_path_buf();
+        (
+            crate::ir::compile(&source).map_err(|e| e.to_string())?,
+            base,
+        )
+    };
+    let native_path = base.join("ui/native.conf");
+    let native = ui == Ui::Native
+        || (ui == Ui::Auto
+            && fs::symlink_metadata(&native_path).is_ok()
+            && !base.join("ui/index.html").exists());
+    if native {
+        if !fs::symlink_metadata(base.join("ui"))
+            .map_err(|e| e.to_string())?
+            .is_dir()
+            || !fs::symlink_metadata(&native_path)
+                .map_err(|e| format!("native UI needs ui/native.conf: {e}"))?
+                .is_file()
+        {
+            return Err("native UI requires a real ui directory and regular native.conf".into());
+        }
+        let config = web_build::read_bounded(&native_path)?;
+        count(&mut total, config.len())?;
+        if engine == Engine::Rust {
+            native::build_ui(&module, &config, output)?;
+        } else {
+            crate::app_image::build(&module, &config, output)?;
+        }
+        return Ok(format!(
+            "Built {} standalone native UI: {}\n",
+            if engine == Engine::Rust {
+                "Rust AOT"
+            } else {
+                "INFINITE (no rustc)"
+            },
+            output.display()
+        ));
+    }
+    if ui == Ui::Monochrome || (ui == Ui::Auto && base.join("ui/index.html").exists()) {
+        return Err("HTML/monochrome web UI needs an .infapp directory; use --ui native with ui/native.conf for standalone GUI or --ui none for console".into());
+    }
+    if engine == Engine::Rust {
+        native::build_module(&module, output)?;
+    } else {
+        let (optimized, _) = crate::optimizer::optimize(&module).map_err(|e| e.to_string())?;
+        crate::native_image::build(&optimized, output)?;
+    }
+    Ok(format!(
+        "Built {} executable: {}\n",
+        if engine == Engine::Rust {
+            "Rust AOT"
+        } else {
+            "INFINITE (no rustc)"
+        },
+        output.display()
+    ))
+}
+
 /// Execute a trusted local application bundle. Browser UI is a local result
 /// page, not a native widget toolkit or general JavaScript-to-VM bridge.
 pub fn run(root: &Path, no_open: bool) -> Result<String> {
@@ -359,9 +450,6 @@ pub fn run(root: &Path, no_open: bool) -> Result<String> {
         return Err("invalid INFINITE app manifest".into());
     };
     if *ui == "native" {
-        if *engine != "rust" {
-            return Err("native GUI manifest requires Rust engine".into());
-        }
         let mut command = Command::new(root.join(native_file()));
         if no_open {
             command.arg("--describe");

@@ -1,6 +1,8 @@
 //! Standalone local setup wizard backed by the original installer transaction
 //! functions. The view is bundled, offline INFINITE UI CSS, not a remote page.
 use super::*;
+#[path = "native_wizard.rs"]
+mod native_wizard;
 use std::{
     net::{Ipv4Addr, TcpListener},
     sync::{Arc, Mutex},
@@ -438,6 +440,7 @@ fn launch_remove_worker(
     root: &Path,
     lang: Lang,
     no_open: bool,
+    web: bool,
 ) -> Result<(), String> {
     use std::os::windows::process::CommandExt;
     let folder = env::temp_dir().join(format!("infinite-gui-remove-{}", capability()?));
@@ -451,6 +454,9 @@ fn launch_remove_worker(
         .creation_flags(0x08000000);
     if no_open {
         cmd.arg("--no-open");
+    }
+    if web {
+        cmd.arg("--web-gui");
     }
     cmd.spawn().map(|_| ()).map_err(|e| e.to_string())
 }
@@ -476,6 +482,9 @@ pub fn run(args: &[String]) -> Result<(), String> {
     let mut lang =
         update::existing_language(&root).unwrap_or_else(|| locale_index(&os_locale()).unwrap_or(0));
     let mut no_open = false;
+    let mut web = false;
+    let mut smoke = false;
+    let mut describe = false;
     let mut payload_path = None;
     let mut index = if args
         .first()
@@ -488,7 +497,10 @@ pub fn run(args: &[String]) -> Result<(), String> {
     let mut explicit_root = false;
     while index < args.len() {
         match args[index].as_str() {
-            "--no-open" => no_open = true,
+            "--no-open" => { no_open=true; web=true; }, // compatibility API automation
+            "--web-gui" => web=true,
+            "--native-smoke" => smoke=true,
+            "--native-describe" => describe=true,
             "--gui" if !worker => {}
             "--payload" if !removing && payload_path.is_none() && index + 1 < args.len() => {
                 index += 1;
@@ -507,7 +519,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
                 root = path;
                 explicit_root = true;
             }
-            _ => return Err("Usage: setup --gui [--lang CODE] [--dir PATH] [--no-open]".into()),
+            _ => return Err("Usage: setup --gui [--lang CODE] [--dir PATH] [--native-smoke|--native-describe|--web-gui|--no-open]".into()),
         }
         index += 1;
     }
@@ -515,13 +527,16 @@ pub fn run(args: &[String]) -> Result<(), String> {
         return Err("Removal worker requires its root".into());
     }
     #[cfg(windows)]
-    if removing && !worker {
-        return launch_remove_worker(&current, &root, lang, no_open);
+    if removing && !worker && !smoke && !describe {
+        return launch_remove_worker(&current, &root, lang, no_open, web);
     }
     let source = SetupPayload {
         external: payload_path.is_some(),
         path: payload_path.unwrap_or(current),
     };
+    if smoke || describe || !web {
+        return native_wizard::run(source, root, lang, removing, smoke, describe);
+    }
     let removal_root = root.clone();
     let editors = detected_editors();
     let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).map_err(|e| e.to_string())?;

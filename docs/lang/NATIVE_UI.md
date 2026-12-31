@@ -1,4 +1,4 @@
-# Native Rust UI — experimental
+# INFINITE native UI — experimental
 
 The web library remains available unchanged: HTML/CSS/JS via `web-build`
 or local authenticated `ui-serve`. Native mode does not run HTML, arbitrary
@@ -9,30 +9,27 @@ Win32, GTK 3 or AppKit widgets. See [inventory](../../uilibs/native-components.j
 ## Build a native application
 
 ```sh
-inf build examples/native_counter/main.infy -o counter.infapp --engine rust --ui native
+inf build examples/native_counter/main.infy -o counter.exe --engine infinite --ui native
+inf build examples/native_counter/main.infy -o counter.infapp --ui native
 inf app-run counter.infapp --no-open
 inf emit-ui-rust examples/native_counter/main.infy examples/native_counter/ui/native.conf > counter.rs
 ```
 
-Use `main.infinite` or `main.infy`; a checked project directory or manifest
-also works. Place a UTF-8 `ui/native.conf` next to a single file, or in the
-project root's `ui/` directory. Explicit `--ui native` selects Rust when
-the engine is auto; explicit `--engine infinite --ui native` is rejected.
-Auto selects native if the config exists **and** there is no `ui/index.html`;
-otherwise the existing web/output viewer remains. Existing UI and source
-limits, no-overwrite behavior, and game/large-app rejection apply.
+On Linux use a filename without .exe. A checked project, .infinite or .infy
+source works. Put UTF-8 ui/native.conf next to the source or in the project
+root's ui directory. Auto selects native if the config exists and no web
+entry exists; explicit native selection overrides web UI. The default
+INFINITE engine creates a single host executable containing verified optimized
+IR, native UI config, and precompiled runtime. No rustc, Cargo, browser,
+HTTP, Python or source files are needed at build/run time. Windows/Linux
+are the supported standalone UI hosts; Linux needs GTK3. Explicit
+`--engine rust` retains Rust AOT as an alternative, including macOS.
 
-Run `counter.infapp/program.exe` on Windows or `counter.infapp/program`
-on Linux/macOS. The normal launcher also runs the compiled UI. The standalone
-executable embeds the config, source functions as native Rust functions,
-UI runtime, pure Rust design tokens, and platform adapter: no source/config files,
-interpreter, browser, Python, HTTP, or rustc are needed at launch. Host Rust
-is required at build time. `--describe` prints the initial form without a
-display; `--event ID VALUE` runs one typed event and describes the result;
-`--smoke` creates widgets and closes. The reactive entry invokes the declared
-view/handlers, not main(); each invocation has fresh execution quotas.
-Build validates signatures without executing guest code. Invalid runtime
-views or events preserve the previous state.
+`--describe` prints the form headlessly; `--event ID VALUE` runs a single
+event; `--events ID VALUE ...` runs a sequence, and `--smoke` creates actual
+native widgets and closes. State and events are checked, with transactional
+updates and fresh quotas. The reactive entry invokes the declared view and
+handlers, not main(). Build does not execute guest code.
 
 ## Manifest
 
@@ -84,6 +81,7 @@ The tree uses literal TAB separators. It is shared across all renderers.
 | button | Boolean event ID, optional role: primary / secondary / outline / ghost / danger / chip |
 | checkbox, switch | Boolean event ID, true/false initial value |
 | input | Event ID, typed initial value |
+| timed-input | String event ID, initial text; elapsed milliseconds and text supplied on Apply |
 | password | String event ID (no secret initial value) |
 | select | String event ID, initial choice, 1–20 distinct allowed choices |
 | slider, number | Int event ID, initial 0–100 |
@@ -106,7 +104,7 @@ are 39 runnable INFINITE examples, including partial alternatives. Each
 directory contains `main.infy` and `ui/native.conf`; the portal also
 offers the equivalent `.infinite` source and the Rust emission command.
 Run `node tools/native-samples.mjs --check` to verify generated sources.
-Native build does not read, embed or interpret infinite.css. The web
+Native build does not read, embed or interpret infinite.css. The INFINITE VM and OS renderer are precompiled in the runtime, not self-hosted machine code. The web
 stylesheet remains unchanged. `node tools/generate-native-tokens.mjs --check`
 checks exact shared color, spacing and radius values. GTK uses a small
 toolkit-specific theme constructed from Rust properties, not browser CSS.

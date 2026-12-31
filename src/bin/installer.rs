@@ -889,9 +889,16 @@ fn graphical_args(args: &[String]) -> bool {
         args
     };
     user_args.is_empty()
-        || user_args
-            .first()
-            .is_some_and(|arg| matches!(arg.as_str(), "--gui" | "--gui-uninstall-worker"))
+        || user_args.first().is_some_and(|arg| {
+            matches!(
+                arg.as_str(),
+                "--gui"
+                    | "--web-gui"
+                    | "--native-smoke"
+                    | "--native-describe"
+                    | "--gui-uninstall-worker"
+            )
+        })
 }
 
 fn main() {

@@ -1,5 +1,10 @@
 # INFINITE — continuation handoff (2026-12-30)
 
+## Current alpha.2.1.3 candidate
+
+See STATUS.md, TASKS.md, docs/lang/BUILD.md and examples/desktop/. Native apps embed verified IR with the precompiled runtime. Default build does not invoke Rust, but the implementation is not self-hosted. Verify exact hosted CI, then use the owner-authorized release commit; never replace previous tags.
+
+
 ## 2026-12-31 — native UI catalog extension (unreleased)
 
 See the native catalog and docs/lang/NATIVE_UI.md. The stylesheet is preserved; AOT embeds Rust constants. 39 independent sample directories have source and config; all 50 catalog entries have support records. Continue with interactive platform testing, missing components, and parity. This is a PR candidate, not a release.

@@ -4,17 +4,17 @@
 
 INFINITE لغة برمجة وأدوات تجريبية مبنية بلغة Rust للتعلّم والحساب العلمي والأدوات والتطبيقات المحلية الصغيرة. تتضمن فحصاً ساكناً ومحركات تنفيذ متعددة ومكتبة علمية. قد تتغير إصدارات alpha؛ شغّل الشفرة المحلية الموثوقة فقط. تغيير غير متوافق لامتداد المصدر: .infy هو الأساسي و.infinite مكافئ له، ويُرفض .inf. أعد تسمية الملفات وحدّث entry في inf.toml. يستخدم Alpha 2.1.1 المنشور الصيغة القديمة.
 
-**v0.1.0-alpha.2.1.2 · إصدار غير مستقر**
+**v0.1.0-alpha.2.1.3 · إصدار غير مستقر**
 
-[![ تنزيل Windows x64 ](https://img.shields.io/badge/Windows%20x64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-windows-x64-setup.exe)
-[![ تنزيل Linux x64 ](https://img.shields.io/badge/Linux%20x64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-linux-x64.run)
-[![ تنزيل macOS ARM64 ](https://img.shields.io/badge/macOS%20ARM64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-macos-arm64.command)
+[![ تنزيل Windows x64 ](https://img.shields.io/badge/Windows%20x64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-windows-x64-setup.exe)
+[![ تنزيل Linux x64 ](https://img.shields.io/badge/Linux%20x64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-linux-x64.run)
+[![ تنزيل macOS ARM64 ](https://img.shields.io/badge/macOS%20ARM64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-macos-arm64.command)
 
 | OS | تنزيل | قيم التحقق |
 |---|---|---|
-| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-windows-x64-setup.exe.sha256) |
-| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-linux-x64.run.sha256) |
-| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-macos-arm64.command.sha256) |
+| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-windows-x64-setup.exe.sha256) |
+| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-linux-x64.run.sha256) |
+| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-macos-arm64.command.sha256) |
 
 | Extension | تنزيل | SHA-256 |
 |---|---|---|
@@ -31,12 +31,12 @@ INFINITE لغة برمجة وأدوات تجريبية مبنية بلغة Rust 
 
 [English](https://github.com/KBRDevUz/infinite/tree/main/docs/en) · [O‘zbekcha](https://github.com/KBRDevUz/infinite/tree/main/docs/uz) · [Русский](https://github.com/KBRDevUz/infinite/tree/main/docs/ru) · [简体中文](https://github.com/KBRDevUz/infinite/tree/main/docs/zh) · [Español](https://github.com/KBRDevUz/infinite/tree/main/docs/es) · [हिन्दी](https://github.com/KBRDevUz/infinite/tree/main/docs/hi) · [العربية](https://github.com/KBRDevUz/infinite/tree/main/docs/ar) · [Français](https://github.com/KBRDevUz/infinite/tree/main/docs/fr) · [Português](https://github.com/KBRDevUz/infinite/tree/main/docs/pt) · [Deutsch](https://github.com/KBRDevUz/infinite/tree/main/docs/de)
 
-## New — الجديد — v0.1.0-alpha.2.1.2
+## New — الجديد — v0.1.0-alpha.2.1.3
 
-- تغيير غير متوافق لامتداد المصدر: .infy هو الأساسي و.infinite مكافئ له، ويُرفض .inf. أعد تسمية الملفات وحدّث entry في inf.toml. يستخدم Alpha 2.1.1 المنشور الصيغة القديمة.
-- INFINITE UI 1.2: بدائل HTML القديمة الآمنة، SVG/MathML أصلية، أمثلة HTML/CSS/INFINITE، معرض بعمودين، شريط قابل لتغيير العرض، تقويم مترجم، نموذج محادثة صوتية وملفات وأيقونات علامات مرخصة.
-- INFINITE UI 1.4–1.5: سبعة عشر فهرساً قابلاً للبحث، وخمسون مثالاً تفاعلياً، وثماني حركات، وبوابة بعشر لغات ومثبت وإزالة رسومية بإحدى عشرة لغة.
-- شعارات ثمانية محررات في البوابة والمثبت. يضيف VSIX 0.2.4 المراجع المحلية وإبراز المواضع وطي الكتل وتشغيل وفحص IR والمقتطفات؛ تحسن إضافات 0.1.2 الأخرى الصياغة والتكامل الصريح مع CLI.
+- تطبيقات INFINITE UI مستقلة على Windows وLinux تضم IR محسناً ومتحققاً وعناصر أصلية دون rustc أو Cargo أو متصفح لكل تطبيق.
+- ثلاثة تطبيقات أصلية: Calculator وBlock Shift وTyping Practice مع مصدر INFINITE وSHA-256 واختبارات العناصر والسلوك.
+- تثبيت وإزالة أصليان مع اللغة والمسار والتأكيد الصريح وموافقة المحررات؛ معالج المتصفح اختياري.
+- 39 مثالاً أصلياً و50 سجل توافق مع الحفاظ على CSS للويب وقيم تصميم Rust المشتركة.
 
 ## الأنظمة الموجودة
 
@@ -70,6 +70,13 @@ INFINITE لغة برمجة وأدوات تجريبية مبنية بلغة Rust 
 - ثمانية إصدارات مستقلة لـ VS Code وCursor وVSCodium وSublime Text وVim وNeovim وEmacs وNotepad++. لا ينزّل المثبت إلا الحزمة الموافق عليها ببصمة مثبتة؛ الثلاثة الأولى عبر VSIX CLI والباقي يدوياً.
 - استخدم inf update check وinf update download EXISTING-DIRECTORY وinf menu. تنزيل متحقق منه دون تشغيل تلقائي؛ حركة برايل ملونة في الطرفية التفاعلية فقط.
 - يفحص التخطيط الحدود والتداخل؛ يتطلب Linux GTK3 وشاشة. قيود العزل الإضافية ليست صندوقاً إنتاجياً مدققاً. التوزيع غير موقّع ولا ضمان للتحسين unboxed الكامل أو توافق alpha.1.
+
+### v0.1.0-alpha.2.1.2
+
+- تغيير غير متوافق لامتداد المصدر: .infy هو الأساسي و.infinite مكافئ له، ويُرفض .inf. أعد تسمية الملفات وحدّث entry في inf.toml. يستخدم Alpha 2.1.1 المنشور الصيغة القديمة.
+- INFINITE UI 1.2: بدائل HTML القديمة الآمنة، SVG/MathML أصلية، أمثلة HTML/CSS/INFINITE، معرض بعمودين، شريط قابل لتغيير العرض، تقويم مترجم، نموذج محادثة صوتية وملفات وأيقونات علامات مرخصة.
+- INFINITE UI 1.4–1.5: سبعة عشر فهرساً قابلاً للبحث، وخمسون مثالاً تفاعلياً، وثماني حركات، وبوابة بعشر لغات ومثبت وإزالة رسومية بإحدى عشرة لغة.
+- شعارات ثمانية محررات في البوابة والمثبت. يضيف VSIX 0.2.4 المراجع المحلية وإبراز المواضع وطي الكتل وتشغيل وفحص IR والمقتطفات؛ تحسن إضافات 0.1.2 الأخرى الصياغة والتكامل الصريح مع CLI.
 
 ## بداية سريعة
 
