@@ -1,4 +1,4 @@
-// Date and time — native INFINITE UI, compiled by Rust AOT.
+// Date and time — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
     return "INFINITE-UI 1\nheading\tSchedule\ndate\tdate_value\t2026-12-31\ntime\ttime_value\t12:30\ntext\t" + state;
 }

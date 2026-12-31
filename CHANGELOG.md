@@ -1,5 +1,13 @@
 # INFINITE changelog
 
+## Native reactive UI maintenance (alpha.2.1.3 candidate)
+
+- Keep Win32/GTK windows open across UI events; patch compatible controls and skip no-op renders.
+- Verify and index IR once per backend, preserving invocation quotas. Mark standalone Windows GUI images as GUI subsystem without changing CLI binaries.
+- Add importable INFINITE `uilibx` builders and shared theme tokens, improve input/typography metrics and fix calculator result entry.
+- Add repeated-event, GUI subsystem, token parity and browser draft-preservation regressions.
+
+
 ## 0.1.0-alpha.2.1.3 (candidate)
 
 - Standalone Windows/Linux INFINITE native UI executables without rustc/Cargo.

@@ -1,4 +1,4 @@
-// Cards — native INFINITE UI, compiled by Rust AOT.
+// Cards — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
     return "INFINITE-UI 1\nheading\tCards\ngrid\ncard\nheading\tProject A\nbadge\tActive\nbutton\topen_a\tprimary\nend\ncard\nheading\tProject B\ncaption\tDraft\nbutton\topen_b\toutline\nend\nend\ntext\t" + state;
 }

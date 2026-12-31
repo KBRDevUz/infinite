@@ -3,7 +3,7 @@
 The web library remains available unchanged: HTML/CSS/JS via `web-build`
 or local authenticated `ui-serve`. Native mode does not run HTML, arbitrary
 CSS or JavaScript. It shares the bounded INFINITE UI tree, transactional typed
-events, exact palette and spacing values generated as typed Rust constants from `uilibs/tokens.json`, and native
+events, shared palette and layout metrics generated from `uilibs/tokens.json` for both the INFINITE `uilibx` package and native typed constants, and native
 Win32, GTK 3 or AppKit widgets. See [inventory](../../uilibs/native-components.json).
 
 ## Build a native application
@@ -29,7 +29,7 @@ are the supported standalone UI hosts; Linux needs GTK3. Explicit
 event; `--events ID VALUE ...` runs a sequence, and `--smoke` creates actual
 native widgets and closes. State and events are checked, with transactional
 updates and fresh quotas. The reactive entry invokes the declared view and
-handlers, not main(). Build does not execute guest code.
+handlers, not main(). Build does not execute guest code. Rebuild existing Windows applications to receive the GUI subsystem (no extra console). Windows and GTK keep the native window alive while applying events; unchanged state does not rerender, and compatible widgets retain their identity. AppKit still uses its modal adapter.
 
 ## Manifest
 

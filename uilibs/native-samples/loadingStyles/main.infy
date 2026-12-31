@@ -1,4 +1,4 @@
-// Loading progress — native INFINITE UI, compiled by Rust AOT.
+// Loading progress — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: int) -> string {
     return "INFINITE-UI 1\nheading\tProgress\nprogress\t" + convert.int_string(state) + "\nbutton\tadvance\nbutton\treset\toutline";
 }

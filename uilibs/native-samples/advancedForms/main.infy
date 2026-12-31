@@ -1,4 +1,4 @@
-// Password and text — native INFINITE UI, compiled by Rust AOT.
+// Password and text — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
     return "INFINITE-UI 1\nheading\tAccount\ninput\temail\t\npassword\tpassword\ntext\tLast field result:\ntext\t" + state;
 }

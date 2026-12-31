@@ -1,4 +1,4 @@
-// Split action — native INFINITE UI, compiled by Rust AOT.
+// Split action — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
     if state == "Open" { return "INFINITE-UI 1\nheading\tSplit action\nbutton\ttoggle\tsecondary\nbutton\tsave\toutline\nbutton\texport_doc\toutline"; } return "INFINITE-UI 1\nheading\tSplit action\nbutton\ttoggle\tprimary\ntext\t" + state;
 }

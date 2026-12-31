@@ -1,4 +1,4 @@
-// Status message — native INFINITE UI, compiled by Rust AOT.
+// Status message — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
     return "INFINITE-UI 1\nheading\tFeedback\ncallout\t" + state + "\nrow\nbutton\tsave\nbutton\tdismiss\tghost\nend";
 }

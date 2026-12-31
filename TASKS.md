@@ -1,5 +1,13 @@
 # INFINITE task tracker
 
+## Reactive native UI follow-up
+
+- [x] Share palette and metrics with importable INFINITE builders.
+- [x] Keep Win32/GTK windows open, preserve compatible controls, skip identical state, prepare IR once.
+- [x] Mark Windows desktop executables GUI subsystem, improve calculator and add regressions.
+- [ ] Hosted Rust / native smoke and interactive visual QA; AppKit retained window and full native component parity.
+
+
 ## Alpha.2.1.3 release candidate
 
 - [x] Single-file native UI applications, verified IR, no external compiler.

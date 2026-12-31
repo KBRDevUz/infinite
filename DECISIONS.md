@@ -1,5 +1,10 @@
 # Architecture decisions
 
+## Native incremental UI maintenance
+
+Cache only independently verified immutable IR and its name index; each invocation still creates fresh frames and budgets. Preserve top-level Win32/GTK windows and compatible child identities, with content-only rebuilds for structural changes. Do not rerender equal state. Keep platform-native adapters and web CSS separate; the INFINITE library emits checked UI tree primitives and shares generated palette and metrics, not an unsupported CSS interpreter.
+
+
 ## 2026-12-31 — standalone INFINITE desktop (alpha.2.1.3)
 
 Compile GUI programs to optimized verified IR plus bounded native config, append integrity-checked image to the prebuilt CLI runtime, and verify on launch. Default native GUI build has no Rust toolchain dependency; explicit Rust AOT remains available. Preserve CSS as a separate web implementation. Setup/uninstall use existing native Form renderer and managed transaction code by default; web wizard is explicit compatibility mode. Keep host-specific Windows/Linux outputs and clearly disclose incomplete native parity and Rust implementation of the toolchain.

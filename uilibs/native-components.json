@@ -37,7 +37,7 @@
     "color": "#RRGGBB native color chooser"
   },
   "theme": {
-    "source": "tokens.json → native-tokens.rs (pure Rust typed constants, verified against infinite.css at development time)",
+    "source": "tokens.json → INFINITE native-kit/src/lib.infy and native-tokens.rs, verified against infinite.css at development time",
     "windows": "palette, native inputs, progress, owner-drawn buttons and panels",
     "linux": "GTK widget styling generated from Rust palette; no web stylesheet",
     "macos": "shared label colors, surfaces and system appearance; system widgets differ"

@@ -1,4 +1,4 @@
-// Preformatted code — native INFINITE UI, compiled by Rust AOT.
+// Preformatted code — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
     return "INFINITE-UI 1\nheading\tCode\ncode\tfn main() {}\nbutton\tshow\toutline\ntext\t" + state;
 }

@@ -1,4 +1,4 @@
-// Filter chips — native INFINITE UI, compiled by Rust AOT.
+// Filter chips — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
     return "INFINITE-UI 1\nheading\tFilter\nrow\nbutton\tall\tchip\nbutton\tphotos\tchip\nbutton\tdocuments\tchip\nend\ntext\t" + state;
 }

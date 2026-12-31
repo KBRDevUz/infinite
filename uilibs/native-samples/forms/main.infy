@@ -1,4 +1,4 @@
-// Form controls — native INFINITE UI, compiled by Rust AOT.
+// Form controls — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
     return "INFINITE-UI 1\nheading\tProfile\ninput\tname\t\nnumber\tquantity\t5\nselect\tplan\tBasic\tBasic\tPro\ntext\tLast submitted value:\ndivider\ntext\t" + state;
 }

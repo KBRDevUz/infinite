@@ -1,4 +1,4 @@
-// Button variants — native INFINITE UI, compiled by Rust AOT.
+// Button variants — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
     return "INFINITE-UI 1\nheading\tButton variants\nrow\nbutton\tprimary\tprimary\nbutton\tsecondary\tsecondary\nbutton\toutline\toutline\nend\nrow\nbutton\tghost\tghost\nbutton\tdanger\tdanger\nbutton\tchip\tchip\nend\ntext\t" + state;
 }

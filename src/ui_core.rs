@@ -24,6 +24,7 @@ pub struct Session {
     text: String,
     tree: bool,
     model: Option<crate::ui_layout::Node>,
+    revision: u64,
 }
 
 fn valid_id(id: &str) -> bool {
@@ -131,7 +132,12 @@ impl Session {
             text,
             tree,
             model,
+            revision: 0,
         })
+    }
+
+    pub fn revision(&self) -> u64 {
+        self.revision
     }
 
     pub fn model(&self) -> Option<&crate::ui_layout::Node> {
@@ -174,6 +180,11 @@ impl Session {
         if next.ty() != self.state.ty() || !bounded_state(&next) {
             return Err("UI handler returned invalid state".into());
         }
+        // Views are deterministic guest functions. A no-op event must not
+        // rebuild or revalidate an otherwise identical model.
+        if next == self.state {
+            return Ok(&self.text);
+        }
         let text = render(&*self.invoke, &self.view, &next)?;
         let model = if self.tree {
             Some(crate::ui_layout::parse(&text, &self.events)?)
@@ -185,8 +196,11 @@ impl Session {
             None => text,
         };
         self.state = next;
-        self.text = text;
-        self.model = model;
+        if self.text != text {
+            self.revision = self.revision.saturating_add(1);
+            self.text = text;
+            self.model = model;
+        }
         Ok(&self.text)
     }
 }

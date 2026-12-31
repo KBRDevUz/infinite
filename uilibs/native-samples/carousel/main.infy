@@ -1,4 +1,4 @@
-// Carousel — native INFINITE UI, compiled by Rust AOT.
+// Carousel — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: int) -> string {
     return "INFINITE-UI 1\nheading\tCarousel\ncard\nheading\tCard " + convert.int_string(state) + "\ncaption\tBrowse three cards\nend\nrow\nbutton\tprev\toutline\nbutton\tnext\tprimary\nend";
 }

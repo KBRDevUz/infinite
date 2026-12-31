@@ -1,4 +1,4 @@
-// Action menu — native INFINITE UI, compiled by Rust AOT.
+// Action menu — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
     if state == "Open" { return "INFINITE-UI 1\nheading\tAction menu\nbutton\ttoggle\tsecondary\nbutton\tnote\toutline\nbutton\tfolder\toutline"; } return "INFINITE-UI 1\nheading\tAction menu\nbutton\ttoggle\tprimary\ntext\t" + state;
 }

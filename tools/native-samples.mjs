@@ -15,7 +15,7 @@ const catalog={};
 const files=new Map();
 function add(key,title,view,events,{type='string',initial='Ready',support='native',note='',window=[]}={}){
  const dir=dest+'/'+key;
- const code='// '+title+' — native INFINITE UI, compiled by Rust AOT.\nfn view(state: '+type+') -> string {\n    '+view+'\n}\n'+events.map(e=>'fn '+e.id+'(state: '+type+', input: '+e.type+') -> '+type+' { '+e.body+' }').join('\n')+'\nfn main() {}\n';
+ const code='// '+title+' — native INFINITE UI, standalone engine or optional Rust AOT.\nfn view(state: '+type+') -> string {\n    '+view+'\n}\n'+events.map(e=>'fn '+e.id+'(state: '+type+', input: '+e.type+') -> '+type+' { '+e.body+' }').join('\n')+'\nfn main() {}\n';
  const config=['INFINITE-NATIVE 1','state\t'+type+'\t'+initial,'view\tview',...events.map(e=>['event',e.id,e.id,e.type,e.label].join('\t')),'title\t'+title,'width\t720','theme\tdark',...window].join('\n')+'\n';
  files.set(dir+'/main.infy',code);files.set(dir+'/ui/native.conf',config);
  catalog[key]={support,note,path:key};

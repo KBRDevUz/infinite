@@ -88,6 +88,42 @@ fn read_payload(file: &mut File) -> Result<Option<Vec<u8>>> {
     Ok(Some(data))
 }
 
+/// Windows copies the precompiled CLI image, but desktop applications must
+/// use the GUI subsystem. Patching only the validated PE optional header
+/// preserves the runtime and leaves ordinary CLI executables unchanged.
+fn gui_pe(file: &mut File) -> Result<()> {
+    let end = file.seek(SeekFrom::End(0)).map_err(ioerr)?;
+    let mut dos = [0u8; 64];
+    file.seek(SeekFrom::Start(0)).map_err(ioerr)?;
+    file.read_exact(&mut dos).map_err(ioerr)?;
+    if &dos[..2] != b"MZ" {
+        return Err("invalid Windows runtime DOS header".into());
+    }
+    let pe = u64::from(u32::from_le_bytes(dos[60..64].try_into().unwrap()));
+    if pe < 64 || pe.checked_add(24 + 70).is_none_or(|limit| limit > end) {
+        return Err("invalid Windows runtime PE offset".into());
+    }
+    file.seek(SeekFrom::Start(pe)).map_err(ioerr)?;
+    let mut header = [0u8; 24 + 70];
+    file.read_exact(&mut header).map_err(ioerr)?;
+    let optional_size = u64::from(u16::from_le_bytes(header[20..22].try_into().unwrap()));
+    let magic = u16::from_le_bytes(header[24..26].try_into().unwrap());
+    let subsystem = u16::from_le_bytes(header[92..94].try_into().unwrap());
+    if &header[..4] != b"PE\0\0"
+        || optional_size < 70
+        || pe + 24 + optional_size > end
+        || !matches!(magic, 0x10b | 0x20b)
+        || !matches!(subsystem, 2 | 3)
+    {
+        return Err("invalid Windows executable optional header".into());
+    }
+    // Reset the optional PE checksum, then set IMAGE_SUBSYSTEM_WINDOWS_GUI.
+    file.seek(SeekFrom::Start(pe + 24 + 64)).map_err(ioerr)?;
+    file.write_all(&[0, 0, 0, 0, 2, 0]).map_err(ioerr)?;
+    file.seek(SeekFrom::Start(end)).map_err(ioerr)?;
+    Ok(())
+}
+
 /// Emit one executable on the current Windows/Linux host. No child compiler,
 /// temp source, browser, runtime installation or GUI invocation is required.
 pub fn build(module: &Module, config: &str, output: &Path) -> Result<()> {
@@ -103,12 +139,16 @@ pub fn build(module: &Module, config: &str, output: &Path) -> Result<()> {
     runtime.seek(SeekFrom::Start(0)).map_err(ioerr)?;
     let permissions = runtime.metadata().map_err(ioerr)?.permissions();
     let mut file = OpenOptions::new()
+        .read(true)
         .write(true)
         .create_new(true)
         .open(output)
         .map_err(ioerr)?;
     let result = (|| {
         std::io::copy(&mut runtime, &mut file).map_err(ioerr)?;
+        if cfg!(windows) {
+            gui_pe(&mut file)?;
+        }
         file.write_all(&data).map_err(ioerr)?;
         file.write_all(MAGIC).map_err(ioerr)?;
         file.write_all(&(data.len() as u64).to_le_bytes())

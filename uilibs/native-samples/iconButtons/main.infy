@@ -1,4 +1,4 @@
-// Icon buttons — native INFINITE UI, compiled by Rust AOT.
+// Icon buttons — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
     return "INFINITE-UI 1\nheading\tActions\nrow\nbutton\tadd\toutline\nbutton\tedit\tghost\nbutton\tremove\tdanger\nend\ntext\t" + state;
 }

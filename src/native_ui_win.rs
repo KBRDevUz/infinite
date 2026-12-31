@@ -1,6 +1,6 @@
 //! Native Win32 controls. All widgets and messages stay on the CLI main
 //! thread. Event values are returned to the checked Session, not executed.
-use super::{Form, Kind, Result, Surface};
+use super::{can_reuse, Control, Form, Kind, React, Result, Surface};
 use std::{
     cell::{Cell, RefCell},
     ffi::c_void,
@@ -150,7 +150,7 @@ unsafe extern "system" {
     fn TranslateMessage(msg: *const Msg) -> i32;
     fn IsDialogMessageW(hwnd: H, msg: *mut Msg) -> i32;
     fn DispatchMessageW(msg: *const Msg) -> isize;
-    fn PostQuitMessage(code: i32);
+    fn InvalidateRect(hwnd: H, rect: *const Rect, erase: i32) -> i32;
     fn SetWindowTextW(hwnd: H, text: *const u16) -> i32;
     fn GetWindowTextLengthW(hwnd: H) -> i32;
     fn GetWindowTextW(hwnd: H, buf: *mut u16, n: i32) -> i32;
@@ -176,6 +176,10 @@ unsafe extern "system" {
 #[link(name = "gdi32")]
 unsafe extern "system" {
     fn CreateSolidBrush(color: u32) -> H;
+    fn CreateFontW(height: i32, width: i32, escapement: i32, orientation: i32,
+        weight: i32, italic: u32, underline: u32, strikeout: u32, charset: u32,
+        out_precision: u32, clip_precision: u32, quality: u32, pitch: u32,
+        face: *const u16) -> H;
     fn CreatePen(style: i32, width: i32, color: u32) -> H;
     fn DeleteObject(object: H) -> i32;
     fn SelectObject(dc: H, object: H) -> H;
@@ -474,16 +478,10 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
         }
         0x0111 if (1000..1032).contains(&(w & 0xffff)) && w >> 16 == 0 => {
             RESPONSE.with(|r| r.set((w & 0xffff) as i32 - 1000));
-            unsafe {
-                PostQuitMessage(0);
-            }
             0
         }
         0x0010 => {
-            RESPONSE.with(|r| r.set(-1));
-            unsafe {
-                PostQuitMessage(0);
-            }
+            RESPONSE.with(|r| r.set(-2));
             0
         }
         0x0115 | 0x020a => {
@@ -533,6 +531,15 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
 }
 
 pub fn present(form: &Form, smoke: bool) -> Result<Option<(usize, String)>> {
+    present_live(form, smoke, None)
+}
+
+pub fn present_live(
+    initial: &Form,
+    smoke: bool,
+    mut react: Option<&mut React<'_>>,
+) -> Result<Option<(usize, String)>> {
+    let mut form = initial.clone();
     // All handles are valid only while the parent exists. No guest-supplied
     // pointer, message number, HWND or OS command is accepted.
     unsafe {
@@ -578,7 +585,7 @@ pub fn present(form: &Form, smoke: bool) -> Result<Option<(usize, String)>> {
         } else {
             0
         };
-        let layout = &form.window;
+        let layout = form.window.clone();
         let palette = form.palette;
         let paint = Paint {
             bg: CreateSolidBrush(rgb(palette.bg)),
@@ -597,21 +604,7 @@ pub fn present(form: &Form, smoke: bool) -> Result<Option<(usize, String)>> {
         };
         PAINT.with(|p| p.set(Some(paint)));
         THEME.with(|t| t.set(Some(palette)));
-        SURFACES.with(|s| *s.borrow_mut() = form.surfaces.clone());
-        let mut button_styles = [Variant::Primary; 32];
-        for c in &form.controls {
-            if let Kind::Trigger(index) = c.kind {
-                button_styles[index] = c.variant;
-            }
-        }
-        BUTTON_STYLES.with(|s| s.set(button_styles));
-        let mut color_ids = [false; 32];
-        for c in &form.controls {
-            if let Kind::Color(index) = c.kind {
-                color_ids[index] = true;
-            }
-        }
-        COLOR_IDS.with(|s| s.set(color_ids));
+        configure_controls(&form);
         let style = if layout.custom {
             0x80080000
                 | 0x00800000
@@ -644,9 +637,10 @@ pub fn present(form: &Form, smoke: bool) -> Result<Option<(usize, String)>> {
             SURFACES.with(|s| s.borrow_mut().clear());
             return Err("cannot create INFINITE native window".into());
         }
+        let fonts = Fonts::new(form.palette);
         let result = (|| {
             SetScrollRange(window, 1, 0, max_scroll, 1);
-            let font = GetStockObject(17); // DEFAULT_GUI_FONT
+            let font = fonts.body();
             let content = CreateWindowExW(
                 0x10000,
                 class.as_ptr(),
@@ -724,7 +718,146 @@ pub fn present(form: &Form, smoke: bool) -> Result<Option<(usize, String)>> {
             }
             CHROME.with(|c| c.set(Some(chrome)));
             resize_chrome(chrome);
+            let mut controls = Controls::create(&form, content, instance, &fonts)?;
+            ShowWindow(window, 5);
+            UpdateWindow(window);
+            if let Some(&entry) = controls.entries.first().filter(|h| !h.is_null()) {
+                SetFocus(entry);
+            }
+            let mut smoke_steps = 0;
+            loop {
+                RESPONSE.with(|r| r.set(-1));
+                let index = if smoke {
+                    if smoke_steps >= 2 || react.is_none() {
+                        return Ok(None);
+                    }
+                    smoke_steps += 1;
+                    let Some(index) = form.actions.iter().position(|a| a.input == "trigger") else {
+                        return Ok(None);
+                    };
+                    // Click a real HWND through its Win32 button message.
+                    let button = form.controls.iter().position(|c| c.kind == Kind::Trigger(index))
+                        .ok_or("smoke trigger missing")?;
+                    SendMessageW(controls.widgets[button], 0x00f5, 0, 0);
+                    if RESPONSE.with(Cell::get) != index as i32 {
+                        return Err("native smoke click did not reach window".into());
+                    }
+                    index
+                } else {
+                    let mut msg = std::mem::zeroed::<Msg>();
+                    while RESPONSE.with(Cell::get) == -1 {
+                        let status = GetMessageW(&mut msg, null_mut(), 0, 0);
+                        if status < 0 {
+                            return Err("Win32 native message loop failed".into());
+                        }
+                        if status == 0 {
+                            return Ok(None);
+                        }
+                        // Enter submits the focused input, without reopening the window.
+                        if msg.message == 0x0100 && msg.wparam == 0x0d {
+                            let id = GetDlgCtrlID(msg.hwnd);
+                            if (2000..2032).contains(&id)
+                                && form.actions.get((id - 2000) as usize).is_some_and(|a| matches!(a.input.as_str(), "int" | "float" | "string" | "number" | "timed-input" | "password")) {
+                                RESPONSE.with(|r| r.set(id - 2000));
+                                continue;
+                            }
+                        }
+                        if IsDialogMessageW(window, &mut msg) == 0 {
+                            TranslateMessage(&msg);
+                            DispatchMessageW(&msg);
+                        }
+                    }
+                    let value = RESPONSE.with(Cell::get);
+                    if value < 0 {
+                        return Ok(None);
+                    }
+                    value as usize
+                };
+                let value = controls.read(&form, index)?;
+                let Some(callback) = react.as_mut() else {
+                    return Ok(Some((index, value)));
+                };
+                let update = callback(&form, index, value)?;
+                let event = form.actions[index].event.clone();
+                if let Some(next) = update.form {
+                    if can_reuse(&form, &next) {
+                        controls.patch(&form, &next)?;
+                        if chrome.body_height != next.height {
+                            chrome.body_height = next.height;
+                            CHROME.with(|c| c.set(Some(chrome)));
+                            resize_chrome(chrome);
+                        }
+                    } else {
+                        // Preserve the outer HWND, its position, chrome and scroll.
+                        // Explicitly suppress repaint while replacing a changed subtree.
+                        SendMessageW(content, 0x000b, 0, 0);
+                        controls.destroy();
+                        chrome.body_height = next.height;
+                        CHROME.with(|c| c.set(Some(chrome)));
+                        resize_chrome(chrome);
+                        configure_controls(&next);
+                        let rebuilt = Controls::create(&next, content, instance, &fonts);
+                        SendMessageW(content, 0x000b, 1, 0);
+                        ShowWindow(content, 5);
+                        InvalidateRect(content, std::ptr::null(), 1);
+                        controls = rebuilt?;
+                    }
+                    form = next;
+                }
+                if update.clear_input {
+                    if let Some(next) = form.actions.iter().position(|action| action.event == event && matches!(action.input.as_str(), "timed-input" | "password")) {
+                        let entry = controls.entries[next];
+                        if !entry.is_null() {
+                            SetWindowTextW(entry, wide("").as_ptr());
+                        }
+                    }
+                }
+            }
+        })();
+        CHROME.with(|c| c.set(None));
+        DestroyWindow(window);
+        drop(fonts);
+        PAINT.with(|p| p.set(None));
+        THEME.with(|t| t.set(None));
+        SURFACES.with(|s| s.borrow_mut().clear());
+        for brush in [paint.bg, paint.surface, paint.title, paint.raised] {
+            DeleteObject(brush);
+        }
+        result
+    }
+}
+
+
+fn configure_controls(form: &Form) {
+        SURFACES.with(|s| *s.borrow_mut() = form.surfaces.clone());
+        let mut button_styles = [Variant::Primary; 32];
+        for c in &form.controls {
+            if let Kind::Trigger(index) = c.kind {
+                button_styles[index] = c.variant;
+            }
+        }
+        BUTTON_STYLES.with(|s| s.set(button_styles));
+        let mut color_ids = [false; 32];
+        for c in &form.controls {
+            if let Kind::Color(index) = c.kind {
+                color_ids[index] = true;
+            }
+        }
+        COLOR_IDS.with(|s| s.set(color_ids));
+}
+
+struct Controls {
+    widgets: Vec<H>,
+    entries: Vec<H>,
+}
+
+impl Controls {
+    unsafe fn create(form: &Form, content: H, instance: H, fonts: &Fonts) -> Result<Self> {
+        unsafe {
             let mut entries = vec![null_mut(); form.actions.len()];
+            let mut widgets = Vec::new();
+            let offset = SCROLL.with(Cell::get).0;
+            let palette = form.palette;
             for c in &form.controls {
                 let (class_name, style, ex, mut id) = match c.kind {
                     Kind::Heading | Kind::Label | Kind::ListItem => ("STATIC", 0x0080, 0, 0),
@@ -770,7 +903,7 @@ pub fn present(form: &Form, smoke: bool) -> Result<Option<(usize, String)>> {
                     label.as_ptr(),
                     style | 0x50000000,
                     c.x,
-                    c.y,
+                    c.y - offset,
                     c.w,
                     if matches!(c.kind, Kind::Select(_)) {
                         160
@@ -785,7 +918,8 @@ pub fn present(form: &Form, smoke: bool) -> Result<Option<(usize, String)>> {
                 if child.is_null() {
                     return Err("cannot create a native Win32 widget".into());
                 }
-                SendMessageW(child, 0x0030, font as usize, 1);
+                widgets.push(child);
+                SendMessageW(child, 0x0030, fonts.for_kind(c.kind) as usize, 1);
                 match c.kind {
                     Kind::Date(index) | Kind::Time(index) => {
                         let mut value = SystemTime {
@@ -858,41 +992,27 @@ pub fn present(form: &Form, smoke: bool) -> Result<Option<(usize, String)>> {
                     _ => {}
                 }
             }
-            ShowWindow(window, 5);
-            UpdateWindow(window);
-            if let Some(entry) = entries.first() {
-                if !entry.is_null() {
-                    SetFocus(*entry);
-                }
+            Ok(Self { widgets, entries })
+        }
+    }
+
+    unsafe fn destroy(&self) {
+        unsafe {
+            for &widget in &self.widgets {
+                DestroyWindow(widget);
             }
-            if smoke {
-                return Ok(None);
-            }
-            let mut msg = std::mem::zeroed::<Msg>();
-            loop {
-                let status = GetMessageW(&mut msg, null_mut(), 0, 0);
-                if status < 0 {
-                    return Err("Win32 native message loop failed".into());
-                }
-                if status == 0 {
-                    break;
-                }
-                if IsDialogMessageW(window, &mut msg) == 0 {
-                    TranslateMessage(&msg);
-                    DispatchMessageW(&msg);
-                }
-            }
-            let response = RESPONSE.with(Cell::get);
-            if response < 0 {
-                return Ok(None);
-            }
-            let index = response as usize;
+        }
+    }
+
+    unsafe fn read(&self, form: &Form, index: usize) -> Result<String> {
+        unsafe {
+            let entries = &self.entries;
             if form
                 .actions
                 .get(index)
                 .is_some_and(|action| action.input == "trigger")
             {
-                return Ok(Some((index, "true".into())));
+                return Ok("true".into());
             }
             let entry = *entries.get(index).ok_or("invalid Win32 response")?;
             if entry.is_null() {
@@ -923,7 +1043,7 @@ pub fn present(form: &Form, smoke: bool) -> Result<Option<(usize, String)>> {
                 _ => None,
             };
             if let Some(value) = special {
-                return Ok(Some((index, value)));
+                return Ok(value);
             }
             let length = GetWindowTextLengthW(entry);
             if !(0..=4096).contains(&length) {
@@ -934,20 +1054,109 @@ pub fn present(form: &Form, smoke: bool) -> Result<Option<(usize, String)>> {
             if n < 0 {
                 return Err("cannot read native input".into());
             }
-            Ok(Some((
-                index,
-                String::from_utf16(&buffer[..n as usize])
-                    .map_err(|_| "invalid UTF-16 native input")?,
-            )))
-        })();
-        CHROME.with(|c| c.set(None));
-        DestroyWindow(window);
-        PAINT.with(|p| p.set(None));
-        THEME.with(|t| t.set(None));
-        SURFACES.with(|s| s.borrow_mut().clear());
-        for brush in [paint.bg, paint.surface, paint.title, paint.raised] {
-            DeleteObject(brush);
+            String::from_utf16(&buffer[..n as usize])
+                .map_err(|_| "invalid UTF-16 native input".into())
         }
-        result
+    }
+
+    unsafe fn patch(&self, old: &Form, next: &Form) -> Result<()> {
+        unsafe {
+            let offset = SCROLL.with(Cell::get).0;
+            for ((previous, current), &widget) in old.controls.iter().zip(&next.controls).zip(&self.widgets) {
+                if previous == current {
+                    continue;
+                }
+                if (previous.x, previous.y, previous.w, previous.h) != (current.x, current.y, current.w, current.h) {
+                    MoveWindow(widget, current.x, current.y - offset, current.w, if matches!(current.kind, Kind::Select(_)) { 160 } else { current.h }, 1);
+                }
+                if previous.text != current.text || previous.kind != current.kind {
+                    update_value(widget, current, next)?;
+                }
+            }
+        }
+        Ok(())
+    }
+}
+
+unsafe fn update_value(widget: H, c: &Control, form: &Form) -> Result<()> {
+    unsafe {
+        match c.kind {
+            Kind::Checkbox(_) | Kind::Switch(_) => {
+                SendMessageW(widget, 0x00f1, usize::from(c.text == "true"), 0);
+            }
+            Kind::Select(index) => {
+                let selected = form.actions[index].options.iter().position(|o| o == &c.text).ok_or("invalid select value")?;
+                SendMessageW(widget, 0x014e, selected, 0);
+            }
+            Kind::Slider(_) => {
+                SendMessageW(widget, 0x0405, 1, c.text.parse().map_err(|_| "invalid slider")?);
+            }
+            Kind::Progress(n) => {
+                SendMessageW(widget, 0x0402, n as usize, 0);
+            }
+            Kind::Date(_) | Kind::Time(_) => {
+                let mut value = SystemTime {year: 2026, month: 1, day: 1, ..SystemTime::default()};
+                if matches!(c.kind, Kind::Date(_)) {
+                    let (y, m, d) = crate::ui_layout::date_parts(&c.text).ok_or("invalid date")?;
+                    value.year = y;
+                    value.month = m;
+                    value.day = d;
+                } else {
+                    let (h, m) = crate::ui_layout::time_parts(&c.text).ok_or("invalid time")?;
+                    value.hour = h;
+                    value.minute = m;
+                }
+                if SendMessageW(widget, 0x1002, 0, &value as *const SystemTime as isize) == 0 {
+                    return Err("cannot update native picker".into());
+                }
+            }
+            Kind::Divider => {}
+            _ => {
+                SetWindowTextW(widget, wide(&c.text).as_ptr());
+            }
+        }
+        Ok(())
+    }
+}
+
+
+struct Fonts {
+    fonts: [H; 4],
+    fallback: H,
+}
+impl Fonts {
+    unsafe fn new(palette: Palette) -> Self {
+        unsafe {
+            let make = |size: i32, weight: i32, name: &str| CreateFontW(-size, 0, 0, 0, weight,
+                0, 0, 0, 1, 0, 0, 5, 0, wide(name).as_ptr());
+            Self {
+                fonts: [make(palette.body_size, 400, "Segoe UI"),
+                    make(palette.heading_size, 650, "Segoe UI"),
+                    make(palette.caption_size, 400, "Segoe UI"),
+                    make(palette.body_size, 400, "Consolas")],
+                fallback: GetStockObject(17),
+            }
+        }
+    }
+    fn get(&self, i: usize) -> H {
+        if self.fonts[i].is_null() { self.fallback } else { self.fonts[i] }
+    }
+    fn body(&self) -> H { self.get(0) }
+    fn for_kind(&self, kind: Kind) -> H {
+        match kind {
+            Kind::Heading => self.get(1),
+            Kind::Caption => self.get(2),
+            Kind::Code => self.get(3),
+            _ => self.body(),
+        }
+    }
+}
+impl Drop for Fonts {
+    fn drop(&mut self) {
+        for &font in &self.fonts {
+            if !font.is_null() {
+                unsafe { DeleteObject(font); }
+            }
+        }
     }
 }

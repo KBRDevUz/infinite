@@ -43,8 +43,9 @@ Copyright 2026 KBRDevUz and INFINITE contributors — [MIT](../LICENSE).
 
 ## INFINITE native UI (experimental)
 
-Native desktop programs use pure Rust design properties in
-[native-theme.rs](native-theme.rs) and generated [native-tokens.rs](native-tokens.rs).
+Native desktop programs can import the INFINITE [uilibx](native-kit/) package. Its composable tree builders and theme tokens are generated from the same JSON design contract as the renderer’s [native-theme.rs](native-theme.rs) and [native-tokens.rs](native-tokens.rs).
+
+`inf pkg add path/to/project ui path/to/uilibs/native-kit` attaches the local package. Use `ui.start()`, `ui.card(...)`, `ui.heading(...)` and `ui.button(event, role)` to compose views. Win32/GTK retain the window and update compatible controls; AppKit retains the previous modal adapter. Rebuilt Windows GUI EXEs launch without a console window; CLI binaries stay console-enabled.
 The stylesheet stays web-only. No browser stylesheet is embedded in native executables.
 The [native catalog](native-samples/catalog.json) lists 39 buildable examples and
 explicit partial/web-only status for all 50 entries. In each native folder,

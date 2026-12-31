@@ -1,4 +1,4 @@
-// Local chat — native INFINITE UI, compiled by Rust AOT.
+// Local chat — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
     return "INFINITE-UI 1\nheading\tLocal echo\ncard\ncaption\tLast message\nend\ninput\tsend\t\ntext\t" + state;
 }

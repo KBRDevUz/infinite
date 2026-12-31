@@ -147,6 +147,9 @@ fn emit_program(module_ir: &Module, ui: Option<&str>) -> Result<String> {
         .map(|(i, f)| (f.name.as_str(), i))
         .collect();
     let mut out = String::new();
+    if ui.is_some() {
+        out.push_str("#![cfg_attr(target_os = \"windows\", windows_subsystem = \"windows\")]\n");
+    }
     prelude(&mut out);
     for (id, function) in m.functions.iter().enumerate() {
         writeln!(

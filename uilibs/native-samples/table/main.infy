@@ -1,4 +1,4 @@
-// Table — native INFINITE UI, compiled by Rust AOT.
+// Table — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
     return "INFINITE-UI 1\nheading\tInventory\ngrid\nheading\tItem\nheading\tQuantity\ntext\tPaper\ntext\t12\ntext\tInk\ntext\t4\nend\nbutton\trefresh\toutline\ntext\t" + state;
 }

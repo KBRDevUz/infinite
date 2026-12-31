@@ -30,6 +30,7 @@ jobs:
           "$RUNNER_TEMP/infinite-web-test/node_modules/.bin/playwright" install --with-deps chromium
           NODE_PATH="$RUNNER_TEMP/infinite-web-test/node_modules" node tools/test_portal_browser.cjs
           NODE_PATH="$RUNNER_TEMP/infinite-web-test/node_modules" node tools/test_setup_browser.cjs
+          NODE_PATH="$RUNNER_TEMP/infinite-web-test/node_modules" node tools/test_ui_session_browser.cjs
       - run: node --check Extension/vscode/extension.js
       - run: node tools/test_vscode_extension.mjs
       - name: Verify actual Vim, Neovim and Emacs modes

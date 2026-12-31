@@ -1,5 +1,10 @@
 # INFINITE development status
 
+## Reactive native UI follow-up (alpha.2.1.3 candidate)
+
+Win32/GTK retained-window rendering, incremental browser updates, GUI PE subsystem, prepared IR, INFINITE native kit and calculator fixes implemented. Portal generation and static validation pass; hosted Rust and interaction checks are required. AppKit still uses its previous modal adapter, native controls are not pixel-identical to CSS, and no release is published by this maintenance change.
+
+
 ## Alpha.2.1.3 — standalone INFINITE desktop and native installer
 
 Default native UI builds on Windows/Linux no longer launch rustc or Cargo. A single checked IR application image embeds the precompiled runtime and native widgets. Three INFINITE demo programs and native setup/uninstall are included. Linux automated headless event assertions and actual GTK widget creation passed; native visual and Windows real interactive transactions remain unverified locally. Exact hosted CI and release publication are still required. The compiler/runtime implementation is still Rust; no self-hosting claim.

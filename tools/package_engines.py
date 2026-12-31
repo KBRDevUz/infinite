@@ -64,6 +64,8 @@ def main():
             shutil.copy2(ROOT / name, stage / name)
         for name in ("docs", "examples", "packages"):
             shutil.copytree(ROOT / name, stage / name)
+        (stage / "uilibs").mkdir()
+        shutil.copytree(ROOT / "uilibs" / "native-kit", stage / "uilibs" / "native-kit")
         (stage / "tools").mkdir()
         for name in ("infinite_lsp.py", "generate_registry.py"):
             shutil.copy2(ROOT / "tools" / name, stage / "tools" / name)
@@ -276,7 +278,7 @@ def main():
         setup_runtime = ROOT / "target" / "release" / f"inf-setup{SUFFIX}"
         shutil.copy2(setup_runtime, installed_stage / f"uninstall{SUFFIX}")
         shutil.copy2(ROOT / "LICENSE", installed_stage / "LICENSE")
-        for folder in ("examples", "packages", "tools"):
+        for folder in ("examples", "packages", "tools", "uilibs"):
             shutil.copytree(stage / folder, installed_stage / folder)
         for language in LANGS:
             target = installed_stage / "docs" / language

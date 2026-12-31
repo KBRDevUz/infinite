@@ -1,4 +1,4 @@
-// Text elements — native INFINITE UI, compiled by Rust AOT.
+// Text elements — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
     return "INFINITE-UI 1\nheading\tTitle\ntext\tParagraph\ncaption\tSmall text\ncode\tExample\ndivider\nbutton\tshow\toutline\ntext\t" + state;
 }

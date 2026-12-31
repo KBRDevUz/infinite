@@ -1,4 +1,4 @@
-// Search — native INFINITE UI, compiled by Rust AOT.
+// Search — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
     if text.contains("INFINITE", state) { return "INFINITE-UI 1\nheading\tSearch\ninput\tquery\t\ncard\nlist-item\tINFINITE\nend"; } return "INFINITE-UI 1\nheading\tSearch\ninput\tquery\t\ncaption\tNo matching result";
 }

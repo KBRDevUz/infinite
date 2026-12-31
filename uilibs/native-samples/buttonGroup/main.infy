@@ -1,4 +1,4 @@
-// Button group — native INFINITE UI, compiled by Rust AOT.
+// Button group — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
     return "INFINITE-UI 1\nheading\tAlignment\nrow\nbutton\tleft\toutline\nbutton\tcenter\tsecondary\nbutton\tright\toutline\nend\ntext\t" + state;
 }

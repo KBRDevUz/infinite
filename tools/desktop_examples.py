@@ -124,6 +124,11 @@ def verify(archive, version, commit, os_name):
     for name in NAMES:
         binary = contents[name + suffix]
         check(binary.startswith(b"MZ" if suffix else b"\x7fELF"), f"Wrong executable format: {name}")
+        if suffix:
+            pe = int.from_bytes(binary[60:64], "little")
+            check(64 <= pe <= len(binary) - 94 and binary[pe:pe+4] == b"PE\0\0"
+                  and int.from_bytes(binary[pe+92:pe+94], "little") == 2,
+                  f"Desktop image must use the Windows GUI subsystem: {name}")
         footer = binary[-88:]
         check(footer[:16] == b"INF_APP_IMAGE_V1", f"Missing standalone INFINITE IR: {name}")
         size = int.from_bytes(footer[16:24], "little")

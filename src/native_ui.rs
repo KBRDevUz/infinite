@@ -107,6 +107,7 @@ fn text_height(text: &str, width: i32, glyph_width: i32, line_height: i32) -> i3
 
 fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
     let gap = form.palette.gap;
+    let control_h = form.palette.control_height;
     if matches!(
         node.kind,
         "row" | "grid" | "column" | "card" | "toolbar" | "navigation" | "list" | "panel"
@@ -160,7 +161,8 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
     }
     let h = match node.kind {
         "heading" | "text" | "badge" | "caption" | "callout" | "code" | "list-item" => {
-            let h = text_height(&node.text, w, 12, 24);
+            let (glyph, line) = if node.kind == "heading" { (10, 24) } else if node.kind == "caption" { (7, 19) } else { (8, 22) };
+            let h = text_height(&node.text, w, glyph, line);
             let kind = match node.kind {
                 "heading" => Kind::Heading,
                 "badge" => Kind::Badge,
@@ -213,7 +215,7 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
                 initial: node.value.clone(),
             });
             if node.kind == "button" {
-                let h = text_height(&node.text, w, 12, 24).max(32);
+                let h = text_height(&node.text, w, 9, 22).max(form.palette.control_height);
                 control(form, Kind::Trigger(index), &node.text, x, y, w, h);
                 form.controls.last_mut().expect("new button").variant = match node.variant {
                     "secondary" => Variant::Secondary,
@@ -225,7 +227,7 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
                 };
                 return Ok(y + h);
             }
-            let label_h = text_height(&node.text, w, 12, 22);
+            let label_h = text_height(&node.text, w, 8, 22);
             control(form, Kind::Label, &node.text, x, y, w, label_h);
             let initial = if node.kind == "action" && input == "bool" {
                 "true"
@@ -247,9 +249,9 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
             let field_h = if cfg!(target_os = "linux") && matches!(field, Kind::Date(_)) {
                 190
             } else {
-                32
+                control_h
             };
-            if w < 220 || field_h > 32 {
+            if w < 220 || field_h > control_h {
                 control(form, field, initial, x, y + label_h, w, field_h);
                 control(
                     form,
@@ -258,12 +260,12 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
                     x,
                     y + label_h + field_h + gap,
                     w,
-                    32,
+                    control_h,
                 );
-                label_h + field_h + 32 + gap
+                label_h + field_h + control_h + gap
             } else {
                 let button_w = 84;
-                control(form, field, initial, x, y + label_h, w - button_w - gap, 32);
+                control(form, field, initial, x, y + label_h, w - button_w - gap, control_h);
                 control(
                     form,
                     Kind::Button(index),
@@ -271,9 +273,9 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
                     x + w - button_w,
                     y + label_h,
                     button_w,
-                    32,
+                    control_h,
                 );
-                label_h + 32
+                label_h + control_h
             }
         }
         _ => return Err("unknown native component".into()),
@@ -390,6 +392,29 @@ impl Form {
         s
     }
 }
+/// In-place reconciliation is safe when widget classes and event bindings
+/// are unchanged. Geometry, text, progress and input values may still differ.
+pub fn can_reuse(old: &Form, new: &Form) -> bool {
+    old.controls.len() == new.controls.len()
+        && old.surfaces == new.surfaces
+        && old.actions.len() == new.actions.len()
+        && old.actions.iter().zip(&new.actions).all(|(a, b)| {
+            a.event == b.event && a.input == b.input && a.options == b.options
+        })
+        && old.controls.iter().zip(&new.controls).all(|(a, b)| {
+            (a.kind == b.kind || matches!((a.kind, b.kind), (Kind::Progress(_), Kind::Progress(_))))
+                && a.variant == b.variant
+        })
+}
+
+pub(crate) struct Reaction {
+    pub form: Option<Form>,
+    pub clear_input: bool,
+}
+
+pub(crate) type React<'a> =
+    dyn FnMut(&Form, usize, String) -> Result<Reaction> + 'a;
+
 #[cfg(target_os = "linux")]
 #[path = "native_ui_gtk.rs"]
 mod platform;
@@ -453,17 +478,12 @@ pub fn run_with_window(session: &mut Session, window: &Window, smoke: bool) -> R
         return Err("custom window chrome is currently supported on Windows only".into());
     }
     let mut status = String::new();
-    loop {
-        let form = Form::with_window(session, window, &status)?;
-        let started = std::time::Instant::now();
-        let Some((index, value)) = platform::present(&form, smoke)? else {
-            return Ok(());
-        };
-        let action = form
-            .actions
-            .get(index)
-            .ok_or("invalid native event index")?;
-        let value = if action.input == "timed-input" {
+    let initial = Form::with_window(session, window, "")?;
+    let mut started = std::time::Instant::now();
+    let mut react = |form: &Form, index: usize, value: String| -> Result<Reaction> {
+        let action = form.actions.get(index).ok_or("invalid native event index")?;
+        let timed = action.input == "timed-input";
+        let value = if timed {
             format!(
                 "{:08}{value}",
                 started.elapsed().as_millis().clamp(1, 99_999_999)
@@ -471,12 +491,47 @@ pub fn run_with_window(session: &mut Session, window: &Window, smoke: bool) -> R
         } else {
             value
         };
-        status = match session.dispatch(&action.event, &value) {
-            Ok(_) => String::new(),
-            Err(error) => error,
+        let before = session.revision();
+        let previous_status = std::mem::take(&mut status);
+        let success = match session.dispatch(&action.event, &value) {
+            Ok(_) => true,
+            Err(error) => {
+                status = error;
+                false
+            }
         };
-        if smoke {
-            return Ok(());
+        let changed = before != session.revision();
+        if success && (timed || changed) {
+            started = std::time::Instant::now();
+        }
+        let next = if changed || status != previous_status {
+            Some(Form::with_window(session, window, &status)?)
+        } else {
+            None
+        };
+        Ok(Reaction {
+            form: next,
+            clear_input: success && matches!(action.input.as_str(), "timed-input" | "password"),
+        })
+    };
+    #[cfg(any(target_os = "linux", target_os = "windows"))]
+    {
+        platform::present_live(&initial, smoke, Some(&mut react))?;
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "windows")))]
+    {
+        // AppKit currently retains its modal sheet adapter.
+        let mut form = initial;
+        while let Some((index, value)) = platform::present(&form, smoke)? {
+            let update = react(&form, index, value)?;
+            let _ = update.clear_input;
+            if let Some(next) = update.form {
+                form = next;
+            }
+            if smoke {
+                break;
+            }
         }
     }
+    Ok(())
 }

@@ -1,4 +1,4 @@
-// Checks and switches — native INFINITE UI, compiled by Rust AOT.
+// Checks and switches — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: bool) -> string {
     if state { return "INFINITE-UI 1\nheading\tPreferences\ncheckbox\tcheck\ttrue\nswitch\ttoggle\ttrue\ntext\tEnabled"; } return "INFINITE-UI 1\nheading\tPreferences\ncheckbox\tcheck\tfalse\nswitch\ttoggle\tfalse\ntext\tDisabled";
 }

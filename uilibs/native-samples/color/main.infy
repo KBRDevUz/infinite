@@ -1,4 +1,4 @@
-// Color picker — native INFINITE UI, compiled by Rust AOT.
+// Color picker — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
     return "INFINITE-UI 1\nheading\tColor\ncolor\tchoose\t" + state + "\ntext\tSelected: " + state;
 }

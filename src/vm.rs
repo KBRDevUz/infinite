@@ -6,7 +6,7 @@ use crate::{
     stdlib,
     value::Value,
 };
-use std::collections::HashMap;
+use std::{borrow::Cow, collections::HashMap};
 
 const MAX_STEPS: usize = 200_000;
 const MAX_FRAMES: usize = 64;
@@ -108,9 +108,16 @@ fn invoke_observed(
     module: &Module,
     entry: &str,
     args: Vec<Value>,
+    observer: Option<DebugObserver<'_>>,
+) -> Result<(Value, String)> {
+    let machine = Machine::new(module, entry, args)?;
+    run_machine(machine, observer)
+}
+
+fn run_machine(
+    mut machine: Machine<'_>,
     mut observer: Option<DebugObserver<'_>>,
 ) -> Result<(Value, String)> {
-    let mut machine = Machine::new(module, entry, args)?;
     loop {
         if let Some(callback) = observer.as_mut() {
             machine.observe(callback)?;
@@ -121,12 +128,39 @@ fn invoke_observed(
     }
 }
 
+/// An owned immutable, verified IR module and its precomputed dispatch index.
+/// Each invocation still receives fresh frames, output and work quotas.
+pub(crate) struct PreparedModule {
+    module: Module,
+    indices: HashMap<String, usize>,
+}
+
+fn index(module: &Module) -> HashMap<String, usize> {
+    module.functions.iter().enumerate().map(|(i, f)| (f.name.clone(), i)).collect()
+}
+
+impl PreparedModule {
+    pub(crate) fn new(module: Module) -> Result<Self> {
+        module.verify()?;
+        let indices = index(&module);
+        Ok(Self { module, indices })
+    }
+
+    pub(crate) fn module(&self) -> &Module {
+        &self.module
+    }
+
+    pub(crate) fn invoke(&self, entry: &str, args: Vec<Value>) -> Result<(Value, String)> {
+        run_machine(Machine::start(&self.module, Cow::Borrowed(&self.indices), entry, args)?, None)
+    }
+}
+
 /// Shared checked value and call-frame runtime. Native helper blocks drive
 /// this one instruction at a time; the VM still owns its own dispatch loop.
 pub(crate) struct Machine<'a> {
     module: &'a Module,
     source: Span,
-    indices: HashMap<&'a str, usize>,
+    indices: Cow<'a, HashMap<String, usize>>,
     frames: Vec<Frame>,
     remaining: usize,
     work: stdlib::BuiltinBudget,
@@ -136,13 +170,16 @@ pub(crate) struct Machine<'a> {
 impl<'a> Machine<'a> {
     pub(crate) fn new(module: &'a Module, entry: &str, args: Vec<Value>) -> Result<Self> {
         module.verify()?;
+        Self::start(module, Cow::Owned(index(module)), entry, args)
+    }
+
+    fn start(
+        module: &'a Module,
+        indices: Cow<'a, HashMap<String, usize>>,
+        entry: &str,
+        args: Vec<Value>,
+    ) -> Result<Self> {
         let source = Span { line: 1, column: 1 };
-        let indices: HashMap<_, _> = module
-            .functions
-            .iter()
-            .enumerate()
-            .map(|(n, f)| (f.name.as_str(), n))
-            .collect();
         let entry = *indices
             .get(entry)
             .ok_or_else(|| Diagnostic::new(source, "missing entry function"))?;

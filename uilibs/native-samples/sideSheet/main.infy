@@ -1,4 +1,4 @@
-// Side sheet — native INFINITE UI, compiled by Rust AOT.
+// Side sheet — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
     if state == "Open" { return "INFINITE-UI 1\nheading\tSide sheet\nbutton\ttoggle\tsecondary\nbutton\tconfirm\toutline\nbutton\tcancel\toutline"; } return "INFINITE-UI 1\nheading\tSide sheet\nbutton\ttoggle\tprimary\ntext\t" + state;
 }
