@@ -69,7 +69,9 @@ const server=http.createServer((req,res)=>{
   const time=page.locator('input[type=time]').first(),timeWrap=time.locator('../..');await timeWrap.locator('.ui-temporal>button').click();await timeWrap.locator('.ui-time-fields input').first().fill('16');await timeWrap.locator('.ui-primary').click();assert.ok((await time.inputValue()).startsWith('16:'));
   // Analog 24-hour dial: choose exact hour, minute, second; underlying form value stays native.
   await timeWrap.locator('.ui-temporal>button').click();
-  await timeWrap.locator('.ui-clock-mark[data-clock-value="16"]').click();
+  const hourMark=timeWrap.locator('.ui-clock-mark[data-clock-value="16"]');await hourMark.scrollIntoViewIfNeeded();
+  const hit=await hourMark.evaluate(el=>{const r=el.getBoundingClientRect(),face=el.closest('.ui-clock-face').getBoundingClientRect(),target=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return{ok:target===el||el.contains(target),target:target?.outerHTML.slice(0,200),mark:{x:r.x,y:r.y,w:r.width,h:r.height},face:{x:face.x,y:face.y,w:face.width,h:face.height},pointer:getComputedStyle(el).pointerEvents}});
+  assert.ok(hit.ok,'clock mark hit target '+JSON.stringify(hit));await hourMark.click();
   await timeWrap.locator('.ui-clock-mark[data-clock-value="35"]').click();
   await timeWrap.locator('.ui-clock-mark[data-clock-value="10"]').click();
   assert.ok(await timeWrap.locator('dialog[open] .ui-picker-actions').isVisible());
