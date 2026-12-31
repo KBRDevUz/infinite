@@ -100,3 +100,5 @@ Use an existing absolute folder for the download; on Windows quote paths with sp
 Download does not execute the installer. Review the checksum and publisher trust, close running INFINITE processes, then explicitly launch the installer and confirm replacement.
 The install location is remembered in private state; the uninstaller uses its own managed root.
 The download requires curl and HTTPS. Installer and native artifacts remain unsigned; SHA-256 is integrity, not publisher identity. Authenticode signing requires a real owner-controlled trusted certificate and timestamping and macOS notarization requires a valid Developer ID and Apple credentials. Do not disable antivirus/security controls. No certificate or credentials were supplied.
+
+Linux: `inf doctor` probes GTK3 and the display environment without creating a window; `inf ui-native ... --describe` can calculate the layout headlessly. Use the existing `inf ui-serve` browser-based UI or `inf web-build` if a native GTK session is unavailable. The three native adapters are fixed-size at creation with width-specific reflow rather than promising unsupported continuous drag-resizing.

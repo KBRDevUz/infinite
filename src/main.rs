@@ -33,7 +33,8 @@ fn doctor() -> String {
         Ok(output) if output.status.success() => "available",
         _ => "missing (required for remote packages and release downloads)",
     };
-    format!("INFINITE {}\nHost: {} {}\nInterpreter: available\nIR VM: available\nOptimizer: available\nLegacy Rust AOT: {rust}\nRuntime-assisted native compiler: built in (host target)\nPackages: local and HTTPS hash-pinned leaf libraries\nHTTPS downloader (curl): {curl}\n",env!("CARGO_PKG_VERSION"),env::consts::OS,env::consts::ARCH)
+    let desktop = infinite::native_ui::availability();
+    format!("INFINITE {}\nHost: {} {}\nInterpreter: available\nIR VM: available\nOptimizer: available\nLegacy Rust AOT: {rust}\nRuntime-assisted native compiler: built in (host target)\nPackages: local and HTTPS hash-pinned leaf libraries\nHTTPS downloader (curl): {curl}\nNative desktop: {desktop}\n",env!("CARGO_PKG_VERSION"),env::consts::OS,env::consts::ARCH)
 }
 
 fn execute(command: &str, path: &Path) -> Result<String, String> {

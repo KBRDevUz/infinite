@@ -60,7 +60,7 @@ def verify_assets(directory, version, commit, extensions=None):
         require(report["native_ui_widget_smoke_test"] == "passed", f"Native widget smoke missing: {name}")
         require(report["https_registry_smoke_test"] == ("passed" if system == "Linux" else "linux-only"),
                 f"HTTPS registry smoke missing: {name}")
-        for key in ("terminal_smoke_test", "locale_smoke_test", "new_library_smoke_test", "editor_consent_smoke_test", "toolchain_verify_smoke_test", "state_cache_smoke_test", "diagnostic_smoke_test", "installer_upgrade_smoke_test", "installer_i18n_smoke_test", "editor_assets_smoke_test", "external_extension_smoke_test", "custom_destination_smoke_test", "project_build_smoke_test", "alpha1_examples_smoke_test"):
+        for key in ("terminal_smoke_test", "locale_smoke_test", "new_library_smoke_test", "editor_consent_smoke_test", "toolchain_verify_smoke_test", "state_cache_smoke_test", "diagnostic_smoke_test", "installer_upgrade_smoke_test", "installer_i18n_smoke_test", "editor_assets_smoke_test", "external_extension_smoke_test", "custom_destination_smoke_test", "project_build_smoke_test", "alpha1_examples_smoke_test", "project_direct_debug_smoke_test"):
             require(report[key] == "passed", f"Missing {key}: {name}")
         require(report["windows_minidump_smoke_test"] == ("passed" if suffix else "windows-only"), "Windows minidump smoke missing")
         require(report["installer_format"] == "INFINITE-SETUP-1", "Unexpected installer format")

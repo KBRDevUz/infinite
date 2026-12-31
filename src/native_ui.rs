@@ -261,6 +261,26 @@ mod platform {
     }
 }
 
+/// Headless dependency probe; never creates a window.
+pub fn availability() -> &'static str {
+    #[cfg(target_os = "linux")]
+    {
+        platform::availability()
+    }
+    #[cfg(target_os = "windows")]
+    {
+        "Win32 adapter built in (interactive desktop required)"
+    }
+    #[cfg(target_os = "macos")]
+    {
+        "AppKit adapter built in (interactive desktop required)"
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "windows", target_os = "macos")))]
+    {
+        "native desktop adapter unavailable; CLI and web UI remain available"
+    }
+}
+
 /// Native events use the same Session::dispatch validation/rollback as web,
 /// but cross no HTTP or foreign scripting boundary.
 pub fn run(session: &mut Session, width: i32, smoke: bool) -> Result<()> {

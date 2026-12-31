@@ -107,6 +107,12 @@ def main():
         prefix = ["xvfb-run", "-a"] if platform.system() == "Linux" else []
         if b"Native widget smoke passed" not in run(stage, *prefix, cli, *ui_args, "--smoke"):
             raise RuntimeError("Native UI widget smoke failed")
+        for width in (360, 1200):
+            extended = [*ui_args, "--width", str(width)]
+            if f"Native form {width}x".encode() not in run(stage, cli, *extended, "--describe"):
+                raise RuntimeError("Native UI width reflow description failed")
+            if b"Native widget smoke passed" not in run(stage, *prefix, cli, *extended, "--smoke"):
+                raise RuntimeError("Native widget width smoke failed")
         report["native_ui_widget_smoke_test"] = "passed"
         run(stage, cli, "check", stage / "examples" / "backend" / "main.inf")
         web = Path(temp) / "web-smoke"
@@ -250,6 +256,18 @@ def main():
             stream.write(b"bad")
         if subprocess.run([str(cli),"verify-build",str(project_out)],capture_output=True,timeout=60).returncode == 0:
             raise RuntimeError("Build receipt accepted modified artifact")
+
+        # Debug/direct profile and all supported direct host machine formats.
+        scalar_project = Path(temp) / "scalar_project"
+        run(stage, cli, "new", scalar_project)
+        shutil.copy2(stage / "examples" / "direct_scalar.inf", scalar_project / "src" / "main.inf")
+        direct_out = Path(temp) / "project-debug-direct"
+        run(stage, cli, "build-project", scalar_project, "-o", direct_out, "--profile", "debug", "--backend", "direct")
+        run(stage, cli, "verify-build", direct_out)
+        fields = dict(line.split("=", 1) for line in (direct_out / "BUILD-RECEIPT.txt").read_text(encoding="utf-8").splitlines()[1:])
+        if fields["ir_before"] != fields["ir_after"] or run(stage, direct_out / fields["artifact"]) != run(stage, cli, "run", scalar_project):
+            raise RuntimeError("Direct debug build differs from source or raw IR")
+        report["project_direct_debug_smoke_test"] = "passed"
 
         installed_stage = Path(temp) / "install-content"
         installed_stage.mkdir()
