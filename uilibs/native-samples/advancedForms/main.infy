@@ -1,0 +1,7 @@
+// Password and text — native INFINITE UI, compiled by Rust AOT.
+fn view(state: string) -> string {
+    return "INFINITE-UI 1\nheading\tAccount\ninput\temail\t\npassword\tpassword\ntext\tLast field result:\ntext\t" + state;
+}
+fn email(state: string, input: string) -> string { return text.replace(text.replace(text.replace(input, "\n", " "), "\r", " "), "\t", " "); }
+fn password(state: string, input: string) -> string { return "Password received (not displayed or stored)"; }
+fn main() {}

@@ -1,0 +1,7 @@
+// Badges — native INFINITE UI, compiled by Rust AOT.
+fn view(state: string) -> string {
+    return "INFINITE-UI 1\nheading\tStatus\nbadge\tActive\nbadge\tPending\nbadge\tArchived\nrow\nbutton\tactivate\tprimary\nbutton\tarchive\toutline\nend\ntext\t" + state;
+}
+fn activate(state: string, input: bool) -> string { if input { return "Activate"; } return state; }
+fn archive(state: string, input: bool) -> string { if input { return "Archive"; } return state; }
+fn main() {}

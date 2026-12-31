@@ -154,7 +154,7 @@ fn escape(text: &str) -> String {
 }
 
 fn result_page(output: &str) -> String {
-    format!("<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>INFINITE output</title><style>{}{STYLE}</style><main><pre>{}</pre></main></html>", crate::ui_theme::CSS, escape(output))
+    format!("<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>INFINITE output</title><style>{}{STYLE}</style><main><pre>{}</pre></main></html>", include_str!("../uilibs/infinite.css"), escape(output))
 }
 
 const DEFAULT_UI: &str = "<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>INFINITE</title><link rel=\"stylesheet\" href=\"infinite.css\"><main><h1>INFINITE</h1><p>Application output</p><iframe title=\"Program output\" src=\"infinite-result.html\" sandbox></iframe></main></html>";
@@ -316,7 +316,7 @@ pub fn build(input: &Path, output: &Path, engine: Engine, ui: Ui, kind: &str) ->
                 file(&output.join("ui/index.html"), DEFAULT_UI.as_bytes())?;
                 file(
                     &output.join("ui/infinite.css"),
-                    crate::ui_theme::CSS.as_bytes(),
+                    include_str!("../uilibs/infinite.css").as_bytes(),
                 )?;
             }
             file(

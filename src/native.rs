@@ -340,8 +340,8 @@ fn emit_ui_main(
     module(out, "ui_layout", include_str!("ui_layout.rs"));
     module(out, "ui_config", include_str!("ui_config.rs"));
     let theme = include_str!("../uilibs/native-theme.rs").replace(
-        "include_str!(\"infinite.css\")",
-        &format!("{:?}", crate::ui_theme::CSS),
+        "include!(\"native-tokens.rs\");",
+        include_str!("../uilibs/native-tokens.rs"),
     );
     module(out, "ui_theme", &theme);
     let mut widgets = include_str!("native_ui.rs").to_owned();

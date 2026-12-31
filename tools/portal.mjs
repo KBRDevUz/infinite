@@ -97,6 +97,7 @@ export function renderPortal({root,data,ids,repo,website,canonical,assets,editor
  const brand=name=>read('page/assets/brands/'+name+'.svg').replace('<svg ','<svg class="ui-brand-icon" width="22" height="22" fill="currentColor" aria-hidden="true" focusable="false" ');
 
  const style=read('uilibs/infinite.css'),cssSource=cssProgram(style),samples=buildSamples(style);
+ const nativeCatalog=JSON.parse(read('uilibs/native-samples/catalog.json'));
  set('uilibs/infinite-css.infy',cssSource);
  set('uilibs/example.infy',htmlProgram(read('uilibs/example.html')));
  // Publish an immutable, content-addressed copy of every UI runtime and download.
@@ -104,8 +105,13 @@ export function renderPortal({root,data,ids,repo,website,canonical,assets,editor
  // with a cached previous CSS/JS revision during a GitHub Pages rollout.
  const uiAssets=new Map();
  const add=(file,content)=>uiAssets.set(file,content.trimEnd()+'\n');
- for(const f of ['infinite.css','tokens.json','components.json','example.html','controls.js','README.md','native-theme.rs','native-components.json'])add('assets/uilibs/'+f,read('uilibs/'+f));
+ for(const f of ['infinite.css','tokens.json','components.json','example.html','controls.js','README.md','native-theme.rs','native-tokens.rs','native-components.json'])add('assets/uilibs/'+f,read('uilibs/'+f));
  add('assets/uilibs/infinite-css.infy',cssSource);
+ add('assets/uilibs/native-samples/catalog.json',read('uilibs/native-samples/catalog.json'));
+ for(const [key,entry] of Object.entries(nativeCatalog))if(entry.path){
+  const base='uilibs/native-samples/'+key+'/';
+  for(const f of ['main.infy','main.infinite','ui/native.conf'])add('assets/'+base+f,read(base+(f==='main.infinite'?'main.infy':f)));
+ }
  add('assets/uilibs/native/main.infy',read('examples/native_counter/main.infy'));
  add('assets/uilibs/native/main.infinite',read('examples/native_counter/main.infy'));
  add('assets/uilibs/native/ui/native.conf',read('examples/native_counter/ui/native.conf'));
@@ -180,9 +186,12 @@ export function renderPortal({root,data,ids,repo,website,canonical,assets,editor
    const inventory=components.groups.map(g=>'<details><summary>'+E(g.name)+' · '+g.elements.length+' HTML</summary><p>'+g.elements.map(e=>'<code>'+E(e)+'</code>').join(' ')+'</p><p>'+g.classes.map(e=>'<code>.'+E(e)+'</code>').join(' ')+'</p></details>').join('');
    const sample=(key,show=false)=>{
     const s=samples[key],base=asset('assets/uilibs/samples/'+key);
+    const native=nativeCatalog[key],nbase='assets/uilibs/native-samples/'+key+'/';
+    const labels=id==='uz'?{native:'Native Rust namunasi',partial:'Native Rust · qisman mos',web:'Hozircha faqat web',save:'main.infy va native.conf fayllarini saqlang. native.conf fayli ui/ ichida bo‘lsin.'}:{native:'Native Rust example',partial:'Native Rust · partial parity',web:'Web only for now',save:'Save main.infy and ui/native.conf in the indicated paths.'};
+    const nativeBlock='<details class="ui-code-samples"><summary>'+E(labels[native.support])+'</summary>'+(native.note?'<p>'+E(id==='uz'?native.noteUz:native.note)+'</p>':'')+(native.path?'<p>'+E(labels.save)+'</p>'+code(['inf',read('uilibs/native-samples/'+key+'/main.infy')],'main.infy')+code(['text',read('uilibs/native-samples/'+key+'/ui/native.conf')],'ui/native.conf')+code(['sh','inf build main.infy -o app.infapp --engine rust --ui native\ninf app-run app.infapp --no-open\ninf emit-ui-rust main.infy ui/native.conf > app.rs'])+'<div class="ui-code-actions">'+btn(asset(nbase+'main.infy'),'Native .infy','downloads','ui-primary','download')+btn(asset(nbase+'main.infinite'),'Native .infinite','downloads','ui-secondary','download')+btn(asset(nbase+'ui/native.conf'),'ui/native.conf','downloads','ui-secondary','download')+'</div>':'')+'</details>';
     return '<details class="ui-code-samples"'+(show?' open':'')+'><summary>'+E(sampleLabel)+' · HTML / CSS / INFINITE</summary>'+
      code(['html',s.html],s.title+' · HTML')+code(['css',s.css],s.title+' · CSS')+code(['inf',s.inf],s.title+' · INFINITE .infy')+
-     '<div class="ui-code-actions">'+btn(base+'.css','CSS','downloads','ui-secondary','download')+btn(base+'.infy','INFINITE .infy','downloads','ui-secondary','download')+btn(base+'.infinite','INFINITE .infinite','downloads','ui-secondary','download')+btn(base+'.html','HTML','downloads','ui-secondary','download')+'</div></details>';
+     '<div class="ui-code-actions">'+btn(base+'.css','CSS','downloads','ui-secondary','download')+btn(base+'.infy','INFINITE .infy','downloads','ui-secondary','download')+btn(base+'.infinite','INFINITE .infinite','downloads','ui-secondary','download')+btn(base+'.html','HTML','downloads','ui-secondary','download')+'</div></details>'+nativeBlock;
    };
    const items=new Map();
    const add=(key,title,body,ic='uilibs')=>{if(items.has(key))throw Error('Duplicate component '+key);items.set(key,{key,title,body,ic})};
@@ -225,7 +234,7 @@ export function renderPortal({root,data,ids,repo,website,canonical,assets,editor
     pt:"UI Rust nativa sem navegador, com cores CSS compartilhadas; não é um renderizador HTML/CSS completo. Barra personalizada apenas no Windows. Salve main.infy e ui/native.conf. Requer compilador atualizado.",
     de:"Native Rust-UI ohne Browser mit gemeinsamen CSS-Farbwerten; kein vollständiger HTML/CSS-Renderer. Eigene Titelleiste nur unter Windows. main.infy und ui/native.conf speichern. Aktualisierter Compiler erforderlich."
    }[id];
-   const nativeSection='<section>'+heading('Native Rust UI','native-rust')+'<p>'+E(nativeNote)+'</p><div class="ui-row assets">'+btn(asset('assets/uilibs/native/main.infy'),'main.infy','downloads','ui-primary','download')+btn(asset('assets/uilibs/native/main.infinite'),'main.infinite','downloads','ui-secondary','download')+btn(asset('assets/uilibs/native/ui/native.conf'),'native.conf','downloads','ui-secondary','download')+btn(asset('assets/uilibs/native-theme.rs'),'Rust · native-theme.rs','downloads','ui-secondary','download')+btn(asset('assets/uilibs/native-components.json'),'native-components.json','downloads','ui-secondary','download')+'</div>'+code(['sh','inf build main.infy -o app.infapp --engine rust --ui native\ninf app-run app.infapp --no-open\ninf emit-ui-rust main.infy ui/native.conf > app.rs'])+code(['inf',read('examples/native_counter/main.infy')],'main.infy')+code(['text',read('examples/native_counter/ui/native.conf')],'ui/native.conf')+'</section>';
+   const nativeSection='<section>'+heading('Native Rust UI','native-rust')+'<p>'+E(nativeNote)+'</p><div class="ui-row assets">'+btn(asset('assets/uilibs/native/main.infy'),'main.infy','downloads','ui-primary','download')+btn(asset('assets/uilibs/native/main.infinite'),'main.infinite','downloads','ui-secondary','download')+btn(asset('assets/uilibs/native/ui/native.conf'),'native.conf','downloads','ui-secondary','download')+btn(asset('assets/uilibs/native-theme.rs'),'Rust · native-theme.rs','downloads','ui-secondary','download')+btn(asset('assets/uilibs/native-tokens.rs'),'Rust · native-tokens.rs','downloads','ui-secondary','download')+btn(asset('assets/uilibs/native-samples/catalog.json'),'Native catalog','downloads','ui-secondary','download')+btn(asset('assets/uilibs/native-components.json'),'native-components.json','downloads','ui-secondary','download')+'</div>'+code(['sh','inf build main.infy -o app.infapp --engine rust --ui native\ninf app-run app.infapp --no-open\ninf emit-ui-rust main.infy ui/native.conf > app.rs'])+code(['inf',read('examples/native_counter/main.infy')],'main.infy')+code(['text',read('examples/native_counter/ui/native.conf')],'ui/native.conf')+'</section>';
    const resources=assets+nativeSection+'<div class="design-preview"><div class="theme-swatch light"><span>'+E(t.light)+'</span><strong>INFINITE UI</strong><div><i></i><i></i><i></i></div></div><div class="theme-swatch dark"><span>'+E(t.dark)+'</span><strong>INFINITE UI</strong><div><i></i><i></i><i></i></div></div></div><section>'+heading(t.example,'web-build')+code(['sh','inf run uilibs/infinite-css.infy > infinite.css\ninf web-build uilibs/example.html uilibs/infinite.css -o ui-demo --script uilibs/controls.js\ninf web-build uilibs/example.infy uilibs/infinite.css -o inf-ui-demo --script uilibs/controls.js'])+'</section><section>'+heading('HTML / CSS / JSON','inventory')+inventory+'</section><div class="ui-upstream-links"><a href="'+asset('assets/uilibs/third-party/NOTICE.md')+'">Third-party notices</a><a href="'+asset('assets/uilibs/third-party/material-web-LICENSE.txt')+'">Material Web · Apache-2.0</a><a href="'+asset('assets/uilibs/third-party/reui-LICENSE.md')+'">ReUI · MIT</a></div>';
    if(!category){
     const oldAnchors={'kit-actions':'buttons','kit-inputs':'forms','kit-navigation':'navigation','kit-surfaces':'cards','kit-feedback':'feedback',controls:'buttons','date-time':'pickers',forms:'forms',typography:'typography',tables:'typography',media:'media',chat:'chat','advanced-fields':'forms',legacy:'legacy','source-examples':'resources','inventory':'resources','web-build':'resources'};

@@ -1,5 +1,10 @@
 # INFINITE development status
 
+## 2026-12-31 — native UI catalog extension (unreleased)
+
+Pure Rust token conversion (all shared color, radius, spacing; no web CSS in the AOT runtime), expanded typed widgets, native catalog 39/50 examples and explicit partial/web-only support for all entries. Native catalog tests, exact token verification, Linux and Windows target compilation, and 351 portal page checks passed locally. Full host visual parity, Mac runtime, CI, merge and deployment are pending.
+
+
 ## Alpha.2.1.2 editor and graphical setup release candidate
 
 UI 1.5 PR #15 was merged at 41b317f28ad9e9aa80444241e15a4b15318c8310; CI 52948581704 passed, and Pages run 52949313730 succeeded. The release candidate now adds eight local brand assets with provenance, independent VSIX 0.2.4/editor 0.1.2 packages, lexical references/folding, explicit editor CLI integration, actual hosted editor-mode checks and graphical asset smoke tests. Local Node/package/docs tests pass; exact hosted tests and publication remain required.

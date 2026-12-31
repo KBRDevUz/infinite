@@ -3,7 +3,7 @@
 The web library remains available unchanged: HTML/CSS/JS via `web-build`
 or local authenticated `ui-serve`. Native mode does not run HTML, arbitrary
 CSS or JavaScript. It shares the bounded INFINITE UI tree, transactional typed
-events, exact palette and spacing tokens from `uilibs/infinite.css`, and native
+events, exact palette and spacing values generated as typed Rust constants from `uilibs/tokens.json`, and native
 Win32, GTK 3 or AppKit widgets. See [inventory](../../uilibs/native-components.json).
 
 ## Build a native application
@@ -25,7 +25,7 @@ limits, no-overwrite behavior, and game/large-app rejection apply.
 Run `counter.infapp/program.exe` on Windows or `counter.infapp/program`
 on Linux/macOS. The normal launcher also runs the compiled UI. The standalone
 executable embeds the config, source functions as native Rust functions,
-UI runtime, CSS tokens, and platform adapter: no source/config files,
+UI runtime, pure Rust design tokens, and platform adapter: no source/config files,
 interpreter, browser, Python, HTTP, or rustc are needed at launch. Host Rust
 is required at build time. `--describe` prints the initial form without a
 display; `--event ID VALUE` runs one typed event and describes the result;
@@ -72,23 +72,51 @@ Window recreation after events remains a limitation.
 
 ## Components
 
-The existing INFINITE-UI 1 tree supports row, column, grid, card, heading,
-text, badge, divider, progress, and typed action. New leaves:
+The tree uses literal TAB separators. It is shared across all renderers.
 
-- `caption<TAB>text`: secondary label.
-- `callout<TAB>text`: status/information label.
-- `button<TAB>event-id`: direct button for a configured bool handler,
-  sending true, without an input field.
+| Node | Fields after node name |
+| --- | --- |
+| row, column, grid, card, panel, toolbar, navigation, list | Children terminated by `end` |
+| heading, text, badge, caption, callout, code, list-item | Text |
+| spacer, divider | None |
+| progress | Integer 0–100 |
+| action | Event ID, legacy generic typed input |
+| button | Boolean event ID, optional role: primary / secondary / outline / ghost / danger / chip |
+| checkbox, switch | Boolean event ID, true/false initial value |
+| input | Event ID, typed initial value |
+| password | String event ID (no secret initial value) |
+| select | String event ID, initial choice, 1–20 distinct allowed choices |
+| slider, number | Int event ID, initial 0–100 |
+| date | String event ID, Gregorian YYYY-MM-DD (1601–9999) |
+| time | String event ID, HH:mm |
+| color | String event ID, #RRGGBB |
 
-The same tree works with the authenticated browser session, and is rendered
-by the existing Python/Tk optional adapter. Native GTK and Win32 use shared
-palette colors for supported controls; AppKit combines shared label colors,
-system appearance and shared layout metrics. Platform-owned control states,
-font metrics, card borders, DPI and window chrome differ. Arbitrary UI
-library samples (calendar, carousel, media, chat, animation, advanced menus
-and navigation, CSS grid/flex rules) still require the web renderer. No
-pixel-identical CSS parity, complete native widget toolkit, arbitrary
-custom titlebar child composition, accessibility certification or
-cross-platform GUI binary is claimed.
+The UI session rejects invalid widget payloads before invoking user handlers.
+Input fields use an Apply action; views are rebuilt from state after dispatch.
+The underlying OS controls are Win32, GTK 3, AppKit; system metrics vary.
+Windows and GTK provide native button variants and panel surfaces; macOS
+uses system alert buttons and shared label/surface colors. GTK time uses a
+validated text field; Windows/macOS switch uses a checkbox.
+
+## Native catalog and design parity
+
+Every one of the 50 web gallery entries has an explicit native support
+record in [catalog.json](../../uilibs/native-samples/catalog.json). There
+are 39 runnable INFINITE examples, including partial alternatives. Each
+directory contains `main.infy` and `ui/native.conf`; the portal also
+offers the equivalent `.infinite` source and the Rust emission command.
+Run `node tools/native-samples.mjs --check` to verify generated sources.
+Native build does not read, embed or interpret infinite.css. The web
+stylesheet remains unchanged. `node tools/generate-native-tokens.mjs --check`
+checks exact shared color, spacing and radius values. GTK uses a small
+toolkit-specific theme constructed from Rust properties, not browser CSS.
+
+Not pixel-identical: button placement, text metrics and OS-owned controls
+differ. Carousel uses previous/next, menus/dialogs/sheets use inline
+panels, local chat uses one message and loading uses determinate progress.
+Media, animations, timers, tooltip overlays, file selection, SVG/canvas
+and full HTML semantics remain web-only. Arbitrary custom titlebar child
+composition, accessibility certification and cross-platform GUI binary
+are not claimed.
 
 Trusted local small apps only; the GUI is not an untrusted-code sandbox.

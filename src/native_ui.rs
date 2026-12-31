@@ -2,7 +2,10 @@
 //! component tree as the browser. No Python, network server, JS or shell.
 use crate::{ui_core::Session, ui_layout::Node};
 
-use crate::{ui_config::Window, ui_theme::Palette};
+use crate::{
+    ui_config::Window,
+    ui_theme::{Palette, Variant},
+};
 type Result<T> = std::result::Result<T, String>;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -13,6 +16,17 @@ pub enum Kind {
     Caption,
     Callout,
     Trigger(usize),
+    Checkbox(usize),
+    Switch(usize),
+    Select(usize),
+    Slider(usize),
+    Number(usize),
+    Password(usize),
+    Date(usize),
+    Time(usize),
+    Color(usize),
+    Code,
+    ListItem,
     Divider,
     Progress(u8),
     Input(usize),
@@ -26,12 +40,23 @@ pub struct Control {
     pub y: i32,
     pub w: i32,
     pub h: i32,
+    pub variant: Variant,
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Action {
     pub event: String,
     pub label: String,
     pub input: String,
+    pub options: Vec<String>,
+    pub initial: String,
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Surface {
+    pub x: i32,
+    pub y: i32,
+    pub w: i32,
+    pub h: i32,
+    pub raised: bool,
 }
 #[derive(Clone, Debug)]
 pub struct Form {
@@ -39,6 +64,7 @@ pub struct Form {
     pub height: i32,
     pub controls: Vec<Control>,
     pub actions: Vec<Action>,
+    pub surfaces: Vec<Surface>,
     pub window: Window,
     pub palette: Palette,
 }
@@ -51,6 +77,7 @@ fn control(form: &mut Form, kind: Kind, text: &str, x: i32, y: i32, w: i32, h: i
         y,
         w,
         h,
+        variant: Variant::Primary,
     });
 }
 fn text_height(text: &str, width: i32, glyph_width: i32, line_height: i32) -> i32 {
@@ -80,14 +107,31 @@ fn text_height(text: &str, width: i32, glyph_width: i32, line_height: i32) -> i3
 
 fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
     let gap = form.palette.gap;
-    if matches!(node.kind, "row" | "grid" | "column" | "card") {
-        let pad = if node.kind == "card" && w >= 80 {
+    if matches!(
+        node.kind,
+        "row" | "grid" | "column" | "card" | "toolbar" | "navigation" | "list" | "panel"
+    ) {
+        let pad = if matches!(node.kind, "card" | "panel" | "toolbar" | "navigation") && w >= 80 {
             form.palette.padding
         } else {
             0
         };
+        let outer_w = w;
+        let surface = if matches!(node.kind, "card" | "panel" | "toolbar" | "navigation") {
+            let index = form.surfaces.len();
+            form.surfaces.push(Surface {
+                x,
+                y,
+                w: outer_w,
+                h: 0,
+                raised: matches!(node.kind, "toolbar" | "navigation"),
+            });
+            Some(index)
+        } else {
+            None
+        };
         let w = (w - 2 * pad).max(1);
-        let cols = if matches!(node.kind, "row" | "grid") {
+        let cols = if matches!(node.kind, "row" | "grid" | "toolbar" | "navigation") {
             let fit = ((w + gap) / (180 + gap)).max(1) as usize;
             let limit = if node.kind == "grid" { 2 } else { 4 };
             fit.min(limit).min(node.children.len().max(1))
@@ -109,21 +153,27 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
             }
             top = bottom + gap;
         }
+        if let Some(index) = surface {
+            form.surfaces[index].h = (top + pad - y).max(1);
+        }
         return Ok(top + pad);
     }
     let h = match node.kind {
-        "heading" | "text" | "badge" | "caption" | "callout" => {
+        "heading" | "text" | "badge" | "caption" | "callout" | "code" | "list-item" => {
             let h = text_height(&node.text, w, 12, 24);
             let kind = match node.kind {
                 "heading" => Kind::Heading,
                 "badge" => Kind::Badge,
                 "caption" => Kind::Caption,
                 "callout" => Kind::Callout,
+                "code" => Kind::Code,
+                "list-item" => Kind::ListItem,
                 _ => Kind::Label,
             };
             control(form, kind, &node.text, x, y, w, h);
             h
         }
+        "spacer" => form.palette.space_4,
         "divider" => {
             control(form, Kind::Divider, "", x, y, w, 4);
             4
@@ -139,7 +189,8 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
             control(form, Kind::Progress(n), &format!("{n}%"), x, y, w, 24);
             24
         }
-        "button" | "action" => {
+        "button" | "action" | "checkbox" | "switch" | "select" | "slider" | "password"
+        | "number" | "input" | "date" | "time" | "color" => {
             let (event, input) = node.input.split_once(':').ok_or("invalid native action")?;
             if !matches!(input, "int" | "float" | "bool" | "string") {
                 return Err("invalid native input type".into());
@@ -153,41 +204,66 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
                 label: node.text.clone(),
                 input: if node.kind == "button" {
                     "trigger".into()
-                } else {
+                } else if node.kind == "action" || node.kind == "input" {
                     input.into()
+                } else {
+                    node.kind.into()
                 },
+                options: node.options.clone(),
+                initial: node.value.clone(),
             });
             if node.kind == "button" {
                 let h = text_height(&node.text, w, 12, 24).max(32);
                 control(form, Kind::Trigger(index), &node.text, x, y, w, h);
+                form.controls.last_mut().expect("new button").variant = match node.variant {
+                    "secondary" => Variant::Secondary,
+                    "outline" => Variant::Outline,
+                    "ghost" => Variant::Ghost,
+                    "danger" => Variant::Danger,
+                    "chip" => Variant::Chip,
+                    _ => Variant::Primary,
+                };
                 return Ok(y + h);
             }
             let label_h = text_height(&node.text, w, 12, 22);
             control(form, Kind::Label, &node.text, x, y, w, label_h);
-            let initial = if input == "bool" { "true" } else { "" };
-            if w < 220 {
-                control(form, Kind::Input(index), initial, x, y + label_h, w, 32);
+            let initial = if node.kind == "action" && input == "bool" {
+                "true"
+            } else {
+                &node.value
+            };
+            let field = match node.kind {
+                "checkbox" => Kind::Checkbox(index),
+                "switch" => Kind::Switch(index),
+                "select" => Kind::Select(index),
+                "slider" => Kind::Slider(index),
+                "password" => Kind::Password(index),
+                "date" => Kind::Date(index),
+                "time" => Kind::Time(index),
+                "color" => Kind::Color(index),
+                "number" => Kind::Number(index),
+                _ => Kind::Input(index),
+            };
+            let field_h = if cfg!(target_os = "linux") && matches!(field, Kind::Date(_)) {
+                190
+            } else {
+                32
+            };
+            if w < 220 || field_h > 32 {
+                control(form, field, initial, x, y + label_h, w, field_h);
                 control(
                     form,
                     Kind::Button(index),
                     "Apply",
                     x,
-                    y + label_h + 32 + gap,
+                    y + label_h + field_h + gap,
                     w,
                     32,
                 );
-                label_h + 64 + gap
+                label_h + field_h + 32 + gap
             } else {
                 let button_w = 84;
-                control(
-                    form,
-                    Kind::Input(index),
-                    initial,
-                    x,
-                    y + label_h,
-                    w - button_w - gap,
-                    32,
-                );
+                control(form, field, initial, x, y + label_h, w - button_w - gap, 32);
                 control(
                     form,
                     Kind::Button(index),
@@ -229,6 +305,7 @@ impl Form {
             height: 0,
             controls: Vec::new(),
             actions: Vec::new(),
+            surfaces: Vec::new(),
             window: window.clone(),
             palette: window.palette()?,
         };
@@ -268,6 +345,12 @@ impl Form {
         }
         Ok(form)
     }
+    pub fn surface_at(&self, c: &Control) -> Option<&Surface> {
+        self.surfaces
+            .iter()
+            .rev()
+            .find(|s| c.x >= s.x && c.y >= s.y && c.x + c.w <= s.x + s.w && c.y + c.h <= s.y + s.h)
+    }
     pub fn describe(&self) -> String {
         use std::fmt::Write;
         let mut s = format!(
@@ -286,6 +369,23 @@ impl Form {
         );
         for c in &self.controls {
             writeln!(s, "{:?} {} {} {} {} {}", c.kind, c.x, c.y, c.w, c.h, c.text).unwrap();
+        }
+        for c in self
+            .controls
+            .iter()
+            .filter(|c| matches!(c.kind, Kind::Trigger(_)))
+        {
+            let style = self.palette.button(c.variant, false);
+            writeln!(
+                s,
+                "Style {:?} {:?} {} {} {}",
+                c.kind,
+                c.variant,
+                style.background.css(),
+                style.foreground.css(),
+                style.radius
+            )
+            .unwrap();
         }
         s
     }

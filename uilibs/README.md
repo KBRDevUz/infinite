@@ -43,8 +43,13 @@ Copyright 2026 KBRDevUz and INFINITE contributors — [MIT](../LICENSE).
 
 ## Native Rust AOT (experimental)
 
-Native desktop programs use the same CSS palette and spacing tokens through
-[native-theme.rs](native-theme.rs), not a browser or a CSS engine.
+Native desktop programs use pure Rust design properties in
+[native-theme.rs](native-theme.rs) and generated [native-tokens.rs](native-tokens.rs).
+The stylesheet stays web-only. No browser stylesheet is embedded in native executables.
+The [native catalog](native-samples/catalog.json) lists 39 buildable examples and
+explicit partial/web-only status for all 50 entries. In each native folder,
+copy main.infy and ui/native.conf or download them from the gallery.
+System widgets and layout differ from the CSS preview.
 The supported subset is listed in [native-components.json](native-components.json).
 The existing HTML/CSS/JS gallery remains fully available.
 

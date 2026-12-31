@@ -1,0 +1,8 @@
+// Navigation — native INFINITE UI, compiled by Rust AOT.
+fn view(state: string) -> string {
+    return "INFINITE-UI 1\nheading\tNavigation\nnavigation\nbutton\thome\tprimary\nbutton\tfiles\tsecondary\nbutton\tsettings\tghost\nend\ncard\ncaption\tCurrent page\nend\ntext\t" + state;
+}
+fn home(state: string, input: bool) -> string { if input { return "Home"; } return state; }
+fn files(state: string, input: bool) -> string { if input { return "Files"; } return state; }
+fn settings(state: string, input: bool) -> string { if input { return "Settings"; } return state; }
+fn main() {}

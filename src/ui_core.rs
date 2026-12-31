@@ -166,6 +166,9 @@ impl Session {
             .iter()
             .find(|definition| definition.id == event)
             .ok_or("unknown UI event")?;
+        if let Some(model) = &self.model {
+            crate::ui_layout::validate_input(model, &event.id, input)?;
+        }
         let value = parse_value(event.input, input)?;
         let next = (self.invoke)(&event.handler, vec![self.state.clone(), value])?;
         if next.ty() != self.state.ty() || !bounded_state(&next) {

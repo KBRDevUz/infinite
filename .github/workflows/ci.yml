@@ -19,6 +19,8 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: node tools/docs-site.mjs --check --base-ref "$BASE_SHA"
+      - run: node tools/generate-native-tokens.mjs --check
+      - run: node tools/native-samples.mjs --check
       - run: node tools/test_docs_site.mjs
       - name: Build all portal routes
         run: node tools/docs-site.mjs
@@ -60,6 +62,16 @@ jobs:
       - name: Real Win32 or AppKit widget creation smoke
         if: runner.os != 'Linux'
         run: cargo run -- ui-native examples/ui_tree.infy int 0 view --event increment add int "Change counter" --smoke
+      - name: Smoke native Rust catalog controls
+        shell: bash
+        run: |
+          for example in buttonVariants forms checks datetime color sliders; do
+            cargo run --quiet -- build "uilibs/native-samples/$example/main.infy" -o "native-$example.infapp" --engine rust --ui native
+            program="native-$example.infapp/program"
+            if [[ "$RUNNER_OS" == "Windows" ]]; then program="$program.exe"; fi
+            "$program" --describe
+            if [[ "$RUNNER_OS" == "Linux" ]]; then xvfb-run -a "$program" --smoke; else "$program" --smoke; fi
+          done
       - run: cargo run -- run examples/hello.infy
       - run: cargo run -- run examples/hello.infinite
       - run: cargo run -- check examples/science.infy

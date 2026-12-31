@@ -89,6 +89,27 @@ pub fn present(form: &Form, smoke: bool) -> Result<Option<(usize, String)>> {
                 send!(scroll,"setHasVerticalScroller:",(),1i8=>i8);
                 send!(scroll,"setDocumentView:",(),content=>P);
                 send!(alert,"setAccessoryView:",(),scroll=>P);
+                for surface in &form.surfaces {
+                    let panel = view(
+                        c"NSBox",
+                        rect(
+                            surface.x,
+                            form.height - surface.y - surface.h,
+                            surface.w,
+                            surface.h,
+                        ),
+                    );
+                    if panel.is_null() {
+                        return Err("cannot create AppKit panel".into());
+                    }
+                    send!(panel,"setBoxType:",(),4isize=>isize);
+                    send!(panel,"setTitlePosition:",(),0isize=>isize);
+                    send!(panel,"setBorderColor:",(),color(form.palette.line)=>P);
+                    send!(panel,"setFillColor:",(),color(if surface.raised{form.palette.raised}else{form.palette.surface})=>P);
+                    send!(panel,"setCornerRadius:",(),f64::from(form.palette.radius_md)=>f64);
+                    send!(content,"addSubview:",(),panel=>P);
+                    send!(panel, "release", ());
+                }
                 let mut entries = vec![std::ptr::null_mut(); form.actions.len()];
                 for c in &form.controls {
                     let bounds = rect(c.x, form.height - c.y - c.h, c.w, c.h);
@@ -110,8 +131,78 @@ pub fn present(form: &Form, smoke: bool) -> Result<Option<(usize, String)>> {
                             send!(line,"setBoxType:",(),2isize=>isize);
                             line
                         }
+                        Kind::Color(index) => {
+                            let field = view(c"NSColorWell", bounds);
+                            send!(field,"setColor:",(),color(crate::ui_theme::Color::parse(&c.text)?)=>P);
+                            entries[index] = field;
+                            field
+                        }
+                        Kind::Date(index) | Kind::Time(index) => {
+                            let field = view(c"NSDatePicker", bounds);
+                            let is_date = matches!(c.kind, Kind::Date(_));
+                            let (y, m, d, h, minute) = if is_date {
+                                let (y, m, d) =
+                                    crate::ui_layout::date_parts(&c.text).ok_or("invalid date")?;
+                                (y, m, d, 12, 0)
+                            } else {
+                                let (h, m) =
+                                    crate::ui_layout::time_parts(&c.text).ok_or("invalid time")?;
+                                (2026, 1, 1, h, m)
+                            };
+                            let calendar = send!(objc_getClass(c"NSCalendar".as_ptr()),"calendarWithIdentifier:",P,string("gregorian")=>P);
+                            let components =
+                                send!(objc_getClass(c"NSDateComponents".as_ptr()), "new", P);
+                            send!(components,"setYear:",(),y as isize=>isize);
+                            send!(components,"setMonth:",(),m as isize=>isize);
+                            send!(components,"setDay:",(),d as isize=>isize);
+                            send!(components,"setHour:",(),h as isize=>isize);
+                            send!(components,"setMinute:",(),minute as isize=>isize);
+                            let date = send!(calendar,"dateFromComponents:",P,components=>P);
+                            send!(components, "release", ());
+                            if date.is_null() {
+                                return Err("cannot initialize date picker".into());
+                            }
+                            send!(field,"setDatePickerElements:",(),if is_date{0xe0usize}else{0x0cusize}=>usize);
+                            send!(field,"setDateValue:",(),date=>P);
+                            entries[index] = field;
+                            field
+                        }
+                        Kind::Checkbox(index) | Kind::Switch(index) => {
+                            let field = view(c"NSButton", bounds);
+                            send!(field,"setButtonType:",(),3isize=>isize);
+                            send!(field,"setTitle:",(),string("")=>P);
+                            send!(field,"setState:",(),isize::from(c.text=="true")=>isize);
+                            entries[index] = field;
+                            field
+                        }
+                        Kind::Select(index) => {
+                            let field = view(c"NSPopUpButton", bounds);
+                            for option in &form.actions[index].options {
+                                send!(field,"addItemWithTitle:",(),string(option)=>P);
+                            }
+                            let selected = form.actions[index]
+                                .options
+                                .iter()
+                                .position(|o| o == &c.text)
+                                .ok_or("invalid select value")?;
+                            send!(field,"selectItemAtIndex:",(),selected as isize=>isize);
+                            entries[index] = field;
+                            field
+                        }
+                        Kind::Slider(index) => {
+                            let field = view(c"NSSlider", bounds);
+                            send!(field,"setMinValue:",(),0.0f64=>f64);
+                            send!(field,"setMaxValue:",(),100.0f64=>f64);
+                            send!(field,"setDoubleValue:",(),c.text.parse::<f64>().map_err(|_|"invalid slider")?=>f64);
+                            entries[index] = field;
+                            field
+                        }
                         _ => {
-                            let field = view(c"NSTextField", bounds);
+                            let field = if matches!(c.kind, Kind::Password(_)) {
+                                view(c"NSSecureTextField", bounds)
+                            } else {
+                                view(c"NSTextField", bounds)
+                            };
                             send!(field,"setStringValue:",(),string(&c.text)=>P);
                             let palette = form.palette;
                             send!(field,"setTextColor:",(),color(if c.kind==Kind::Caption{palette.muted}else{palette.text})=>P);
@@ -119,14 +210,18 @@ pub fn present(form: &Form, smoke: bool) -> Result<Option<(usize, String)>> {
                                 let font = send!(objc_getClass(c"NSFont".as_ptr()),"boldSystemFontOfSize:",P,18.0f64=>f64);
                                 send!(field,"setFont:",(),font=>P);
                             }
-                            if let Kind::Input(index) = c.kind {
+                            if let Kind::Input(index)
+                            | Kind::Password(index)
+                            | Kind::Number(index) = c.kind
+                            {
                                 entries[index] = field;
                                 send!(field,"setEditable:",(),1i8=>i8);
                                 send!(field,"setSelectable:",(),1i8=>i8);
                             } else {
                                 send!(field,"setEditable:",(),0i8=>i8);
                                 send!(field,"setBordered:",(),0i8=>i8);
-                                let raised = matches!(c.kind, Kind::Badge | Kind::Callout);
+                                let raised =
+                                    matches!(c.kind, Kind::Badge | Kind::Callout | Kind::Code);
                                 send!(field,"setDrawsBackground:",(),i8::from(raised)=>i8);
                                 if raised {
                                     send!(field,"setBackgroundColor:",(),color(palette.raised)=>P);
@@ -172,6 +267,58 @@ pub fn present(form: &Form, smoke: bool) -> Result<Option<(usize, String)>> {
                 let entry = *entries.get(index).ok_or("invalid AppKit response")?;
                 if entry.is_null() {
                     return Err("missing AppKit input".into());
+                }
+                let action = &form.actions[index];
+                let special = match action.input.as_str() {
+                    "date" | "time" => {
+                        let selected = send!(entry, "dateValue", P);
+                        let calendar = send!(objc_getClass(c"NSCalendar".as_ptr()),"calendarWithIdentifier:",P,string("gregorian")=>P);
+                        let components = send!(calendar,"components:fromDate:",P,(1usize<<2)|(1<<3)|(1<<4)|(1<<5)|(1<<6)=>usize,selected=>P);
+                        if action.input == "date" {
+                            Some(format!(
+                                "{:04}-{:02}-{:02}",
+                                send!(components, "year", isize),
+                                send!(components, "month", isize),
+                                send!(components, "day", isize)
+                            ))
+                        } else {
+                            Some(format!(
+                                "{:02}:{:02}",
+                                send!(components, "hour", isize),
+                                send!(components, "minute", isize)
+                            ))
+                        }
+                    }
+                    "color" => {
+                        let selected = send!(entry, "color", P);
+                        let space =
+                            send!(objc_getClass(c"NSColorSpace".as_ptr()), "sRGBColorSpace", P);
+                        let c = send!(selected,"colorUsingColorSpace:",P,space=>P);
+                        if c.is_null() {
+                            return Err("invalid native color".into());
+                        }
+                        Some(
+                            crate::ui_theme::Color(
+                                (send!(c, "redComponent", f64) * 255.0).round() as u8,
+                                (send!(c, "greenComponent", f64) * 255.0).round() as u8,
+                                (send!(c, "blueComponent", f64) * 255.0).round() as u8,
+                            )
+                            .css(),
+                        )
+                    }
+                    "checkbox" | "switch" => Some((send!(entry, "state", isize) != 0).to_string()),
+                    "slider" => Some((send!(entry, "doubleValue", f64).round() as i32).to_string()),
+                    "select" => Some(
+                        action
+                            .options
+                            .get(send!(entry, "indexOfSelectedItem", isize) as usize)
+                            .ok_or("native select has no choice")?
+                            .clone(),
+                    ),
+                    _ => None,
+                };
+                if let Some(value) = special {
+                    return Ok(Some((index, value)));
                 }
                 let value = send!(entry, "stringValue", P);
                 let ptr = send!(value, "UTF8String", *const c_char);

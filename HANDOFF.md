@@ -1,5 +1,10 @@
 # INFINITE — continuation handoff (2026-12-30)
 
+## 2026-12-31 — native UI catalog extension (unreleased)
+
+See the native catalog and docs/lang/NATIVE_UI.md. The stylesheet is preserved; AOT embeds Rust constants. 39 independent sample directories have source and config; all 50 catalog entries have support records. Continue with interactive platform testing, missing components, and parity. This is a PR candidate, not a release.
+
+
 ## Source migration continuation
 
 Owner requires `.infy` and `.infinite` only. Use the new candidate branch, inspect CI, and resolve failures. No release without explicit permission. Website UI work remains in NEXT_AI_HANDOFF.md.

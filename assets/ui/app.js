@@ -39,16 +39,17 @@ function component(node, depth) {
   if (!node || depth > 8 || !Array.isArray(node.children)) throw new Error("Invalid UI model");
   let element;
   switch (node.kind) {
-    case "row": case "column": case "grid": case "card":
+    case "row": case "column": case "grid": case "card": case "toolbar": case "navigation": case "list": case "panel":
       element = document.createElement("div");
       element.className = "inf-" + node.kind;
       for (const child of node.children) element.append(component(child, depth + 1));
       break;
-    case "heading": case "text": case "badge": case "caption": case "callout":
-      element = document.createElement(node.kind === "heading" ? "h3" : node.kind === "text" ? "p" : "span");
+    case "heading": case "text": case "badge": case "caption": case "callout": case "code": case "list-item":
+      element = document.createElement(node.kind === "heading" ? "h3" : node.kind === "text" ? "p" : node.kind === "code" ? "code" : "span");
       element.className = "inf-" + node.kind;
       element.textContent = node.text;
       break;
+    case "spacer": element = document.createElement("div"); element.className = "inf-spacer"; break;
     case "divider": element = document.createElement("hr"); break;
     case "progress":
       element = document.createElement("progress");
@@ -62,10 +63,11 @@ function component(node, depth) {
       element = document.createElement("button");
       element.type = "button";
       element.textContent = node.text;
+      element.className = "inf-button inf-" + node.variant;
       element.addEventListener("click", () => invoke("/event/" + id, "true"));
       break;
     }
-    case "action": {
+    case "action": case "input": case "checkbox": case "switch": case "select": case "slider": case "number": case "password": case "date": case "time": case "color": {
       const [id, kind] = node.input.split(":");
       if (!/^[A-Za-z0-9_]{1,64}$/.test(id)) throw new Error("Invalid UI action");
       element = document.createElement("form");
@@ -73,17 +75,22 @@ function component(node, depth) {
       const label = document.createElement("label");
       label.textContent = node.text;
       let input;
-      if (kind === "bool") {
+      if (node.kind === "select" || (kind === "bool" && ["action","input"].includes(node.kind))) {
         input = document.createElement("select");
-        for (const value of ["true", "false"]) {
+        for (const value of node.kind === "select" ? node.options : ["true", "false"]) {
           const option = document.createElement("option");
           option.value = value;
           option.textContent = value;
           input.append(option);
         }
+        if (node.value) input.value = node.value;
       } else {
         input = document.createElement("input");
-        input.type = "text";
+        input.type = ({checkbox:"checkbox",switch:"checkbox",slider:"range",number:"number",password:"password",date:"date",time:"time",color:"color"})[node.kind] || "text";
+        if (node.kind === "switch") input.className = "ui-switch";
+        if (input.type === "checkbox") input.checked = node.value === "true";
+        else input.value = node.value || "";
+        if (input.type === "number" || input.type === "range") {input.min="0";input.max="100";input.step="1";}
         input.maxLength = 4096;
         if (kind === "int") input.inputMode = "numeric";
         if (kind === "float") input.inputMode = "decimal";
@@ -105,5 +112,5 @@ document.addEventListener("submit", (event) => {
   if (!(form instanceof HTMLFormElement) || !form.matches("form[data-event]")) return;
   event.preventDefault();
   const input = form.querySelector("input,select");
-  if (input) invoke("/event/" + form.dataset.event, input.value);
+  if (input) invoke("/event/" + form.dataset.event, input.type === "checkbox" ? String(input.checked) : input.value);
 });

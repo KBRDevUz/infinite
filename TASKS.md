@@ -1,5 +1,13 @@
 # INFINITE task tracker
 
+## 2026-12-31 — native UI catalog extension (unreleased)
+
+- [x] Generate pure Rust design tokens; retain CSS and browser gallery.
+- [x] Typed form controls, pickers, variants, surfaces and 39 native examples with per-component portal links.
+- [x] Validate every catalog sample, native emit and typed events; verify portal downloads.
+- [ ] Full native media, animation, timers, tooltips, scrolling, popups, file selection, and advanced custom chrome; interactive visual parity on all OSes.
+
+
 ## Alpha.2.1.2 release gate
 
 - [x] Distinct real editor logos; versioned portal assets and offline GUI setup.

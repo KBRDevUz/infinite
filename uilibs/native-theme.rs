@@ -1,5 +1,4 @@
-//! The native palette reads the same checked-in CSS custom properties as web.
-pub const CSS: &str = include_str!("infinite.css");
+//! Pure Rust native design system. No CSS parser, files, or web runtime.
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Color(pub u8, pub u8, pub u8);
@@ -19,67 +18,82 @@ impl Color {
     }
 }
 
+include!("native-tokens.rs");
+
+/// CSS-equivalent button roles expressed entirely as Rust visual properties.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Variant {
+    #[default]
+    Primary,
+    Secondary,
+    Outline,
+    Ghost,
+    Danger,
+    Chip,
+}
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Palette {
-    pub bg: Color,
-    pub surface: Color,
-    pub raised: Color,
-    pub text: Color,
-    pub muted: Color,
-    pub line: Color,
-    pub accent: Color,
-    pub on_accent: Color,
-    pub focus: Color,
-    pub danger: Color,
-    pub gap: i32,
-    pub padding: i32,
+pub struct ButtonStyle {
+    pub background: Color,
+    pub foreground: Color,
+    pub border: Color,
     pub radius: i32,
 }
-
 impl Palette {
     pub fn load(dark: bool) -> Result<Self, String> {
-        let block = |selector: &str| {
-            CSS.split_once(selector)
-                .and_then(|(_, tail)| tail.split_once('}'))
-                .map(|(body, _)| body)
-                .ok_or_else(|| format!("missing CSS theme {selector}"))
+        Ok(if dark { DARK } else { LIGHT })
+    }
+    pub fn button(self, variant: Variant, pressed: bool) -> ButtonStyle {
+        let (background, foreground, border, radius) = match variant {
+            Variant::Primary => (
+                if pressed {
+                    self.accent_strong
+                } else {
+                    self.accent
+                },
+                self.on_accent,
+                self.accent,
+                self.radius,
+            ),
+            Variant::Secondary => (
+                if pressed { self.raised } else { self.surface },
+                self.text,
+                self.line,
+                self.radius,
+            ),
+            Variant::Outline => (
+                if pressed { self.raised } else { self.bg },
+                self.text,
+                self.line,
+                self.radius,
+            ),
+            Variant::Ghost => (
+                if pressed { self.raised } else { self.bg },
+                self.text,
+                if pressed { self.line } else { self.bg },
+                self.radius,
+            ),
+            Variant::Danger => (
+                if pressed { self.raised } else { self.bg },
+                self.danger,
+                self.danger,
+                self.radius,
+            ),
+            Variant::Chip => (
+                if pressed { self.selection } else { self.raised },
+                if pressed {
+                    self.selection_text
+                } else {
+                    self.text
+                },
+                self.line,
+                self.radius_pill,
+            ),
         };
-        let light = block(":root {")?;
-        let colors = if dark {
-            block(":root[data-theme=\"dark\"] {")?
-        } else {
-            light
-        };
-        let property = |body: &str, name: &str| {
-            body.lines()
-                .find_map(|line| {
-                    let (key, value) = line.trim().split_once(':')?;
-                    (key == name).then(|| value.trim().trim_end_matches(';').to_owned())
-                })
-                .ok_or_else(|| format!("missing CSS token {name}"))
-        };
-        let color = |name| Color::parse(&property(colors, name)?);
-        let px = |name| -> Result<i32, String> {
-            property(light, name)?
-                .strip_suffix("px")
-                .ok_or("invalid CSS length")?
-                .parse::<i32>()
-                .map_err(|_| "invalid CSS length".into())
-        };
-        Ok(Self {
-            bg: color("--ui-bg")?,
-            surface: color("--ui-surface")?,
-            raised: color("--ui-raised")?,
-            text: color("--ui-text")?,
-            muted: color("--ui-muted")?,
-            line: color("--ui-line")?,
-            accent: color("--ui-accent")?,
-            on_accent: color("--ui-on-accent")?,
-            focus: color("--ui-focus")?,
-            danger: color("--ui-danger")?,
-            gap: px("--ui-space-2")?,
-            padding: px("--ui-space-3")?,
-            radius: px("--ui-radius-sm")?,
-        })
+        ButtonStyle {
+            background,
+            foreground,
+            border,
+            radius,
+        }
     }
 }

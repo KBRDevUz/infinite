@@ -1,5 +1,10 @@
 # Architecture decisions
 
+## 2026-12-31 — native UI catalog extension (unreleased)
+
+The canonical style contract is tokens.json. Native AOT includes Rust constants and widget properties, not the web stylesheet. Separate catalog samples preserve native source and web HTML/CSS as distinct implementations. Report partial parity explicitly rather than treating HTML as native UI.
+
+
 ## 2026-12-31 — editor branding and independent release
 
 Use MIT Devicon and CC0 Simple Icons assets locally with source blob references and license notices; do not inject remote SVG markup. GUI setup serves only fixed branding assets from its existing loopback transport, with img-src self and no widening of privileged API access. VSIX navigation is local lexical assistance, not cross-project semantic analysis. CLI commands in other editors are explicit, never auto-run; preserve hash-pinned separately released packages. Alpha.2.1.2 remains the existing unreleased candidate; no previous tag may be replaced.

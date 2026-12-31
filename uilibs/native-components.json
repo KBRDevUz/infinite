@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "renderer": "Rust AOT with Win32, GTK 3 or AppKit system widgets",
   "source": "INFINITE-UI 1",
   "config": "INFINITE-NATIVE 1",
@@ -7,7 +7,7 @@
     "row": "width-dependent layout",
     "column": "vertical layout",
     "grid": "width-dependent grid",
-    "card": "padded group (native card decoration is partial)",
+    "card": "native padded surface",
     "heading": "text heading",
     "text": "text label",
     "caption": "secondary label",
@@ -16,18 +16,72 @@
     "divider": "separator",
     "progress": "determinate 0–100",
     "action": "typed input and apply button",
-    "button": "allowlisted boolean event; submits true"
+    "button": "boolean action with primary, secondary, outline, ghost, danger or chip role",
+    "panel": "native surface",
+    "toolbar": "responsive row surface",
+    "navigation": "responsive navigation surface",
+    "list": "vertical list",
+    "list-item": "native text list item",
+    "code": "code label",
+    "spacer": "spacing token",
+    "checkbox": "boolean native widget",
+    "switch": "boolean toggle (Win32/AppKit checkbox fallback)",
+    "select": "single selection with allowlisted string options",
+    "slider": "int 0–100",
+    "number": "int 0–100",
+    "input": "typed initial value and apply",
+    "password": "masked string input, no initial secret",
+    "date": "Gregorian YYYY-MM-DD",
+    "time": "HH:mm (GTK text fallback)",
+    "color": "#RRGGBB native color chooser"
   },
   "theme": {
-    "source": "infinite.css",
-    "windows": "shared palette; native input, progress, rounded owner-drawn buttons",
-    "linux": "GTK provider using shared palette",
-    "macos": "shared label colors and forced system appearance; system-owned widgets remain distinct"
+    "source": "tokens.json → native-tokens.rs (pure Rust typed constants, verified against infinite.css at development time)",
+    "windows": "palette, native inputs, progress, owner-drawn buttons and panels",
+    "linux": "GTK widget styling generated from Rust palette; no web stylesheet",
+    "macos": "shared label colors, surfaces and system appearance; system widgets differ"
   },
   "window": {
-    "system": ["Windows", "Linux", "macOS"],
-    "custom": ["Windows"],
-    "customFields": ["title", "title-height", "title-bg", "title-fg", "minimize", "maximize", "close-label", "minimize-label", "maximize-label"]
+    "system": [
+      "Windows",
+      "Linux",
+      "macOS"
+    ],
+    "custom": [
+      "Windows"
+    ],
+    "customFields": [
+      "title",
+      "title-height",
+      "title-bg",
+      "title-fg",
+      "minimize",
+      "maximize",
+      "close-label",
+      "minimize-label",
+      "maximize-label"
+    ]
   },
-  "webOnly": ["arbitrary CSS/HTML/JS", "carousel", "menus", "media", "chat", "animations", "calendar", "color picker", "advanced navigation"]
+  "webOnly": [
+    "arbitrary CSS/HTML/JS",
+    "media/embedding",
+    "animation scheduler",
+    "timer-driven clock",
+    "file status and file chooser",
+    "tooltips",
+    "arbitrary independent scroll containers",
+    "Ruby annotations",
+    "SVG/canvas graphics"
+  ],
+  "catalog": "native-samples/catalog.json",
+  "partial": [
+    "carousel previous/next",
+    "inline menus and sheets",
+    "single-message chat",
+    "navigation groups",
+    "single select without multiple/optgroup",
+    "checkbox without indeterminate/radio",
+    "GTK time via text input",
+    "macOS system button placement"
+  ]
 }

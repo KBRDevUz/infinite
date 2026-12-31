@@ -1,0 +1,7 @@
+// Loading progress — native INFINITE UI, compiled by Rust AOT.
+fn view(state: int) -> string {
+    return "INFINITE-UI 1\nheading\tProgress\nprogress\t" + convert.int_string(state) + "\nbutton\tadvance\nbutton\treset\toutline";
+}
+fn advance(state: int, input: bool) -> int { if input { if state < 100 { return state + 10; } } return state; }
+fn reset(state: int, input: bool) -> int { return 0; }
+fn main() {}

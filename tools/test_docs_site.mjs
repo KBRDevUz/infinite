@@ -135,8 +135,19 @@ function checkPortal(dir) {
   assert.equal(emit(asset('infy')),asset('html'));assert.equal(asset('infy'),asset('infinite'));assert.ok(!fs.existsSync(path.join(page,'assets/uilibs/samples',key+'.inf')));assert.equal(asset('css'),sample.css);
   assert.ok(sample.css.length>100,key);
  }
- for(const [asset,source] of [['native-theme.rs','uilibs/native-theme.rs'],['native-components.json','uilibs/native-components.json'],['native/main.infy','examples/native_counter/main.infy'],['native/main.infinite','examples/native_counter/main.infy'],['native/ui/native.conf','examples/native_counter/ui/native.conf']]){
+ for(const [asset,source] of [['native-theme.rs','uilibs/native-theme.rs'],['native-tokens.rs','uilibs/native-tokens.rs'],['native-components.json','uilibs/native-components.json'],['native/main.infy','examples/native_counter/main.infy'],['native/main.infinite','examples/native_counter/main.infy'],['native/ui/native.conf','examples/native_counter/ui/native.conf']]){
   assert.equal(fs.readFileSync(path.join(page,'assets/uilibs',asset),'utf8'),fs.readFileSync(path.join(dir,source),'utf8'));
+ }
+ const nativeCatalog=JSON.parse(fs.readFileSync(path.join(dir,'uilibs/native-samples/catalog.json'),'utf8'));
+ assert.equal(Object.keys(nativeCatalog).length,catalogCategories.flatMap(c=>c.keys).length);
+ for(const category of catalogCategories)for(const key of category.keys){
+  const record=nativeCatalog[key],url='assets/uilibs/native-samples/'+key+'/';
+  assert.ok(record,key);
+  const categoryPage=fs.readFileSync(path.join(page,'uz/uilibs',category.slug,'index.html'),'utf8');
+  if(record.path){
+   assert.ok(categoryPage.includes(url+'main.infy')&&categoryPage.includes(url+'ui/native.conf'),key);
+   for(const f of ['main.infy','main.infinite','ui/native.conf'])assert.equal(fs.readFileSync(path.join(page,url,f),'utf8'),fs.readFileSync(path.join(dir,'uilibs/native-samples',key,f==='main.infinite'?'main.infy':f),'utf8'));
+  }else assert.equal(record.support,'web');
  }
  const nativePage=fs.readFileSync(path.join(page,'uz/uilibs/resources/index.html'),'utf8');
  assert.ok(nativePage.replace(/<[^>]*>/g,'').includes('emit-ui-rust')&&nativePage.includes('Native Rust UI')&&nativePage.includes('native.conf'));
@@ -149,7 +160,8 @@ function checkPortal(dir) {
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'infinite-docs-'));
 try{
  const cp=p=>{const dest=path.join(tmp,p);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.copyFileSync(path.join(root,p),dest)};
- for(const p of ['tools/docs-site.mjs','tools/portal.mjs','tools/portal-locales.mjs','tools/portal-libraries.mjs','tools/portal-ui-samples.mjs','tools/portal-components.mjs','tools/portal-catalog.mjs','docs/content.json','Cargo.toml','LICENSE','Extension/extensions.json','page/style.css','page/icon.svg','page/assets/appearance.js','page/assets/portal.js','page/assets/media/test-tone.wav','page/assets/media/preview.webm','uilibs/infinite.css','uilibs/tokens.json','uilibs/components.json','uilibs/example.html','uilibs/example.infy','uilibs/infinite-css.infy','uilibs/controls.js','uilibs/README.md','uilibs/native-theme.rs','uilibs/native-components.json','examples/native_counter/main.infy','examples/native_counter/ui/native.conf',...['NOTICE.md','material-web-LICENSE.txt','reui-LICENSE.md','material-elevation.scss','reui-button.tsx','reui-badge.tsx','reui-carousel.tsx','reui-slider.tsx'].map(f=>'uilibs/third-party/'+f)])cp(p);
+ for(const p of ['tools/docs-site.mjs','tools/portal.mjs','tools/portal-locales.mjs','tools/portal-libraries.mjs','tools/portal-ui-samples.mjs','tools/portal-components.mjs','tools/portal-catalog.mjs','docs/content.json','Cargo.toml','LICENSE','Extension/extensions.json','page/style.css','page/icon.svg','page/assets/appearance.js','page/assets/portal.js','page/assets/media/test-tone.wav','page/assets/media/preview.webm','uilibs/infinite.css','uilibs/tokens.json','uilibs/components.json','uilibs/example.html','uilibs/example.infy','uilibs/infinite-css.infy','uilibs/controls.js','uilibs/README.md','uilibs/native-theme.rs','uilibs/native-tokens.rs','uilibs/native-components.json','examples/native_counter/main.infy','examples/native_counter/ui/native.conf',...['NOTICE.md','material-web-LICENSE.txt','reui-LICENSE.md','material-elevation.scss','reui-button.tsx','reui-badge.tsx','reui-carousel.tsx','reui-slider.tsx'].map(f=>'uilibs/third-party/'+f)])cp(p);
+ fs.cpSync(path.join(root,'uilibs/native-samples'),path.join(tmp,'uilibs/native-samples'),{recursive:true});
  for(const p of ['portal-legacy.mjs','portal-extra.mjs'])cp('tools/'+p);
  for(const p of fs.readdirSync(path.join(root,'page/assets/brands')))cp('page/assets/brands/'+p);
  for(const lib of libraryCatalog(root)){cp(lib.source);cp('packages/'+lib.name+'/inf.toml');}

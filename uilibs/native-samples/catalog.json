@@ -1,0 +1,285 @@
+{
+  "buttonVariants": {
+    "support": "native",
+    "note": "",
+    "path": "buttonVariants"
+  },
+  "buttonGroup": {
+    "support": "partial",
+    "note": "Grouped native buttons; joined CSS borders are not reproduced.",
+    "path": "buttonGroup",
+    "noteUz": "Guruhlangan native tugmalar; tutash CSS chegaralari hali yo‘q."
+  },
+  "iconButtons": {
+    "support": "partial",
+    "note": "Text symbols and accessible labels, not the web SVG icons.",
+    "path": "iconButtons",
+    "noteUz": "Matn belgisi va label; web SVG ikonlari emas."
+  },
+  "fabs": {
+    "support": "partial",
+    "note": "Native actions, not floating/absolute positioning.",
+    "path": "fabs",
+    "noteUz": "Native amallar; suzuvchi/absolute joylashuv hali yo‘q."
+  },
+  "fabMenu": {
+    "support": "partial",
+    "note": "Expandable inline action panel, not a floating speed dial.",
+    "path": "fabMenu",
+    "noteUz": "Ochilib-yopiladigan ichki panel; suzuvchi menyu emas."
+  },
+  "segmentedButtons": {
+    "support": "partial",
+    "note": "Selection updates state; selected-borders geometry differs by toolkit.",
+    "path": "segmentedButtons",
+    "noteUz": "Tanlov holati o‘zgaradi; chegara shakli platformaga bog‘liq."
+  },
+  "splitButtons": {
+    "support": "partial",
+    "note": "Expandable inline menu; no attached split popup.",
+    "path": "splitButtons",
+    "noteUz": "Ichki kengayuvchi menyu; biriktirilgan popup emas."
+  },
+  "chips": {
+    "support": "partial",
+    "note": "Clickable chip variant; removal and multiple selection are not implemented.",
+    "path": "chips",
+    "noteUz": "Bosiladigan chip; o‘chirish va ko‘p tanlash hali yo‘q."
+  },
+  "select": {
+    "support": "partial",
+    "note": "Single select; multiple options and optgroups remain web-only.",
+    "path": "select",
+    "noteUz": "Bitta tanlov; multiple va optgroup faqat web."
+  },
+  "checks": {
+    "support": "partial",
+    "note": "Native checkbox and switch (Windows/macOS checkbox fallback); radio/indeterminate not implemented.",
+    "path": "checks",
+    "noteUz": "Checkbox va switch (Windows/macOS: checkbox); radio va indeterminate hali yo‘q."
+  },
+  "forms": {
+    "support": "partial",
+    "note": "Text, numeric and single-select fields; browser-specific input kinds are not all mapped.",
+    "path": "forms",
+    "noteUz": "Matn, raqam va bitta tanlov; barcha brauzer input turlari hali moslanmagan."
+  },
+  "advancedForms": {
+    "support": "partial",
+    "note": "Masked input and plain text; no email validation or multiline editor.",
+    "path": "advancedForms",
+    "noteUz": "Yashirilgan parol va oddiy matn; email validatsiyasi va ko‘p qatorli tahrir hali yo‘q."
+  },
+  "fileStatus": {
+    "support": "web",
+    "note": "Native file chooser and upload status are not implemented.",
+    "noteUz": "Native fayl tanlash va yuklash statusi hali yo‘q."
+  },
+  "searchBox": {
+    "support": "native",
+    "note": "",
+    "path": "searchBox"
+  },
+  "datetime": {
+    "support": "partial",
+    "note": "Date and time values validated; GTK time is text; month/week/combined date-time not yet mapped.",
+    "path": "datetime",
+    "noteUz": "Sana va vaqt tekshiriladi; GTK vaqti matn orqali; oy/hafta/birlashtirilgan picker hali yo‘q."
+  },
+  "color": {
+    "support": "native",
+    "note": "",
+    "path": "color"
+  },
+  "sliders": {
+    "support": "native",
+    "note": "",
+    "path": "sliders"
+  },
+  "navigationBar": {
+    "support": "partial",
+    "note": "Native row navigation; not fixed to the bottom.",
+    "path": "navigationBar",
+    "noteUz": "Native navigatsiya qatori; pastga mahkamlanmagan."
+  },
+  "navigationRail": {
+    "support": "partial",
+    "note": "Vertical navigation, not a pinned rail.",
+    "path": "navigationRail",
+    "noteUz": "Vertikal navigatsiya; doimiy rail emas."
+  },
+  "navigationDrawer": {
+    "support": "partial",
+    "note": "Inline navigation panel, not an overlay drawer.",
+    "path": "navigationDrawer",
+    "noteUz": "Ichki navigatsiya paneli; ustki overlay emas."
+  },
+  "appBars": {
+    "support": "partial",
+    "note": "Native toolbar and configurable Windows chrome; no scroll effects.",
+    "path": "appBars",
+    "noteUz": "Native toolbar va Windows maxsus titlebar; scroll effekti hali yo‘q."
+  },
+  "toolbars": {
+    "support": "partial",
+    "note": "Native toolbar actions, without CSS overflow menus.",
+    "path": "toolbars",
+    "noteUz": "Native toolbar amallari; CSS overflow menyusi yo‘q."
+  },
+  "navigation": {
+    "support": "partial",
+    "note": "Navigation updates local state; no browser routing.",
+    "path": "navigation",
+    "noteUz": "Mahalliy sahifa holati o‘zgaradi; brauzer routing yo‘q."
+  },
+  "menus": {
+    "support": "partial",
+    "note": "Native inline menu; popup anchoring and keyboard submenu support are not implemented.",
+    "path": "menus",
+    "noteUz": "Ichki native menyu; popup va klaviatura submenu hali yo‘q."
+  },
+  "cards": {
+    "support": "native",
+    "note": "",
+    "path": "cards"
+  },
+  "carousel": {
+    "support": "partial",
+    "note": "Functional previous/next cards; no drag, swipe, or transition animation.",
+    "path": "carousel",
+    "noteUz": "Oldingi/keyingi kartalar ishlaydi; drag, swipe va animatsiya hali yo‘q."
+  },
+  "dialogs": {
+    "support": "partial",
+    "note": "Inline confirmation panel; not a separate modal, sliding sheet or overlay.",
+    "path": "dialogs",
+    "noteUz": "Ichki tasdiqlash paneli; mustaqil modal emas."
+  },
+  "bottomSheet": {
+    "support": "partial",
+    "note": "Inline confirmation panel; not a separate modal, sliding sheet or overlay.",
+    "path": "bottomSheet",
+    "noteUz": "Ichki tasdiqlash paneli; pastdan siljib chiqmaydi."
+  },
+  "sideSheet": {
+    "support": "partial",
+    "note": "Inline confirmation panel; not a separate modal, sliding sheet or overlay.",
+    "path": "sideSheet",
+    "noteUz": "Ichki tasdiqlash paneli; yondan siljib chiqmaydi."
+  },
+  "badgeVariants": {
+    "support": "partial",
+    "note": "Status badges share palette; semantic color variants not yet mapped.",
+    "path": "badgeVariants",
+    "noteUz": "Umumiy palitradagi holat belgisi; semantik rang variantlari hali yo‘q."
+  },
+  "snackbar": {
+    "support": "partial",
+    "note": "Persistent status message; timed snackbar overlay is web-only.",
+    "path": "snackbar",
+    "noteUz": "Doimiy status xabari; vaqtli overlay faqat web."
+  },
+  "tooltips": {
+    "support": "web",
+    "note": "Native hover tooltip positioning and timing are not implemented.",
+    "noteUz": "Hover tooltip vaqti va joylashuvi hali yo‘q."
+  },
+  "clock": {
+    "support": "web",
+    "note": "Native timer-driven updates are not implemented.",
+    "noteUz": "Timer asosidagi native yangilanish hali yo‘q."
+  },
+  "loadingStyles": {
+    "support": "partial",
+    "note": "Determinate progress only; animated loading styles remain web-only.",
+    "path": "loadingStyles",
+    "noteUz": "Foizli progress; animatsion loader faqat web."
+  },
+  "animations": {
+    "support": "web",
+    "note": "Native animation and transition scheduler is not implemented.",
+    "noteUz": "Native animatsiya va transition tizimi hali yo‘q."
+  },
+  "frames": {
+    "support": "web",
+    "note": "Embedded frames require the web backend.",
+    "noteUz": "Ichki frame web backend talab qiladi."
+  },
+  "media": {
+    "support": "web",
+    "note": "Native audio/video/image players are not implemented.",
+    "noteUz": "Native audio/video/rasm player hali yo‘q."
+  },
+  "typography": {
+    "support": "partial",
+    "note": "Native heading, label, caption and code; not arbitrary CSS typography.",
+    "path": "typography",
+    "noteUz": "Native sarlavha, matn, caption va kod; ixtiyoriy CSS shriftlari emas."
+  },
+  "table": {
+    "support": "partial",
+    "note": "Grid cells; native table sorting, headers and selection not yet implemented.",
+    "path": "table",
+    "noteUz": "Grid kataklari; jadval sortlash va tanlash hali yo‘q."
+  },
+  "lists": {
+    "support": "native",
+    "note": "",
+    "path": "lists"
+  },
+  "scroll": {
+    "support": "web",
+    "note": "Native independent scroll containers and scrollbar styling are not implemented.",
+    "noteUz": "Mustaqil scroll konteyner va scrollbar stili hali yo‘q."
+  },
+  "chat": {
+    "support": "partial",
+    "note": "Local one-message echo, no scrolling history, networking or AI.",
+    "path": "chat",
+    "noteUz": "Bitta mahalliy echo; tarix, tarmoq va AI yo‘q."
+  },
+  "legacyText": {
+    "support": "partial",
+    "note": "Typed text nodes, not all HTML text tags.",
+    "path": "legacyText",
+    "noteUz": "Typed matn; barcha HTML teglar emas."
+  },
+  "legacyRuby": {
+    "support": "web",
+    "note": "Ruby annotations and rich inline HTML are web-only.",
+    "noteUz": "Ruby izohlari va rich HTML faqat web."
+  },
+  "legacyPre": {
+    "support": "partial",
+    "note": "Code label, not a full preformatted editor.",
+    "path": "legacyPre",
+    "noteUz": "Kod label; to‘liq preformat tahrirlash yo‘q."
+  },
+  "legacyLayout": {
+    "support": "partial",
+    "note": "Rows, columns, cards and grid, not arbitrary HTML layout.",
+    "path": "legacyLayout",
+    "noteUz": "Qator, ustun, karta va grid; ixtiyoriy HTML layout emas."
+  },
+  "legacyActions": {
+    "support": "partial",
+    "note": "Typed buttons instead of HTML links and form submission.",
+    "path": "legacyActions",
+    "noteUz": "Typed tugmalar; HTML havola/form submit emas."
+  },
+  "legacyEmbeds": {
+    "support": "web",
+    "note": "HTML embedding is web-only.",
+    "noteUz": "HTML embed faqat web."
+  },
+  "legacyMedia": {
+    "support": "web",
+    "note": "HTML media playback is web-only.",
+    "noteUz": "HTML media faqat web."
+  },
+  "legacyGraphics": {
+    "support": "web",
+    "note": "SVG/canvas drawing remains web-only.",
+    "noteUz": "SVG/canvas faqat web."
+  }
+}

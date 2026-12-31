@@ -31,3 +31,15 @@ main output { display: block; border: 1px solid var(--ui-line); background: var(
 
 .inf-caption { color: var(--ui-muted); font-size: .875rem; }
 .inf-callout { background: var(--ui-raised); border: 1px solid var(--ui-line); border-radius: var(--ui-radius-sm); padding: var(--ui-space-3); }
+
+.inf-panel, .inf-toolbar, .inf-navigation { border: 1px solid var(--ui-line); border-radius: var(--ui-radius-md); padding: var(--ui-space-3); background: var(--ui-surface); }
+.inf-toolbar, .inf-navigation { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); background: var(--ui-raised); }
+.inf-list { display: flex; flex-direction: column; gap: var(--ui-space-2); }
+.inf-spacer { height: var(--ui-space-4); }
+.inf-list-item { padding: var(--ui-space-2); border-bottom: 1px solid var(--ui-line); }
+.inf-button.inf-primary { background: var(--ui-accent); color: var(--ui-on-accent); border-color: var(--ui-accent); }
+.inf-button.inf-secondary { background: var(--ui-surface); color: var(--ui-text); }
+.inf-button.inf-outline { background: transparent; border-color: var(--ui-line); }
+.inf-button.inf-ghost { background: transparent; border-color: transparent; }
+.inf-button.inf-danger { color: var(--ui-danger); border-color: var(--ui-danger); background: transparent; }
+.inf-button.inf-chip { border-radius: var(--ui-radius-pill); background: var(--ui-raised); }

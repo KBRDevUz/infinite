@@ -1,5 +1,12 @@
 # INFINITE changelog
 
+## 2026-12-31 — native UI catalog extension (unreleased)
+
+- Shared CSS tokens compile into pure Rust constants; extended native widgets include forms, date/time/color, palettes, button styles and panels.
+- UI gallery retains web samples and adds 39 independent native INFINITE sources/configs with Rust AOT commands; 11 web-only entries have explicit status.
+- Native variants and OS-specific limitations documented; no binary release.
+
+
 ## 0.1.0-alpha.2.1.2 — release candidate
 
 - Original locally vendored VS Code, Cursor, VSCodium, Sublime Text, Vim, Neovim, Emacs and Notepad++ marks in installation, download, editor catalogs and graphical setup, with attribution.

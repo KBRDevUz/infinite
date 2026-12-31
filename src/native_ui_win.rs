@@ -1,9 +1,41 @@
 //! Native Win32 controls. All widgets and messages stay on the CLI main
 //! thread. Event values are returned to the checked Session, not executed.
-use super::{Form, Kind, Result};
-use std::{cell::Cell, ffi::c_void, ptr::null_mut};
+use super::{Form, Kind, Result, Surface};
+use std::{
+    cell::{Cell, RefCell},
+    ffi::c_void,
+    ptr::null_mut,
+};
 type H = *mut c_void;
-use crate::ui_theme::Color;
+use crate::ui_theme::{Color, Palette, Variant};
+#[repr(C)]
+#[derive(Default)]
+struct SystemTime {
+    year: u16,
+    month: u16,
+    weekday: u16,
+    day: u16,
+    hour: u16,
+    minute: u16,
+    second: u16,
+    millis: u16,
+}
+#[repr(C)]
+struct ChooseColor {
+    size: u32,
+    owner: H,
+    instance: H,
+    result: u32,
+    custom: *mut u32,
+    flags: u32,
+    data: isize,
+    hook: H,
+    template: *const u16,
+}
+#[link(name = "comdlg32")]
+unsafe extern "system" {
+    fn ChooseColorW(config: *mut ChooseColor) -> i32;
+}
 #[repr(C)]
 struct Rect {
     left: i32,
@@ -37,7 +69,6 @@ struct Paint {
     raised_color: u32,
     accent: u32,
     on_accent: u32,
-    focus: u32,
     radius: i32,
 }
 #[derive(Clone, Copy)]
@@ -120,6 +151,7 @@ unsafe extern "system" {
     fn IsDialogMessageW(hwnd: H, msg: *mut Msg) -> i32;
     fn DispatchMessageW(msg: *const Msg) -> isize;
     fn PostQuitMessage(code: i32);
+    fn SetWindowTextW(hwnd: H, text: *const u16) -> i32;
     fn GetWindowTextLengthW(hwnd: H) -> i32;
     fn GetWindowTextW(hwnd: H, buf: *mut u16, n: i32) -> i32;
     fn SendMessageW(hwnd: H, msg: u32, w: usize, l: isize) -> isize;
@@ -144,6 +176,7 @@ unsafe extern "system" {
 #[link(name = "gdi32")]
 unsafe extern "system" {
     fn CreateSolidBrush(color: u32) -> H;
+    fn CreatePen(style: i32, width: i32, color: u32) -> H;
     fn DeleteObject(object: H) -> i32;
     fn SelectObject(dc: H, object: H) -> H;
     fn SetTextColor(dc: H, color: u32) -> u32;
@@ -159,6 +192,10 @@ unsafe extern "system" {
 thread_local! {
     static RESPONSE: Cell<i32> = const { Cell::new(-1) };
     static SCROLL: Cell<(i32,i32)> = const { Cell::new((0,0)) };
+    static COLOR_IDS: Cell<[bool;32]> = const {Cell::new([false;32])};
+    static SURFACES: RefCell<Vec<Surface>> = const { RefCell::new(Vec::new()) };
+    static BUTTON_STYLES: Cell<[Variant;32]> = const { Cell::new([Variant::Primary;32]) };
+    static THEME: Cell<Option<Palette>> = const { Cell::new(None) };
     static PAINT: Cell<Option<Paint>> = const { Cell::new(None) };
     static CHROME: Cell<Option<Chrome>> = const { Cell::new(None) };
     static CLASS_READY: Cell<bool> = const { Cell::new(false) };
@@ -248,6 +285,35 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
                     let mut r = std::mem::zeroed::<Rect>();
                     GetClientRect(hwnd, &mut r);
                     FillRect(w as H, &r, p.bg);
+                    if CHROME.with(Cell::get).is_some_and(|c| c.content == hwnd) {
+                        if let Some(theme) = THEME.with(Cell::get) {
+                            let pen = CreatePen(0, 1, rgb(theme.line));
+                            if !pen.is_null() {
+                                let old_pen = SelectObject(w as H, pen);
+                                let offset = SCROLL.with(Cell::get).0;
+                                SURFACES.with(|surfaces| {
+                                    for s in surfaces.borrow().iter() {
+                                        let old = SelectObject(
+                                            w as H,
+                                            if s.raised { p.raised } else { p.surface },
+                                        );
+                                        RoundRect(
+                                            w as H,
+                                            s.x,
+                                            s.y - offset,
+                                            s.x + s.w,
+                                            s.y + s.h - offset,
+                                            theme.radius_md * 2,
+                                            theme.radius_md * 2,
+                                        );
+                                        SelectObject(w as H, old);
+                                    }
+                                });
+                                SelectObject(w as H, old_pen);
+                                DeleteObject(pen);
+                            }
+                        }
+                    }
                 }
                 return 1;
             }
@@ -279,6 +345,18 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
                         SetBkColor(w as H, if title { p.title_color } else { p.raised_color });
                         return if title { p.title } else { p.raised } as isize;
                     }
+                    if matches!(id, 4003 | 4004) {
+                        SetBkMode(w as H, 2);
+                        SetBkColor(
+                            w as H,
+                            if id == 4003 {
+                                p.surface_color
+                            } else {
+                                p.raised_color
+                            },
+                        );
+                        return if id == 4003 { p.surface } else { p.raised } as isize;
+                    }
                     return p.bg as isize;
                 }
             }
@@ -290,29 +368,49 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
                     let item = &mut *(l as *mut DrawItem);
                     let chrome = (3001..=3003).contains(&item.id);
                     FillRect(item.dc, &item.rect, if chrome { p.title } else { p.bg });
-                    let brush = CreateSolidBrush(if item.state & 1 != 0 {
-                        p.focus
+                    let variant = if (1000..1032).contains(&item.id) {
+                        BUTTON_STYLES.with(Cell::get)[(item.id - 1000) as usize]
                     } else {
-                        p.accent
-                    });
-                    if !brush.is_null() {
+                        Variant::Primary
+                    };
+                    let style = THEME
+                        .with(Cell::get)
+                        .map(|palette| palette.button(variant, item.state & 1 != 0));
+                    let (background, foreground, border, radius) =
+                        style.map_or((p.accent, p.on_accent, p.accent, p.radius), |s| {
+                            (
+                                rgb(s.background),
+                                rgb(s.foreground),
+                                rgb(s.border),
+                                s.radius,
+                            )
+                        });
+                    let brush = CreateSolidBrush(background);
+                    let pen = CreatePen(0, 1, border);
+                    if !brush.is_null() && !pen.is_null() {
                         let old_brush = SelectObject(item.dc, brush);
-                        let old_pen = SelectObject(item.dc, GetStockObject(8));
+                        let old_pen = SelectObject(item.dc, pen);
+                        let corner = (radius * 2).min(item.rect.bottom - item.rect.top);
                         RoundRect(
                             item.dc,
                             item.rect.left + 1,
                             item.rect.top + 1,
                             item.rect.right - 1,
                             item.rect.bottom - 1,
-                            p.radius * 2,
-                            p.radius * 2,
+                            corner,
+                            corner,
                         );
                         SelectObject(item.dc, old_pen);
                         SelectObject(item.dc, old_brush);
+                    }
+                    if !brush.is_null() {
                         DeleteObject(brush);
                     }
+                    if !pen.is_null() {
+                        DeleteObject(pen);
+                    }
                     SetBkMode(item.dc, 1);
-                    SetTextColor(item.dc, p.on_accent);
+                    SetTextColor(item.dc, foreground);
                     let mut label = [0u16; 256];
                     let n = GetWindowTextW(item.hwnd, label.as_mut_ptr(), 256);
                     DrawTextW(item.dc, label.as_ptr(), n, &mut item.rect, 0x25);
@@ -335,6 +433,40 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
                     }
                     _ => {
                         SendMessageW(hwnd, 0x0010, 0, 0);
+                    }
+                }
+            }
+            0
+        }
+        0x0111
+            if (2000..2032).contains(&(w & 0xffff))
+                && w >> 16 == 0
+                && COLOR_IDS.with(Cell::get)[(w & 0xffff) - 2000] =>
+        {
+            unsafe {
+                let mut label = [0u16; 16];
+                let n = GetWindowTextW(l as H, label.as_mut_ptr(), 16);
+                let value = String::from_utf16_lossy(&label[..n.max(0) as usize]);
+                if let Ok(color) = Color::parse(&value) {
+                    let mut custom = [rgb(color); 16];
+                    let mut config = ChooseColor {
+                        size: std::mem::size_of::<ChooseColor>() as u32,
+                        owner: CHROME.with(Cell::get).map_or(hwnd, |c| c.parent),
+                        instance: null_mut(),
+                        result: rgb(color),
+                        custom: custom.as_mut_ptr(),
+                        flags: 0x3,
+                        data: 0,
+                        hook: null_mut(),
+                        template: std::ptr::null(),
+                    };
+                    if ChooseColorW(&mut config) != 0 {
+                        let c = Color(
+                            config.result as u8,
+                            (config.result >> 8) as u8,
+                            (config.result >> 16) as u8,
+                        );
+                        SetWindowTextW(l as H, wide(&c.css()).as_ptr());
                     }
                 }
             }
@@ -429,7 +561,7 @@ pub fn present(form: &Form, smoke: bool) -> Result<Option<(usize, String)>> {
         })?;
         let cc = Common {
             size: std::mem::size_of::<Common>() as u32,
-            classes: 0x20,
+            classes: 0x20 | 0x04 | 0x100,
         };
         if InitCommonControlsEx(&cc) == 0 {
             return Err("cannot initialize native common controls".into());
@@ -461,10 +593,25 @@ pub fn present(form: &Form, smoke: bool) -> Result<Option<(usize, String)>> {
             raised_color: rgb(palette.raised),
             accent: rgb(palette.accent),
             on_accent: rgb(palette.on_accent),
-            focus: rgb(palette.focus),
             radius: palette.radius,
         };
         PAINT.with(|p| p.set(Some(paint)));
+        THEME.with(|t| t.set(Some(palette)));
+        SURFACES.with(|s| *s.borrow_mut() = form.surfaces.clone());
+        let mut button_styles = [Variant::Primary; 32];
+        for c in &form.controls {
+            if let Kind::Trigger(index) = c.kind {
+                button_styles[index] = c.variant;
+            }
+        }
+        BUTTON_STYLES.with(|s| s.set(button_styles));
+        let mut color_ids = [false; 32];
+        for c in &form.controls {
+            if let Kind::Color(index) = c.kind {
+                color_ids[index] = true;
+            }
+        }
+        COLOR_IDS.with(|s| s.set(color_ids));
         let style = if layout.custom {
             0x80080000
                 | 0x00800000
@@ -493,6 +640,8 @@ pub fn present(form: &Form, smoke: bool) -> Result<Option<(usize, String)>> {
                 DeleteObject(brush);
             }
             PAINT.with(|p| p.set(None));
+            THEME.with(|t| t.set(None));
+            SURFACES.with(|s| s.borrow_mut().clear());
             return Err("cannot create INFINITE native window".into());
         }
         let result = (|| {
@@ -577,19 +726,44 @@ pub fn present(form: &Form, smoke: bool) -> Result<Option<(usize, String)>> {
             resize_chrome(chrome);
             let mut entries = vec![null_mut(); form.actions.len()];
             for c in &form.controls {
-                let (class_name, style, ex, id) = match c.kind {
-                    Kind::Heading | Kind::Label => ("STATIC", 0x0080, 0, 0),
+                let (class_name, style, ex, mut id) = match c.kind {
+                    Kind::Heading | Kind::Label | Kind::ListItem => ("STATIC", 0x0080, 0, 0),
+                    Kind::Code => ("STATIC", 0x0080, 0, 4002),
                     Kind::Caption => ("STATIC", 0x0080, 0, 4001),
                     Kind::Callout | Kind::Badge => ("STATIC", 0x0080, 0, 4002),
                     Kind::Divider => ("STATIC", 0x0010, 0, 0),
                     Kind::Progress(_) => ("msctls_progress32", 0, 0, 0),
                     Kind::Input(index) => ("EDIT", 0x00010080, 0x200, 2000 + index),
+                    Kind::Date(index) => ("SysDateTimePick32", 0x00010000, 0, 2000 + index),
+                    Kind::Time(index) => ("SysDateTimePick32", 0x00010009, 0, 2000 + index),
+                    Kind::Color(index) => ("BUTTON", 0x00010000, 0, 2000 + index),
+                    Kind::Password(index) => ("EDIT", 0x000100a0, 0x200, 2000 + index),
+                    Kind::Number(index) => ("EDIT", 0x00012080, 0x200, 2000 + index),
+                    Kind::Checkbox(index) | Kind::Switch(index) => {
+                        ("BUTTON", 0x00010003, 0, 2000 + index)
+                    }
+                    Kind::Select(index) => ("COMBOBOX", 0x00210003, 0, 2000 + index),
+                    Kind::Slider(index) => ("msctls_trackbar32", 0x00010005, 0, 2000 + index),
                     Kind::Button(index) | Kind::Trigger(index) => {
                         ("BUTTON", 0x0001000b, 0, 1000 + index)
                     }
                 };
+                if id == 0 && matches!(c.kind, Kind::Heading | Kind::Label | Kind::ListItem) {
+                    if let Some(surface) = form.surface_at(c) {
+                        id = if surface.raised { 4004 } else { 4003 };
+                    }
+                }
                 let class_name = wide(class_name);
-                let label = wide(&c.text);
+                let label = wide(
+                    if matches!(
+                        c.kind,
+                        Kind::Checkbox(_) | Kind::Switch(_) | Kind::Select(_) | Kind::Slider(_)
+                    ) {
+                        ""
+                    } else {
+                        &c.text
+                    },
+                );
                 let child = CreateWindowExW(
                     ex,
                     class_name.as_ptr(),
@@ -598,7 +772,11 @@ pub fn present(form: &Form, smoke: bool) -> Result<Option<(usize, String)>> {
                     c.x,
                     c.y,
                     c.w,
-                    c.h,
+                    if matches!(c.kind, Kind::Select(_)) {
+                        160
+                    } else {
+                        c.h
+                    },
                     content,
                     id as H,
                     instance,
@@ -609,8 +787,67 @@ pub fn present(form: &Form, smoke: bool) -> Result<Option<(usize, String)>> {
                 }
                 SendMessageW(child, 0x0030, font as usize, 1);
                 match c.kind {
-                    Kind::Input(index) => {
+                    Kind::Date(index) | Kind::Time(index) => {
+                        let mut value = SystemTime {
+                            year: 2026,
+                            month: 1,
+                            day: 1,
+                            ..SystemTime::default()
+                        };
+                        if matches!(c.kind, Kind::Date(_)) {
+                            let (y, m, d) =
+                                crate::ui_layout::date_parts(&c.text).ok_or("invalid date")?;
+                            value.year = y;
+                            value.month = m;
+                            value.day = d;
+                            SendMessageW(child, 0x1032, 0, wide("yyyy-MM-dd").as_ptr() as isize);
+                        } else {
+                            let (h, m) =
+                                crate::ui_layout::time_parts(&c.text).ok_or("invalid time")?;
+                            value.hour = h;
+                            value.minute = m;
+                            SendMessageW(child, 0x1032, 0, wide("HH:mm").as_ptr() as isize);
+                        }
+                        if SendMessageW(child, 0x1002, 0, &value as *const SystemTime as isize) == 0
+                        {
+                            return Err("cannot initialize native picker".into());
+                        }
+                        entries[index] = child;
+                    }
+                    Kind::Color(index) => {
+                        entries[index] = child;
+                    }
+                    Kind::Input(index) | Kind::Password(index) | Kind::Number(index) => {
                         SendMessageW(child, 0x00c5, 4096, 0);
+                        entries[index] = child;
+                    }
+                    Kind::Checkbox(index) | Kind::Switch(index) => {
+                        SendMessageW(child, 0x00f1, usize::from(c.text == "true"), 0);
+                        entries[index] = child;
+                    }
+                    Kind::Select(index) => {
+                        for option in &form.actions[index].options {
+                            let text = wide(option);
+                            if SendMessageW(child, 0x0143, 0, text.as_ptr() as isize) < 0 {
+                                return Err("cannot populate native select".into());
+                            }
+                        }
+                        let selected = form.actions[index]
+                            .options
+                            .iter()
+                            .position(|o| o == &c.text)
+                            .ok_or("invalid select value")?;
+                        SendMessageW(child, 0x014e, selected, 0);
+                        entries[index] = child;
+                    }
+                    Kind::Slider(index) => {
+                        SendMessageW(child, 0x0406, 1, 100 << 16);
+                        SendMessageW(
+                            child,
+                            0x0405,
+                            1,
+                            c.text.parse::<isize>().map_err(|_| "invalid slider")?,
+                        );
                         entries[index] = child;
                     }
                     Kind::Progress(n) => {
@@ -661,6 +898,33 @@ pub fn present(form: &Form, smoke: bool) -> Result<Option<(usize, String)>> {
             if entry.is_null() {
                 return Err("missing native input".into());
             }
+            let action = &form.actions[index];
+            let special = match action.input.as_str() {
+                "date" | "time" => {
+                    let mut value = SystemTime::default();
+                    if SendMessageW(entry, 0x1001, 0, &mut value as *mut SystemTime as isize) != 0 {
+                        return Err("native picker invalid".into());
+                    }
+                    Some(if action.input == "date" {
+                        format!("{:04}-{:02}-{:02}", value.year, value.month, value.day)
+                    } else {
+                        format!("{:02}:{:02}", value.hour, value.minute)
+                    })
+                }
+                "checkbox" | "switch" => Some((SendMessageW(entry, 0x00f0, 0, 0) == 1).to_string()),
+                "slider" => Some(SendMessageW(entry, 0x0400, 0, 0).to_string()),
+                "select" => Some(
+                    action
+                        .options
+                        .get(SendMessageW(entry, 0x0147, 0, 0) as usize)
+                        .ok_or("native select has no choice")?
+                        .clone(),
+                ),
+                _ => None,
+            };
+            if let Some(value) = special {
+                return Ok(Some((index, value)));
+            }
             let length = GetWindowTextLengthW(entry);
             if !(0..=4096).contains(&length) {
                 return Err("native input limit exceeded".into());
@@ -679,6 +943,8 @@ pub fn present(form: &Form, smoke: bool) -> Result<Option<(usize, String)>> {
         CHROME.with(|c| c.set(None));
         DestroyWindow(window);
         PAINT.with(|p| p.set(None));
+        THEME.with(|t| t.set(None));
+        SURFACES.with(|s| s.borrow_mut().clear());
         for brush in [paint.bg, paint.surface, paint.title, paint.raised] {
             DeleteObject(brush);
         }
