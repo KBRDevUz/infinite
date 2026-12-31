@@ -1,5 +1,25 @@
 # INFINITE development status
 
+## Compact native UI and build follow-up (candidate)
+
+Retained AppKit, compact desktop host, checked macOS standalone image, geometry reconciliation, built-in/call indexes, stage progress and explicit external-compiler cancellation are implemented. Exact hosted test and packaging gates must pass before merge. No release authorized. Full CSS/HTML/browser-only parity, hardware thermal telemetry, independent application hang recovery and custom GTK/AppKit chrome remain incomplete.
+
+
+## Reactive native UI follow-up (alpha.2.1.3 candidate)
+
+Win32/GTK retained-window rendering, incremental browser updates, GUI PE subsystem, prepared IR, INFINITE native kit and calculator fixes implemented. Portal generation and static validation pass; hosted Rust and interaction checks are required. AppKit still uses its previous modal adapter, native controls are not pixel-identical to CSS, and no release is published by this maintenance change.
+
+
+## Alpha.2.1.3 — standalone INFINITE desktop and native installer
+
+Default native UI builds on Windows/Linux no longer launch rustc or Cargo. A single checked IR application image embeds the precompiled runtime and native widgets. Three INFINITE demo programs and native setup/uninstall are included. Linux automated headless event assertions and actual GTK widget creation passed; native visual and Windows real interactive transactions remain unverified locally. Exact hosted CI and release publication are still required. The compiler/runtime implementation is still Rust; no self-hosting claim.
+
+
+## 2026-12-31 — native UI catalog extension (unreleased)
+
+Pure Rust token conversion (all shared color, radius, spacing; no web CSS in the AOT runtime), expanded typed widgets, native catalog 39/50 examples and explicit partial/web-only support for all entries. Native catalog tests, exact token verification, Linux and Windows target compilation, and 351 portal page checks passed locally. Full host visual parity, Mac runtime, CI, merge and deployment are pending.
+
+
 ## Alpha.2.1.2 editor and graphical setup release candidate
 
 UI 1.5 PR #15 was merged at 41b317f28ad9e9aa80444241e15a4b15318c8310; CI 52948581704 passed, and Pages run 52949313730 succeeded. The release candidate now adds eight local brand assets with provenance, independent VSIX 0.2.4/editor 0.1.2 packages, lexical references/folding, explicit editor CLI integration, actual hosted editor-mode checks and graphical asset smoke tests. Local Node/package/docs tests pass; exact hosted tests and publication remain required.
@@ -251,3 +271,13 @@ Original monochrome identity restored. UI gallery includes 17 groups of download
 ## 2026-12-31 — verified portal baseline and next AI handoff
 
 Main 60de7bfcfd87fbf787966e43551aa1f49937c3ca (PR #11): branch #179 and #180, main #181 passed strict three-host jobs, Chromium docs and independent push package verification. Pages #5 deployed successfully; both original palettes and real local audio/video assets checked live. No toolchain release made. The owner subsequently requested refinements; see NEXT_AI_HANDOFF.md and TASKS.md. The new requested UI/hosting messaging/source extension improvements are not yet implemented.
+
+## 2026-12-31 — Native Rust UI parity candidate
+
+Base ae021288 has successful three-host Rust/documentation/package jobs, but its release job failed at independent editor publication (52952541615). This change does not retry or alter the release. Native `--ui native` builds a standalone host Rust AOT GUI program from a checked source/project and `ui/native.conf`; the compiled view/handlers use shared transactional state, without VM or browser at launch. Auto preserves an existing HTML UI. Web and native draw from the same CSS palette and spacing; Win32 has a configurable custom titlebar and themed native controls; GTK uses a scoped CSS provider; AppKit uses shared text colors and system-owned controls. Added caption, callout and direct boolean-event buttons, native example downloads and Rust theme source on all ten UI-library locales. Existing 5 MB source/UI input limit and game/large-app rejection remain.
+
+Local targeted Rust tests (16 tests across app/native/UI suites) passed, including real Rust AOT GUI compilation and headless direct event dispatch, and Linux/Windows-target Clippy passed. Full host matrix and real custom Windows interaction remain to be verified; no local desktop is available. Exact CSS geometry, arbitrary CSS/HTML/JS widgets, richer titlebar content and continuous native resize are still incomplete. See docs/lang/NATIVE_UI.md.
+
+## Alpha.2.1.3 installer continuation
+
+PR #17 prior head passed PR checks on all three platforms; push Mac was cancelled before steps, so no merge. New retained wizard, stage progress, searchable portal and editor bumps require exact fresh QA and package verification before authorized release.

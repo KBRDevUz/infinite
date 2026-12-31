@@ -1,0 +1,8 @@
+// Filter chips — native INFINITE UI, standalone engine or optional Rust AOT.
+fn view(state: string) -> string {
+    return "INFINITE-UI 1\nheading\tFilter\nrow\nbutton\tall\tchip\nbutton\tphotos\tchip\nbutton\tdocuments\tchip\nend\ntext\t" + state;
+}
+fn all(state: string, input: bool) -> string { if input { return "all"; } return state; }
+fn photos(state: string, input: bool) -> string { if input { return "photos"; } return state; }
+fn documents(state: string, input: bool) -> string { if input { return "documents"; } return state; }
+fn main() {}

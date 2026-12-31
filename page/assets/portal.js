@@ -25,6 +25,29 @@
    if(success){caption.textContent=button.dataset.copied;button.setAttribute('aria-label',button.dataset.copied);clearTimeout(timer);timer=setTimeout(()=>{caption.textContent=original;button.setAttribute('aria-label',original)},1600)}
   });
  });
+ const siteDialog=$('#site-search-dialog'),siteInput=$('#site-search-input'),siteOpen=$('[data-site-search-open]');
+ if(siteDialog&&siteInput&&siteOpen){
+  const entries=[...siteDialog.querySelectorAll('[data-site-result]')],results=$('#site-search-results',siteDialog),empty=$('#site-search-empty',siteDialog),count=$('#site-search-count',siteDialog);
+  const normalize=value=>value.normalize('NFKD').replace(/\p{M}/gu,'').replace(/[’‘'ʼʻ]/g,'').toLocaleLowerCase(document.documentElement.lang).trim();
+  let visible=[];
+  function filter(){
+   const query=normalize(siteInput.value),words=query.split(/\s+/).filter(Boolean);
+   visible=entries.filter(entry=>words.every(word=>normalize(entry.textContent+' '+entry.dataset.keywords).includes(word)));
+   const score=entry=>{const label=normalize(entry.querySelector('strong').textContent);return label===query?3:label.startsWith(query)?2:label.includes(query)?1:0};
+   if(query)visible.sort((a,b)=>score(b)-score(a));
+   const matching=new Set(visible);entries.forEach(entry=>entry.hidden=!matching.has(entry));visible.forEach(entry=>results.append(entry));count.value=String(visible.length);empty.hidden=visible.length!==0;
+  }
+  function open(){if(siteDialog.open)return;siteInput.value='';filter();siteDialog.showModal();siteInput.focus()}
+  siteOpen.addEventListener('click',open);siteInput.addEventListener('input',filter);
+  siteDialog.addEventListener('close',()=>siteOpen.focus());
+  siteDialog.addEventListener('keydown',event=>{
+   const index=visible.indexOf(document.activeElement);
+   if(event.key==='ArrowDown'||event.key==='ArrowUp'){event.preventDefault();const next=index<0?(event.key==='ArrowDown'?0:visible.length-1):index+(event.key==='ArrowDown'?1:-1);(visible[next]||siteInput).focus()}
+   else if(event.key==='Enter'&&(document.activeElement===siteInput)&&visible.length){event.preventDefault();visible[0].click()}
+  });
+  siteDialog.addEventListener('click',event=>{if(event.target===siteDialog){const rect=siteDialog.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)siteDialog.close()}});
+  document.addEventListener('keydown',event=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'&&!$('#ui-catalog-search')&&!document.querySelector('dialog[open]')){event.preventDefault();open()}});
+ }
  const search=$('#lib-search');
  if(search){
   const cards=[...document.querySelectorAll('[data-library]')];

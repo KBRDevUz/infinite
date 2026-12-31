@@ -68,8 +68,8 @@ def tkinter_window(request):
         if depth > 8 or not isinstance(node, dict):
             raise ValueError("invalid component")
         kind, text = node["kind"], node.get("text", "")
-        if kind in ("row", "column", "grid", "card"):
-            frame = ttk.LabelFrame(parent, padding=8) if kind == "card" else ttk.Frame(parent, padding=4)
+        if kind in ("row", "column", "grid", "card", "toolbar", "navigation", "list", "panel"):
+            frame = ttk.LabelFrame(parent, padding=8) if kind in ("card", "panel", "toolbar", "navigation") else ttk.Frame(parent, padding=4)
             children = node.get("children", [])
             if not isinstance(children, list) or len(children) > 128:
                 raise ValueError("invalid children")
@@ -79,23 +79,45 @@ def tkinter_window(request):
                     frame.columnconfigure(index % 2, weight=1)
                     widget.grid(row=index // 2, column=index % 2, sticky="nsew", padx=4, pady=4)
                 else:
-                    widget.pack(side="left" if kind == "row" else "top",
-                                fill="both" if kind == "row" else "x", expand=kind == "row", padx=4, pady=4)
+                    widget.pack(side="left" if kind in ("row", "toolbar", "navigation") else "top",
+                                fill="both" if kind in ("row", "toolbar", "navigation") else "x", expand=kind in ("row", "toolbar", "navigation"), padx=4, pady=4)
             return frame
-        if kind in ("heading", "text", "badge"):
+        if kind in ("heading", "text", "badge", "caption", "callout", "code", "list-item"):
             return ttk.Label(parent, text=text, wraplength=520)
+        if kind == "spacer":
+            return ttk.Frame(parent, height=16)
         if kind == "divider":
             return ttk.Separator(parent)
         if kind == "progress":
             return ttk.Progressbar(parent, maximum=100, value=int(text), mode="determinate")
-        if kind == "action":
+        if kind == "button":
+            event, _ = node["input"].split(":", 1)
+            return ttk.Button(parent, text=text, command=lambda: refresh(event, "true"))
+        if kind in ("action","timed-input","input","checkbox","switch","select","slider","number","password","date","time","color"):
             event, typ = node["input"].split(":", 1)
             frame = ttk.Frame(parent)
             ttk.Label(frame, text=text).pack(anchor="w")
-            value = tk.StringVar(value="true" if typ == "bool" else "")
-            field = ttk.Combobox(frame, state="readonly", values=("true", "false"), textvariable=value) if typ == "bool" else ttk.Entry(frame, textvariable=value)
+            value = tk.StringVar(value=node.get("value") or ("true" if typ == "bool" else ""))
+            if kind in ("checkbox", "switch"):
+                field = ttk.Checkbutton(frame, variable=value, onvalue="true", offvalue="false")
+            elif kind == "select":
+                field = ttk.Combobox(frame, state="readonly", values=node["options"], textvariable=value)
+            elif kind == "number":
+                field = ttk.Spinbox(frame, from_=0, to=100, textvariable=value)
+            elif kind == "slider":
+                value = tk.IntVar(value=int(value.get()))
+                field = tk.Scale(frame, from_=0, to=100, orient="horizontal", variable=value)
+            elif typ == "bool":
+                field = ttk.Combobox(frame, state="readonly", values=("true", "false"), textvariable=value)
+            else:
+                field = ttk.Entry(frame, textvariable=value, show="*" if kind=="password" else "")
             field.pack(side="left", fill="x", expand=True)
-            ttk.Button(frame, text="Apply", command=lambda: refresh(event, value.get())).pack(side="right", padx=4)
+            import time
+            started = time.monotonic()
+            def submit():
+                prefix = f"{min(99999999, max(1, round((time.monotonic() - started) * 1000))):08d}" if kind == "timed-input" else ""
+                refresh(event, prefix + str(value.get()))
+            ttk.Button(frame, text="Apply", command=submit).pack(side="right", padx=4)
             return frame
         raise ValueError("unknown component")
 

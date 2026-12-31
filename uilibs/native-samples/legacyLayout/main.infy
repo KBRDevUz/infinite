@@ -1,0 +1,6 @@
+// Layout — native INFINITE UI, standalone engine or optional Rust AOT.
+fn view(state: string) -> string {
+    return "INFINITE-UI 1\nheading\tResponsive layout\ngrid\ncard\nheading\tFirst\ntext\tContent\nend\ncard\nheading\tSecond\ntext\tContent\nend\nend\nbutton\tshow\tprimary\ntext\t" + state;
+}
+fn show(state: string, input: bool) -> string { if input { return "Layout active"; } return state; }
+fn main() {}

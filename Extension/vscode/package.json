@@ -2,7 +2,7 @@
   "name": "infinite-language",
   "displayName": "%extension.name%",
   "publisher": "KBRDevUz",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "engines": {
     "vscode": "^1.85.0"
   },
@@ -209,6 +209,12 @@
         "command": "infinite.inspect",
         "title": "%command.inspect%",
         "category": "INFINITE"
+      },
+      {
+        "command": "infinite.buildDesktop",
+        "title": "%command.buildDesktop%",
+        "category": "INFINITE",
+        "icon": "$(window)"
       }
     ],
     "menus": {
@@ -264,6 +270,11 @@
           "command": "infinite.inspect",
           "when": "editorLangId == infinite && isWorkspaceTrusted",
           "group": "infinite@7"
+        },
+        {
+          "command": "infinite.buildDesktop",
+          "when": "editorLangId == infinite && isWorkspaceTrusted",
+          "group": "infinite@8"
         }
       ]
     }

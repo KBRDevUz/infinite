@@ -11,7 +11,7 @@ use std::collections::HashSet;
 const HOST: Span = Span { line: 1, column: 1 };
 
 pub struct Backend {
-    module: ir::Module,
+    module: vm::PreparedModule,
     exports: HashSet<String>,
 }
 
@@ -43,12 +43,19 @@ impl Backend {
     /// explicit allowlist of callable functions, not request-controlled names.
     pub fn compile(source: &str, exports: &[&str]) -> Result<Self> {
         let (module, _) = optimizer::optimize(&ir::compile(source)?)?;
+        Self::from_module(module, exports)
+    }
+
+    /// Construct from already compiled, independently verified IR.
+    pub fn from_module(module: ir::Module, exports: &[&str]) -> Result<Self> {
+        let module = vm::PreparedModule::new(module)?;
         let mut allowed = HashSet::new();
         if exports.is_empty() || exports.len() > 128 {
             return Err(Diagnostic::new(HOST, "invalid backend export count"));
         }
         for &name in exports {
             let function = module
+                .module()
                 .functions
                 .iter()
                 .find(|f| f.name == name)
@@ -80,6 +87,7 @@ impl Backend {
             return None;
         }
         self.module
+            .module()
             .functions
             .iter()
             .find(|f| f.name == name)
@@ -108,7 +116,7 @@ impl Backend {
                 ));
             }
         }
-        let (value, output) = vm::invoke(&self.module, name, args)?;
+        let (value, output) = self.module.invoke(name, args)?;
         Ok(Invocation { value, output })
     }
 

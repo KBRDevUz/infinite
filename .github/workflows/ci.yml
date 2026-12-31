@@ -19,6 +19,8 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: node tools/docs-site.mjs --check --base-ref "$BASE_SHA"
+      - run: node tools/generate-native-tokens.mjs --check
+      - run: node tools/native-samples.mjs --check
       - run: node tools/test_docs_site.mjs
       - name: Build all portal routes
         run: node tools/docs-site.mjs
@@ -28,6 +30,7 @@ jobs:
           "$RUNNER_TEMP/infinite-web-test/node_modules/.bin/playwright" install --with-deps chromium
           NODE_PATH="$RUNNER_TEMP/infinite-web-test/node_modules" node tools/test_portal_browser.cjs
           NODE_PATH="$RUNNER_TEMP/infinite-web-test/node_modules" node tools/test_setup_browser.cjs
+          NODE_PATH="$RUNNER_TEMP/infinite-web-test/node_modules" node tools/test_ui_session_browser.cjs
       - run: node --check Extension/vscode/extension.js
       - run: node tools/test_vscode_extension.mjs
       - name: Verify actual Vim, Neovim and Emacs modes
@@ -60,6 +63,31 @@ jobs:
       - name: Real Win32 or AppKit widget creation smoke
         if: runner.os != 'Linux'
         run: cargo run -- ui-native examples/ui_tree.infy int 0 view --event increment add int "Change counter" --smoke
+      - name: Smoke native Rust catalog controls
+        shell: bash
+        run: |
+          for example in buttonVariants forms checks datetime color sliders; do
+            cargo run --quiet -- build "uilibs/native-samples/$example/main.infy" -o "native-$example.infapp" --engine rust --ui native
+            program="native-$example.infapp/program"
+            if [[ "$RUNNER_OS" == "Windows" ]]; then program="$program.exe"; fi
+            "$program" --describe
+            if [[ "$RUNNER_OS" == "Linux" ]]; then xvfb-run -a "$program" --smoke; else "$program" --smoke; fi
+          done
+      - name: Smoke native setup and no-rustc desktop examples
+        shell: bash
+        run: |
+          cargo build --bin inf --bin inf-setup --bin inf-app-host
+          setup=target/debug/inf-setup
+          cli=target/debug/inf
+          if [[ "$RUNNER_OS" == "Windows" ]]; then setup="$setup.exe"; cli="$cli.exe"; fi
+          if [[ "$RUNNER_OS" == "Linux" ]]; then xvfb-run -a "$setup" --gui --native-smoke; else "$setup" --gui --native-smoke; fi
+          for demo in calculator block-shift typing-practice; do
+              program="demo-$demo"
+              if [[ "$RUNNER_OS" == "Windows" ]]; then program="$program.exe"; fi
+              RUSTC=nonexistent "$cli" build "examples/desktop/$demo/main.infy" -o "$program" --engine infinite --ui native
+              "./$program" --describe
+              if [[ "$RUNNER_OS" == "Linux" ]]; then xvfb-run -a "./$program" --smoke; else "./$program" --smoke; fi
+          done
       - run: cargo run -- run examples/hello.infy
       - run: cargo run -- run examples/hello.infinite
       - run: cargo run -- check examples/science.infy
@@ -86,7 +114,7 @@ jobs:
           cargo run --quiet -- run uilibs/infinite-css.infy > test-ui-emitted.css
           cmp uilibs/infinite.css test-ui-emitted.css
       - run: cargo run -- check examples/backend/main.infy
-      - run: cargo build --locked --release
+      - run: cargo build --locked --release --bins
       - name: Set up packaging Python
         uses: actions/setup-python@v5
         with:
@@ -100,6 +128,13 @@ jobs:
       - name: Package release-mode engines and test packaged binaries
         if: github.event_name == 'push'
         run: python tools/package_engines.py
+      - name: Build and smoke standalone desktop release examples (no rustc)
+        if: github.event_name == 'push' && runner.os != 'macOS'
+        shell: bash
+        run: |
+          cli=target/release/inf
+          if [[ "$RUNNER_OS" == "Windows" ]]; then cli="$cli.exe"; fi
+          python tools/desktop_examples.py --cli "$cli"
       - name: Upload tested host installer
         if: github.event_name == 'push'
         uses: actions/upload-artifact@v4
@@ -109,6 +144,8 @@ jobs:
             dist/*.exe
             dist/*.run
             dist/*.command
+            dist/*.zip
+            dist/*.tar.gz
             dist/*.sha256
           if-no-files-found: error
           retention-days: 30

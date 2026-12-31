@@ -128,6 +128,10 @@ fn leaders(code: &[crate::ir::Instruction]) -> Vec<bool> {
 /// Emit a standalone, auditable Rust program using verified optimized IR.
 /// Source names never become Rust identifiers; string literals are escaped.
 pub fn emit(module_ir: &Module) -> Result<String> {
+    emit_program(module_ir, None)
+}
+
+fn emit_program(module_ir: &Module, ui: Option<&str>) -> Result<String> {
     let (m, _) = optimizer::optimize(module_ir)?;
     let total: usize = m.functions.iter().map(|f| f.code.len()).sum();
     if total > MAX_INSTRUCTIONS {
@@ -143,6 +147,9 @@ pub fn emit(module_ir: &Module) -> Result<String> {
         .map(|(i, f)| (f.name.as_str(), i))
         .collect();
     let mut out = String::new();
+    if ui.is_some() {
+        out.push_str("#![cfg_attr(target_os = \"windows\", windows_subsystem = \"windows\")]\n");
+    }
     prelude(&mut out);
     for (id, function) in m.functions.iter().enumerate() {
         writeln!(
@@ -294,8 +301,80 @@ pub fn emit(module_ir: &Module) -> Result<String> {
         }
         out.push_str("_=>return Err(Diagnostic::new(entry_span,\"invalid native block\")),\n}}})();ctx.depth-=1;result\n}\n");
     }
-    writeln!(out,"fn main(){{let mut ctx=Context{{remaining:200_000,work:stdlib::BuiltinBudget::new(),depth:0,output:String::new()}};match inf_f{}(&mut ctx,Vec::new(),Span{{line:1,column:1}}){{Ok(_)=>print!(\"{{}}\",ctx.output),Err(e)=>{{eprintln!(\"error: {{e}}\");std::process::exit(1);}}}}}}",indices["main"]).unwrap();
+    if let Some(config) = ui {
+        emit_ui_main(&mut out, &m, &indices, config)?;
+    } else {
+        writeln!(out,"fn main(){{let mut ctx=Context{{remaining:200_000,work:stdlib::BuiltinBudget::new(),depth:0,output:String::new()}};match inf_f{}(&mut ctx,Vec::new(),Span{{line:1,column:1}}){{Ok(_)=>print!(\"{{}}\",ctx.output),Err(e)=>{{eprintln!(\"error: {{e}}\");std::process::exit(1);}}}}}}",indices["main"]).unwrap();
+    }
     Ok(out)
+}
+
+/// Emit a real standalone Rust GUI program. The verified source functions
+/// are directly called by the shared transactional model, not by the VM.
+pub fn emit_ui(module: &Module, config: &str) -> Result<String> {
+    emit_program(module, Some(config))
+}
+
+fn emit_ui_main(
+    out: &mut String,
+    m: &Module,
+    indices: &HashMap<&str, usize>,
+    config: &str,
+) -> Result<()> {
+    use crate::ui_config;
+    let error = |message: String| Diagnostic::new(Span { line: 1, column: 1 }, message);
+    let ui = ui_config::parse(config).map_err(error)?;
+    let check = |name: &str, params: &[Type], result: Type| -> Result<()> {
+        let f = m
+            .functions
+            .iter()
+            .find(|f| f.name == name)
+            .ok_or_else(|| error(format!("unknown UI export {name}")))?;
+        if f.params != params || f.result != result {
+            return Err(error(format!("invalid UI signature for {name}")));
+        }
+        Ok(())
+    };
+    check(&ui.view, &[ui.state.ty()], Type::String)?;
+    for e in &ui.events {
+        check(&e.handler, &[ui.state.ty(), e.input], ui.state.ty())?;
+    }
+    module(out, "ui_core", include_str!("ui_core.rs"));
+    module(out, "ui_layout", include_str!("ui_layout.rs"));
+    module(out, "ui_config", include_str!("ui_config.rs"));
+    let theme = include_str!("../uilibs/native-theme.rs").replace(
+        "include!(\"native-tokens.rs\");",
+        include_str!("../uilibs/native-tokens.rs"),
+    );
+    module(out, "ui_theme", &theme);
+    let mut widgets = include_str!("native_ui.rs").replace("\r\n", "\n");
+    for (name, code) in [
+        ("native_ui_win.rs", include_str!("native_ui_win.rs")),
+        ("native_ui_gtk.rs", include_str!("native_ui_gtk.rs")),
+        ("native_ui_mac.rs", include_str!("native_ui_mac.rs")),
+    ] {
+        widgets = widgets.replace(
+            &format!("#[path = \"{name}\"]\nmod platform;"),
+            &format!("mod platform {{\n{code}\n}}"),
+        );
+    }
+    module(out, "native_ui", &widgets);
+    writeln!(out, "fn ui_invoke(name: &str, actual: Vec<Value>) -> std::result::Result<Value, String> {{let mut ctx=Context{{remaining:200_000,work:stdlib::BuiltinBudget::new(),depth:0,output:String::new()}};let s=Span{{line:1,column:1}};match name {{").unwrap();
+    let mut exports = std::collections::BTreeSet::from([ui.view.as_str()]);
+    exports.extend(ui.events.iter().map(|e| e.handler.as_str()));
+    for name in exports {
+        let f = &m.functions[indices[name]];
+        writeln!(out, "{name:?} if actual.len()=={} && actual.iter().zip({}).all(|(v,t)|v.ty()==*t) => inf_f{}(&mut ctx,actual,s).map_err(|e|e.to_string()),", f.params.len(), types(&f.params), indices[name]).unwrap();
+    }
+    out.push_str("_=>Err(\"invalid native UI invocation\".into()),}}\n");
+    writeln!(out, "const UI_CONFIG: &str = {config:?};").unwrap();
+    out.push_str(include_str!("native_ui_entry.rs.txt"));
+    Ok(())
+}
+
+pub fn build_ui(module: &Module, config: &str, output: &Path) -> std::result::Result<(), String> {
+    let rust = emit_ui(module, config).map_err(|e| e.to_string())?;
+    build_rust(&rust, output)
 }
 
 pub fn compile_source(source: &str) -> Result<String> {
@@ -401,7 +480,8 @@ fn build_rust(rust: &str, output: &Path) -> std::result::Result<(), String> {
         "program"
     });
     fs::write(&input, rust).map_err(|e| format!("write generated Rust: {e}"))?;
-    let result = Command::new(compiler)
+    let mut command = Command::new(compiler);
+    command
         .args([
             "--edition=2021",
             "--crate-name",
@@ -415,9 +495,8 @@ fn build_rust(rust: &str, output: &Path) -> std::result::Result<(), String> {
         ])
         .arg(&input)
         .arg("-o")
-        .arg(&executable)
-        .output()
-        .map_err(|e| format!("start rustc (install a host Rust toolchain): {e}"))?;
+        .arg(&executable);
+    let result = crate::build_watch::run(&mut command, &temp.0)?;
     if !result.status.success() {
         let message = String::from_utf8_lossy(&result.stderr);
         return Err(format!("rustc native build failed: {message}"));

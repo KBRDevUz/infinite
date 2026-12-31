@@ -1,0 +1,11 @@
+// Button variants — native INFINITE UI, standalone engine or optional Rust AOT.
+fn view(state: string) -> string {
+    return "INFINITE-UI 1\nheading\tButton variants\nrow\nbutton\tprimary\tprimary\nbutton\tsecondary\tsecondary\nbutton\toutline\toutline\nend\nrow\nbutton\tghost\tghost\nbutton\tdanger\tdanger\nbutton\tchip\tchip\nend\ntext\t" + state;
+}
+fn primary(state: string, input: bool) -> string { if input { return "primary"; } return state; }
+fn secondary(state: string, input: bool) -> string { if input { return "secondary"; } return state; }
+fn outline(state: string, input: bool) -> string { if input { return "outline"; } return state; }
+fn ghost(state: string, input: bool) -> string { if input { return "ghost"; } return state; }
+fn danger(state: string, input: bool) -> string { if input { return "danger"; } return state; }
+fn chip(state: string, input: bool) -> string { if input { return "chip"; } return state; }
+fn main() {}

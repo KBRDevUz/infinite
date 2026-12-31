@@ -1,5 +1,41 @@
 # INFINITE task tracker
 
+## Compact native UI and build follow-up
+
+- [x] Retain the AppKit window, inline button layout, palette, text and control updates.
+- [x] Reconcile panel geometry and compatible control identity on Win32/GTK.
+- [x] Separate slim host and signed macOS payload; avoid duplicate native bundle runtime.
+- [x] Pre-link reactive calls, index built-ins, stage-based progress, separate external compiler cancellation confirmation.
+- [ ] Exact Windows/Linux/macOS CI, independent package verification and authorized merge (no release).
+- [ ] Complete remaining browser-only native component parity and custom cross-platform chrome; hardware telemetry and application recovery.
+
+
+## Reactive native UI follow-up
+
+- [x] Share palette and metrics with importable INFINITE builders.
+- [x] Keep Win32/GTK windows open, preserve compatible controls, skip identical state, prepare IR once.
+- [x] Mark Windows desktop executables GUI subsystem, improve calculator and add regressions.
+- [ ] Hosted Rust / native smoke and interactive visual QA; AppKit retained window and full native component parity.
+
+
+## Alpha.2.1.3 release candidate
+
+- [x] Single-file native UI applications, verified IR, no external compiler.
+- [x] Native setup/uninstall selection, review and progress; explicit browser fallback.
+- [x] Calculator, original Block Shift and typing practice with state/event checks.
+- [x] Add Windows and Linux example archives to verified release gate.
+- [ ] Exact hosted CI, merge and release publication.
+- [ ] Full interactive screenshot parity, fully self-hosted compiler, generalized native graphics, cross-platform builds.
+
+
+## 2026-12-31 — native UI catalog extension (unreleased)
+
+- [x] Generate pure Rust design tokens; retain CSS and browser gallery.
+- [x] Typed form controls, pickers, variants, surfaces and 39 native examples with per-component portal links.
+- [x] Validate every catalog sample, native emit and typed events; verify portal downloads.
+- [ ] Full native media, animation, timers, tooltips, scrolling, popups, file selection, and advanced custom chrome; interactive visual parity on all OSes.
+
+
 ## Alpha.2.1.2 release gate
 
 - [x] Distinct real editor logos; versioned portal assets and offline GUI setup.
@@ -208,3 +244,20 @@ Detailed requirements and acceptance: [NEXT_AI_HANDOFF.md](NEXT_AI_HANDOFF.md).
 - [ ] Max two responsive gallery cards per row, fix cramped code headings (screenshot 2), add real UI elements and polished textbox/chat composer with attachment, microphone, send icons.
 - [ ] Support real `.infy` and `.infinite` source files across toolchain, project/packages, docs and editor integrations; reject legacy `.inf` source input unless explicitly removed.
 - [ ] Verify all new behavior in real browser and strict multi-platform CI; merge only after checks pass; no new release without owner approval.
+
+## Native UI compiler continuation — 2026-12-31
+
+- [x] Implement Rust AOT native executable with embedded validated configuration, view, handler dispatch and shared declarative model.
+- [x] Preserve browser UI, source extension compatibility and bounded small-app policy; auto-select native config when no HTML is present.
+- [x] Derive native theme from shared CSS tokens; publish native example, Rust theme source, support matrix and docs.
+- [x] Implement bounded Windows custom caption, colors, height, minimize/maximize/restore/close and scroll-independent titlebar.
+- [x] Add typed direct buttons, captions/callouts and real AOT build/dispatch tests.
+- [ ] Verify exact hosted Windows/Linux/macOS CI and visually and interactively test titlebar drag, controls, scroll, maximization, focus and DPI.
+- [ ] Extend native component coverage to full form controls, menus, navigation, tables, calendar, carousel, dialogs, media and animation; preserve explicit support matrix rather than claiming browser parity.
+- [ ] Continuous native resizing, persistent window across events, arbitrary safe custom titlebar child layout and accessibility audits.
+
+## Alpha.2.1.3 completion gate
+
+- [x] Implement single-window setup/uninstall, complete-field review, progress stages and native timer smoke.
+- [x] Add global search and editor command improvements.
+- [ ] Verify exact Windows/Linux/macOS CI, independent packages, and publication of eight editor packages and toolchain.

@@ -26,5 +26,6 @@
   "runtime.select": "Saqlangan .infy yoki .infinite faylini tanlang",
   "runtime.exists": "Chiqish fayli mavjud; yangi nom tanlang",
   "command.runIr": "Tekshirilgan IR orqali bajarish",
-  "command.inspect": "Bajariladigan IRni tekshirish"
+  "command.inspect": "Bajariladigan IRni tekshirish",
+  "command.buildDesktop": "Native desktop ilova yig‘ish"
 }

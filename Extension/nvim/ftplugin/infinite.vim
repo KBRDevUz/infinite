@@ -22,4 +22,6 @@ endfunction
 command! -buffer InfiniteCheck call s:InfiniteCommand('check')
 command! -buffer InfiniteRun call s:InfiniteCommand('run')
 command! -buffer InfiniteRunOptimized call s:InfiniteCommand('run-opt')
-let b:undo_ftplugin = "setlocal commentstring< shiftwidth< softtabstop< expandtab< autoindent< makeprg< errorformat< | delcommand -buffer InfiniteCheck | delcommand -buffer InfiniteRun | delcommand -buffer InfiniteRunOptimized"
+command! -buffer InfiniteRunIR call s:InfiniteCommand('run-ir')
+command! -buffer InfiniteInspect call s:InfiniteCommand('inspect')
+let b:undo_ftplugin = "setlocal commentstring< shiftwidth< softtabstop< expandtab< autoindent< makeprg< errorformat< | delcommand -buffer InfiniteCheck | delcommand -buffer InfiniteRun | delcommand -buffer InfiniteRunOptimized | delcommand -buffer InfiniteRunIR | delcommand -buffer InfiniteInspect"

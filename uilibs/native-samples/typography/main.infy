@@ -1,0 +1,6 @@
+// Typography — native INFINITE UI, standalone engine or optional Rust AOT.
+fn view(state: string) -> string {
+    return "INFINITE-UI 1\nheading\tTitle\ntext\tBody text\ncaption\tSecondary text\ncode\tlet count = 1;\ndivider\nbutton\tchange\toutline\ntext\t" + state;
+}
+fn change(state: string, input: bool) -> string { if input { return "Updated body text"; } return state; }
+fn main() {}

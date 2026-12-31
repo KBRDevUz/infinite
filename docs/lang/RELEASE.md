@@ -50,3 +50,5 @@ The current New section and canonical release notes are generated from docs/cont
 
 
 Alpha.2.1.1 uses a separately uploaded editor artifact directory. The independent verifier compares every host's registry pins, catalog and package digests, then the release job publishes separately versioned editor prereleases before the six toolchain assets. Existing editor tags are reusable only if every downloaded byte matches the verified artifacts. No tag or asset is overwritten. Local builds run without signing credentials; production signing/notarization and full GUI resize/alpha.1 compatibility remain open.
+
+Alpha.2.1.3 additionally packages Windows x64 and Linux x64 desktop examples (calculator, original Block Shift puzzle and typing practice) with source, per-file manifests, exact commit, archive SHA-256 and native smoke reports. The release job must verify these along with all three installers before publication.

@@ -326,3 +326,17 @@ main>section{scroll-margin-top:95px}
 .editor-brand{display:grid;place-items:center;width:54px;height:54px;flex:0 0 54px;border:1px solid var(--ui-line);border-radius:15px;background:#f3f4f1;box-shadow:0 2px 9px #0001}
 .editor-logo{display:block;width:36px;height:36px;object-fit:contain}
 .editor .ui-row{flex-wrap:wrap}.editor h3{overflow-wrap:anywhere}
+
+/* Shared-theme site-wide command search. Native dialog handles focus and Escape. */
+.site-search-dialog{width:min(620px,calc(100vw - 28px));max-height:min(740px,calc(100dvh - 32px));padding:20px;overflow:auto;border:1px solid var(--ui-line);border-radius:18px;background:var(--ui-surface);color:var(--ui-text);box-shadow:0 24px 70px #0004}
+.site-search-dialog::backdrop{background:#0008;backdrop-filter:blur(4px)}
+.site-search-head,.site-search-meta{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.site-search-head h2{margin:0;font-size:1.25rem}.site-search-head form{margin:0}.site-search-dialog .search-wrap{margin-block:16px 8px}
+.site-search-meta{margin:0 0 12px;color:var(--ui-muted);font-size:.8rem}
+#site-search-results{display:grid;gap:4px;max-height:48dvh;overflow:auto;padding:4px}
+.site-search-result{display:grid;grid-template-columns:24px minmax(0,1fr) 20px;align-items:center;gap:14px;padding:10px 12px;border:1px solid transparent;border-radius:10px;color:var(--ui-text);text-decoration:none;min-height:50px}
+.site-search-result>span{display:grid;gap:2px;min-width:0}.site-search-result strong{overflow-wrap:anywhere}.site-search-result small{font-size:.76rem;color:var(--ui-muted)}
+.site-search-result:hover,.site-search-result:focus-visible{background:var(--ui-raised);border-color:var(--ui-line);outline-offset:1px}
+.site-search-result[hidden]{display:none!important}
+@media(max-width:600px){.site-search-dialog{padding:14px}.site-search-head h2{font-size:1.1rem}.header-actions [data-site-search-open]{width:34px;height:34px}}
+@media(prefers-reduced-motion:no-preference){.site-search-dialog[open]{animation:site-search-in .15s ease-out}@keyframes site-search-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}}

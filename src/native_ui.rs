@@ -1,8 +1,11 @@
 //! Native desktop UI using system widgets and the same typed transactional
 //! component tree as the browser. No Python, network server, JS or shell.
-use crate::{ui_layout::Node, ui_session::Session};
+use crate::{ui_core::Session, ui_layout::Node};
 
-const GAP: i32 = 8;
+use crate::{
+    ui_config::Window,
+    ui_theme::{Palette, Variant},
+};
 type Result<T> = std::result::Result<T, String>;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -10,6 +13,20 @@ pub enum Kind {
     Heading,
     Label,
     Badge,
+    Caption,
+    Callout,
+    Trigger(usize),
+    Checkbox(usize),
+    Switch(usize),
+    Select(usize),
+    Slider(usize),
+    Number(usize),
+    Password(usize),
+    Date(usize),
+    Time(usize),
+    Color(usize),
+    Code,
+    ListItem,
     Divider,
     Progress(u8),
     Input(usize),
@@ -23,12 +40,23 @@ pub struct Control {
     pub y: i32,
     pub w: i32,
     pub h: i32,
+    pub variant: Variant,
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Action {
     pub event: String,
     pub label: String,
     pub input: String,
+    pub options: Vec<String>,
+    pub initial: String,
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Surface {
+    pub x: i32,
+    pub y: i32,
+    pub w: i32,
+    pub h: i32,
+    pub raised: bool,
 }
 #[derive(Clone, Debug)]
 pub struct Form {
@@ -36,6 +64,9 @@ pub struct Form {
     pub height: i32,
     pub controls: Vec<Control>,
     pub actions: Vec<Action>,
+    pub surfaces: Vec<Surface>,
+    pub window: Window,
+    pub palette: Palette,
 }
 
 fn control(form: &mut Form, kind: Kind, text: &str, x: i32, y: i32, w: i32, h: i32) {
@@ -46,6 +77,7 @@ fn control(form: &mut Form, kind: Kind, text: &str, x: i32, y: i32, w: i32, h: i
         y,
         w,
         h,
+        variant: Variant::Primary,
     });
 }
 fn text_height(text: &str, width: i32, glyph_width: i32, line_height: i32) -> i32 {
@@ -74,21 +106,40 @@ fn text_height(text: &str, width: i32, glyph_width: i32, line_height: i32) -> i3
 }
 
 fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
-    if matches!(node.kind, "row" | "grid" | "column" | "card") {
-        let pad = if node.kind == "card" && w >= 80 {
-            10
+    let gap = form.palette.gap;
+    let control_h = form.palette.control_height;
+    if matches!(
+        node.kind,
+        "row" | "grid" | "column" | "card" | "toolbar" | "navigation" | "list" | "panel"
+    ) {
+        let pad = if matches!(node.kind, "card" | "panel" | "toolbar" | "navigation") && w >= 80 {
+            form.palette.padding
         } else {
             0
         };
+        let outer_w = w;
+        let surface = if matches!(node.kind, "card" | "panel" | "toolbar" | "navigation") {
+            let index = form.surfaces.len();
+            form.surfaces.push(Surface {
+                x,
+                y,
+                w: outer_w,
+                h: 0,
+                raised: matches!(node.kind, "toolbar" | "navigation"),
+            });
+            Some(index)
+        } else {
+            None
+        };
         let w = (w - 2 * pad).max(1);
-        let cols = if matches!(node.kind, "row" | "grid") {
-            let fit = ((w + GAP) / (180 + GAP)).max(1) as usize;
+        let cols = if matches!(node.kind, "row" | "grid" | "toolbar" | "navigation") {
+            let fit = ((w + gap) / (180 + gap)).max(1) as usize;
             let limit = if node.kind == "grid" { 2 } else { 4 };
             fit.min(limit).min(node.children.len().max(1))
         } else {
             1
         };
-        let cell = (w - (cols as i32 - 1) * GAP) / cols as i32;
+        let cell = (w - (cols as i32 - 1) * gap) / cols as i32;
         let mut top = y + pad;
         for row in node.children.chunks(cols) {
             let mut bottom = top;
@@ -96,26 +147,41 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
                 bottom = bottom.max(layout(
                     form,
                     child,
-                    x + pad + (col as i32) * (cell + GAP),
+                    x + pad + (col as i32) * (cell + gap),
                     top,
                     cell,
                 )?);
             }
-            top = bottom + GAP;
+            top = bottom + gap;
+        }
+        if let Some(index) = surface {
+            form.surfaces[index].h = (top + pad - y).max(1);
         }
         return Ok(top + pad);
     }
     let h = match node.kind {
-        "heading" | "text" | "badge" => {
-            let h = text_height(&node.text, w, 12, 24);
+        "heading" | "text" | "badge" | "caption" | "callout" | "code" | "list-item" => {
+            let (glyph, line) = if node.kind == "heading" {
+                (10, 24)
+            } else if node.kind == "caption" {
+                (7, 19)
+            } else {
+                (8, 22)
+            };
+            let h = text_height(&node.text, w, glyph, line);
             let kind = match node.kind {
                 "heading" => Kind::Heading,
                 "badge" => Kind::Badge,
+                "caption" => Kind::Caption,
+                "callout" => Kind::Callout,
+                "code" => Kind::Code,
+                "list-item" => Kind::ListItem,
                 _ => Kind::Label,
             };
             control(form, kind, &node.text, x, y, w, h);
             h
         }
+        "spacer" => form.palette.space_4,
         "divider" => {
             control(form, Kind::Divider, "", x, y, w, 4);
             4
@@ -131,7 +197,8 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
             control(form, Kind::Progress(n), &format!("{n}%"), x, y, w, 24);
             24
         }
-        "action" => {
+        "button" | "action" | "checkbox" | "switch" | "select" | "slider" | "password"
+        | "number" | "input" | "date" | "time" | "color" | "timed-input" => {
             let (event, input) = node.input.split_once(':').ok_or("invalid native action")?;
             if !matches!(input, "int" | "float" | "bool" | "string") {
                 return Err("invalid native input type".into());
@@ -143,33 +210,75 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
             form.actions.push(Action {
                 event: event.into(),
                 label: node.text.clone(),
-                input: input.into(),
+                input: if node.kind == "button" {
+                    "trigger".into()
+                } else if node.kind == "action" || node.kind == "input" {
+                    input.into()
+                } else {
+                    node.kind.into()
+                },
+                options: node.options.clone(),
+                initial: node.value.clone(),
             });
-            let label_h = text_height(&node.text, w, 12, 22);
+            if node.kind == "button" {
+                let h = text_height(&node.text, w, 9, 22).max(form.palette.control_height);
+                control(form, Kind::Trigger(index), &node.text, x, y, w, h);
+                form.controls.last_mut().expect("new button").variant = match node.variant {
+                    "secondary" => Variant::Secondary,
+                    "outline" => Variant::Outline,
+                    "ghost" => Variant::Ghost,
+                    "danger" => Variant::Danger,
+                    "chip" => Variant::Chip,
+                    _ => Variant::Primary,
+                };
+                return Ok(y + h);
+            }
+            let label_h = text_height(&node.text, w, 8, 22);
             control(form, Kind::Label, &node.text, x, y, w, label_h);
-            let initial = if input == "bool" { "true" } else { "" };
-            if w < 220 {
-                control(form, Kind::Input(index), initial, x, y + label_h, w, 32);
+            let initial = if node.kind == "action" && input == "bool" {
+                "true"
+            } else {
+                &node.value
+            };
+            let field = match node.kind {
+                "checkbox" => Kind::Checkbox(index),
+                "switch" => Kind::Switch(index),
+                "select" => Kind::Select(index),
+                "slider" => Kind::Slider(index),
+                "password" => Kind::Password(index),
+                "date" => Kind::Date(index),
+                "time" => Kind::Time(index),
+                "color" => Kind::Color(index),
+                "number" => Kind::Number(index),
+                _ => Kind::Input(index),
+            };
+            let field_h = if cfg!(target_os = "linux") && matches!(field, Kind::Date(_)) {
+                190
+            } else {
+                control_h
+            };
+            if w < 220 || field_h > control_h {
+                control(form, field, initial, x, y + label_h, w, field_h);
                 control(
                     form,
                     Kind::Button(index),
                     "Apply",
                     x,
-                    y + label_h + 32 + GAP,
+                    y + label_h + field_h + gap,
                     w,
-                    32,
+                    control_h,
                 );
-                label_h + 64 + GAP
+                label_h + field_h + control_h + gap
             } else {
                 let button_w = 84;
                 control(
                     form,
-                    Kind::Input(index),
+                    field,
                     initial,
                     x,
                     y + label_h,
-                    w - button_w - GAP,
-                    32,
+                    w - button_w - gap,
+                    control_h,
                 );
                 control(
                     form,
@@ -178,9 +287,9 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
                     x + w - button_w,
                     y + label_h,
                     button_w,
-                    32,
+                    control_h,
                 );
-                label_h + 32
+                label_h + control_h
             }
         }
         _ => return Err("unknown native component".into()),
@@ -189,6 +298,18 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
 }
 impl Form {
     pub fn from_session(session: &Session, width: i32, status: &str) -> Result<Self> {
+        Self::with_window(
+            session,
+            &Window {
+                width,
+                ..Window::default()
+            },
+            status,
+        )
+    }
+
+    pub fn with_window(session: &Session, window: &Window, status: &str) -> Result<Self> {
+        let width = window.width;
         if !(360..=1200).contains(&width) {
             return Err("native window width must be 360..1200".into());
         }
@@ -200,8 +321,12 @@ impl Form {
             height: 0,
             controls: Vec::new(),
             actions: Vec::new(),
+            surfaces: Vec::new(),
+            window: window.clone(),
+            palette: window.palette()?,
         };
-        let mut bottom = layout(&mut form, node, 12, 12, width - 24)?;
+        let padding = form.palette.padding;
+        let mut bottom = layout(&mut form, node, padding, padding, width - 2 * padding)?;
         if !status.is_empty() {
             let status: String = status.chars().take(512).collect();
             let height = text_height(&status, width - 24, 12, 22);
@@ -236,15 +361,153 @@ impl Form {
         }
         Ok(form)
     }
+    pub fn surface_at(&self, c: &Control) -> Option<&Surface> {
+        self.surfaces
+            .iter()
+            .rev()
+            .find(|s| c.x >= s.x && c.y >= s.y && c.x + c.w <= s.x + s.w && c.y + c.h <= s.y + s.h)
+    }
     pub fn describe(&self) -> String {
         use std::fmt::Write;
-        let mut s = format!("Native form {}x{}\n", self.width, self.height);
+        let mut s = format!(
+            "Native form {}x{}\nTheme {} background {} text {}\nWindow {} ({})\n",
+            self.width,
+            self.height,
+            if self.window.dark { "dark" } else { "light" },
+            self.palette.bg.css(),
+            self.palette.text.css(),
+            self.window.title,
+            if self.window.custom {
+                "custom"
+            } else {
+                "system"
+            }
+        );
         for c in &self.controls {
             writeln!(s, "{:?} {} {} {} {} {}", c.kind, c.x, c.y, c.w, c.h, c.text).unwrap();
+        }
+        for c in self
+            .controls
+            .iter()
+            .filter(|c| matches!(c.kind, Kind::Trigger(_)))
+        {
+            let style = self.palette.button(c.variant, false);
+            writeln!(
+                s,
+                "Style {:?} {:?} {} {} {}",
+                c.kind,
+                c.variant,
+                style.background.css(),
+                style.foreground.css(),
+                style.radius
+            )
+            .unwrap();
         }
         s
     }
 }
+/// In-place reconciliation is safe when widget classes and event bindings
+/// are unchanged. Geometry, text, progress and input values may still differ.
+pub fn can_reuse(old: &Form, new: &Form) -> bool {
+    old.controls.len() == new.controls.len()
+        && old.surfaces.len() == new.surfaces.len()
+        && old
+            .surfaces
+            .iter()
+            .zip(&new.surfaces)
+            .all(|(a, b)| a.raised == b.raised)
+        && old.actions.len() == new.actions.len()
+        && old
+            .actions
+            .iter()
+            .zip(&new.actions)
+            .all(|(a, b)| a.event == b.event && a.input == b.input && a.options == b.options)
+        && old.controls.iter().zip(&new.controls).all(|(a, b)| {
+            (a.kind == b.kind || matches!((a.kind, b.kind), (Kind::Progress(_), Kind::Progress(_))))
+                && a.variant == b.variant
+        })
+}
+
+pub(crate) struct Reaction {
+    pub form: Option<Form>,
+    pub clear_input: bool,
+    pub close: bool,
+    pub poll: bool,
+}
+/// Trusted host workflows can receive clock and window-close events in addition
+/// to the same validated widget actions. Guest sessions never receive these.
+pub enum HostEvent {
+    Action(usize, String, Vec<(usize, String)>),
+    Tick,
+    Close,
+}
+#[derive(Default)]
+pub struct HostUpdate {
+    pub form: Option<Form>,
+    pub close: bool,
+    pub poll: bool,
+}
+pub(crate) const TICK: usize = usize::MAX;
+pub(crate) const CLOSE: usize = usize::MAX - 1;
+
+#[cfg(any(target_os = "linux", target_os = "windows", target_os = "macos"))]
+pub(crate) fn smoke_action(form: &Form, step: usize, script: &[&str]) -> Result<Option<usize>> {
+    if script.is_empty() {
+        return Ok(if step < 2 {
+            form.actions.iter().position(|a| a.input == "trigger")
+        } else {
+            None
+        });
+    }
+    script
+        .get(step)
+        .map(|id| {
+            form.actions
+                .iter()
+                .position(|a| a.event == *id && a.input == "trigger")
+                .ok_or_else(|| format!("missing native smoke action {id}"))
+        })
+        .transpose()
+}
+
+/// Retain the outer native window for an entire trusted host workflow.
+/// Polling is opt-in and runs on the UI thread; the worker never touches widgets.
+pub fn present_host(
+    initial: &Form,
+    smoke: bool,
+    script: &[&str],
+    mut handler: impl FnMut(&Form, HostEvent) -> Result<HostUpdate>,
+) -> Result<()> {
+    #[cfg(any(target_os = "linux", target_os = "windows", target_os = "macos"))]
+    {
+        let mut react = |form: &Form, index: usize, value: String, values: Vec<(usize, String)>| {
+            let event = match index {
+                TICK => HostEvent::Tick,
+                CLOSE => HostEvent::Close,
+                _ => HostEvent::Action(index, value, values),
+            };
+            let update = handler(form, event)?;
+            Ok(Reaction {
+                form: update.form,
+                clear_input: false,
+                close: update.close,
+                poll: update.poll,
+            })
+        };
+        platform::present_live(initial, smoke, Some(&mut react), true, script)?;
+        Ok(())
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "windows", target_os = "macos")))]
+    {
+        let _ = (initial, smoke, script, &mut handler);
+        Err("no native desktop adapter for this host".into())
+    }
+}
+
+#[cfg(any(target_os = "linux", target_os = "windows", target_os = "macos"))]
+pub(crate) type React<'a> =
+    dyn FnMut(&Form, usize, String, Vec<(usize, String)>) -> Result<Reaction> + 'a;
+
 #[cfg(target_os = "linux")]
 #[path = "native_ui_gtk.rs"]
 mod platform;
@@ -284,22 +547,93 @@ pub fn availability() -> &'static str {
 /// Native events use the same Session::dispatch validation/rollback as web,
 /// but cross no HTTP or foreign scripting boundary.
 pub fn run(session: &mut Session, width: i32, smoke: bool) -> Result<()> {
+    run_with_window(
+        session,
+        &Window {
+            width,
+            ..Window::default()
+        },
+        smoke,
+    )
+}
+
+/// Present a validated form once, returning its selected action and typed value.
+/// Trusted host workflows (such as native setup) use this same renderer.
+pub fn present_form(form: &Form, smoke: bool) -> Result<Option<(usize, String)>> {
+    if form.window.custom && !cfg!(windows) {
+        return Err("custom window chrome is currently supported on Windows only".into());
+    }
+    platform::present(form, smoke)
+}
+
+pub fn run_with_window(session: &mut Session, window: &Window, smoke: bool) -> Result<()> {
+    if window.custom && !cfg!(windows) {
+        return Err("custom window chrome is currently supported on Windows only".into());
+    }
     let mut status = String::new();
-    loop {
-        let form = Form::from_session(session, width, &status)?;
-        let Some((index, value)) = platform::present(&form, smoke)? else {
-            return Ok(());
-        };
+    let initial = Form::with_window(session, window, "")?;
+    let mut started = std::time::Instant::now();
+    let mut react = |form: &Form,
+                     index: usize,
+                     value: String,
+                     _values: Vec<(usize, String)>|
+     -> Result<Reaction> {
         let action = form
             .actions
             .get(index)
             .ok_or("invalid native event index")?;
-        status = match session.dispatch(&action.event, &value) {
-            Ok(_) => String::new(),
-            Err(error) => error,
+        let timed = action.input == "timed-input";
+        let value = if timed {
+            format!(
+                "{:08}{value}",
+                started.elapsed().as_millis().clamp(1, 99_999_999)
+            )
+        } else {
+            value
         };
-        if smoke {
-            return Ok(());
+        let before = session.revision();
+        let previous_status = std::mem::take(&mut status);
+        let success = match session.dispatch(&action.event, &value) {
+            Ok(_) => true,
+            Err(error) => {
+                status = error;
+                false
+            }
+        };
+        let changed = before != session.revision();
+        if success && (timed || changed) {
+            started = std::time::Instant::now();
+        }
+        let next = if changed || status != previous_status {
+            Some(Form::with_window(session, window, &status)?)
+        } else {
+            None
+        };
+        Ok(Reaction {
+            form: next,
+            clear_input: success && matches!(action.input.as_str(), "timed-input" | "password"),
+            close: false,
+            poll: false,
+        })
+    };
+    #[cfg(any(target_os = "linux", target_os = "windows", target_os = "macos"))]
+    {
+        platform::present_live(&initial, smoke, Some(&mut react), false, &[])?;
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "windows", target_os = "macos")))]
+    {
+        // Unsupported-platform fallback.
+        let mut form = initial;
+        while let Some((index, value)) = platform::present(&form, smoke)? {
+            let update = react(&form, index, value, Vec::new())?;
+            let _ = update.clear_input;
+            if let Some(next) = update.form {
+                form = next;
+            }
+            if smoke {
+                break;
+            }
         }
     }
+    Ok(())
 }

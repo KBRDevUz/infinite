@@ -1,0 +1,27 @@
+fn gui_main() -> std::result::Result<(), String> {
+    let config = ui_config::parse(UI_CONFIG)?;
+    let mut session = ui_core::Session::with_invoker(
+        config.state, &config.view, config.events, true, ui_invoke,
+    )?;
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    match args.as_slice() {
+        [] => native_ui::run_with_window(&mut session, &config.window, false),
+        [arg] if arg == "--smoke" => native_ui::run_with_window(&mut session, &config.window, true),
+        [arg] if arg == "--describe" => {
+            print!("{}", native_ui::Form::with_window(&session, &config.window, "")?.describe());
+            Ok(())
+        }
+        [arg, event, value] if arg == "--event" => {
+            session.dispatch(event, value)?;
+            print!("{}", native_ui::Form::with_window(&session, &config.window, "")?.describe());
+            Ok(())
+        }
+        _ => Err("usage: program [--describe | --smoke | --event ID VALUE]".into()),
+    }
+}
+fn main() {
+    if let Err(e) = gui_main() {
+        eprintln!("error: {e}");
+        std::process::exit(1);
+    }
+}

@@ -1,5 +1,20 @@
 # INFINITE — continuation handoff (2026-12-30)
 
+## Compact UI host continuation
+
+The owner explicitly authorizes merge only after exact hosted tests and independent package verification; do not publish a release or a release-trigger commit. Inspect latest PR #17 head. Build all binaries for local development (`cargo build --bins`), including inf-app-host. The new Mac host uses a fixed integrity-checked slot and local ad-hoc signing, not notarization. Watchdog asks about the external compiler only; no inference of temperature or proof of application freeze.
+
+
+## Current alpha.2.1.3 candidate
+
+See STATUS.md, TASKS.md, docs/lang/BUILD.md and examples/desktop/. Native apps embed verified IR with the precompiled runtime. Default build does not invoke Rust, but the implementation is not self-hosted. Verify exact hosted CI, then use the owner-authorized release commit; never replace previous tags.
+
+
+## 2026-12-31 — native UI catalog extension (unreleased)
+
+See the native catalog and docs/lang/NATIVE_UI.md. The stylesheet is preserved; AOT embeds Rust constants. 39 independent sample directories have source and config; all 50 catalog entries have support records. Continue with interactive platform testing, missing components, and parity. This is a PR candidate, not a release.
+
+
 ## Source migration continuation
 
 Owner requires `.infy` and `.infinite` only. Use the new candidate branch, inspect CI, and resolve failures. No release without explicit permission. Website UI work remains in NEXT_AI_HANDOFF.md.
@@ -202,3 +217,11 @@ Source: tools/portal*.mjs, page/style.css, page/assets/appearance.js and portal.
 ### Portal UI 1.1 handoff
 
 Run `node tools/docs-site.mjs`, `node tools/docs-site.mjs --check`, `node tools/test_docs_site.mjs`; then run Chromium QA (pinned Playwright on Ubuntu 24.04) and Rust matrix. Shared CSS/JS, source emitters and gallery samples are generated from uilibs and tools/portal-ui-samples.mjs. Keep old palette, ten routes/languages and release history intact; no toolchain release for this web-only change.
+
+## Native Rust UI checkpoint (2026-12-31)
+
+See STATUS/TASKS and docs/lang/NATIVE_UI.md. User requested shared web/native style, custom Windows chrome and real Rust builds for .infy/.infinite. Candidate implements the native subset with real AOT, not a CSS-to-HTML browser wrapper. Prior release workflow failed publishing independent editor artifacts, unrelated to native UI; no version or release change requested. Next: complete hosted CI and interactive Windows titlebar checks, expand widget coverage without false CSS parity claims.
+
+## Alpha.2.1.3 setup continuation
+
+Use PR #17, retain release version 0.1.0-alpha.2.1.3; no force overwrite of existing tags. Do not merge or publish unless hosted exact-candidate tests and package verification are green. The user now explicitly authorized this prerelease.

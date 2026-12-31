@@ -6,12 +6,15 @@ INFINITE 是基于 Rust 的实验性编程语言和工具链，面向学习、�
 
 [English](https://github.com/KBRDevUz/infinite/tree/main/docs/en) · [O‘zbekcha](https://github.com/KBRDevUz/infinite/tree/main/docs/uz) · [Русский](https://github.com/KBRDevUz/infinite/tree/main/docs/ru) · [简体中文](https://github.com/KBRDevUz/infinite/tree/main/docs/zh) · [Español](https://github.com/KBRDevUz/infinite/tree/main/docs/es) · [हिन्दी](https://github.com/KBRDevUz/infinite/tree/main/docs/hi) · [العربية](https://github.com/KBRDevUz/infinite/tree/main/docs/ar) · [Français](https://github.com/KBRDevUz/infinite/tree/main/docs/fr) · [Português](https://github.com/KBRDevUz/infinite/tree/main/docs/pt) · [Deutsch](https://github.com/KBRDevUz/infinite/tree/main/docs/de)
 
-## New — 新功能 — v0.1.0-alpha.2.1.2
+## New — 新功能 — v0.1.0-alpha.2.1.3
 
-- 源文件扩展名的不兼容变更：.infy 为主要扩展名，.infinite 完全等效，拒绝 .inf。请重命名文件并更新 inf.toml 的 entry。已发布的 Alpha 2.1.1 仍使用旧格式。
-- INFINITE UI 1.2：安全的旧 HTML 替代、原生 SVG/MathML、HTML/CSS/INFINITE 示例、双列组件库、可调整侧栏、本地化日历、语音与文件聊天示例及授权品牌图标。
-- INFINITE UI 1.4–1.5：17 个可搜索目录、50 个交互示例、八种动画、十语门户和十一语共享图形安装/卸载向导。
-- 门户与安装器使用八个编辑器品牌标志。VSIX 0.2.4 增加局部引用、出现位置高亮、代码折叠、IR 运行/检查和代码片段；其他 0.1.2 扩展改进语法及显式 CLI 集成。
+- Windows、Linux 和 macOS 原生桌面应用使用更小的独立运行宿主及保留控件；启动时无需 rustc 或浏览器。
+- 三个原创演示应用：Calculator、Block Shift 和 Typing Practice，附 INFINITE 源码、SHA-256 和控件/行为测试。
+- 原生安装与卸载界面支持语言、路径、明确确认和编辑器授权；浏览器向导仅供选择。
+- 39 个原生示例、50 个兼容性项目，保留现有 Web CSS 和共享 Rust 设计值。
+- 安装和卸载在同一原生窗口中完成语言、路径、确认、进度和结果；进度反映已完成阶段，关闭不会中断受管事务。
+- 本地化键盘搜索可查找门户页面、UI 分类和 28 个库；VSIX 增加桌面构建命令，支持的编辑器增加 IR 工具。
+- 缓存 VM 调用解析并报告构建阶段；外部编译器长时间无输出时单独询问，不是温度监控。
 
 ## 现有系统
 
@@ -46,6 +49,13 @@ INFINITE 是基于 Rust 的实验性编程语言和工具链，面向学习、�
 - 使用 inf update check、inf update download EXISTING-DIRECTORY 和 inf menu。下载经过验证但不自动执行；交互终端显示彩色盲文动画。
 - 原生布局验证边界和重叠；Linux 仍需要 GTK3 和显示器。Linux 命名空间增强限制，但不是经审计的生产沙箱。尚未签名，完整 unboxed 优化和 alpha.1 兼容性不保证。
 
+### v0.1.0-alpha.2.1.2
+
+- 源文件扩展名的不兼容变更：.infy 为主要扩展名，.infinite 完全等效，拒绝 .inf。请重命名文件并更新 inf.toml 的 entry。已发布的 Alpha 2.1.1 仍使用旧格式。
+- INFINITE UI 1.2：安全的旧 HTML 替代、原生 SVG/MathML、HTML/CSS/INFINITE 示例、双列组件库、可调整侧栏、本地化日历、语音与文件聊天示例及授权品牌图标。
+- INFINITE UI 1.4–1.5：17 个可搜索目录、50 个交互示例、八种动画、十语门户和十一语共享图形安装/卸载向导。
+- 门户与安装器使用八个编辑器品牌标志。VSIX 0.2.4 增加局部引用、出现位置高亮、代码折叠、IR 运行/检查和代码片段；其他 0.1.2 扩展改进语法及显式 CLI 集成。
+
 ## 快速开始
 
 ~~~sh
@@ -59,13 +69,13 @@ inf shell
 
 ## 安装与卸载
 
-从同一发行版下载安装器和 SHA-256 文件，运行前核对实际哈希。Windows x64 安装到 %LOCALAPPDATA%\Programs\INFINITE，使用 infinite.cmd 与 uninstall.exe；Linux x64、macOS Apple Silicon 使用 ~/.local/share/infinite、infinite.sh 与 uninstall。Unix 可能需要 chmod +x。关闭运行中的 INFINITE，启动新版安装器并确认替换受管文件。静默升级：--yes --upgrade --lang zh --no-editor。若更新中断，请关闭其他安装进程并执行 --yes --recover --lang zh。不会覆盖非受管文件。选择一种文档语言，VS Code、VSCodium、Cursor 的 VSIX 仅在同意后安装。静默安装：--yes --lang zh --no-editor。Linux 原生界面需要 GTK3 和显示环境。安装器未签名，macOS 未公证，请遵守系统信任策略。 Alpha.2.1.1 内含十语完整手册及日语入门指南。卸载保留所选语言；扩展更新需独立同意。examples/ 命令从仓库或安装根目录运行；个人项目请在其外创建。 通过 --dir PATH 选择安装目录。Windows 默认采用用户 Programs 目录，并识别受管理的旧 C:\infinite 安装。 八个独立编辑器发行版：VS Code、Cursor、VSCodium、Sublime Text、Vim、Neovim、Emacs 和 Notepad++。安装器只下载获准且固定哈希的包；前三者通过 VSIX CLI，其余手动启用。 Alpha.2.1.2：双击 setup 或 uninstall 可打开 INFINITE UI 图形向导。Windows 上优先使用 Edge 应用窗口，否则使用本地浏览器，离线运行。选择语言、路径和可选编辑器扩展，再明确确认安装、更新、恢复或卸载。保留终端自动化参数。旧版已发布安装器不包含此图形界面。
+从同一发行版下载安装器和 SHA-256 文件，运行前核对实际哈希。Windows x64 安装到 %LOCALAPPDATA%\Programs\INFINITE，使用 infinite.cmd 与 uninstall.exe；Linux x64、macOS Apple Silicon 使用 ~/.local/share/infinite、infinite.sh 与 uninstall。Unix 可能需要 chmod +x。关闭运行中的 INFINITE，启动新版安装器并确认替换受管文件。静默升级：--yes --upgrade --lang zh --no-editor。若更新中断，请关闭其他安装进程并执行 --yes --recover --lang zh。不会覆盖非受管文件。选择一种文档语言，VS Code、VSCodium、Cursor 的 VSIX 仅在同意后安装。静默安装：--yes --lang zh --no-editor。Linux 原生界面需要 GTK3 和显示环境。安装器未签名，macOS 未公证，请遵守系统信任策略。 Alpha.2.1.1 内含十语完整手册及日语入门指南。卸载保留所选语言；扩展更新需独立同意。examples/ 命令从仓库或安装根目录运行；个人项目请在其外创建。 通过 --dir PATH 选择安装目录。Windows 默认采用用户 Programs 目录，并识别受管理的旧 C:\infinite 安装。 八个独立编辑器发行版：VS Code、Cursor、VSCodium、Sublime Text、Vim、Neovim、Emacs 和 Notepad++。安装器只下载获准且固定哈希的包；前三者通过 VSIX CLI，其余手动启用。 Alpha.2.1.3：setup 和 uninstall 默认打开原生 INFINITE UI，而非浏览器。--gui --web-gui 为兼容模式；Linux 需要 GTK3 和桌面。 安装和卸载在同一原生窗口中完成语言、路径、确认、进度和结果；进度反映已完成阶段，关闭不会中断受管事务。
 
 | OS | 下载 | 校验和 |
 |---|---|---|
-| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-windows-x64-setup.exe.sha256) |
-| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-linux-x64.run.sha256) |
-| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-macos-arm64.command.sha256) |
+| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-windows-x64-setup.exe.sha256) |
+| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-linux-x64.run.sha256) |
+| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-macos-arm64.command.sha256) |
 
 ### Windows x64
 
@@ -120,7 +130,7 @@ fn main() {
 
 ## 执行引擎与原生构建
 
-run 为 AST 解释器，run-ir 为检查过的栈虚拟机，run-opt 执行优化 IR；ir/ir-opt 显示 IR。build-native 通过检查值 ABI 支持所有具体类型并生成当前主机可执行程序，无需 rustc，但并非完全无装箱。build-direct 限于 int/bool/unit：Linux x64 ELF64、Windows x64 PE32+、Apple Silicon Mach-O（需要本地 SDK/链接器）。旧版 build 仍需 rustc。.infapp 为本地应用包。不会覆盖现有输出；Windows 使用 .exe。
+run 为 AST 解释器，run-ir 为检查过的栈虚拟机，run-opt 执行优化 IR；ir/ir-opt 显示 IR。build-native 通过检查值 ABI 支持所有具体类型并生成当前主机可执行程序，无需 rustc，但并非完全无装箱。build-direct 限于 int/bool/unit：Linux x64 ELF64、Windows x64 PE32+、Apple Silicon Mach-O（需要本地 SDK/链接器）。旧版 build 仍需 rustc。.infapp 为本地应用包。不会覆盖现有输出；Windows 使用 .exe。 Windows 和 Linux 独立 INFINITE UI 应用内嵌验证后的优化 IR 和原生控件，无需每个应用使用 rustc、Cargo 或浏览器。 Windows、Linux 和 macOS 原生桌面应用使用更小的独立运行宿主及保留控件；启动时无需 rustc 或浏览器。 缓存 VM 调用解析并报告构建阶段；外部编译器长时间无输出时单独询问，不是温度监控。
 
 ~~~sh
 inf check examples/hello.infy
@@ -180,7 +190,7 @@ inf serve examples/backend/main.infy 8080 --route GET /health health text --max-
 
 ## 开发工具、缓存和诊断
 
-inf shell 在子命令失败后保持控制台；pwd、cd、exit。doctor 检查工具，inspect 显示 IR 变换，verify 比较 AST/raw/optimized 和可选 native 输出。debug 提供断点和单步；Python LSP 可选，VSIX 未发布到 Marketplace。状态目录：Windows %LOCALAPPDATA%\INFINITE-data；Linux $XDG_STATE_HOME/infinite 或 ~/.local/state/infinite；macOS ~/Library/Application Support/INFINITE。缓存 online/offline/refresh/off 使用精确哈希，目标 64 MiB/256 对象，不缓存可执行文件。本地报告隐藏 panic 内容；Windows minidump 仅显式选择，可能含隐私。无遥测，卸载保留状态。 全新 INFINITE 文件和扩展图标、语法高亮、可选深浅主题及代码片段。 定义跳转、作用域感知词法补全、悬停、签名提示、文档符号、项目检查和显式编译命令。 八个独立编辑器发行版：VS Code、Cursor、VSCodium、Sublime Text、Vim、Neovim、Emacs 和 Notepad++。安装器只下载获准且固定哈希的包；前三者通过 VSIX CLI，其余手动启用。 使用 inf update check、inf update download EXISTING-DIRECTORY 和 inf menu。下载经过验证但不自动执行；交互终端显示彩色盲文动画。
+inf shell 在子命令失败后保持控制台；pwd、cd、exit。doctor 检查工具，inspect 显示 IR 变换，verify 比较 AST/raw/optimized 和可选 native 输出。debug 提供断点和单步；Python LSP 可选，VSIX 未发布到 Marketplace。状态目录：Windows %LOCALAPPDATA%\INFINITE-data；Linux $XDG_STATE_HOME/infinite 或 ~/.local/state/infinite；macOS ~/Library/Application Support/INFINITE。缓存 online/offline/refresh/off 使用精确哈希，目标 64 MiB/256 对象，不缓存可执行文件。本地报告隐藏 panic 内容；Windows minidump 仅显式选择，可能含隐私。无遥测，卸载保留状态。 全新 INFINITE 文件和扩展图标、语法高亮、可选深浅主题及代码片段。 定义跳转、作用域感知词法补全、悬停、签名提示、文档符号、项目检查和显式编译命令。 八个独立编辑器发行版：VS Code、Cursor、VSCodium、Sublime Text、Vim、Neovim、Emacs 和 Notepad++。安装器只下载获准且固定哈希的包；前三者通过 VSIX CLI，其余手动启用。 使用 inf update check、inf update download EXISTING-DIRECTORY 和 inf menu。下载经过验证但不自动执行；交互终端显示彩色盲文动画。 本地化键盘搜索可查找门户页面、UI 分类和 28 个库；VSIX 增加桌面构建命令，支持的编辑器增加 IR 工具。
 
 ~~~sh
 inf paths --init
@@ -197,14 +207,14 @@ inf debug examples/hello.infy
 
 | Extension | 下载 | SHA-256 |
 |---|---|---|
-| VS Code · vsc.0.2.4 | [infinite-language.vsix](https://github.com/KBRDevUz/infinite/releases/download/vsc.0.2.4/infinite-language.vsix) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/vsc.0.2.4/infinite-language.vsix.sha256) |
-| Cursor · cursor.0.2.4 | [infinite-language.vsix](https://github.com/KBRDevUz/infinite/releases/download/cursor.0.2.4/infinite-language.vsix) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/cursor.0.2.4/infinite-language.vsix.sha256) |
-| VSCodium · vscodium.0.2.4 | [infinite-language.vsix](https://github.com/KBRDevUz/infinite/releases/download/vscodium.0.2.4/infinite-language.vsix) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/vscodium.0.2.4/infinite-language.vsix.sha256) |
-| Sublime Text · sublime.0.1.2 | [Infinite.sublime-package](https://github.com/KBRDevUz/infinite/releases/download/sublime.0.1.2/Infinite.sublime-package) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/sublime.0.1.2/Infinite.sublime-package.sha256) |
-| Vim · vim.0.1.2 | [infinite-vim.zip](https://github.com/KBRDevUz/infinite/releases/download/vim.0.1.2/infinite-vim.zip) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/vim.0.1.2/infinite-vim.zip.sha256) |
-| Neovim · nvim.0.1.2 | [infinite-neovim.zip](https://github.com/KBRDevUz/infinite/releases/download/nvim.0.1.2/infinite-neovim.zip) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/nvim.0.1.2/infinite-neovim.zip.sha256) |
-| Emacs · emacs.0.1.2 | [infinite-mode.el](https://github.com/KBRDevUz/infinite/releases/download/emacs.0.1.2/infinite-mode.el) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/emacs.0.1.2/infinite-mode.el.sha256) |
-| Notepad++ · notepadpp.0.1.2 | [infinite-udl.xml](https://github.com/KBRDevUz/infinite/releases/download/notepadpp.0.1.2/infinite-udl.xml) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/notepadpp.0.1.2/infinite-udl.xml.sha256) |
+| VS Code · vsc.0.2.5 | [infinite-language.vsix](https://github.com/KBRDevUz/infinite/releases/download/vsc.0.2.5/infinite-language.vsix) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/vsc.0.2.5/infinite-language.vsix.sha256) |
+| Cursor · cursor.0.2.5 | [infinite-language.vsix](https://github.com/KBRDevUz/infinite/releases/download/cursor.0.2.5/infinite-language.vsix) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/cursor.0.2.5/infinite-language.vsix.sha256) |
+| VSCodium · vscodium.0.2.5 | [infinite-language.vsix](https://github.com/KBRDevUz/infinite/releases/download/vscodium.0.2.5/infinite-language.vsix) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/vscodium.0.2.5/infinite-language.vsix.sha256) |
+| Sublime Text · sublime.0.1.3 | [Infinite.sublime-package](https://github.com/KBRDevUz/infinite/releases/download/sublime.0.1.3/Infinite.sublime-package) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/sublime.0.1.3/Infinite.sublime-package.sha256) |
+| Vim · vim.0.1.3 | [infinite-vim.zip](https://github.com/KBRDevUz/infinite/releases/download/vim.0.1.3/infinite-vim.zip) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/vim.0.1.3/infinite-vim.zip.sha256) |
+| Neovim · nvim.0.1.3 | [infinite-neovim.zip](https://github.com/KBRDevUz/infinite/releases/download/nvim.0.1.3/infinite-neovim.zip) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/nvim.0.1.3/infinite-neovim.zip.sha256) |
+| Emacs · emacs.0.1.3 | [infinite-mode.el](https://github.com/KBRDevUz/infinite/releases/download/emacs.0.1.3/infinite-mode.el) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/emacs.0.1.3/infinite-mode.el.sha256) |
+| Notepad++ · notepadpp.0.1.3 | [infinite-udl.xml](https://github.com/KBRDevUz/infinite/releases/download/notepadpp.0.1.3/infinite-udl.xml) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/notepadpp.0.1.3/infinite-udl.xml.sha256) |
 
 [DEVELOPER_TOOLS.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/DEVELOPER_TOOLS.md) · [STATE.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/STATE.md)
 
@@ -221,10 +231,11 @@ inf diagnostics prune
 
 ## 版本历史
 
-- [v0.1.0-alpha.2.1.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.2)
+- [v0.1.0-alpha.2.1.3](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.3)
 - [v0.1.0-alpha.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2)
 - [v0.1.0-alpha.2.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1)
 - [v0.1.0-alpha.2.1.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.1)
+- [v0.1.0-alpha.2.1.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.2)
 
 ## 完整技术参考
 

@@ -1,0 +1,14 @@
+// Native reactive application: both Rust AOT and the VM use the same UI tree.
+fn view(state: int) -> string {
+    return "INFINITE-UI 1\ncard\nheading\tCounter\ncaption\tINFINITE native UI\ncallout\tTyped events update this window.\ntext\t" + convert.int_string(state) + "\nprogress\t50\nrow\nbutton\tincrement\nbutton\treset\nend\naction\tadd\nend";
+}
+fn increment(state: int, pressed: bool) -> int {
+    if pressed { return state + 1; }
+    return state;
+}
+fn reset(state: int, pressed: bool) -> int {
+    if pressed { return 0; }
+    return state;
+}
+fn add(state: int, delta: int) -> int { return state + delta; }
+fn main() {}

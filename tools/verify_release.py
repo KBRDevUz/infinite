@@ -7,6 +7,7 @@ import sys
 import tomllib
 from installer_format import LANGS, read_installer
 from package_extensions import verify as verify_extensions
+from desktop_examples import ASSETS as DESKTOP_ASSETS, verify as verify_desktop
 
 ROOT = Path(__file__).resolve().parents[1]
 PLATFORMS = {
@@ -28,7 +29,8 @@ def digest(data):
 
 
 def verify_assets(directory, version, commit, extensions=None):
-    expected = set(PLATFORMS) | {name + ".sha256" for name in PLATFORMS}
+    names = set(PLATFORMS) | set(DESKTOP_ASSETS.values())
+    expected = names | {name + ".sha256" for name in names}
     require({p.name for p in directory.iterdir()} == expected, "Missing or unexpected release assets")
     require(extensions is not None, "External extension artifact directory required")
     first_pins = None
@@ -51,6 +53,7 @@ def verify_assets(directory, version, commit, extensions=None):
         require(report["application_smoke_tests"] == {
             "backend_static_check": "passed", "static_css_web_build": "passed"
         }, f"Missing application smoke tests: {name}")
+        require(report["native_setup_widget_smoke_test"] == "passed", f"Native setup widget smoke missing: {name}")
         require(report["installer_smoke_test"] == "passed", f"Installer smoke missing: {name}")
         require(report["editor_smoke_test"] == "passed", f"LSP smoke missing: {name}")
         require(report["package_manager_smoke_test"] == "passed", f"Package manager smoke missing: {name}")
@@ -64,7 +67,7 @@ def verify_assets(directory, version, commit, extensions=None):
             require(report[key] == "passed", f"Missing {key}: {name}")
         require(report["windows_minidump_smoke_test"] == ("passed" if suffix else "windows-only"), "Windows minidump smoke missing")
         require(report["installer_format"] == "INFINITE-SETUP-1", "Unexpected installer format")
-        required = {f"inf{suffix}", f"uninstall{suffix}", "tools/generate_registry.py",
+        required = {f"inf{suffix}", f"inf-app-host{suffix}", f"uninstall{suffix}", "tools/generate_registry.py",
                     "LICENSE", "scripts/BUILTINS.txt", "Extension/REGISTRY.tsv",
                     "docs/en/REFERENCE.md", "Extension/README.md"}
         required |= {f"docs/{language}/START.md" for language in LANGS}
@@ -79,7 +82,7 @@ def verify_assets(directory, version, commit, extensions=None):
         require({path.split("/")[1] for path in files if path.startswith("docs/")} == set(LANGS),
                 f"Locale payload mismatch: {name}")
         require({path for path in files if path.lower().endswith(".exe")} ==
-                ({"inf.exe", "uninstall.exe"} if suffix else set()), f"Unexpected executable: {name}")
+                ({"inf.exe", "inf-app-host.exe", "uninstall.exe"} if suffix else set()), f"Unexpected executable: {name}")
         require(set(report["sha256"]) == files - {"scripts/ENGINE-REPORT.json"},
                 f"Incomplete payload hash manifest: {name}")
         for path, checksum in report["sha256"].items():
@@ -102,6 +105,8 @@ def verify_assets(directory, version, commit, extensions=None):
         require(actual == signatures and len(catalog) == len(signatures),
                 f"API catalog/reference mismatch: {name}")
         print(f"Verified {name}: exact commit, version, engine/install/locale/terminal checks, docs and SHA-256")
+    for system, name in DESKTOP_ASSETS.items():
+        verify_desktop(directory / name, version, commit, system)
     return sorted(directory / path for path in expected)
 
 

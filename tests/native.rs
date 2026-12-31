@@ -60,6 +60,7 @@ fn native_all_builtins_and_control_flow() {
         .arg(&input)
         .arg("-o")
         .arg(&output)
+        .args(["--engine", "rust"])
         .output()
         .unwrap();
     assert!(

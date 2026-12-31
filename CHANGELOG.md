@@ -1,5 +1,38 @@
 # INFINITE changelog
 
+## Compact native host and retained AppKit (unreleased)
+
+- AppKit uses a retained scrollable NSWindow with inline controls, shared palette roles and incremental widget updates; Win32/GTK retain compatible widgets when panel geometry changes.
+- Native applications use a dedicated version-matched GUI host; native bundles do not duplicate the CLI. macOS uses a checked fixed payload slot and local ad-hoc signing.
+- Resolve built-in names through a shared index and pre-link call sites in prepared reactive modules.
+- Build progress reports completed stages. An interactive prolonged external compiler phase opens a separate permission dialog; only explicit cancellation stops the compiler.
+- Release binaries strip symbols; debug builds retain debugging support.
+
+
+## Native reactive UI maintenance (alpha.2.1.3 candidate)
+
+- Keep Win32/GTK windows open across UI events; patch compatible controls and skip no-op renders.
+- Verify and index IR once per backend, preserving invocation quotas. Mark standalone Windows GUI images as GUI subsystem without changing CLI binaries.
+- Add importable INFINITE `uilibx` builders and shared theme tokens, improve input/typography metrics and fix calculator result entry.
+- Add repeated-event, GUI subsystem, token parity and browser draft-preservation regressions.
+
+
+## 0.1.0-alpha.2.1.3 (candidate)
+
+- Standalone Windows/Linux INFINITE native UI executables without rustc/Cargo.
+- Native installer/uninstaller, retaining explicit web and terminal modes.
+- Timed-input widget, calculator, original Block Shift puzzle and typing exercise.
+- Add verified example archives and release notes; preserve web CSS and optional Rust AOT.
+- Fix Windows CRLF module emission and portal browser-test selector ambiguity.
+
+
+## 2026-12-31 — native UI catalog extension (unreleased)
+
+- Shared CSS tokens compile into pure Rust constants; extended native widgets include forms, date/time/color, palettes, button styles and panels.
+- UI gallery retains web samples and adds 39 independent native INFINITE sources/configs with Rust AOT commands; 11 web-only entries have explicit status.
+- Native variants and OS-specific limitations documented; no binary release.
+
+
 ## 0.1.0-alpha.2.1.2 — release candidate
 
 - Original locally vendored VS Code, Cursor, VSCodium, Sublime Text, Vim, Neovim, Emacs and Notepad++ marks in installation, download, editor catalogs and graphical setup, with attribution.
@@ -238,3 +271,15 @@ Documentation follow-up: one ten-language source (docs/content.json), generated 
 - Restore the original INFINITE warm-white and near-black identity across the localized portal; preserve all routes and semantic syntax colors.
 - Add progressive-enhanced option popups, unchecked/checked/indeterminate states, custom number, range, HSL/HEX, calendar and time controls, media players, canvas/frame previews, chat echo, local clock, progress and dismissible notifications.
 - Improve card separation, tables, scrollbars and responsive layouts. Publish source examples in CSS, HTML and executable INFINITE, including the exact CSS emitter and shared JS.
+
+## Unreleased — Native Rust UI
+
+- Native Rust AOT GUI build: `--ui native`, `ui/native.conf`, direct typed compiled view/event functions, and `emit-ui-rust`.
+- Shared CSS palette/spacing, GTK style provider, AppKit label colors/system appearance, and Win32 custom caption and themed buttons.
+- New caption, callout and fixed boolean-event button components for native, browser and optional Tk.
+- Native example and Rust palette downloads in the ten-language UI library, with explicit supported component inventory.
+- Existing CSS/web build and bounded small app defaults retained; custom window chrome is Windows-only.
+
+## Alpha.2.1.3 — setup and portal polish
+
+Retained native installer window with real timer polling, field snapshot and translated Apply labels; managed stage progress, global portal search, independent editor versions 0.2.5 / 0.1.3, native desktop build command and IR tools.

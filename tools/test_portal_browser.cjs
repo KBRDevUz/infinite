@@ -40,6 +40,13 @@ const server=http.createServer((req,res)=>{
   await choose('#site-theme','light');
   assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
   assert.equal(await page.locator('html').evaluate(x=>getComputedStyle(x).colorScheme),'light');
+  await page.keyboard.press('Control+k');
+  await page.locator('#site-search-dialog[open]').waitFor();
+  await page.fill('#site-search-input','geomx');
+  assert.equal(await page.locator('[data-site-result]:visible').count(),1);
+  await page.locator('#site-search-input').press('Enter');
+  await page.waitForURL('**/uz/libs/#library-geomx');
+  assert.equal(await page.locator('#library-geomx').count(),1);
   await page.goto(base+'uz/libs/');
   assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
   assert.equal(await page.locator('[data-library]:visible').count(),28);
@@ -189,9 +196,10 @@ const server=http.createServer((req,res)=>{
   await page.fill('#legacy-search','dialog');const legacyDialog=page.locator('.ui-legacy-row:visible [data-ui-dialog]');await legacyDialog.locator('[data-dialog-open]').click();assert.ok(await legacyDialog.locator('dialog').evaluate(d=>d.open));await legacyDialog.locator('dialog button').click();
   await page.fill('#legacy-search','');assert.ok(await page.locator('svg.ui-vector-demo').count());assert.ok(await page.locator('math').count());
   // All three source formats visible/copyable, no fake clipboard.
-  const sampleCard=page.locator('.legacy-gallery>.ui-card').first(),sample=sampleCard.locator('.ui-code-samples');await sample.locator('summary').click();
+  const sampleCard=page.locator('.legacy-gallery>.ui-card').first(),sample=sampleCard.locator('.web-code-samples');await sample.locator('summary').click();
   const htmlCode=sample.locator('.code').first();await htmlCode.locator('[data-copy]').click();assert.ok((await page.evaluate(()=>navigator.clipboard.readText())).startsWith('<!doctype html>'));
   assert.equal(await sample.locator('a[download][href$=".infinite"]').count(),1);
+  const nativeSample=sampleCard.locator('.native-code-samples');await nativeSample.locator('summary').click();assert.equal(await nativeSample.locator('a[download][href$="main.infinite"]').count(),1);
   // Form tools and tab semantics.
   await ui('forms');
   const password=page.locator('[data-ui-password]');await password.locator('button').click();assert.equal(await password.locator('input').getAttribute('type'),'text');await password.locator('button').click();

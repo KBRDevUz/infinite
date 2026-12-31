@@ -1,5 +1,10 @@
 # INFINITE — next AI engineering handoff
 
+## Latest desktop build / setup work (alpha.2.1.3)
+
+Native UI source and web CSS remain separate; default Windows/Linux desktop build packages verified IR with the existing runtime. Three desktop examples, native installer wizard, and release asset verification are in this candidate. Follow STATUS/TASKS and exact release gates.
+
+
 ## Alpha.2.1.2 release candidate — editor improvements
 
 Keep exact CI verification before merging/publishing. Version 0.1.0-alpha.2.1.2, VSIX 0.2.4 and five other editor packages 0.1.2. User explicitly requested release. The graphical UI is local browser-app based, not native WebView, and unsigned; do not claim otherwise. Existing main 41b317f28ad9e9aa80444241e15a4b15318c8310 contains tested UI 1.5. New changes must pass local static tests, hosted browser/editor checks and three-host strict package verification before exact version release.

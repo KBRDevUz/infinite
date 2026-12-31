@@ -5,15 +5,26 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import time
 
 from verify_release import ROOT, cargo_version, require, verify_assets
 
 
 def gh(repo, *args):
-    return subprocess.run(
+    result = subprocess.run(
         ["gh", *args, "--repo", repo],
-        check=True, text=True, capture_output=True, timeout=180,
-    ).stdout
+        text=True, capture_output=True, timeout=180,
+    )
+    if result.returncode:
+        detail = result.stderr.strip()
+        token = os.environ.get("GH_TOKEN")
+        if token:
+            detail = detail.replace(token, "[redacted]")
+        raise RuntimeError(f"gh {args[0]} {args[1]} failed: {detail[:2000]}")
+    # Serialize release mutations to avoid bursts of GitHub secondary-limit writes.
+    if args[:2] in (("release", "create"), ("release", "edit")):
+        time.sleep(2)
+    return result.stdout
 
 
 def api(path):

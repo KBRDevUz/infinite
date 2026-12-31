@@ -36,6 +36,8 @@
 (defun infinite-check () (interactive) (infinite-command "check"))
 (defun infinite-run () (interactive) (infinite-command "run"))
 (defun infinite-run-optimized () (interactive) (infinite-command "run-opt"))
+(defun infinite-run-ir () (interactive) (infinite-command "run-ir"))
+(defun infinite-inspect () (interactive) (infinite-command "inspect"))
 
 ;;;###autoload
 (define-derived-mode infinite-mode prog-mode "INFINITE"

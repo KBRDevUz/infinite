@@ -31,6 +31,14 @@
         "inspect",
         "$file"
       ]
+    },
+    {
+      "name": "Run verified IR",
+      "cmd": [
+        "inf",
+        "run-ir",
+        "$file"
+      ]
     }
   ]
 }

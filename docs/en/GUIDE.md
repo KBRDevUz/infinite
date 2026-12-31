@@ -6,12 +6,15 @@ INFINITE is an experimental programming language and Rust-based toolchain for le
 
 [English](https://github.com/KBRDevUz/infinite/tree/main/docs/en) · [O‘zbekcha](https://github.com/KBRDevUz/infinite/tree/main/docs/uz) · [Русский](https://github.com/KBRDevUz/infinite/tree/main/docs/ru) · [简体中文](https://github.com/KBRDevUz/infinite/tree/main/docs/zh) · [Español](https://github.com/KBRDevUz/infinite/tree/main/docs/es) · [हिन्दी](https://github.com/KBRDevUz/infinite/tree/main/docs/hi) · [العربية](https://github.com/KBRDevUz/infinite/tree/main/docs/ar) · [Français](https://github.com/KBRDevUz/infinite/tree/main/docs/fr) · [Português](https://github.com/KBRDevUz/infinite/tree/main/docs/pt) · [Deutsch](https://github.com/KBRDevUz/infinite/tree/main/docs/de)
 
-## New — v0.1.0-alpha.2.1.2
+## New — v0.1.0-alpha.2.1.3
 
-- Breaking source filename migration: .infy is the primary extension, .infinite is equivalent, and .inf is rejected. Rename files and update inf.toml entries. Existing  Alpha 2.1.1 binaries use the old format.
-- INFINITE UI 1.2: safe historical HTML replacements, native SVG/MathML, full HTML/CSS/INFINITE examples, two-column component gallery, resizeable sidebar, localized calendar, voice and file chat demo, and licensed brand icons.
-- INFINITE UI 1.4–1.5: 17 searchable component catalogs, 50 live examples, eight animations, ten localized portal languages and shared graphical setup/uninstall (11 languages).
-- Eight original editor brand marks on the portal and setup. VSIX 0.2.4 adds local references, occurrence highlighting, brace folding, IR run/inspection and improved snippets; other extensions 0.1.2 improve syntax and explicit editor CLI integration.
+- Standalone native desktop apps for Windows, Linux and macOS use a smaller dedicated host and retained controls; no rustc or browser required at app launch.
+- Three downloadable original desktop demos: Calculator, Block Shift and Typing Practice, with INFINITE sources, separate SHA-256 checksums and native widget/behavior smoke tests.
+- Native setup and uninstall use INFINITE UI system widgets, explicit managed-operation review, localized language/path selection and consented editor options; legacy browser setup remains opt-in.
+- 39 native component samples and all 50 catalog support records; shared pure Rust design properties preserve the existing web CSS library.
+- Setup and uninstall stay in one native window through language, destination, review, progress and result. Progress tracks completed stages; closing cannot interrupt a managed transaction.
+- Portal-wide localized keyboard search finds pages, UI categories and 28 libraries. Editor packages add a native desktop build command in VSIX and explicit IR tools in supported modes.
+- Cached VM call resolution and completed-stage build reporting; a separate confirmation prompt for a silent external compiler, not a temperature monitor.
 
 ## Existing systems
 
@@ -46,6 +49,13 @@ INFINITE is an experimental programming language and Rust-based toolchain for le
 - Use inf update check, inf update download EXISTING-DIRECTORY, and inf menu. Updates are verified downloads, not automatic execution; terminal progress uses colored Braille frames only in interactive terminals.
 - Native layout checks bounds and overlap; Linux forms still require GTK3/display. Linux namespace isolation has additional limits, not an audited production sandbox. Distribution remains unsigned; a full unboxed optimizer and complete alpha.1 compatibility are not guaranteed.
 
+### v0.1.0-alpha.2.1.2
+
+- Breaking source filename migration: .infy is the primary extension, .infinite is equivalent, and .inf is rejected. Rename files and update inf.toml entries. Existing  Alpha 2.1.1 binaries use the old format.
+- INFINITE UI 1.2: safe historical HTML replacements, native SVG/MathML, full HTML/CSS/INFINITE examples, two-column component gallery, resizeable sidebar, localized calendar, voice and file chat demo, and licensed brand icons.
+- INFINITE UI 1.4–1.5: 17 searchable component catalogs, 50 live examples, eight animations, ten localized portal languages and shared graphical setup/uninstall (11 languages).
+- Eight original editor brand marks on the portal and setup. VSIX 0.2.4 adds local references, occurrence highlighting, brace folding, IR run/inspection and improved snippets; other extensions 0.1.2 improve syntax and explicit editor CLI integration.
+
 ## Quick start
 
 ~~~sh
@@ -59,13 +69,13 @@ inf shell
 
 ## Installation and removal
 
-Download the installer and its SHA-256 from the same release. Compare the actual digest with the checksum before running it. Windows x64 installs at %LOCALAPPDATA%\Programs\INFINITE, with infinite.cmd and uninstall.exe; Linux x64 and macOS Apple Silicon use ~/.local/share/infinite and infinite.sh / uninstall. The Unix files may need chmod +x. To upgrade, close running INFINITE programs and launch the new installer; confirm replacement of managed files. Unattended upgrade: --yes --upgrade --lang en --no-editor. After an interrupted upgrade, close other setup processes first and run --yes --recover --lang en. Unrecognized folders and unrelated files are not overwritten. Pick one documentation language; optional VSIX installation for VS Code, VSCodium or Cursor requires your consent. Use --yes --lang en --no-editor for a noninteractive setup. Linux native forms need GTK3 and a display. Installers are unsigned; macOS is not notarized. Follow your OS trust policy. Alpha.2.1.1 includes ten full localized manuals and a Japanese start guide. The selected locale is remembered by uninstall; editor extension updates require separate consent. Run examples/ commands from the repository or installed toolchain root. Create personal projects outside it. Choose the installation folder with --dir PATH. Windows defaults to a per-user Programs folder and recognizes a managed legacy C:\infinite install. Eight separate editor releases: VS Code, Cursor, VSCodium, Sublime Text, Vim, Neovim, Emacs and Notepad++. Setup downloads only a consented, pinned package; the first three use the VSIX CLI, others require manual activation. Alpha.2.1.2: double-click setup or uninstall to open the graphical INFINITE UI wizard. It works offline in an Edge app window when available on Windows, otherwise the local browser. Select language, path and optional editor extensions, then explicitly confirm installation, update, recovery or removal. Existing automation flags remain supported. Earlier releases have the console installer.
+Download the installer and its SHA-256 from the same release. Compare the actual digest with the checksum before running it. Windows x64 installs at %LOCALAPPDATA%\Programs\INFINITE, with infinite.cmd and uninstall.exe; Linux x64 and macOS Apple Silicon use ~/.local/share/infinite and infinite.sh / uninstall. The Unix files may need chmod +x. To upgrade, close running INFINITE programs and launch the new installer; confirm replacement of managed files. Unattended upgrade: --yes --upgrade --lang en --no-editor. After an interrupted upgrade, close other setup processes first and run --yes --recover --lang en. Unrecognized folders and unrelated files are not overwritten. Pick one documentation language; optional VSIX installation for VS Code, VSCodium or Cursor requires your consent. Use --yes --lang en --no-editor for a noninteractive setup. Linux native forms need GTK3 and a display. Installers are unsigned; macOS is not notarized. Follow your OS trust policy. Alpha.2.1.1 includes ten full localized manuals and a Japanese start guide. The selected locale is remembered by uninstall; editor extension updates require separate consent. Run examples/ commands from the repository or installed toolchain root. Create personal projects outside it. Choose the installation folder with --dir PATH. Windows defaults to a per-user Programs folder and recognizes a managed legacy C:\infinite install. Eight separate editor releases: VS Code, Cursor, VSCodium, Sublime Text, Vim, Neovim, Emacs and Notepad++. Setup downloads only a consented, pinned package; the first three use the VSIX CLI, others require manual activation. Alpha.2.1.3: double-click setup or uninstall to open the native INFINITE UI wizard, not a browser. Select language, path and optional editor extensions, then review and confirm a managed operation. --gui --web-gui is the explicit compatibility mode. Linux requires GTK3 and a desktop session. Setup and uninstall stay in one native window through language, destination, review, progress and result. Progress tracks completed stages; closing cannot interrupt a managed transaction.
 
 | OS | Download | Checksums |
 |---|---|---|
-| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-windows-x64-setup.exe.sha256) |
-| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-linux-x64.run.sha256) |
-| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-macos-arm64.command.sha256) |
+| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-windows-x64-setup.exe.sha256) |
+| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-linux-x64.run.sha256) |
+| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-macos-arm64.command.sha256) |
 
 ### Windows x64
 
@@ -120,7 +130,7 @@ fn main() {
 
 ## Engines and native builds
 
-Use run for the reference AST interpreter, run-ir for the checked stack VM, run-opt for optimized IR; ir and ir-opt display the intermediate form. build-native produces a host-specific executable using a checked value ABI for all concrete types, without rustc; it is not fully unboxed native code. build-direct emits the independent scalar int/bool/unit subset: ELF64 on Linux x64, PE32+ on Windows x64, and Apple Silicon Mach-O with local SDK linkage. Legacy build emits Rust AOT and needs rustc. A .infapp output selects a bounded local app bundle. Builds refuse to overwrite existing destinations; use .exe on Windows.
+Use run for the reference AST interpreter, run-ir for the checked stack VM, run-opt for optimized IR; ir and ir-opt display the intermediate form. build-native produces a host-specific executable using a checked value ABI for all concrete types, without rustc; it is not fully unboxed native code. build-direct emits the independent scalar int/bool/unit subset: ELF64 on Linux x64, PE32+ on Windows x64, and Apple Silicon Mach-O with local SDK linkage. Legacy build emits Rust AOT and needs rustc. A .infapp output selects a bounded local app bundle. Builds refuse to overwrite existing destinations; use .exe on Windows. Standalone Windows and Linux INFINITE UI applications embed verified optimized IR and native widgets; no Rust compiler, Cargo, browser or source files needed for each app build or launch. Standalone native desktop apps for Windows, Linux and macOS use a smaller dedicated host and retained controls; no rustc or browser required at app launch. Cached VM call resolution and completed-stage build reporting; a separate confirmation prompt for a silent external compiler, not a temperature monitor.
 
 ~~~sh
 inf check examples/hello.infy
@@ -180,7 +190,7 @@ inf serve examples/backend/main.infy 8080 --route GET /health health text --max-
 
 ## Developer tools, cache and diagnostics
 
-inf shell keeps a parent console alive after a child command fails; use pwd, cd and exit. doctor reports toolchain availability; inspect reports actual IR transformations, verify compares AST/raw/optimized and optional native output. debug provides breakpoints and stepping; optional Python LSP is single-file and the shipped VSIX is not a Marketplace release. Private state is separate: Windows %LOCALAPPDATA%\INFINITE-data, Linux $XDG_STATE_HOME/infinite or ~/.local/state/infinite, macOS ~/Library/Application Support/INFINITE. Cache modes online, offline, refresh and off use exact pins, not executable caching. Cache target 64 MiB/256 objects. Local reports redact panic contents; Windows minidumps are explicit opt-in and can contain private data. No telemetry; uninstall preserves state. Clear managed data only intentionally. New INFINITE file and extension icons, syntax highlighting, optional light/dark themes and code snippets. Editor navigation, scope-aware lexical completion, hover, signature help, document symbols, project checks and explicit compiler commands. Eight separate editor releases: VS Code, Cursor, VSCodium, Sublime Text, Vim, Neovim, Emacs and Notepad++. Setup downloads only a consented, pinned package; the first three use the VSIX CLI, others require manual activation. Use inf update check, inf update download EXISTING-DIRECTORY, and inf menu. Updates are verified downloads, not automatic execution; terminal progress uses colored Braille frames only in interactive terminals.
+inf shell keeps a parent console alive after a child command fails; use pwd, cd and exit. doctor reports toolchain availability; inspect reports actual IR transformations, verify compares AST/raw/optimized and optional native output. debug provides breakpoints and stepping; optional Python LSP is single-file and the shipped VSIX is not a Marketplace release. Private state is separate: Windows %LOCALAPPDATA%\INFINITE-data, Linux $XDG_STATE_HOME/infinite or ~/.local/state/infinite, macOS ~/Library/Application Support/INFINITE. Cache modes online, offline, refresh and off use exact pins, not executable caching. Cache target 64 MiB/256 objects. Local reports redact panic contents; Windows minidumps are explicit opt-in and can contain private data. No telemetry; uninstall preserves state. Clear managed data only intentionally. New INFINITE file and extension icons, syntax highlighting, optional light/dark themes and code snippets. Editor navigation, scope-aware lexical completion, hover, signature help, document symbols, project checks and explicit compiler commands. Eight separate editor releases: VS Code, Cursor, VSCodium, Sublime Text, Vim, Neovim, Emacs and Notepad++. Setup downloads only a consented, pinned package; the first three use the VSIX CLI, others require manual activation. Use inf update check, inf update download EXISTING-DIRECTORY, and inf menu. Updates are verified downloads, not automatic execution; terminal progress uses colored Braille frames only in interactive terminals. Portal-wide localized keyboard search finds pages, UI categories and 28 libraries. Editor packages add a native desktop build command in VSIX and explicit IR tools in supported modes.
 
 ~~~sh
 inf paths --init
@@ -197,14 +207,14 @@ inf debug examples/hello.infy
 
 | Extension | Download | SHA-256 |
 |---|---|---|
-| VS Code · vsc.0.2.4 | [infinite-language.vsix](https://github.com/KBRDevUz/infinite/releases/download/vsc.0.2.4/infinite-language.vsix) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/vsc.0.2.4/infinite-language.vsix.sha256) |
-| Cursor · cursor.0.2.4 | [infinite-language.vsix](https://github.com/KBRDevUz/infinite/releases/download/cursor.0.2.4/infinite-language.vsix) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/cursor.0.2.4/infinite-language.vsix.sha256) |
-| VSCodium · vscodium.0.2.4 | [infinite-language.vsix](https://github.com/KBRDevUz/infinite/releases/download/vscodium.0.2.4/infinite-language.vsix) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/vscodium.0.2.4/infinite-language.vsix.sha256) |
-| Sublime Text · sublime.0.1.2 | [Infinite.sublime-package](https://github.com/KBRDevUz/infinite/releases/download/sublime.0.1.2/Infinite.sublime-package) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/sublime.0.1.2/Infinite.sublime-package.sha256) |
-| Vim · vim.0.1.2 | [infinite-vim.zip](https://github.com/KBRDevUz/infinite/releases/download/vim.0.1.2/infinite-vim.zip) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/vim.0.1.2/infinite-vim.zip.sha256) |
-| Neovim · nvim.0.1.2 | [infinite-neovim.zip](https://github.com/KBRDevUz/infinite/releases/download/nvim.0.1.2/infinite-neovim.zip) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/nvim.0.1.2/infinite-neovim.zip.sha256) |
-| Emacs · emacs.0.1.2 | [infinite-mode.el](https://github.com/KBRDevUz/infinite/releases/download/emacs.0.1.2/infinite-mode.el) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/emacs.0.1.2/infinite-mode.el.sha256) |
-| Notepad++ · notepadpp.0.1.2 | [infinite-udl.xml](https://github.com/KBRDevUz/infinite/releases/download/notepadpp.0.1.2/infinite-udl.xml) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/notepadpp.0.1.2/infinite-udl.xml.sha256) |
+| VS Code · vsc.0.2.5 | [infinite-language.vsix](https://github.com/KBRDevUz/infinite/releases/download/vsc.0.2.5/infinite-language.vsix) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/vsc.0.2.5/infinite-language.vsix.sha256) |
+| Cursor · cursor.0.2.5 | [infinite-language.vsix](https://github.com/KBRDevUz/infinite/releases/download/cursor.0.2.5/infinite-language.vsix) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/cursor.0.2.5/infinite-language.vsix.sha256) |
+| VSCodium · vscodium.0.2.5 | [infinite-language.vsix](https://github.com/KBRDevUz/infinite/releases/download/vscodium.0.2.5/infinite-language.vsix) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/vscodium.0.2.5/infinite-language.vsix.sha256) |
+| Sublime Text · sublime.0.1.3 | [Infinite.sublime-package](https://github.com/KBRDevUz/infinite/releases/download/sublime.0.1.3/Infinite.sublime-package) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/sublime.0.1.3/Infinite.sublime-package.sha256) |
+| Vim · vim.0.1.3 | [infinite-vim.zip](https://github.com/KBRDevUz/infinite/releases/download/vim.0.1.3/infinite-vim.zip) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/vim.0.1.3/infinite-vim.zip.sha256) |
+| Neovim · nvim.0.1.3 | [infinite-neovim.zip](https://github.com/KBRDevUz/infinite/releases/download/nvim.0.1.3/infinite-neovim.zip) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/nvim.0.1.3/infinite-neovim.zip.sha256) |
+| Emacs · emacs.0.1.3 | [infinite-mode.el](https://github.com/KBRDevUz/infinite/releases/download/emacs.0.1.3/infinite-mode.el) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/emacs.0.1.3/infinite-mode.el.sha256) |
+| Notepad++ · notepadpp.0.1.3 | [infinite-udl.xml](https://github.com/KBRDevUz/infinite/releases/download/notepadpp.0.1.3/infinite-udl.xml) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/notepadpp.0.1.3/infinite-udl.xml.sha256) |
 
 [DEVELOPER_TOOLS.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/DEVELOPER_TOOLS.md) · [STATE.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/STATE.md)
 
@@ -221,10 +231,11 @@ inf diagnostics prune
 
 ## Release history
 
-- [v0.1.0-alpha.2.1.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.2)
+- [v0.1.0-alpha.2.1.3](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.3)
 - [v0.1.0-alpha.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2)
 - [v0.1.0-alpha.2.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1)
 - [v0.1.0-alpha.2.1.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.1)
+- [v0.1.0-alpha.2.1.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.2)
 
 ## Full technical reference
 

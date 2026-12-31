@@ -1,41 +1,49 @@
 # INFINITE Build — small application bundles
 
-The current INFINITE runtime is implemented in Rust. The default application
-builder packages the checked optimized VM and does not invoke rustc for a new
-app. This is not yet self-hosting or an independent native code generator.
+The default application compiler emits verified optimized INFINITE IR and links
+it into the installed precompiled runtime. No Rust compiler, Cargo, browser or
+external language toolchain is invoked for a native UI build. The toolchain
+itself is still implemented in Rust; self-hosting is future work.
 
-## Select the engine
+## Build and run
 
 ```sh
-inf build main.infy -o hello.infapp
-inf build my_project -o app.infapp --engine auto
-inf build my_project -o app.infapp --engine infinite
-inf build my_project -o app-rust.infapp --engine rust
-inf build main.infy -o hello.exe
+inf build examples/desktop/calculator/main.infy -o calculator.exe --ui native
+inf build examples/desktop/block-shift/main.infy -o block-shift --ui native
+inf build examples/desktop/typing-practice/main.infy -o typing-practice --ui native
+inf build main.infy -o app.infapp --engine infinite --ui native
+inf build main.infy -o app-rust.infapp --engine rust --ui native
 ```
 
-A .infapp output or explicit options select a launchable directory. The old
-standalone executable command without app options uses Rust AOT as before.
-Auto selects the checked INFINITE VM; Rust is explicit, not a blind fallback
-on syntax or type errors. Runtime-only bundles work without rustc installed.
-Rust mode needs host rustc and uses the checked native backend. Both are
-host-specific, not cross-platform executables.
+Use .exe on Windows and an executable filename on Linux or macOS. Build on the
+destination OS and architecture. A single native GUI executable embeds verified
+IR, UI configuration and a dedicated minimal GUI host; no source/config or installed INFINITE
+is required to run it. A native .infapp bundle no longer stores a second copy of the CLI. Linux needs GTK3 and a graphical session; Apple Silicon macOS builds use local ad-hoc code signing, not notarization. For native UI,
+`--describe`, `--smoke` and `--events ID VALUE ...` support automation.
+Build progress uses actual completed-stage counts (not estimated duration percentages).
+When interactive, an external Rust compiler silent for 90 seconds may open
+a separate native window asking whether to keep waiting or cancel that
+compiler. Continuing or closing the confirmation keeps the build running.
+Set INFINITE_BUILD_WATCH=off to disable it. INFINITE_LANG=uz or ru selects
+the confirmation language; otherwise the OS locale or English is used.
+This is not a GPU/CPU temperature sensor or a system-wide hang detector.
+
+The optional Rust AOT backend still invokes host rustc. For CLI-only standalone
+programs the default uses the runtime-assisted native backend.
 
 ## Select the UI
 
-- `--ui auto` (default): preserve a sibling/project `ui/index.html` and its
-  accepted local UI assets; otherwise generate an INFINITE black-and-white
-  output viewer, including light/dark system appearance.
-- `--ui monochrome`: force the default viewer.
+- `--ui auto`: an existing local web UI remains available in .infapp directory
+  mode; otherwise a valid ui/native.conf selects native UI.
+- `--ui native`: native OS widgets and checked INFINITE handlers, no CSS parser.
+- `--ui monochrome`: explicit browser-based output viewer in .infapp mode.
 - `--ui none`: terminal output only.
+- `--engine rust`: explicit legacy Rust AOT, not an automatic error fallback.
 
-Run `run.cmd` on Windows or `./run.sh` on Linux/macOS. Alternatively run
-`inf app-run app.infapp --no-open` for automation. The app executes its
-checked code, prints output and writes escaped HTML to
-`ui/infinite-result.html` before opening `ui/index.html` in the browser.
-Custom UI can link or iframe this generated result; HTML/CSS/JS are preserved
-as-is. This is a local output viewer, not native widgets, a live event
-bridge, WebView integration, or a general-purpose UI/game compiler.
+Run the native executable directly or launch a .infapp using its run.cmd or
+run.sh. Web/output bundles still produce escaped HTML and open the browser;
+they are not native components. See [Native UI](NATIVE_UI.md) and the
+[desktop examples](../../examples/desktop/README.md).
 
 ## Limits and safety
 
@@ -61,7 +69,7 @@ network service is started. Do not open bundles from untrusted parties.
 
 ## Direct native experimental subset
 
-Separate `inf build-direct INPUT -o OUTPUT` emits Linux x86-64 ELF without rustc. See [DIRECT_UI](DIRECT_UI.md). Legacy Rust AOT and VM bundle modes are unchanged.
+Separate `inf build-direct INPUT -o OUTPUT` emits Linux x86-64 ELF without rustc. See [DIRECT_UI](DIRECT_UI.md). Legacy Rust AOT remains opt-in.
 
 See [direct native targets and declarative UI](DIRECT_UI.md) for the experimental machine-code, component, asset, and desktop adapter commands.
 

@@ -26,5 +26,6 @@
   "runtime.select": "Выберите сохранённый файл .infy или .infinite",
   "runtime.exists": "Файл существует; выберите новое имя",
   "command.runIr": "Запустить проверенный IR",
-  "command.inspect": "Исследовать исполняемый IR"
+  "command.inspect": "Исследовать исполняемый IR",
+  "command.buildDesktop": "Собрать нативное приложение"
 }

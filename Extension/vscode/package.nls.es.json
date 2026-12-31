@@ -26,5 +26,6 @@
   "runtime.select": "Selecciona un archivo .infy o .infinite guardado",
   "runtime.exists": "Destino existente; elige otro nombre",
   "command.runIr": "Ejecutar IR verificado",
-  "command.inspect": "Inspeccionar IR ejecutable"
+  "command.inspect": "Inspeccionar IR ejecutable",
+  "command.buildDesktop": "Compilar aplicación de escritorio nativa"
 }

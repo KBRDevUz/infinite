@@ -22,7 +22,7 @@ const server=http.createServer(async(req,res)=>{
  if(pathname==='/config')result=config();
  else if(pathname==='/inspect'){language=body.split('\n')[0];result=config()}
  else if(pathname==='/start'){confirmed=body;status='running';result={accepted:true};setTimeout(()=>status='success',800)}
- else if(pathname==='/status')result={status,log:status==='success'?['Complete']:['Working']};
+ else if(pathname==='/status')result={status,progress:status==='success'?100:35,log:status==='success'?['Complete']:['Working']};
  else if(pathname==='/close'){closed=true;result={closed:true}}
  else{res.writeHead(404);return res.end()}
  res.setHeader('Content-Type','application/json');res.end(JSON.stringify(result));
@@ -50,7 +50,7 @@ const server=http.createServer(async(req,res)=>{
   assert.equal(confirmed,null);assert.equal(await page.locator('#reviewEditors').textContent(),'Cursor');
   await page.locator('#back').click();await page.locator('#configure').waitFor();
   await page.locator('#next').click();await page.locator('#review').waitFor();
-  await page.locator('#next').click();await page.locator('#progress').waitFor();
+  await page.locator('#next').click();await page.locator('#progress').waitFor();await page.waitForFunction(()=>document.querySelector('#setupProgress').value===35);
   await page.locator('#finish').waitFor();assert.equal(confirmed,['uz','install',target,'cursor'].join('\n'));
   assert.equal(await page.locator('#resultIcon').getAttribute('data-result'),'success');
   await page.locator('#next').click();await page.waitForFunction(()=>document.querySelector('#next').disabled);assert.ok(closed);

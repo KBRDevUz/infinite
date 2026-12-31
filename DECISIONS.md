@@ -1,5 +1,25 @@
 # Architecture decisions
 
+## Compact runtime and responsive native adapters
+
+Keep a separate GUI binary template alongside the trusted installed compiler. The host exposes only the bounded GUI application data path, checks payload integrity, and does not include CLI commands. The template marker is a version check, not a publisher signature. On ARM64 macOS patch within a reserved signed Mach-O slot and verify ad-hoc signature. Windows/Linux use an appended verified payload. Do not embed the full CLI in native bundles. Preserve headless diagnostics and optional Rust AOT. Reuse native window/control identities with geometry updates; AppKit uses fixed selectors and a native target/delegate. No false pixel-exact claim for browser-only APIs. Use stage-based progress, not speculative time percentages. Only the compiler child launched by the build may be stopped after explicit consent; silence is not thermal or GPU measurement.
+
+
+## Native incremental UI maintenance
+
+Cache only independently verified immutable IR and its name index; each invocation still creates fresh frames and budgets. Preserve top-level Win32/GTK windows and compatible child identities, with content-only rebuilds for structural changes. Do not rerender equal state. Keep platform-native adapters and web CSS separate; the INFINITE library emits checked UI tree primitives and shares generated palette and metrics, not an unsupported CSS interpreter.
+
+
+## 2026-12-31 — standalone INFINITE desktop (alpha.2.1.3)
+
+Compile GUI programs to optimized verified IR plus bounded native config, append integrity-checked image to the prebuilt CLI runtime, and verify on launch. Default native GUI build has no Rust toolchain dependency; explicit Rust AOT remains available. Preserve CSS as a separate web implementation. Setup/uninstall use existing native Form renderer and managed transaction code by default; web wizard is explicit compatibility mode. Keep host-specific Windows/Linux outputs and clearly disclose incomplete native parity and Rust implementation of the toolchain.
+
+
+## 2026-12-31 — native UI catalog extension (unreleased)
+
+The canonical style contract is tokens.json. Native AOT includes Rust constants and widget properties, not the web stylesheet. Separate catalog samples preserve native source and web HTML/CSS as distinct implementations. Report partial parity explicitly rather than treating HTML as native UI.
+
+
 ## 2026-12-31 — editor branding and independent release
 
 Use MIT Devicon and CC0 Simple Icons assets locally with source blob references and license notices; do not inject remote SVG markup. GUI setup serves only fixed branding assets from its existing loopback transport, with img-src self and no widening of privileged API access. VSIX navigation is local lexical assistance, not cross-project semantic analysis. CLI commands in other editors are explicit, never auto-run; preserve hash-pinned separately released packages. Alpha.2.1.2 remains the existing unreleased candidate; no previous tag may be replaced.
@@ -219,3 +239,11 @@ Generate static routes from the existing immutable release history plus localize
 ## Portal UI 1.1: original design, shared behavior
 
 Restore the original alpha.2.1.1 palette and infinity mark rather than introduce a new visual identity. Use progressive-enhanced DOM controls with native form backing values; keep the shared MIT CSS and JS in uilibs. The INFINITE CSS emitter outputs exact stylesheet text; it is not a new language syntax. The chat sample is local echo only, the media files are an original test tone and silent demo, and OS-owned file dialogs remain native. All ten locales keep existing routes and immutable release history.
+
+## 2026-12-31 — shared native UI model and Rust AOT
+
+Native application builds opt in through a versioned, bounded tab-separated config (`ui/native.conf`); no new language syntax or automatic arbitrary HTML-to-native translation is claimed. Auto preserves HTML when both exist; native is selected automatically only when config is present without HTML. The Rust emitter validates signatures, embeds allowlisted direct compiled function calls and shares the transactional UI model and platform adapters with the existing VM UI, without a second runtime/compiler or guest execution at build time. Config/theme/code are embedded in the executable. Use exact CSS tokens as single source for native palette/spacing, not a separate hand-maintained Rust palette. Win32 custom caption uses actual system window/buttons and clipped scroll viewport; unsupported platforms reject that mode explicitly. The palette and support inventory are downloadable from the portal; web features remain available.
+
+## Trusted host wizard
+
+Keep platform window identity throughout setup; only trusted host steps receive clock/close events and snapshots. Progress polls on UI thread while background worker owns managed transaction; no interruption on window close, no automatic editor consent.

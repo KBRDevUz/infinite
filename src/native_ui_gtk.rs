@@ -1,9 +1,17 @@
 //! GTK 3 native widget adapter. The system library is loaded only when a
 //! native desktop is requested; headless CLI operation has no GTK dependency.
-use super::{Form, Kind, Result};
+use super::{can_reuse, smoke_action, Control, Form, Kind, React, Result, CLOSE, TICK};
+use crate::ui_theme::Variant;
 use std::ffi::{c_char, c_int, c_void, CStr, CString};
 type P = *mut c_void;
 type I = c_int;
+#[repr(C)]
+struct Rgba {
+    red: f64,
+    green: f64,
+    blue: f64,
+    alpha: f64,
+}
 
 #[link(name = "dl")]
 unsafe extern "C" {
@@ -31,6 +39,44 @@ macro_rules! api {
     }
 }
 api! {
+    gtk_css_provider_new: () -> P,
+    gtk_css_provider_load_from_data: (P,*const c_char,isize,P) -> I,
+    gtk_widget_get_style_context: (P) -> P,
+    gtk_style_context_add_class: (P,*const c_char) -> (),
+    gtk_widget_get_screen: (P) -> P,
+    gtk_style_context_add_provider_for_screen: (P,P,u32) -> (),
+    gtk_style_context_remove_provider_for_screen: (P,P) -> (),
+    g_object_unref: (P) -> (),
+    g_timeout_add: (u32,unsafe extern "C" fn(P)->I,P) -> u32,
+    g_source_remove: (u32) -> I,
+    gtk_dialog_response: (P,I) -> (),
+    gtk_button_new_with_label: (*const c_char) -> P,
+    gtk_button_clicked: (P) -> (),
+    g_signal_connect_data: (P,*const c_char,unsafe extern "C" fn(P,P),P,P,u32) -> usize,
+    gtk_check_button_new: () -> P,
+    gtk_toggle_button_set_active: (P,I) -> (),
+    gtk_toggle_button_get_active: (P) -> I,
+    gtk_switch_new: () -> P,
+    gtk_switch_set_active: (P,I) -> (),
+    gtk_switch_get_active: (P) -> I,
+    gtk_combo_box_text_new: () -> P,
+    gtk_combo_box_text_append_text: (P,*const c_char) -> (),
+    gtk_combo_box_set_active: (P,I) -> (),
+    gtk_combo_box_get_active: (P) -> I,
+    gtk_scale_new_with_range: (I,f64,f64,f64) -> P,
+    gtk_range_set_value: (P,f64) -> (),
+    gtk_range_get_value: (P) -> f64,
+    gtk_spin_button_new_with_range: (f64,f64,f64) -> P,
+    gtk_spin_button_set_value: (P,f64) -> (),
+    gtk_spin_button_get_value_as_int: (P) -> I,
+    gtk_calendar_new: () -> P,
+    gtk_calendar_select_month: (P,u32,u32) -> (),
+    gtk_calendar_select_day: (P,u32) -> (),
+    gtk_calendar_get_date: (P,*mut u32,*mut u32,*mut u32) -> (),
+    gtk_color_button_new_with_rgba: (*const Rgba) -> P,
+    gtk_color_chooser_get_rgba: (P,*mut Rgba) -> (),
+    gtk_color_chooser_set_rgba: (P,*const Rgba) -> (),
+    gtk_entry_set_visibility: (P,I) -> (),
     gtk_init_check: (P,P) -> I,
     gtk_dialog_new: () -> P,
     gtk_dialog_get_content_area: (P) -> P,
@@ -39,12 +85,17 @@ api! {
     gtk_window_set_title: (P,*const c_char) -> (),
     gtk_window_set_default_size: (P,I,I) -> (),
     gtk_window_set_resizable: (P,I) -> (),
+    gtk_frame_new: (*const c_char) -> P,
     gtk_fixed_new: () -> P,
     gtk_fixed_put: (P,P,I,I) -> (),
+    gtk_fixed_move: (P,P,I,I) -> (),
     gtk_scrolled_window_new: (P,P) -> P,
+    gtk_scrolled_window_set_overlay_scrolling: (P,I) -> (),
     gtk_container_add: (P,P) -> (),
     gtk_box_pack_start: (P,P,I,I,u32) -> (),
     gtk_label_new: (*const c_char) -> P,
+    gtk_label_set_text: (P,*const c_char) -> (),
+    gtk_button_set_label: (P,*const c_char) -> (),
     gtk_label_set_line_wrap: (P,I) -> (),
     gtk_label_set_xalign: (P,f32) -> (),
     gtk_entry_new: () -> P,
@@ -61,6 +112,26 @@ api! {
     gtk_events_pending: () -> I,
     gtk_main_iteration_do: (I) -> I,
 }
+struct Callback {
+    dialog: P,
+    response: I,
+    send: unsafe extern "C" fn(P, I),
+    fired: bool,
+}
+unsafe extern "C" fn tick(data: P) -> I {
+    unsafe {
+        let callback = &*(data as *const Callback);
+        (callback.send)(callback.dialog, 900);
+    }
+    1
+}
+unsafe extern "C" fn click(_: P, data: P) {
+    unsafe {
+        let c = &mut *(data as *mut Callback);
+        c.fired = true;
+        (c.send)(c.dialog, c.response);
+    }
+}
 fn text(s: &str) -> CString {
     CString::new(s.replace('\0', "�")).expect("NUL removed")
 }
@@ -76,6 +147,17 @@ pub fn availability() -> &'static str {
 }
 
 pub fn present(form: &Form, smoke: bool) -> Result<Option<(usize, String)>> {
+    present_live(form, smoke, None, false, &[])
+}
+
+pub fn present_live(
+    initial: &Form,
+    smoke: bool,
+    mut react: Option<&mut React<'_>>,
+    host: bool,
+    script: &[&str],
+) -> Result<Option<(usize, String)>> {
+    let mut form = initial.clone();
     static API: std::sync::OnceLock<Result<Api>> = std::sync::OnceLock::new();
     let a = API.get_or_init(Api::load).as_ref().map_err(Clone::clone)?;
     // The CLI invokes this adapter on the process main thread. All GTK
@@ -88,9 +170,64 @@ pub fn present(form: &Form, smoke: bool) -> Result<Option<(usize, String)>> {
         if dialog.is_null() {
             return Err("cannot create GTK dialog".into());
         }
+        let mut theme_provider = std::ptr::null_mut();
+        let mut callbacks: Box<[_]> = (0..32)
+            .map(|index| Callback {
+                dialog,
+                response: 1000 + index as I,
+                send: a.gtk_dialog_response,
+                fired: false,
+            })
+            .collect();
         let result = (|| {
-            (a.gtk_window_set_title)(dialog, c"INFINITE".as_ptr());
-            (a.gtk_window_set_default_size)(dialog, form.width + 36, form.height.clamp(240, 650));
+            let title = text(&form.window.title);
+            (a.gtk_window_set_title)(dialog, title.as_ptr());
+            let p = form.palette;
+            let mut style=format!("window, dialog, viewport, scrolledwindow {{ color: {}; background-color: {}; }} label {{ color: inherit; }} entry {{ background-color: {}; border-color: {}; border-radius: {}px; }} button {{ color: {}; background-color: {}; background-image: none; border-radius: {}px; }} button label {{ color: inherit; background-color: transparent; }} progressbar progress {{ background-color: {}; }} .inf-heading {{ font-size: 18px; font-weight: bold; }} .inf-caption {{ color: {}; }} .inf-callout {{ background-color: {}; border-radius: {}px; }}",p.text.css(),p.bg.css(),p.surface.css(),p.line.css(),p.radius,p.on_accent.css(),p.accent.css(),p.radius,p.accent.css(),p.muted.css(),p.raised.css(),p.radius);
+            for (name, variant) in [
+                ("secondary", Variant::Secondary),
+                ("outline", Variant::Outline),
+                ("ghost", Variant::Ghost),
+                ("danger", Variant::Danger),
+                ("chip", Variant::Chip),
+            ] {
+                let b = p.button(variant, false);
+                let pressed = p.button(variant, true);
+                use std::fmt::Write;
+                write!(style," button.inf-{name} {{ background-color: {}; color: {}; border-color: {}; border-radius: {}px; }} button.inf-{name}:active {{ background-color: {}; color: {}; }}",b.background.css(),b.foreground.css(),b.border.css(),b.radius,pressed.background.css(),pressed.foreground.css()).unwrap();
+            }
+            use std::fmt::Write;
+            write!(style," frame.inf-card {{ background-color: {}; border: 1px solid {}; border-radius: {}px; }} frame.inf-raised {{ background-color: {}; border: 1px solid {}; border-radius: {}px; }}",p.surface.css(),p.line.css(),p.radius_md,p.raised.css(),p.line.css(),p.radius_md).unwrap();
+            write!(style, "entry, combobox button, spinbutton {{ background-image: none; background-color: {}; color: {}; border: 1px solid {}; border-radius: {}px; }} entry:focus, button:focus, combobox button:focus {{ outline-color: {}; }} entry selection {{ background-color: {}; color: {}; }} scrollbar slider {{ min-width: 8px; min-height: 28px; background-color: {}; border-radius: {}px; }} scrollbar trough {{ background-color: {}; }} checkbutton check, switch {{ border-color: {}; background-color: {}; }} checkbutton check:checked, switch:checked {{ background-color: {}; color: {}; }} scale trough {{ background-color: {}; }} scale highlight {{ background-color: {}; }} scale slider {{ background-color: {}; border-color: {}; }} .inf-callout {{ padding: 4px 8px; }} .inf-code {{ font-family: monospace; background-color: {}; padding: 4px 8px; }} button {{ font-weight: 600; min-height: 24px; }}",
+                p.surface.css(), p.text.css(), p.line.css(), p.radius, p.focus.css(),
+                p.selection.css(), p.selection_text.css(), p.line.css(), p.radius_pill,
+                p.bg.css(), p.line.css(), p.surface.css(), p.accent.css(), p.on_accent.css(),
+                p.line.css(), p.accent.css(), p.accent.css(), p.line.css(), p.code_bg.css()).unwrap();
+            let css = text(&style);
+            let provider = (a.gtk_css_provider_new)();
+            if provider.is_null() {
+                return Err("cannot create GTK style provider".into());
+            }
+            if (a.gtk_css_provider_load_from_data)(provider, css.as_ptr(), -1, std::ptr::null_mut())
+                == 0
+            {
+                (a.g_object_unref)(provider);
+                return Err("cannot load GTK native theme".into());
+            }
+            (a.gtk_style_context_add_provider_for_screen)(
+                (a.gtk_widget_get_screen)(dialog),
+                provider,
+                600,
+            );
+            theme_provider = provider;
+
+            // GTK dialogs reserve a separate action area; keep the complete
+            // viewport visible instead of clipping the last row of controls.
+            (a.gtk_window_set_default_size)(
+                dialog,
+                form.width + 36,
+                form.height.clamp(240, 650) + 80,
+            );
             // Width-specific native reflow is computed before construction.
             (a.gtk_window_set_resizable)(dialog, 0);
             let scroll = (a.gtk_scrolled_window_new)(std::ptr::null_mut(), std::ptr::null_mut());
@@ -98,19 +235,191 @@ pub fn present(form: &Form, smoke: bool) -> Result<Option<(usize, String)>> {
             if scroll.is_null() || fixed.is_null() {
                 return Err("cannot create GTK layout".into());
             }
+            (a.gtk_scrolled_window_set_overlay_scrolling)(scroll, 0);
             (a.gtk_widget_set_size_request)(fixed, form.width, form.height);
             (a.gtk_container_add)(scroll, fixed);
             (a.gtk_box_pack_start)((a.gtk_dialog_get_content_area)(dialog), scroll, 1, 1, 0);
-            (a.gtk_dialog_add_button)(dialog, c"Close".as_ptr(), -7);
+            if !host {
+                (a.gtk_dialog_add_button)(dialog, c"Close".as_ptr(), -7);
+            }
+            let mut controls = Controls::create(a, fixed, &form, &mut callbacks)?;
+            (a.gtk_widget_show_all)(dialog);
+            let mut smoke_steps = 0;
+            let mut poll = false;
+            loop {
+                let smoke_tick = smoke && script.get(smoke_steps) == Some(&"@tick");
+                let index = if smoke && !smoke_tick {
+                    // Exercise actual in-place update code on a visible form.
+                    // Only simple triggers have a known safe smoke input.
+                    for _ in 0..16 {
+                        if (a.gtk_events_pending)() == 0 {
+                            break;
+                        }
+                        (a.gtk_main_iteration_do)(0);
+                    }
+                    if react.is_none() {
+                        return Ok(None);
+                    }
+                    let Some(index) = smoke_action(&form, smoke_steps, script)? else {
+                        return Ok(None);
+                    };
+                    smoke_steps += 1;
+                    let button = form
+                        .controls
+                        .iter()
+                        .position(|c| c.kind == Kind::Trigger(index))
+                        .ok_or("smoke trigger missing")?;
+                    callbacks[index].fired = false;
+                    (a.gtk_button_clicked)(controls.widgets[button]);
+                    if !callbacks[index].fired {
+                        return Err("GTK smoke click did not reach callback".into());
+                    }
+                    index
+                } else {
+                    let source = if poll {
+                        (a.g_timeout_add)(200, tick, (&mut callbacks[0] as *mut Callback).cast())
+                    } else {
+                        0
+                    };
+                    let response = (a.gtk_dialog_run)(dialog);
+                    if source != 0 {
+                        (a.g_source_remove)(source);
+                    }
+                    match response {
+                        900 if host => TICK,
+                        n if n >= 1000 => (n - 1000) as usize,
+                        _ if host => CLOSE,
+                        _ => return Ok(None),
+                    }
+                };
+                if smoke_tick {
+                    if index != TICK {
+                        return Err("native progress timer smoke did not fire".into());
+                    }
+                    smoke_steps += 1;
+                }
+                let value = if index == TICK || index == CLOSE {
+                    String::new()
+                } else {
+                    controls.read(a, &form, index)?
+                };
+                let Some(callback) = react.as_mut() else {
+                    return Ok(Some((index, value)));
+                };
+                let mut values = Vec::new();
+                if host && index < form.actions.len() {
+                    for (i, action) in form.actions.iter().enumerate() {
+                        if action.input != "trigger" {
+                            values.push((i, controls.read(a, &form, i)?));
+                        }
+                    }
+                }
+                let update = callback(&form, index, value, values)?;
+                if update.close {
+                    return Ok(None);
+                }
+                poll = update.poll;
+                let event = form.actions.get(index).map(|a| a.event.clone());
+                if let Some(next) = update.form {
+                    if can_reuse(&form, &next) {
+                        controls.patch(a, fixed, &form, &next)?;
+                    } else {
+                        // Rebuild only content, not dialog, style, or viewport.
+                        controls.destroy(a);
+                        controls = Controls::create(a, fixed, &next, &mut callbacks)?;
+                        (a.gtk_widget_show_all)(fixed);
+                    }
+                    (a.gtk_widget_set_size_request)(fixed, next.width, next.height);
+                    (a.gtk_window_set_title)(dialog, text(&next.window.title).as_ptr());
+                    form = next;
+                }
+                if update.clear_input {
+                    if let Some(next) = form.actions.iter().position(|action| {
+                        Some(&action.event) == event.as_ref()
+                            && matches!(action.input.as_str(), "timed-input" | "password")
+                    }) {
+                        let entry = controls.entries[next];
+                        if !entry.is_null() {
+                            (a.gtk_entry_set_text)(entry, c"".as_ptr());
+                        }
+                    }
+                }
+            }
+        })();
+        if !theme_provider.is_null() {
+            (a.gtk_style_context_remove_provider_for_screen)(
+                (a.gtk_widget_get_screen)(dialog),
+                theme_provider,
+            );
+            (a.g_object_unref)(theme_provider);
+        }
+        (a.gtk_widget_destroy)(dialog);
+        for _ in 0..16 {
+            if (a.gtk_events_pending)() == 0 {
+                break;
+            }
+            (a.gtk_main_iteration_do)(0);
+        }
+        result
+    }
+}
+
+struct Controls {
+    surfaces: Vec<P>,
+    widgets: Vec<P>,
+    entries: Vec<P>,
+}
+
+impl Controls {
+    unsafe fn create(a: &Api, fixed: P, form: &Form, callbacks: &mut [Callback]) -> Result<Self> {
+        unsafe {
+            let mut surfaces = Vec::new();
+            let mut widgets = Vec::new();
+            for surface in &form.surfaces {
+                let frame = (a.gtk_frame_new)(std::ptr::null());
+                if frame.is_null() {
+                    return Err("cannot create GTK panel".into());
+                }
+                (a.gtk_style_context_add_class)(
+                    (a.gtk_widget_get_style_context)(frame),
+                    if surface.raised {
+                        c"inf-raised".as_ptr()
+                    } else {
+                        c"inf-card".as_ptr()
+                    },
+                );
+                (a.gtk_widget_set_size_request)(frame, surface.w, surface.h);
+                (a.gtk_fixed_put)(fixed, frame, surface.x, surface.y);
+                surfaces.push(frame);
+            }
             let mut entries = vec![std::ptr::null_mut(); form.actions.len()];
             for c in &form.controls {
                 let label = text(&c.text);
                 let widget = match c.kind {
-                    Kind::Heading | Kind::Label | Kind::Badge => {
+                    Kind::Heading
+                    | Kind::Label
+                    | Kind::Badge
+                    | Kind::Caption
+                    | Kind::Callout
+                    | Kind::Code
+                    | Kind::ListItem => {
                         let w = (a.gtk_label_new)(label.as_ptr());
                         if !w.is_null() {
                             (a.gtk_label_set_line_wrap)(w, 1);
                             (a.gtk_label_set_xalign)(w, 0.0);
+                            let class = match c.kind {
+                                Kind::Heading => Some(c"inf-heading"),
+                                Kind::Caption => Some(c"inf-caption"),
+                                Kind::Badge | Kind::Callout => Some(c"inf-callout"),
+                                Kind::Code => Some(c"inf-code"),
+                                _ => None,
+                            };
+                            if let Some(class) = class {
+                                (a.gtk_style_context_add_class)(
+                                    (a.gtk_widget_get_style_context)(w),
+                                    class.as_ptr(),
+                                );
+                            }
                         }
                         w
                     }
@@ -123,23 +432,132 @@ pub fn present(form: &Form, smoke: bool) -> Result<Option<(usize, String)>> {
                         }
                         w
                     }
-                    Kind::Input(index) => {
-                        let w = (a.gtk_entry_new)();
+                    Kind::Date(index) => {
+                        let w = (a.gtk_calendar_new)();
                         if !w.is_null() {
-                            (a.gtk_entry_set_max_length)(w, 4096);
-                            (a.gtk_entry_set_text)(w, label.as_ptr());
+                            let (y, m, d) =
+                                crate::ui_layout::date_parts(&c.text).ok_or("invalid date")?;
+                            (a.gtk_calendar_select_month)(w, u32::from(m - 1), u32::from(y));
+                            (a.gtk_calendar_select_day)(w, u32::from(d));
                             entries[index] = w;
                         }
                         w
                     }
-                    Kind::Button(index) => {
-                        let label = text(&form.actions[index].label);
-                        if (a.gtk_dialog_add_button)(dialog, label.as_ptr(), 1000 + index as I)
-                            .is_null()
-                        {
-                            return Err("cannot create GTK action".into());
+                    Kind::Color(index) => {
+                        let c = crate::ui_theme::Color::parse(&c.text)?;
+                        let color = Rgba {
+                            red: f64::from(c.0) / 255.0,
+                            green: f64::from(c.1) / 255.0,
+                            blue: f64::from(c.2) / 255.0,
+                            alpha: 1.0,
+                        };
+                        let w = (a.gtk_color_button_new_with_rgba)(&color);
+                        if !w.is_null() {
+                            entries[index] = w;
                         }
-                        continue;
+                        w
+                    }
+                    Kind::Input(index) | Kind::Password(index) | Kind::Time(index) => {
+                        let w = (a.gtk_entry_new)();
+                        if !w.is_null() {
+                            (a.gtk_entry_set_max_length)(w, 4096);
+                            (a.gtk_entry_set_text)(w, label.as_ptr());
+                            if matches!(c.kind, Kind::Password(_)) {
+                                (a.gtk_entry_set_visibility)(w, 0);
+                            }
+                            entries[index] = w;
+                            if (a.g_signal_connect_data)(
+                                w,
+                                c"activate".as_ptr(),
+                                click,
+                                &mut callbacks[index] as *mut Callback as P,
+                                std::ptr::null_mut(),
+                                0,
+                            ) == 0
+                            {
+                                return Err("cannot connect GTK entry submit".into());
+                            }
+                        }
+                        w
+                    }
+                    Kind::Checkbox(index) | Kind::Switch(index) => {
+                        let w = if matches!(c.kind, Kind::Switch(_)) {
+                            (a.gtk_switch_new)()
+                        } else {
+                            (a.gtk_check_button_new)()
+                        };
+                        if !w.is_null() {
+                            if matches!(c.kind, Kind::Switch(_)) {
+                                (a.gtk_switch_set_active)(w, I::from(c.text == "true"));
+                            } else {
+                                (a.gtk_toggle_button_set_active)(w, I::from(c.text == "true"));
+                            }
+                            entries[index] = w;
+                        }
+                        w
+                    }
+                    Kind::Select(index) => {
+                        let w = (a.gtk_combo_box_text_new)();
+                        if !w.is_null() {
+                            for option in &form.actions[index].options {
+                                (a.gtk_combo_box_text_append_text)(w, text(option).as_ptr());
+                            }
+                            let selected = form.actions[index]
+                                .options
+                                .iter()
+                                .position(|o| o == &c.text)
+                                .ok_or("invalid select value")?;
+                            (a.gtk_combo_box_set_active)(w, selected as I);
+                            entries[index] = w;
+                        }
+                        w
+                    }
+                    Kind::Slider(index) | Kind::Number(index) => {
+                        let number = matches!(c.kind, Kind::Number(_));
+                        let w = if number {
+                            (a.gtk_spin_button_new_with_range)(0.0, 100.0, 1.0)
+                        } else {
+                            (a.gtk_scale_new_with_range)(0, 0.0, 100.0, 1.0)
+                        };
+                        if !w.is_null() {
+                            let value = c.text.parse::<f64>().map_err(|_| "invalid number")?;
+                            if number {
+                                (a.gtk_spin_button_set_value)(w, value);
+                            } else {
+                                (a.gtk_range_set_value)(w, value);
+                            }
+                            entries[index] = w;
+                        }
+                        w
+                    }
+                    Kind::Button(index) | Kind::Trigger(index) => {
+                        let w = (a.gtk_button_new_with_label)(label.as_ptr());
+                        if !w.is_null() {
+                            let class = match c.variant {
+                                Variant::Primary => c"inf-primary",
+                                Variant::Secondary => c"inf-secondary",
+                                Variant::Outline => c"inf-outline",
+                                Variant::Ghost => c"inf-ghost",
+                                Variant::Danger => c"inf-danger",
+                                Variant::Chip => c"inf-chip",
+                            };
+                            (a.gtk_style_context_add_class)(
+                                (a.gtk_widget_get_style_context)(w),
+                                class.as_ptr(),
+                            );
+                            if (a.g_signal_connect_data)(
+                                w,
+                                c"clicked".as_ptr(),
+                                click,
+                                &mut callbacks[index] as *mut Callback as P,
+                                std::ptr::null_mut(),
+                                0,
+                            ) == 0
+                            {
+                                return Err("cannot connect GTK action".into());
+                            }
+                        }
+                        w
                     }
                 };
                 if widget.is_null() {
@@ -147,25 +565,77 @@ pub fn present(form: &Form, smoke: bool) -> Result<Option<(usize, String)>> {
                 }
                 (a.gtk_widget_set_size_request)(widget, c.w, c.h);
                 (a.gtk_fixed_put)(fixed, widget, c.x, c.y);
+                widgets.push(widget);
             }
-            (a.gtk_widget_show_all)(dialog);
-            if smoke {
-                for _ in 0..16 {
-                    if (a.gtk_events_pending)() == 0 {
-                        break;
-                    }
-                    (a.gtk_main_iteration_do)(0);
-                }
-                return Ok(None);
+            Ok(Self {
+                surfaces,
+                widgets,
+                entries,
+            })
+        }
+    }
+
+    unsafe fn destroy(&self, a: &Api) {
+        unsafe {
+            for &widget in self.widgets.iter().chain(&self.surfaces) {
+                (a.gtk_widget_destroy)(widget);
             }
-            let response = (a.gtk_dialog_run)(dialog);
-            if response < 1000 {
-                return Ok(None);
+        }
+    }
+
+    unsafe fn read(&self, a: &Api, form: &Form, index: usize) -> Result<String> {
+        unsafe {
+            let entries = &self.entries;
+            if form
+                .actions
+                .get(index)
+                .is_some_and(|action| action.input == "trigger")
+            {
+                return Ok("true".into());
             }
-            let index = (response - 1000) as usize;
             let entry = *entries.get(index).ok_or("invalid GTK response")?;
             if entry.is_null() {
                 return Err("GTK entry missing".into());
+            }
+            let action = &form.actions[index];
+            let special = match action.input.as_str() {
+                "date" => {
+                    let (mut y, mut m, mut d) = (0, 0, 0);
+                    (a.gtk_calendar_get_date)(entry, &mut y, &mut m, &mut d);
+                    Some(format!("{y:04}-{:02}-{d:02}", m + 1))
+                }
+                "color" => {
+                    let mut color = Rgba {
+                        red: 0.0,
+                        green: 0.0,
+                        blue: 0.0,
+                        alpha: 1.0,
+                    };
+                    (a.gtk_color_chooser_get_rgba)(entry, &mut color);
+                    Some(
+                        crate::ui_theme::Color(
+                            (color.red * 255.0).round() as u8,
+                            (color.green * 255.0).round() as u8,
+                            (color.blue * 255.0).round() as u8,
+                        )
+                        .css(),
+                    )
+                }
+                "checkbox" => Some(((a.gtk_toggle_button_get_active)(entry) != 0).to_string()),
+                "switch" => Some(((a.gtk_switch_get_active)(entry) != 0).to_string()),
+                "number" => Some((a.gtk_spin_button_get_value_as_int)(entry).to_string()),
+                "slider" => Some(((a.gtk_range_get_value)(entry).round() as i32).to_string()),
+                "select" => Some(
+                    action
+                        .options
+                        .get((a.gtk_combo_box_get_active)(entry) as usize)
+                        .ok_or("native select has no choice")?
+                        .clone(),
+                ),
+                _ => None,
+            };
+            if let Some(value) = special {
+                return Ok(value);
             }
             let p = (a.gtk_entry_get_text)(entry);
             if p.is_null() {
@@ -175,15 +645,96 @@ pub fn present(form: &Form, smoke: bool) -> Result<Option<(usize, String)>> {
                 .to_str()
                 .map_err(|_| "invalid GTK input")?
                 .to_owned();
-            Ok(Some((index, value)))
-        })();
-        (a.gtk_widget_destroy)(dialog);
-        for _ in 0..16 {
-            if (a.gtk_events_pending)() == 0 {
-                break;
-            }
-            (a.gtk_main_iteration_do)(0);
+            Ok(value)
         }
-        result
+    }
+
+    unsafe fn patch(&self, a: &Api, fixed: P, old: &Form, next: &Form) -> Result<()> {
+        unsafe {
+            for ((previous, current), &widget) in
+                old.surfaces.iter().zip(&next.surfaces).zip(&self.surfaces)
+            {
+                if (previous.x, previous.y) != (current.x, current.y) {
+                    (a.gtk_fixed_move)(fixed, widget, current.x, current.y);
+                }
+                if (previous.w, previous.h) != (current.w, current.h) {
+                    (a.gtk_widget_set_size_request)(widget, current.w, current.h);
+                }
+            }
+            for ((previous, current), &widget) in
+                old.controls.iter().zip(&next.controls).zip(&self.widgets)
+            {
+                if previous == current {
+                    continue;
+                }
+                if (previous.x, previous.y) != (current.x, current.y) {
+                    (a.gtk_fixed_move)(fixed, widget, current.x, current.y);
+                }
+                if (previous.w, previous.h) != (current.w, current.h) {
+                    (a.gtk_widget_set_size_request)(widget, current.w, current.h);
+                }
+                if previous.text != current.text || previous.kind != current.kind {
+                    update_value(a, widget, current, next)?;
+                }
+            }
+        }
+        Ok(())
+    }
+}
+
+unsafe fn update_value(a: &Api, widget: P, c: &Control, form: &Form) -> Result<()> {
+    unsafe {
+        let label = text(&c.text);
+        match c.kind {
+            Kind::Heading
+            | Kind::Label
+            | Kind::Badge
+            | Kind::Caption
+            | Kind::Callout
+            | Kind::Code
+            | Kind::ListItem => (a.gtk_label_set_text)(widget, label.as_ptr()),
+            Kind::Button(_) | Kind::Trigger(_) => (a.gtk_button_set_label)(widget, label.as_ptr()),
+            Kind::Input(_) | Kind::Password(_) | Kind::Time(_) => {
+                (a.gtk_entry_set_text)(widget, label.as_ptr())
+            }
+            Kind::Progress(n) => (a.gtk_progress_bar_set_fraction)(widget, f64::from(n) / 100.0),
+            Kind::Checkbox(_) => {
+                (a.gtk_toggle_button_set_active)(widget, I::from(c.text == "true"))
+            }
+            Kind::Switch(_) => (a.gtk_switch_set_active)(widget, I::from(c.text == "true")),
+            Kind::Select(index) => {
+                let selected = form.actions[index]
+                    .options
+                    .iter()
+                    .position(|option| option == &c.text)
+                    .ok_or("invalid select value")?;
+                (a.gtk_combo_box_set_active)(widget, selected as I);
+            }
+            Kind::Slider(_) => {
+                (a.gtk_range_set_value)(widget, c.text.parse().map_err(|_| "invalid slider")?)
+            }
+            Kind::Number(_) => {
+                (a.gtk_spin_button_set_value)(widget, c.text.parse().map_err(|_| "invalid number")?)
+            }
+            Kind::Date(_) => {
+                let (y, m, d) = crate::ui_layout::date_parts(&c.text).ok_or("invalid date")?;
+                (a.gtk_calendar_select_month)(widget, u32::from(m - 1), u32::from(y));
+                (a.gtk_calendar_select_day)(widget, u32::from(d));
+            }
+            Kind::Color(_) => {
+                let c = crate::ui_theme::Color::parse(&c.text)?;
+                (a.gtk_color_chooser_set_rgba)(
+                    widget,
+                    &Rgba {
+                        red: f64::from(c.0) / 255.0,
+                        green: f64::from(c.1) / 255.0,
+                        blue: f64::from(c.2) / 255.0,
+                        alpha: 1.0,
+                    },
+                );
+            }
+            Kind::Divider => {}
+        }
+        Ok(())
     }
 }

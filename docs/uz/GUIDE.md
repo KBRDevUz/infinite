@@ -6,12 +6,15 @@ INFINITE — o‘rganish, ilmiy hisoblash, lokal vositalar va kichik ilovalar uc
 
 [English](https://github.com/KBRDevUz/infinite/tree/main/docs/en) · [O‘zbekcha](https://github.com/KBRDevUz/infinite/tree/main/docs/uz) · [Русский](https://github.com/KBRDevUz/infinite/tree/main/docs/ru) · [简体中文](https://github.com/KBRDevUz/infinite/tree/main/docs/zh) · [Español](https://github.com/KBRDevUz/infinite/tree/main/docs/es) · [हिन्दी](https://github.com/KBRDevUz/infinite/tree/main/docs/hi) · [العربية](https://github.com/KBRDevUz/infinite/tree/main/docs/ar) · [Français](https://github.com/KBRDevUz/infinite/tree/main/docs/fr) · [Português](https://github.com/KBRDevUz/infinite/tree/main/docs/pt) · [Deutsch](https://github.com/KBRDevUz/infinite/tree/main/docs/de)
 
-## New — Yangiliklar — v0.1.0-alpha.2.1.2
+## New — Yangiliklar — v0.1.0-alpha.2.1.3
 
-- Manba fayllari uchun moslikni buzuvchi o‘zgarish: .infy asosiy, .infinite teng muqobil, .inf rad etiladi. Fayllarni qayta nomlang va inf.toml yozuvlarini yangilang. Alpha 2.1.1 binarlari eski formatdan foydalanadi.
-- INFINITE UI 1.2: eski HTML teglarining xavfsiz muqobillari, nativ SVG/MathML, HTML/CSS/INFINITE kod namunalari, ikki ustunli galereya, o‘lchami o‘zgaradigan yon panel, mahalliylashtirilgan kalendar, ovozli va faylli chat namunalari, litsenziyali brend ikonkalari.
-- INFINITE UI 1.4–1.5: qidiriladigan 17 katalog, 50 jonli komponent namunasi, sakkiz animatsiya, o‘n tilli portal va 11 tildagi umumiy grafik setup/uninstall.
-- Portal va setup uchun sakkizta editorning haqiqiy brend logosi. VSIX 0.2.4 da lokal havolalar, foydalanish joylarini belgilash, bloklarni yig‘ish, IR bajarish/tekshirish va snippetlar; boshqa 0.1.2 kengaytmalarda sintaksis va CLI integratsiyasi yaxshilandi.
+- Windows, Linux va macOS native desktop ilovalari ixcham alohida host va saqlanadigan vidjetlardan foydalanadi; ishga tushishda rustc yoki brauzer kerak emas.
+- Uchta original yuklab olinadigan demo: Kalkulyator, Block Shift va Typing Practice; INFINITE manbalari, alohida SHA-256 va native vidjet/amallar testlari bilan.
+- Setup va uninstall native INFINITE UI da ishlaydi: til va manzil tanlash, aniq tasdiqlash, editor uchun rozilik; eski brauzer ustasi faqat tanlov asosida.
+- 39 ta native komponent namunasi va 50 ta katalog moslik yozuvi; umumiy Rust dizayn qiymatlari mavjud web CSS kutubxonasini saqlaydi.
+- Setup va uninstall til, manzil, tasdiqlash, jarayon va natijani bitta native oynada ko‘rsatadi. Progress tugagan bosqichlarni hisoblaydi; yopish boshqariladigan tranzaksiyani uzmaydi.
+- Portalning mahalliylashtirilgan klaviaturali qidiruvi sahifalar, UI toifalari va 28 kutubxonani topadi. VSIX native desktop build buyrug‘i, mos editorlar esa IR vositalarini oladi.
+- VM chaqiruvlari keshi va haqiqiy build bosqichlari; tashqi kompilyator jim qolganda alohida tasdiqlash oynasi, harorat sensori emas.
 
 ## Mavjud tizimlar
 
@@ -46,6 +49,13 @@ INFINITE — o‘rganish, ilmiy hisoblash, lokal vositalar va kichik ilovalar uc
 - inf update check, inf update download EXISTING-DIRECTORY va inf menu. Yangilanish yuklanib tekshiriladi, avtomatik ishga tushmaydi; interaktiv terminalda rangli Braille animatsiyasi bor.
 - Native layout chegaralar va ustma-ust chiqishni tekshiradi. Linux GTK3/displey talab qiladi. Linux namespace chegaralari kuchaytirildi, ammo auditlangan production sandbox emas. Imzo yo‘q; to‘liq unboxed optimizator va alpha.1 bilan to‘liq moslik kafolatlanmagan.
 
+### v0.1.0-alpha.2.1.2
+
+- Manba fayllari uchun moslikni buzuvchi o‘zgarish: .infy asosiy, .infinite teng muqobil, .inf rad etiladi. Fayllarni qayta nomlang va inf.toml yozuvlarini yangilang. Alpha 2.1.1 binarlari eski formatdan foydalanadi.
+- INFINITE UI 1.2: eski HTML teglarining xavfsiz muqobillari, nativ SVG/MathML, HTML/CSS/INFINITE kod namunalari, ikki ustunli galereya, o‘lchami o‘zgaradigan yon panel, mahalliylashtirilgan kalendar, ovozli va faylli chat namunalari, litsenziyali brend ikonkalari.
+- INFINITE UI 1.4–1.5: qidiriladigan 17 katalog, 50 jonli komponent namunasi, sakkiz animatsiya, o‘n tilli portal va 11 tildagi umumiy grafik setup/uninstall.
+- Portal va setup uchun sakkizta editorning haqiqiy brend logosi. VSIX 0.2.4 da lokal havolalar, foydalanish joylarini belgilash, bloklarni yig‘ish, IR bajarish/tekshirish va snippetlar; boshqa 0.1.2 kengaytmalarda sintaksis va CLI integratsiyasi yaxshilandi.
+
 ## Tez boshlash
 
 ~~~sh
@@ -59,13 +69,13 @@ inf shell
 
 ## O‘rnatish va olib tashlash
 
-Bir relizdan o‘rnatuvchi va unga tegishli SHA-256 faylini yuklang. Ishga tushirishdan avval haqiqiy xeshni nazorat summasi bilan solishtiring. Windows x64: %LOCALAPPDATA%\Programs\INFINITE, infinite.cmd va uninstall.exe; Linux x64/macOS Apple Silicon: ~/.local/share/infinite, infinite.sh va uninstall. Unix fayllariga chmod +x kerak bo‘lishi mumkin. Yangilash uchun ishlayotgan INFINITE dasturlarini yoping va yangi installerda boshqariladigan fayllarni almashtirishni tasdiqlang. Avtomatik yangilash: --yes --upgrade --lang uz --no-editor. Uzilib qolsa boshqa setup jarayonlarini yoping va --yes --recover --lang uz ni ishga tushiring. Begona papka va fayllar ustidan yozilmaydi. Bitta hujjat tilini tanlang; VS Code, VSCodium yoki Cursor uchun VSIX faqat rozilik bilan o‘rnatiladi. Avtomatik rejim: --yes --lang uz --no-editor. Linux native oynasi GTK3 va displeyni talab qiladi. O‘rnatuvchilar imzolanmagan, macOS notarizatsiya qilinmagan; OS xavfsizlik qoidalariga rioya qiling. Alpha.2.1.1 o‘n tildagi to‘liq qo‘llanma va yaponcha boshlang‘ich hujjatni o‘z ichiga oladi. Olib tashlashda tanlangan til saqlanadi; kengaytmani yangilash uchun alohida rozilik kerak. examples/ buyruqlarini repo yoki o‘rnatilgan vositalar ildizidan bajaring. Shaxsiy loyihalarni undan tashqarida yarating. --dir PATH bilan o‘rnatish joyini tanlang. Windows standartda foydalanuvchining Programs papkasini ishlatadi, boshqariladigan eski C:\infinite o‘rnatmasini taniydi. 8 mustaqil editor relizi: VS Code, Cursor, VSCodium, Sublime Text, Vim, Neovim, Emacs va Notepad++. Setup faqat rozilik berilgan, xeshi mahkamlangan paketni yuklaydi; dastlabki uchtasi VSIX CLI orqali, boshqalari qo‘lda faollashtiriladi. Alpha.2.1.2: setup yoki uninstall faylini ochganda INFINITE UI grafik ustasi ishga tushadi. Windows’da Edge mavjud bo‘lsa ilova oynasida, aks holda mahalliy brauzerda oflayn ishlaydi. Til, manzil va ixtiyoriy editor kengaytmalarini tanlang; o‘rnatish, yangilash, tiklash yoki olib tashlashni alohida tasdiqlang. Terminal avtomatlashtirish parametrlari saqlangan. Avvalgi relizlarda konsol o‘rnatuvchisi ishlatiladi.
+Bir relizdan o‘rnatuvchi va unga tegishli SHA-256 faylini yuklang. Ishga tushirishdan avval haqiqiy xeshni nazorat summasi bilan solishtiring. Windows x64: %LOCALAPPDATA%\Programs\INFINITE, infinite.cmd va uninstall.exe; Linux x64/macOS Apple Silicon: ~/.local/share/infinite, infinite.sh va uninstall. Unix fayllariga chmod +x kerak bo‘lishi mumkin. Yangilash uchun ishlayotgan INFINITE dasturlarini yoping va yangi installerda boshqariladigan fayllarni almashtirishni tasdiqlang. Avtomatik yangilash: --yes --upgrade --lang uz --no-editor. Uzilib qolsa boshqa setup jarayonlarini yoping va --yes --recover --lang uz ni ishga tushiring. Begona papka va fayllar ustidan yozilmaydi. Bitta hujjat tilini tanlang; VS Code, VSCodium yoki Cursor uchun VSIX faqat rozilik bilan o‘rnatiladi. Avtomatik rejim: --yes --lang uz --no-editor. Linux native oynasi GTK3 va displeyni talab qiladi. O‘rnatuvchilar imzolanmagan, macOS notarizatsiya qilinmagan; OS xavfsizlik qoidalariga rioya qiling. Alpha.2.1.1 o‘n tildagi to‘liq qo‘llanma va yaponcha boshlang‘ich hujjatni o‘z ichiga oladi. Olib tashlashda tanlangan til saqlanadi; kengaytmani yangilash uchun alohida rozilik kerak. examples/ buyruqlarini repo yoki o‘rnatilgan vositalar ildizidan bajaring. Shaxsiy loyihalarni undan tashqarida yarating. --dir PATH bilan o‘rnatish joyini tanlang. Windows standartda foydalanuvchining Programs papkasini ishlatadi, boshqariladigan eski C:\infinite o‘rnatmasini taniydi. 8 mustaqil editor relizi: VS Code, Cursor, VSCodium, Sublime Text, Vim, Neovim, Emacs va Notepad++. Setup faqat rozilik berilgan, xeshi mahkamlangan paketni yuklaydi; dastlabki uchtasi VSIX CLI orqali, boshqalari qo‘lda faollashtiriladi. Alpha.2.1.3: setup yoki uninstall ochilganda brauzer emas, native INFINITE UI ishlaydi. Til, manzil va ixtiyoriy editor kengaytmalarini tanlab, amalni ko‘rib tasdiqlang. Eski brauzer: --gui --web-gui. Linux uchun GTK3 va desktop kerak. Setup va uninstall til, manzil, tasdiqlash, jarayon va natijani bitta native oynada ko‘rsatadi. Progress tugagan bosqichlarni hisoblaydi; yopish boshqariladigan tranzaksiyani uzmaydi.
 
 | OS | Yuklab olish | Nazorat summalari |
 |---|---|---|
-| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-windows-x64-setup.exe.sha256) |
-| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-linux-x64.run.sha256) |
-| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.2/infinite-macos-arm64.command.sha256) |
+| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-windows-x64-setup.exe.sha256) |
+| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-linux-x64.run.sha256) |
+| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-macos-arm64.command.sha256) |
 
 ### Windows x64
 
@@ -120,7 +130,7 @@ fn main() {
 
 ## Dvigatellar va native kompilyatsiya
 
-run — AST interpretatori; run-ir — tekshirilgan stek VM; run-opt — optimallashtirilgan IR. ir va ir-opt oraliq kodni chiqaradi. build-native rustc ishlatmay, konkret turlar uchun tekshirilgan qiymat ABI bilan host executable yaratadi; barcha operatsiya to‘liq unboxed emas. build-direct faqat int/bool/unit skalyar qism: Linux x64 ELF64, Windows x64 PE32+, Apple Silicon Mach-O uchun lokal SDK/linker. Eski build Rust AOT va rustc talab qiladi. .infapp kichik lokal ilova to‘plamini bildiradi. Mavjud chiqish faylini bosib yozmaydi; Windows’da .exe ishlating.
+run — AST interpretatori; run-ir — tekshirilgan stek VM; run-opt — optimallashtirilgan IR. ir va ir-opt oraliq kodni chiqaradi. build-native rustc ishlatmay, konkret turlar uchun tekshirilgan qiymat ABI bilan host executable yaratadi; barcha operatsiya to‘liq unboxed emas. build-direct faqat int/bool/unit skalyar qism: Linux x64 ELF64, Windows x64 PE32+, Apple Silicon Mach-O uchun lokal SDK/linker. Eski build Rust AOT va rustc talab qiladi. .infapp kichik lokal ilova to‘plamini bildiradi. Mavjud chiqish faylini bosib yozmaydi; Windows’da .exe ishlating. Windows va Linux uchun mustaqil INFINITE UI ilovalari tekshirilgan optimallashtirilgan IR va native vidjetlarni joylaydi; har bir ilovani build qilish yoki ishga tushirishda Rust kompilyatori, Cargo, brauzer va manba fayllari talab qilinmaydi. Windows, Linux va macOS native desktop ilovalari ixcham alohida host va saqlanadigan vidjetlardan foydalanadi; ishga tushishda rustc yoki brauzer kerak emas. VM chaqiruvlari keshi va haqiqiy build bosqichlari; tashqi kompilyator jim qolganda alohida tasdiqlash oynasi, harorat sensori emas.
 
 ~~~sh
 inf check examples/hello.infy
@@ -180,7 +190,7 @@ inf serve examples/backend/main.infy 8080 --route GET /health health text --max-
 
 ## Dasturchi vositalari, kesh va diagnostika
 
-inf shell xato buyruqdan keyin ham ochiq qoladi; pwd, cd, exit ishlaydi. doctor vositalarni, inspect IR optimizatsiyasini ko‘rsatadi; verify AST, raw/optimized VM va ixtiyoriy native natijani solishtiradi. debug breakpoint va step beradi; Python LSP ixtiyoriy, VSIX Marketplace’da chiqarilmagan. Alohida holat papkasi Windows %LOCALAPPDATA%\INFINITE-data, Linux $XDG_STATE_HOME/infinite yoki ~/.local/state/infinite, macOS ~/Library/Application Support/INFINITE. Kesh online/offline/refresh/off, xesh bilan tekshiriladi, executable saqlamaydi; 64 MiB/256 obyekt maqsad. Lokal hisobotlarda panic matni yashiriladi; Windows minidump faqat opt-in, maxfiy ma’lumot saqlashi mumkin. Telemetriya yo‘q, uninstall holatni saqlaydi. Faqat ataylab boshqariladigan ma’lumotni tozalang. Yangi INFINITE fayl va kengaytma belgisi, rangli sintaksis, ixtiyoriy yorug‘ va qorong‘i tema, kod namunalari. Kod ta’rifiga o‘tish, ko‘lamga mos leksik takliflar, hover, funksiya parametrlari, hujjat belgilar, loyiha tekshiruvi va aniq kompilyator buyruqlari. 8 mustaqil editor relizi: VS Code, Cursor, VSCodium, Sublime Text, Vim, Neovim, Emacs va Notepad++. Setup faqat rozilik berilgan, xeshi mahkamlangan paketni yuklaydi; dastlabki uchtasi VSIX CLI orqali, boshqalari qo‘lda faollashtiriladi. inf update check, inf update download EXISTING-DIRECTORY va inf menu. Yangilanish yuklanib tekshiriladi, avtomatik ishga tushmaydi; interaktiv terminalda rangli Braille animatsiyasi bor.
+inf shell xato buyruqdan keyin ham ochiq qoladi; pwd, cd, exit ishlaydi. doctor vositalarni, inspect IR optimizatsiyasini ko‘rsatadi; verify AST, raw/optimized VM va ixtiyoriy native natijani solishtiradi. debug breakpoint va step beradi; Python LSP ixtiyoriy, VSIX Marketplace’da chiqarilmagan. Alohida holat papkasi Windows %LOCALAPPDATA%\INFINITE-data, Linux $XDG_STATE_HOME/infinite yoki ~/.local/state/infinite, macOS ~/Library/Application Support/INFINITE. Kesh online/offline/refresh/off, xesh bilan tekshiriladi, executable saqlamaydi; 64 MiB/256 obyekt maqsad. Lokal hisobotlarda panic matni yashiriladi; Windows minidump faqat opt-in, maxfiy ma’lumot saqlashi mumkin. Telemetriya yo‘q, uninstall holatni saqlaydi. Faqat ataylab boshqariladigan ma’lumotni tozalang. Yangi INFINITE fayl va kengaytma belgisi, rangli sintaksis, ixtiyoriy yorug‘ va qorong‘i tema, kod namunalari. Kod ta’rifiga o‘tish, ko‘lamga mos leksik takliflar, hover, funksiya parametrlari, hujjat belgilar, loyiha tekshiruvi va aniq kompilyator buyruqlari. 8 mustaqil editor relizi: VS Code, Cursor, VSCodium, Sublime Text, Vim, Neovim, Emacs va Notepad++. Setup faqat rozilik berilgan, xeshi mahkamlangan paketni yuklaydi; dastlabki uchtasi VSIX CLI orqali, boshqalari qo‘lda faollashtiriladi. inf update check, inf update download EXISTING-DIRECTORY va inf menu. Yangilanish yuklanib tekshiriladi, avtomatik ishga tushmaydi; interaktiv terminalda rangli Braille animatsiyasi bor. Portalning mahalliylashtirilgan klaviaturali qidiruvi sahifalar, UI toifalari va 28 kutubxonani topadi. VSIX native desktop build buyrug‘i, mos editorlar esa IR vositalarini oladi.
 
 ~~~sh
 inf paths --init
@@ -197,14 +207,14 @@ inf debug examples/hello.infy
 
 | Extension | Yuklab olish | SHA-256 |
 |---|---|---|
-| VS Code · vsc.0.2.4 | [infinite-language.vsix](https://github.com/KBRDevUz/infinite/releases/download/vsc.0.2.4/infinite-language.vsix) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/vsc.0.2.4/infinite-language.vsix.sha256) |
-| Cursor · cursor.0.2.4 | [infinite-language.vsix](https://github.com/KBRDevUz/infinite/releases/download/cursor.0.2.4/infinite-language.vsix) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/cursor.0.2.4/infinite-language.vsix.sha256) |
-| VSCodium · vscodium.0.2.4 | [infinite-language.vsix](https://github.com/KBRDevUz/infinite/releases/download/vscodium.0.2.4/infinite-language.vsix) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/vscodium.0.2.4/infinite-language.vsix.sha256) |
-| Sublime Text · sublime.0.1.2 | [Infinite.sublime-package](https://github.com/KBRDevUz/infinite/releases/download/sublime.0.1.2/Infinite.sublime-package) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/sublime.0.1.2/Infinite.sublime-package.sha256) |
-| Vim · vim.0.1.2 | [infinite-vim.zip](https://github.com/KBRDevUz/infinite/releases/download/vim.0.1.2/infinite-vim.zip) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/vim.0.1.2/infinite-vim.zip.sha256) |
-| Neovim · nvim.0.1.2 | [infinite-neovim.zip](https://github.com/KBRDevUz/infinite/releases/download/nvim.0.1.2/infinite-neovim.zip) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/nvim.0.1.2/infinite-neovim.zip.sha256) |
-| Emacs · emacs.0.1.2 | [infinite-mode.el](https://github.com/KBRDevUz/infinite/releases/download/emacs.0.1.2/infinite-mode.el) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/emacs.0.1.2/infinite-mode.el.sha256) |
-| Notepad++ · notepadpp.0.1.2 | [infinite-udl.xml](https://github.com/KBRDevUz/infinite/releases/download/notepadpp.0.1.2/infinite-udl.xml) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/notepadpp.0.1.2/infinite-udl.xml.sha256) |
+| VS Code · vsc.0.2.5 | [infinite-language.vsix](https://github.com/KBRDevUz/infinite/releases/download/vsc.0.2.5/infinite-language.vsix) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/vsc.0.2.5/infinite-language.vsix.sha256) |
+| Cursor · cursor.0.2.5 | [infinite-language.vsix](https://github.com/KBRDevUz/infinite/releases/download/cursor.0.2.5/infinite-language.vsix) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/cursor.0.2.5/infinite-language.vsix.sha256) |
+| VSCodium · vscodium.0.2.5 | [infinite-language.vsix](https://github.com/KBRDevUz/infinite/releases/download/vscodium.0.2.5/infinite-language.vsix) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/vscodium.0.2.5/infinite-language.vsix.sha256) |
+| Sublime Text · sublime.0.1.3 | [Infinite.sublime-package](https://github.com/KBRDevUz/infinite/releases/download/sublime.0.1.3/Infinite.sublime-package) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/sublime.0.1.3/Infinite.sublime-package.sha256) |
+| Vim · vim.0.1.3 | [infinite-vim.zip](https://github.com/KBRDevUz/infinite/releases/download/vim.0.1.3/infinite-vim.zip) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/vim.0.1.3/infinite-vim.zip.sha256) |
+| Neovim · nvim.0.1.3 | [infinite-neovim.zip](https://github.com/KBRDevUz/infinite/releases/download/nvim.0.1.3/infinite-neovim.zip) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/nvim.0.1.3/infinite-neovim.zip.sha256) |
+| Emacs · emacs.0.1.3 | [infinite-mode.el](https://github.com/KBRDevUz/infinite/releases/download/emacs.0.1.3/infinite-mode.el) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/emacs.0.1.3/infinite-mode.el.sha256) |
+| Notepad++ · notepadpp.0.1.3 | [infinite-udl.xml](https://github.com/KBRDevUz/infinite/releases/download/notepadpp.0.1.3/infinite-udl.xml) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/notepadpp.0.1.3/infinite-udl.xml.sha256) |
 
 [DEVELOPER_TOOLS.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/DEVELOPER_TOOLS.md) · [STATE.md](https://github.com/KBRDevUz/infinite/blob/main/docs/lang/STATE.md)
 
@@ -221,10 +231,11 @@ inf diagnostics prune
 
 ## Relizlar tarixi
 
-- [v0.1.0-alpha.2.1.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.2)
+- [v0.1.0-alpha.2.1.3](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.3)
 - [v0.1.0-alpha.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2)
 - [v0.1.0-alpha.2.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1)
 - [v0.1.0-alpha.2.1.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.1)
+- [v0.1.0-alpha.2.1.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.2)
 
 ## To‘liq texnik ma’lumotnoma
 

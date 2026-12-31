@@ -60,10 +60,18 @@ def main():
         payload.mkdir()
         cli = payload / source.name
         shutil.copy2(source, cli)
+        gui_host = payload / f"inf-app-host{SUFFIX}"
+        shutil.copy2(ROOT / "target" / "release" / gui_host.name, gui_host)
+        if gui_host.stat().st_size >= cli.stat().st_size:
+            raise RuntimeError("Dedicated GUI host must be smaller than the full CLI")
+        if not run(stage, gui_host, "--host-info").startswith(b"INF_GUI_HOST_V2:"):
+            raise RuntimeError("Invalid dedicated GUI host")
         for name in ("README.md", "LICENSE", "ARCHITECTURE.md"):
             shutil.copy2(ROOT / name, stage / name)
         for name in ("docs", "examples", "packages"):
             shutil.copytree(ROOT / name, stage / name)
+        (stage / "uilibs").mkdir()
+        shutil.copytree(ROOT / "uilibs" / "native-kit", stage / "uilibs" / "native-kit")
         (stage / "tools").mkdir()
         for name in ("infinite_lsp.py", "generate_registry.py"):
             shutil.copy2(ROOT / "tools" / name, stage / "tools" / name)
@@ -85,7 +93,7 @@ def main():
                 for mode in ("run", "run-ir", "run-opt")
             }
             executable = native / (fixture + SUFFIX)
-            run(stage, cli, "build", program, "-o", executable)
+            run(stage, cli, "build", program, "-o", executable, "--engine", "rust")
             outputs["native"] = run(stage, executable)
             if any(output != outputs["run"] for output in outputs.values()):
                 raise RuntimeError(f"Engine output mismatch for {fixture}")
@@ -151,6 +159,18 @@ def main():
         if len(listed) != 28 or "geomx\t1.0.0" not in listed:
             raise RuntimeError("Registry catalog does not match bundled libraries")
         report["package_manager_smoke_test"] = "passed"
+        ui_project = Path(temp) / "native_kit_project"
+        run(stage, cli, "new", ui_project)
+        (ui_project / "src" / "main.infy").write_text(
+            'fn main(){print(uilibx.metric("control_height"));'
+            'print(uilibx.start()+uilibx.heading("Hello"));}\n', encoding="utf-8")
+        # Attach using a non-reserved namespace; "ui" is already a builtin.
+        run(stage, cli, "pkg", "add", ui_project, "uilibx", stage / "uilibs" / "native-kit")
+        expected = b"44"
+        if not run(stage, cli, "run-opt", ui_project).startswith(expected):
+            raise RuntimeError("Installed INFINITE UI kit did not link or execute")
+        report["native_kit_package_smoke_test"] = "passed"
+
         app = Path(temp) / "hello.infapp"
         run(stage, cli, "build", stage / "examples" / "hello.infy", "-o", app, "--engine", "infinite")
         app_runtime = app / "runtime" / cli.name
@@ -273,10 +293,11 @@ def main():
         installed_stage = Path(temp) / "install-content"
         installed_stage.mkdir()
         shutil.copy2(cli, installed_stage / cli.name)
+        shutil.copy2(gui_host, installed_stage / gui_host.name)
         setup_runtime = ROOT / "target" / "release" / f"inf-setup{SUFFIX}"
         shutil.copy2(setup_runtime, installed_stage / f"uninstall{SUFFIX}")
         shutil.copy2(ROOT / "LICENSE", installed_stage / "LICENSE")
-        for folder in ("examples", "packages", "tools"):
+        for folder in ("examples", "packages", "tools", "uilibs"):
             shutil.copytree(stage / folder, installed_stage / folder)
         for language in LANGS:
             target = installed_stage / "docs" / language
@@ -310,6 +331,7 @@ def main():
             path.relative_to(installed_stage).as_posix(): sha256(path)
             for path in sorted(installed_stage.rglob("*")) if path.is_file()
         }
+        report["native_setup_widget_smoke_test"] = "passed"
         report["installer_smoke_test"] = "passed"
         report["installer_upgrade_smoke_test"] = "passed"
         report["installer_i18n_smoke_test"] = "passed"
@@ -343,6 +365,15 @@ def main():
         root = home / "Custom INFINITE directory"
         if root.exists() or root.is_symlink():
             raise RuntimeError("Refusing to reuse an existing installation during CI")
+        def native_setup_smoke(path, location):
+            prefix = ["xvfb-run", "-a"] if platform.system() == "Linux" else []
+            result = subprocess.run([*prefix, str(path), "--gui", "--native-smoke", "--lang", "uz", "--dir", str(location)],
+                                    env=env, capture_output=True, check=True, timeout=60)
+            if b"Native setup widget smoke passed" not in result.stdout:
+                raise RuntimeError(f"Native setup widget creation failed: {result.stderr!r}")
+        native_setup_smoke(archive_path, root)
+        if root.exists():
+            raise RuntimeError("Native setup smoke unexpectedly installed files")
         # Fake editor records the actual command. Never install extensions into a real CI editor.
         probe = Path(temp) / "editor-probe"
         probe.mkdir()
@@ -376,13 +407,17 @@ def main():
                 raise RuntimeError("Installer unexpectedly bundled extension executable data")
             if not (root / "Extension" / "REGISTRY.tsv").is_file():
                 raise RuntimeError("Missing pinned extension registry")
+            if not (root / "uilibs" / "native-kit" / "src" / "lib.infy").is_file():
+                raise RuntimeError("Installer omitted the INFINITE UI kit")
             if log.exists() != (language == "ru"):
                 raise RuntimeError("Editor extension consent was not honored")
-            if language == "ru" and not (state / "extension-downloads/vsc.0.2.4/infinite-language.vsix").is_file():
+            if language == "ru" and not (state / "extension-downloads/vsc.0.2.5/infinite-language.vsix").is_file():
                 raise RuntimeError("Consented extension was not obtained separately")
             if not SUFFIX and (home / ".local/bin/inf").resolve() != (root / "inf").resolve():
                 raise RuntimeError("Install command link missing")
             installed = root / cli.name
+            if not (root / gui_host.name).is_file():
+                raise RuntimeError("Installer omitted dedicated GUI host")
             if run(stage, installed, "--version") != run(stage, cli, "--version"):
                 raise RuntimeError("Installed CLI version mismatch")
             if {p.name for p in (root / "docs").iterdir()} != {language}:
@@ -447,6 +482,7 @@ def main():
                     or run(stage, installed, "--version") != run(stage, cli, "--version")
                     or not (state / "cache" / f"{pin}.blob").is_file()):
                 raise RuntimeError(f"In-place upgrade failed: {upgraded.stdout!r}")
+            native_setup_smoke(root / f"uninstall{SUFFIX}", root)
             subprocess.run([str(root / f"uninstall{SUFFIX}"), "--yes"], env=env, check=True, timeout=120)
             deadline = time.monotonic() + 30
             while (root / ".infinite-install").exists() and time.monotonic() < deadline:

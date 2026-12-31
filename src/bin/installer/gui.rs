@@ -1,6 +1,8 @@
 //! Standalone local setup wizard backed by the original installer transaction
 //! functions. The view is bundled, offline INFINITE UI CSS, not a remote page.
 use super::*;
+#[path = "native_wizard.rs"]
+mod native_wizard;
 use std::{
     net::{Ipv4Addr, TcpListener},
     sync::{Arc, Mutex},
@@ -167,6 +169,7 @@ fn configuration(root: &Path, lang: Lang, removing: bool, editors: &[(&str, Path
 struct Job {
     status: &'static str,
     log: Vec<String>,
+    progress: u8,
 }
 type Shared = Arc<Mutex<Job>>;
 fn log(job: &Shared, message: impl Into<String>) {
@@ -175,12 +178,17 @@ fn log(job: &Shared, message: impl Into<String>) {
         .log
         .push(message.into());
 }
+fn advance(job: &Shared, progress: u8) {
+    let mut state = job.lock().expect("installer state");
+    state.progress = state.progress.max(progress.min(100));
+}
 fn status(job: &Shared) -> String {
     let job = job.lock().expect("installer state");
     format!(
-        "{{\"status\":{},\"log\":{}}}",
+        "{{\"status\":{},\"log\":{},\"progress\":{}}}",
         q(job.status),
-        array(&job.log)
+        array(&job.log),
+        job.progress
     )
 }
 fn active(job: &Shared) -> bool {
@@ -205,6 +213,7 @@ fn perform(
     // Revalidate immediately before any mutation. Changing the target or
     // its managed state after review must never silently change the action.
     let root = location::validate(root)?;
+    advance(job, 5);
     if mode(&root, action == Mode::Remove) != action {
         return Err(tr(lang, Msg::Busy).into());
     }
@@ -212,11 +221,13 @@ fn perform(
         Mode::Remove => {
             uninstall(&root, true, lang)?;
             log(job, tr(lang, Msg::Removed));
+            advance(job, 100);
             return Ok(());
         }
         Mode::Recover => {
             update::recover(&root)?;
             log(job, tr(lang, Msg::Recovered));
+            advance(job, 100);
             return Ok(());
         }
         Mode::Blocked => return Err(tr(lang, Msg::Unmanaged).into()),
@@ -228,6 +239,7 @@ fn perform(
     } else {
         embedded(&bytes)?
     })?;
+    advance(job, 15);
     log(
         job,
         format!("{}: {}", tr(lang, Msg::Target), display_path(&root)),
@@ -239,6 +251,7 @@ fn perform(
         install_files(&root, &records, lang)?;
         log(job, tr(lang, Msg::Done));
     }
+    advance(job, 65);
     if let Err(error) = location::remember(&root) {
         log(job, format!("{}: {error}", tr(lang, Msg::StateFail)));
     }
@@ -254,10 +267,13 @@ fn perform(
         }
         Err(error) => log(job, format!("{}: {error}", tr(lang, Msg::StateFail))),
     }
+    advance(job, 75);
     if let Err(error) = configure_path(&root, false, lang) {
         log(job, format!("{}: {error}", tr(lang, Msg::PathFail)));
     }
+    advance(job, 80);
     if !selected_editors.is_empty() {
+        let mut completed = 0usize;
         match extensions::registry(&root) {
             Ok(registry) => {
                 for (name, path) in editors {
@@ -301,11 +317,14 @@ fn perform(
                             format!("{}: {name}: {error}", tr(lang, Msg::ExtensionFail)),
                         ),
                     }
+                    completed += 1;
+                    advance(job, 80 + (19 * completed / selected_editors.len()) as u8);
                 }
             }
             Err(error) => log(job, format!("{}: {error}", tr(lang, Msg::ExtensionFail))),
         }
     }
+    advance(job, 100);
     Ok(())
 }
 
@@ -438,6 +457,7 @@ fn launch_remove_worker(
     root: &Path,
     lang: Lang,
     no_open: bool,
+    web: bool,
 ) -> Result<(), String> {
     use std::os::windows::process::CommandExt;
     let folder = env::temp_dir().join(format!("infinite-gui-remove-{}", capability()?));
@@ -451,6 +471,9 @@ fn launch_remove_worker(
         .creation_flags(0x08000000);
     if no_open {
         cmd.arg("--no-open");
+    }
+    if web {
+        cmd.arg("--web-gui");
     }
     cmd.spawn().map(|_| ()).map_err(|e| e.to_string())
 }
@@ -476,6 +499,9 @@ pub fn run(args: &[String]) -> Result<(), String> {
     let mut lang =
         update::existing_language(&root).unwrap_or_else(|| locale_index(&os_locale()).unwrap_or(0));
     let mut no_open = false;
+    let mut web = false;
+    let mut smoke = false;
+    let mut describe = false;
     let mut payload_path = None;
     let mut index = if args
         .first()
@@ -488,7 +514,10 @@ pub fn run(args: &[String]) -> Result<(), String> {
     let mut explicit_root = false;
     while index < args.len() {
         match args[index].as_str() {
-            "--no-open" => no_open = true,
+            "--no-open" => { no_open=true; web=true; }, // compatibility API automation
+            "--web-gui" => web=true,
+            "--native-smoke" => smoke=true,
+            "--native-describe" => describe=true,
             "--gui" if !worker => {}
             "--payload" if !removing && payload_path.is_none() && index + 1 < args.len() => {
                 index += 1;
@@ -507,7 +536,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
                 root = path;
                 explicit_root = true;
             }
-            _ => return Err("Usage: setup --gui [--lang CODE] [--dir PATH] [--no-open]".into()),
+            _ => return Err("Usage: setup --gui [--lang CODE] [--dir PATH] [--native-smoke|--native-describe|--web-gui|--no-open]".into()),
         }
         index += 1;
     }
@@ -515,13 +544,16 @@ pub fn run(args: &[String]) -> Result<(), String> {
         return Err("Removal worker requires its root".into());
     }
     #[cfg(windows)]
-    if removing && !worker {
-        return launch_remove_worker(&current, &root, lang, no_open);
+    if removing && !worker && !smoke && !describe {
+        return launch_remove_worker(&current, &root, lang, no_open, web);
     }
     let source = SetupPayload {
         external: payload_path.is_some(),
         path: payload_path.unwrap_or(current),
     };
+    if smoke || describe || !web {
+        return native_wizard::run(source, root, lang, removing, smoke, describe);
+    }
     let removal_root = root.clone();
     let editors = detected_editors();
     let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).map_err(|e| e.to_string())?;
@@ -540,6 +572,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
     let job = Arc::new(Mutex::new(Job {
         status: "idle",
         log: Vec::new(),
+        progress: 0,
     }));
     let activity = job.clone();
     infinite::http::serve_installer_control(

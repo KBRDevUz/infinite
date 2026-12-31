@@ -1,0 +1,6 @@
+// Table — native INFINITE UI, standalone engine or optional Rust AOT.
+fn view(state: string) -> string {
+    return "INFINITE-UI 1\nheading\tInventory\ngrid\nheading\tItem\nheading\tQuantity\ntext\tPaper\ntext\t12\ntext\tInk\ntext\t4\nend\nbutton\trefresh\toutline\ntext\t" + state;
+}
+fn refresh(state: string, input: bool) -> string { if input { return "Inventory refreshed"; } return state; }
+fn main() {}

@@ -48,7 +48,7 @@ Polynomial and sampled numerical functions use ascending coefficient float vecto
 
 ## Experimental host-native build
 
-`inf emit-rust file.infy` emits standalone Rust source from verified optimized IR. `inf build file.infy -o output` compiles it with host `rustc` (Windows use .exe); requires an installed Rust toolchain and a filesystem supporting hard links. It does not run the compiled program and does not overwrite existing output paths. Native code uses direct Rust function calls, statically emitted basic blocks and shared checked values and built-ins. It retains optimized IR instruction budget, call depth, output limit and diagnostic spans; no claim of sandboxing, cross-target toolchains, direct LLVM API, ownership or guaranteed native performance.
+`inf emit-rust file.infy` emits standalone Rust source from verified optimized IR. `inf build file.infy -o output` defaults to the INFINITE backend (Windows use .exe); native UI embeds optimized IR with the installed runtime. Use `--engine rust` explicitly to compile with host rustc. It does not run the compiled program and does not overwrite existing output paths. Native code uses direct Rust function calls, statically emitted basic blocks and shared checked values and built-ins. It retains optimized IR instruction budget, call depth, output limit and diagnostic spans; no claim of sandboxing, cross-target toolchains, direct LLVM API, ownership or guaranteed native performance.
 
 ## Explicit move (experimental)
 
@@ -148,3 +148,5 @@ statement-block exception handling, or finally syntax is provided yet.
 See [BUILD](BUILD.md) for bounded application packaging, automatic UI selection, and the host Rust AOT alternative.
 
 See [runtime-assisted AOT and Python-independent native UI](DIRECT_UI.md) for `build-native` and `ui-native`. The former supports all concrete language types via a checked value ABI; the latter uses native OS widgets without Python.
+
+Native Rust GUI builds use the existing declarative tree and typed callbacks, with no new source grammar; see [NATIVE_UI](NATIVE_UI.md).

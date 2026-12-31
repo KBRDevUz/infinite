@@ -26,5 +26,6 @@
   "runtime.select": "सहेजी हुई .infy या .infinite फ़ाइल चुनें",
   "runtime.exists": "गंतव्य मौजूद है; नया नाम चुनें",
   "command.runIr": "सत्यापित IR चलाएँ",
-  "command.inspect": "निष्पादन योग्य IR जाँचें"
+  "command.inspect": "निष्पादन योग्य IR जाँचें",
+  "command.buildDesktop": "नेटिव डेस्कटॉप ऐप बनाएँ"
 }

@@ -122,3 +122,6 @@ Control characters in event labels are rejected before any native widget C
 string conversion. These are bounded layout improvements, not continuous
 resize, animation, or certified accessibility. `inf verify ... --native`
 compares exact output against AST, raw IR and optimized IR.
+
+
+For native Rust AOT executable packaging, shared CSS tokens and Windows custom title bar, see [NATIVE_UI.md](NATIVE_UI.md). The tree also supports caption, callout and boolean-event button leaves.

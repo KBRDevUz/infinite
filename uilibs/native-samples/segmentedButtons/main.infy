@@ -1,0 +1,8 @@
+// Segmented selection — native INFINITE UI, standalone engine or optional Rust AOT.
+fn view(state: string) -> string {
+    return "INFINITE-UI 1\nheading\tView mode\nrow\nbutton\tall\tprimary\nbutton\tactive\toutline\nbutton\tarchived\toutline\nend\ntext\t" + state;
+}
+fn all(state: string, input: bool) -> string { if input { return "all"; } return state; }
+fn active(state: string, input: bool) -> string { if input { return "active"; } return state; }
+fn archived(state: string, input: bool) -> string { if input { return "archived"; } return state; }
+fn main() {}

@@ -1,6 +1,6 @@
 # INFINITE UI 1.5
 
-MIT-licensed, dependency-free web design system using the original warm white / near-black INFINITE palette. The same CSS and progressive controls script power all ten portal locales. The default authenticated local INFINITE web UI session embeds this exact shared CSS at compile time and layers its own small layout stylesheet on top; existing native controls, CSP and authenticated event transport are preserved. Native Win32/GTK/AppKit widgets use their own renderers, not CSS.
+MIT-licensed, dependency-free web design system using the original warm white / near-black INFINITE palette. The same CSS and progressive controls script power all ten portal locales. The default authenticated local INFINITE web UI session embeds this exact shared CSS at compile time and layers its own small layout stylesheet on top; existing native controls, CSP and authenticated event transport are preserved. Native Win32/GTK/AppKit widgets use their own renderers, not CSS layout; native INFINITE and optional Rust AOT builds share the CSS palette and spacing tokens.
 
 - `infinite.css`: full light/dark design system, including HTML controls, typography, responsive layouts, accessible states, custom scrollbars and legacy compatibility.
 - `controls.js`: single-select option popup with keyboard navigation, number steps, color and temporal pickers, range, media controls, local echo chat with multiline composer, explicit microphone recording and local file attachments, spinner/progress, local clock and dismissible notification. Native form controls remain the underlying values.
@@ -40,3 +40,32 @@ Open the generated index.html. Themes follow the OS by default; set `data-theme=
 Selected Material Web elevation code (Apache-2.0) and ReUI patterns (MIT) are adapted to the original INFINITE design. See [third-party notices](third-party/NOTICE.md) and preserved source/license files. No third-party runtime dependencies are required.
 
 Copyright 2026 KBRDevUz and INFINITE contributors — [MIT](../LICENSE).
+
+## INFINITE native UI (experimental)
+
+Native desktop programs can import the INFINITE [uilibx](native-kit/) package. Its composable tree builders and theme tokens are generated from the same JSON design contract as the renderer’s [native-theme.rs](native-theme.rs) and [native-tokens.rs](native-tokens.rs).
+
+`inf pkg add path/to/project uilibx path/to/uilibs/native-kit` attaches the local package. Use `uilibx.start()`, `uilibx.card(...)`, `uilibx.heading(...)` and `uilibx.button(event, role)` to compose views. Win32, GTK and AppKit retain the window and update compatible controls, including panel geometry. AppKit uses inline palette-styled buttons. Rebuilt Windows GUI EXEs launch without a console window; CLI binaries stay console-enabled.
+The stylesheet stays web-only. No browser stylesheet is embedded in native executables.
+The [native catalog](native-samples/catalog.json) lists 39 buildable examples and
+explicit partial/web-only status for all 50 entries. In each native folder,
+copy main.infy and ui/native.conf or download them from the gallery.
+System widgets and layout differ from the CSS preview; browser-only components are explicitly listed.
+The supported subset is listed in [native-components.json](native-components.json).
+The existing HTML/CSS/JS gallery remains fully available.
+
+Copy [main.infy](../examples/native_counter/main.infy) and
+[ui/native.conf](../examples/native_counter/ui/native.conf) into a new folder:
+```sh
+inf build main.infy -o app.exe --engine infinite --ui native
+inf build main.infy -o app.infapp --ui native
+inf app-run app.infapp --no-open
+inf emit-ui-rust main.infy ui/native.conf > app.rs
+```
+Run app.exe on Windows or build to an executable filename on Linux.
+The executable embeds verified optimized INFINITE IR, configuration and the
+precompiled native renderer. No external source files, browser, HTTP, Python,
+Cargo or rustc are required to build or launch it. Explicit --engine rust
+remains available and requires rustc. GTK 3 and a desktop are required on
+Linux; Apple AppKit uses shared label colors and system appearance. Native custom chrome is Windows-only.
+See [native UI build guide](../docs/lang/NATIVE_UI.md) for the manifest and limits.

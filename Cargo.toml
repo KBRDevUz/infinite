@@ -1,6 +1,6 @@
 [package]
 name = "infinite"
-version = "0.1.0-alpha.2.1.2"
+version = "0.1.0-alpha.2.1.3"
 edition = "2021"
 default-run = "inf"
 description = "INFINITE experimental interpreter"
@@ -13,6 +13,13 @@ path = "src/main.rs"
 [[bin]]
 name = "inf-setup"
 path = "src/bin/installer.rs"
+
+[[bin]]
+name = "inf-app-host"
+path = "src/bin/app_host.rs"
+
+[profile.release]
+strip = "symbols"
 
 [dependencies]
 

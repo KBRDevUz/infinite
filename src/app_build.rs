@@ -17,7 +17,7 @@ const MAX_FILES: usize = 256;
 const LIMIT: &str = "application source and UI exceed 5 MB; use Rust for large applications";
 const HEADER: &str = "INFINITE-APP 1";
 const RESULT: &str = "infinite-result.html";
-const STYLE: &str = "html{color-scheme:light dark}body{margin:0;background:#fff;color:#111;font:16px system-ui,sans-serif}main{max-width:880px;margin:48px auto;padding:0 24px}h1{font-size:28px;font-weight:600}p{color:#555}iframe{width:100%;min-height:55vh;border:1px solid #aaa}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px monospace} @media(prefers-color-scheme:dark){body{background:#111;color:#fff}p{color:#bbb}}";
+const STYLE: &str = "body{margin:0;background:var(--ui-bg);color:var(--ui-text);font:16px var(--ui-font)}main{max-width:880px;margin:48px auto;padding:0 24px}h1{font-size:28px;font-weight:600}p{color:var(--ui-muted)}iframe{width:100%;min-height:55vh;border:1px solid var(--ui-line)}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px var(--ui-mono)}";
 const SHELL: &str = "#!/bin/sh\nset -eu\nROOT=$(CDPATH= cd -- \"$(dirname -- \"$0\")\" && pwd)\nexec \"$ROOT/runtime/inf\" app-run \"$ROOT\" \"$@\"\n";
 const CMD: &str =
     "@echo off\r\n\"%~dp0runtime\\inf.exe\" app-run \"%~dp0.\" %*\r\nexit /b %errorlevel%\r\n";
@@ -34,6 +34,7 @@ pub enum Engine {
 pub enum Ui {
     Auto,
     Monochrome,
+    Native,
     None,
 }
 
@@ -104,23 +105,25 @@ fn collect_ui(
                 .and_then(|s| s.to_str())
                 .unwrap_or("")
                 .to_ascii_lowercase();
-            if !matches!(
-                extension.as_str(),
-                "html"
-                    | "css"
-                    | "js"
-                    | "json"
-                    | "txt"
-                    | "png"
-                    | "jpg"
-                    | "jpeg"
-                    | "webp"
-                    | "gif"
-                    | "svg"
-                    | "ico"
-                    | "woff"
-                    | "woff2"
-            ) {
+            if path != Path::new("native.conf")
+                && !matches!(
+                    extension.as_str(),
+                    "html"
+                        | "css"
+                        | "js"
+                        | "json"
+                        | "txt"
+                        | "png"
+                        | "jpg"
+                        | "jpeg"
+                        | "webp"
+                        | "gif"
+                        | "svg"
+                        | "ico"
+                        | "woff"
+                        | "woff2"
+                )
+            {
                 return Err(format!(
                     "unsupported UI asset {}; use Rust for native/game projects",
                     path.display()
@@ -151,13 +154,14 @@ fn escape(text: &str) -> String {
 }
 
 fn result_page(output: &str) -> String {
-    format!("<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>INFINITE output</title><style>{STYLE}</style><main><pre>{}</pre></main></html>", escape(output))
+    format!("<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>INFINITE output</title><style>{}{STYLE}</style><main><pre>{}</pre></main></html>", include_str!("../uilibs/infinite.css"), escape(output))
 }
 
 const DEFAULT_UI: &str = "<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>INFINITE</title><link rel=\"stylesheet\" href=\"infinite.css\"><main><h1>INFINITE</h1><p>Application output</p><iframe title=\"Program output\" src=\"infinite-result.html\" sandbox></iframe></main></html>";
 
 /// Build a launchable directory. No guest source is executed at build time.
 pub fn build(input: &Path, output: &Path, engine: Engine, ui: Ui, kind: &str) -> Result<String> {
+    let mut progress = crate::console::BuildStages::new(4);
     if kind != "app" {
         return Err(
             "INFINITE small-app build does not support games or large applications; use Rust"
@@ -167,11 +171,6 @@ pub fn build(input: &Path, output: &Path, engine: Engine, ui: Ui, kind: &str) ->
     if output.exists() || fs::symlink_metadata(output).is_ok() {
         return Err("output already exists".into());
     }
-    let engine = if engine == Engine::Auto {
-        Engine::Infinite
-    } else {
-        engine
-    };
     let project = input.is_dir() || input.file_name().and_then(|s| s.to_str()) == Some("inf.toml");
     let mut total = 0;
     let mut files = Vec::new();
@@ -201,7 +200,36 @@ pub fn build(input: &Path, output: &Path, engine: Engine, ui: Ui, kind: &str) ->
             .to_path_buf();
     }
     let mut assets = Vec::new();
-    let custom = ui == Ui::Auto && base.join("ui").exists();
+    let native_path = base.join("ui/native.conf");
+    let native = ui == Ui::Native
+        || (ui == Ui::Auto
+            && fs::symlink_metadata(&native_path).is_ok()
+            && !base.join("ui/index.html").exists());
+    let native_config = if native {
+        if !fs::symlink_metadata(base.join("ui"))
+            .map_err(|e| e.to_string())?
+            .file_type()
+            .is_dir()
+            || !fs::symlink_metadata(&native_path)
+                .map_err(|e| format!("native UI needs ui/native.conf: {e}"))?
+                .file_type()
+                .is_file()
+        {
+            return Err("native UI requires a real ui directory and regular native.conf".into());
+        }
+        let config = web_build::read_bounded(&native_path)?;
+        count(&mut total, config.len())?;
+        crate::ui_config::parse(&config)?;
+        Some(config)
+    } else {
+        None
+    };
+    let engine = if engine == Engine::Auto {
+        Engine::Infinite
+    } else {
+        engine
+    };
+    let custom = !native && ui == Ui::Auto && base.join("ui").exists();
     if custom {
         let root = base.join("ui");
         if !fs::symlink_metadata(&root)
@@ -219,6 +247,7 @@ pub fn build(input: &Path, output: &Path, engine: Engine, ui: Ui, kind: &str) ->
     if engine == Engine::Rust {
         native::compiler()?;
     }
+    progress.done("Source, configuration and assets checked");
     fs::create_dir(output).map_err(|e| format!("create app directory: {e}"))?;
     let result = (|| -> Result<String> {
         for (path, bytes) in files {
@@ -228,16 +257,32 @@ pub fn build(input: &Path, output: &Path, engine: Engine, ui: Ui, kind: &str) ->
         if project {
             Project::load(&output.join("project"))?.ir()?;
         }
-        let runtime = output.join("runtime").join(executable());
-        fs::create_dir(output.join("runtime")).map_err(|e| e.to_string())?;
-        fs::copy(
-            std::env::current_exe().map_err(|e| e.to_string())?,
-            &runtime,
-        )
-        .map_err(|e| e.to_string())?;
-        if engine == Engine::Rust {
+        progress.done("Source snapshot staged and validated");
+        if !native {
+            let runtime = output.join("runtime").join(executable());
+            fs::create_dir(output.join("runtime")).map_err(|e| e.to_string())?;
+            fs::copy(
+                std::env::current_exe().map_err(|e| e.to_string())?,
+                &runtime,
+            )
+            .map_err(|e| e.to_string())?;
+        }
+        if native || engine == Engine::Rust {
             let target = output.join(native_file());
-            if project {
+            if let Some(config) = &native_config {
+                let module = if project {
+                    Project::load(&output.join("project"))?.ir()?
+                } else {
+                    crate::ir::compile(&web_build::read_bounded(&output.join("source.infy"))?)
+                        .map_err(|e| e.to_string())?
+                };
+                if engine == Engine::Rust {
+                    native::build_ui(&module, config, &target)?;
+                } else {
+                    crate::app_image::build(&module, config, &target)?;
+                }
+                file(&output.join("ui/native.conf"), config.as_bytes())?;
+            } else if project {
                 Project::load(&output.join("project"))?.build(&target)?;
             } else {
                 native::build(
@@ -246,6 +291,7 @@ pub fn build(input: &Path, output: &Path, engine: Engine, ui: Ui, kind: &str) ->
                 )?;
             }
         }
+        progress.done("Application runtime and executable prepared");
         let engine_name = if engine == Engine::Rust {
             "rust"
         } else {
@@ -253,6 +299,8 @@ pub fn build(input: &Path, output: &Path, engine: Engine, ui: Ui, kind: &str) ->
         };
         let ui_name = if ui == Ui::None {
             "none"
+        } else if native {
+            "native"
         } else if custom {
             "custom"
         } else {
@@ -263,13 +311,16 @@ pub fn build(input: &Path, output: &Path, engine: Engine, ui: Ui, kind: &str) ->
             &output.join("app.conf"),
             format!("{HEADER}\n{engine_name}\n{ui_name}\n{entry}\n").as_bytes(),
         )?;
-        if ui != Ui::None {
+        if ui != Ui::None && !native {
             for (path, bytes) in assets {
                 file(&output.join("ui").join(path), &bytes)?;
             }
             if !custom {
                 file(&output.join("ui/index.html"), DEFAULT_UI.as_bytes())?;
-                file(&output.join("ui/infinite.css"), STYLE.as_bytes())?;
+                file(
+                    &output.join("ui/infinite.css"),
+                    include_str!("../uilibs/infinite.css").as_bytes(),
+                )?;
             }
             file(
                 &output.join("ui").join(RESULT),
@@ -277,10 +328,20 @@ pub fn build(input: &Path, output: &Path, engine: Engine, ui: Ui, kind: &str) ->
             )?;
         }
         if cfg!(windows) {
-            file(&output.join("run.cmd"), CMD.as_bytes())?;
+            let launcher = if native {
+                "@echo off\r\nif \"%~1\"==\"--no-open\" (\r\n  \"%~dp0program.exe\" --describe\r\n) else (\r\n  \"%~dp0program.exe\" %*\r\n)\r\nexit /b %errorlevel%\r\n"
+            } else {
+                CMD
+            };
+            file(&output.join("run.cmd"), launcher.as_bytes())?;
         } else {
             let launcher = output.join("run.sh");
-            file(&launcher, SHELL.as_bytes())?;
+            let script = if native {
+                "#!/bin/sh\nset -eu\nROOT=$(CDPATH= cd -- \"$(dirname -- \"$0\")\" && pwd)\nif [ \"${1:-}\" = --no-open ]; then exec \"$ROOT/program\" --describe; fi\nexec \"$ROOT/program\" \"$@\"\n"
+            } else {
+                SHELL
+            };
+            file(&launcher, script.as_bytes())?;
             #[cfg(unix)]
             {
                 use std::os::unix::fs::PermissionsExt;
@@ -288,6 +349,7 @@ pub fn build(input: &Path, output: &Path, engine: Engine, ui: Ui, kind: &str) ->
                     .map_err(|e| e.to_string())?;
             }
         }
+        progress.done("Bundle completed");
         Ok(format!(
             "Built {engine_name} application ({ui_name} UI): {}\n",
             output.display()
@@ -299,17 +361,128 @@ pub fn build(input: &Path, output: &Path, engine: Engine, ui: Ui, kind: &str) ->
     result
 }
 
+/// Build a single file. Existing HTML applications remain directory bundles;
+/// a native manifest is compiled into a self-contained desktop image.
+pub fn build_executable(
+    input: &Path,
+    output: &Path,
+    engine: Engine,
+    ui: Ui,
+    kind: &str,
+) -> Result<String> {
+    let mut progress = crate::console::BuildStages::new(3);
+    if kind != "app" {
+        return Err(
+            "only bounded small applications are supported; use Rust for large/game engines".into(),
+        );
+    }
+    if fs::symlink_metadata(output).is_ok() {
+        return Err("output already exists".into());
+    }
+    let project = input.is_dir() || input.file_name().and_then(|s| s.to_str()) == Some("inf.toml");
+    let mut total = 0;
+    let (module, base) = if project {
+        let loaded = Project::load(input)?;
+        for (_, source) in loaded.snapshot() {
+            count(&mut total, source.len())?;
+        }
+        (loaded.ir()?, loaded.root().to_path_buf())
+    } else {
+        if !crate::source::is_source(input) {
+            return Err("expected .infy or .infinite source".into());
+        }
+        let source = web_build::read_bounded(input)?;
+        count(&mut total, source.len())?;
+        let base = input
+            .canonicalize()
+            .map_err(|e| e.to_string())?
+            .parent()
+            .ok_or("invalid source path")?
+            .to_path_buf();
+        (
+            crate::ir::compile(&source).map_err(|e| e.to_string())?,
+            base,
+        )
+    };
+    progress.done("Source compiled and verified");
+    let native_path = base.join("ui/native.conf");
+    let native = ui == Ui::Native
+        || (ui == Ui::Auto
+            && fs::symlink_metadata(&native_path).is_ok()
+            && !base.join("ui/index.html").exists());
+    if native {
+        if !fs::symlink_metadata(base.join("ui"))
+            .map_err(|e| e.to_string())?
+            .is_dir()
+            || !fs::symlink_metadata(&native_path)
+                .map_err(|e| format!("native UI needs ui/native.conf: {e}"))?
+                .is_file()
+        {
+            return Err("native UI requires a real ui directory and regular native.conf".into());
+        }
+        let config = web_build::read_bounded(&native_path)?;
+        count(&mut total, config.len())?;
+        progress.done("Native UI configuration loaded");
+        if engine == Engine::Rust {
+            native::build_ui(&module, &config, output)?;
+        } else {
+            crate::app_image::build(&module, &config, output)?;
+        }
+        progress.done("Standalone executable written and checked");
+        return Ok(format!(
+            "Built {} standalone native UI: {}\n",
+            if engine == Engine::Rust {
+                "Rust AOT"
+            } else {
+                "INFINITE (no rustc)"
+            },
+            output.display()
+        ));
+    }
+    if ui == Ui::Monochrome || (ui == Ui::Auto && base.join("ui/index.html").exists()) {
+        return Err("HTML/monochrome web UI needs an .infapp directory; use --ui native with ui/native.conf for standalone GUI or --ui none for console".into());
+    }
+    progress.done("Console backend selected");
+    if engine == Engine::Rust {
+        native::build_module(&module, output)?;
+    } else {
+        let (optimized, _) = crate::optimizer::optimize(&module).map_err(|e| e.to_string())?;
+        crate::native_image::build(&optimized, output)?;
+    }
+    progress.done("Standalone executable written");
+    Ok(format!(
+        "Built {} executable: {}\n",
+        if engine == Engine::Rust {
+            "Rust AOT"
+        } else {
+            "INFINITE (no rustc)"
+        },
+        output.display()
+    ))
+}
+
 /// Execute a trusted local application bundle. Browser UI is a local result
 /// page, not a native widget toolkit or general JavaScript-to-VM bridge.
 pub fn run(root: &Path, no_open: bool) -> Result<String> {
     let root = root.canonicalize().map_err(|e| e.to_string())?;
     let config = web_build::read_bounded(&root.join("app.conf"))?;
     let lines: Vec<_> = config.lines().collect();
-    let [HEADER, engine @ ("infinite" | "rust"), ui @ ("monochrome" | "custom" | "none"), entry @ ("project" | "source")] =
+    let [HEADER, engine @ ("infinite" | "rust"), ui @ ("monochrome" | "custom" | "native" | "none"), entry @ ("project" | "source")] =
         lines.as_slice()
     else {
         return Err("invalid INFINITE app manifest".into());
     };
+    if *ui == "native" {
+        let mut command = Command::new(root.join(native_file()));
+        if no_open {
+            command.arg("--describe");
+        }
+        let result = command.output().map_err(|e| e.to_string())?;
+        if !result.status.success() {
+            return Err(String::from_utf8_lossy(&result.stderr).into_owned());
+        }
+        return String::from_utf8(result.stdout).map_err(|_| "invalid native output".into());
+    }
     let output = if *engine == "rust" {
         let process = Command::new(root.join(native_file()))
             .output()

@@ -1,0 +1,8 @@
+// Form controls — native INFINITE UI, standalone engine or optional Rust AOT.
+fn view(state: string) -> string {
+    return "INFINITE-UI 1\nheading\tProfile\ninput\tname\t\nnumber\tquantity\t5\nselect\tplan\tBasic\tBasic\tPro\ntext\tLast submitted value:\ndivider\ntext\t" + state;
+}
+fn name(state: string, input: string) -> string { return text.replace(text.replace(text.replace(input, "\n", " "), "\r", " "), "\t", " "); }
+fn quantity(state: string, input: int) -> string { return convert.int_string(input); }
+fn plan(state: string, input: string) -> string { return input; }
+fn main() {}

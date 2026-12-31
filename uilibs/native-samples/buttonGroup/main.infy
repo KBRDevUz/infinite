@@ -1,0 +1,8 @@
+// Button group — native INFINITE UI, standalone engine or optional Rust AOT.
+fn view(state: string) -> string {
+    return "INFINITE-UI 1\nheading\tAlignment\nrow\nbutton\tleft\toutline\nbutton\tcenter\tsecondary\nbutton\tright\toutline\nend\ntext\t" + state;
+}
+fn left(state: string, input: bool) -> string { if input { return "left"; } return state; }
+fn center(state: string, input: bool) -> string { if input { return "center"; } return state; }
+fn right(state: string, input: bool) -> string { if input { return "right"; } return state; }
+fn main() {}

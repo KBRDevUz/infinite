@@ -1,0 +1,6 @@
+// Lists — native INFINITE UI, standalone engine or optional Rust AOT.
+fn view(state: string) -> string {
+    return "INFINITE-UI 1\nheading\tTasks\nlist\nlist-item\tDesign\nlist-item\tImplement\nlist-item\tTest\nend\nbutton\tdone\tprimary\ntext\t" + state;
+}
+fn done(state: string, input: bool) -> string { if input { return "Tasks completed"; } return state; }
+fn main() {}
