@@ -214,21 +214,6 @@ pub fn optimize(module: &Module) -> Result<(Module, OptimizationStats)> {
     Ok((result, stats))
 }
 
-#[cfg(test)]
-mod local_tests {
-    #[test]
-    fn adjacent_primitive_load_preserves_output() {
-        let source = "fn main() { let x: int = 3; print(x + 4); }";
-        let module = crate::ir::compile(source).unwrap();
-        let (optimized, stats) = super::optimize(&module).unwrap();
-        assert!(stats.constants_folded > 0);
-        assert_eq!(
-            crate::vm::execute(&optimized).unwrap(),
-            crate::run(source).unwrap()
-        );
-    }
-}
-
 /// Strip unreachable functions only at an executable boundary. Embedding
 /// APIs still support later selection of arbitrary exported functions.
 pub fn for_app(mut module: Module, config: Option<&crate::ui_config::Config>) -> Result<Module> {
@@ -253,4 +238,19 @@ pub fn for_app(mut module: Module, config: Option<&crate::ui_config::Config>) ->
     module.functions.retain(|f| keep.contains(&f.name));
     module.verify()?;
     Ok(module)
+}
+
+#[cfg(test)]
+mod local_tests {
+    #[test]
+    fn adjacent_primitive_load_preserves_output() {
+        let source = "fn main() { let x: int = 3; print(x + 4); }";
+        let module = crate::ir::compile(source).unwrap();
+        let (optimized, stats) = super::optimize(&module).unwrap();
+        assert!(stats.constants_folded > 0);
+        assert_eq!(
+            crate::vm::execute(&optimized).unwrap(),
+            crate::run(source).unwrap()
+        );
+    }
 }

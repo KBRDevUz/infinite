@@ -71,3 +71,11 @@
 #studio-preview video{max-height:42vh}
 #studio-preview input[type=file]{width:100%;margin-block:.5rem}
 #studio-preview .pv-spacer{height:16px}
+#studio-preview{padding:var(--pv-padding,1rem);font-size:var(--pv-font-size,1rem);min-height:var(--pv-height,0)}
+#studio-preview h3{font-size:var(--pv-heading-size,1.25rem)}
+#studio-preview :is(.pv-stack,.pv-card,.pv-row,.pv-grid,.pv-list){gap:var(--pv-gap,10px)}
+#studio-preview .pv-card{box-shadow:0 2px var(--pv-shadow,0) rgb(0 0 0 / .3);padding:var(--pv-padding,12px);border-radius:var(--pv-radius,12px)}
+#studio-preview :is(button,input:not([type=checkbox]),select){min-height:var(--pv-control-height,38px);border-radius:var(--pv-radius,8px)}
+#studio-preview .pv-row>.ui-badge{justify-content:center;width:100%;min-height:var(--pv-control-height,38px)}
+#ui-studio .studio-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.65rem}
+#studio-app{width:auto;max-width:100%}

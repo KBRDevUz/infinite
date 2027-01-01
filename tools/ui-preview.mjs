@@ -158,7 +158,7 @@ export function previewProgram(source,config=''){
   else if(k==='theme')theme=a;
   else if(k==='width')width=Number(a);
   else if(k==='title')title=a;
-  else if(k)error('native.conf · '+k);
+  else if(k&&!k.startsWith('#')&&!/^(background|foreground|border|accent|on-accent|raised|surface|muted|height|padding|gap|radius|shadow|control-height|font-size|heading-size)$/.test(k))error('native.conf · '+k);
  }
  if(!Number.isInteger(width)||width<360||width>1200||!['light','dark'].includes(theme)||!view||!stateType)error('native.conf · width / theme / view / state');
  for(const {fn,type} of events.values()){
@@ -262,24 +262,111 @@ export function bindStudio(base){
  }
  width.oninput=()=>{area.style.maxWidth='none';resize()};
  new ResizeObserver(resize).observe(area.parentNode);
- function render(){
+ function workerMain(){
+  let wasm;
+  self.onmessage=async({data:{url,parts}})=>{
+   try{
+    if(!wasm){
+     const response=await fetch(url);
+     if(!response.ok)throw Error('Studio VM · '+response.status);
+     wasm=(await WebAssembly.instantiate(await response.arrayBuffer(),{})).instance.exports;
+    }
+    const bytes=new TextEncoder().encode(parts.join('\0'));
+    const ptr=wasm.input(bytes.length);
+    if(!ptr)throw Error('Source too large');
+    new Uint8Array(wasm.memory.buffer,ptr,bytes.length).set(bytes);
+    const n=wasm.execute();
+    const reply=new TextDecoder().decode(new Uint8Array(wasm.memory.buffer,wasm.output(),n));
+    if(reply[0]!=='+')throw Error(reply.slice(1));
+    self.postMessage({result:reply.slice(1)});
+   }catch(e){self.postMessage({error:e.message})}
+  };
+ }
+ let worker,pending;
+ function stop(reason='Stopped'){
+  worker?.terminate();worker=null;
+  pending?.(Error(reason));pending=null;get('stop').disabled=true;
+ }
+ function invoke(...parts){
+  if(pending||parts.some(x=>x.includes('\0')))throw Error('Invalid or busy VM');
+  if(!worker){
+   const blob=URL.createObjectURL(new Blob(['('+workerMain.toString()+')()'],{type:'text/javascript'}));
+   try{worker=new Worker(blob)}finally{URL.revokeObjectURL(blob)}
+  }
+  get('stop').disabled=false;
+  return new Promise((resolve,reject)=>{
+   const timer=setTimeout(()=>stop('VM timeout'),15000);
+   pending=err=>{clearTimeout(timer);reject(err)};
+   worker.onerror=e=>stop(e.message);
+   worker.onmessage=({data})=>{
+    clearTimeout(timer);pending=null;
+    if(data.error)reject(Error(data.error));else resolve(data.result);
+   };
+   worker.postMessage({url:new URL('../../../studio.wasm',base).href,parts});
+  });
+ }
+ function settings(value){
+  return new Map(value.split(/\r?\n/).map(line=>line.split('\t')));
+ }
+ function restyle(value){
+  for(const k of [...area.style])if(k.startsWith('--'))area.style.removeProperty(k);
+  const colors={background:'bg',foreground:'text',border:'line',surface:'surface',muted:'muted',raised:'raised',accent:'accent','on-accent':'on-accent'};
+  for(const [k,v] of settings(value)){
+   if(Object.hasOwn(colors,k)&&/^#[0-9a-f]{6}$/i.test(v))area.style.setProperty('--ui-'+colors[k],v);
+   if(['gap','radius','padding','control-height','shadow','font-size','heading-size','height'].includes(k)&&/^\d{1,4}$/.test(v))area.style.setProperty('--pv-'+k,v+'px');
+  }
+ }
+ function adapt(n){
+  if(n.children.length)return {kind:n.kind,children:n.children.map(adapt)};
+  if(!n.input)return {kind:n.kind,arg:n.text,rest:[]};
+  const [arg,type]=n.input.split(':');
+  const kind=n.kind==='action'?(type==='bool'?'button':'input'):n.kind;
+  return {kind,arg,label:n.text,rest:kind==='button'?[n.variant]:[n.value,...n.options]};
+ }
+ function setConfig(text){
+  config.value=text;config.dispatchEvent(new Event('highlight'));get('fields').hidden=false;
+ }
+ async function fullRun(code,conf){
+  if(!/\bfn\s+view\s*\(/.test(code))return {output:await invoke('run',code)};
+  if(!conf.trim()){conf=await invoke('config',code);setConfig(conf)}
+  const opts=settings(conf);
+  const tree=reply=>({root:[adapt(JSON.parse(reply))]});
+  return {...tree(await invoke('open',conf,code)),width:Number(opts.get('width')||720),theme:opts.get('theme')||'dark',title:opts.get('title')||'INFINITE',
+   dispatch:async(id,value)=>tree(await invoke('event',id,String(value)))};
+ }
+ get('run').onclick=()=>render('run');
+ get('stop').onclick=()=>{version++;stop();releaseMedia(area);area.replaceChildren();message('Stopped')};
+ get('infer').onclick=async()=>{
+  if(config.value.trim()&&!confirm('Replace ui/native.conf?'))return;
+  const rev=++version;stop();
+  try{setConfig(await invoke('config',source.value));render('run')}catch(e){if(rev===version)message(e.message,true)}
+ };
+ async function render(mode){
+  stop();
+
   const rev=++version;
   discard();releaseMedia(area);area.replaceChildren();message('');
   delete status.dataset.loaded;
   try{
-   const program=previewProgram(source.value,!/\bfn\s+view\s*\(/.test(source.value)?'':config.value);
+   const vm=mode==='run';
+   if(vm)message('Running…');
+   const program=vm?await fullRun(source.value,config.value):previewProgram(source.value,!/\bfn\s+view\s*\(/.test(source.value)?'':config.value);
+   if(rev!==version)return;
+   let started;
+   restyle('output' in program?'':config.value);
    if('output' in program){
-    area.style.maxWidth='100%';area.removeAttribute('data-theme');paintOutput(area,program.output);resize();return;
+    area.style.maxWidth='100%';area.removeAttribute('data-theme');if(vm){area.append(node('pre',program.output));stop();message('Done')}else paintOutput(area,program.output);resize();return;
    }
    area.style.maxWidth='100%';width.value=program.width;area.dataset.theme=program.theme;
-   function dispatch(id,value){
+   async function dispatch(id,value){
     if(version!==rev)return;
     try{
-     const result=program.dispatch(id,value);
+     const result=vm?await program.dispatch(id,value):program.dispatch(id,value);
+     if(version!==rev)return;
      show(result.root);
      message(program.title+' · '+id);
      area.querySelectorAll('[data-event]').forEach(el=>{if(el.dataset.event===id)el.focus({preventScroll:true})});
-    }catch(e){message(e.message,true)}
+    }catch(e){if(version===rev)message(e.message,true)}
    }
    function widget(name){
     if(['still','fade','slide','scale','pulse','spin','bounce','flip','shimmer'].includes(name)){
@@ -352,6 +439,7 @@ export function bindStudio(base){
      const el=node('button',label,'ui-'+role);el.type='button';el.title=label;el.dataset.event=arg;el.onclick=()=>dispatch(arg,true);return el;
     }
     if(label!==undefined){
+     const timed=kind==='timed-input';if(timed)kind='input';
      const toggle=kind==='checkbox'||kind==='switch';
      const wrap=node('label',null,toggle?'pv-check':'pv-field');
      const el=node(kind==='select'?'select':'input');
@@ -366,7 +454,7 @@ export function bindStudio(base){
      }
      const submit=()=>{
       if(!el.checkValidity()||!el.isConnected)return;
-      dispatch(arg,toggle?el.checked:['number','slider'].includes(kind)?el.valueAsNumber:el.value);
+      dispatch(arg,timed?String(Math.min(99999999,Math.max(1,Math.round(performance.now()-started)))).padStart(8,'0')+el.value:toggle?el.checked:['number','slider'].includes(kind)?el.valueAsNumber:el.value);
      };
      if(['input','password','time'].includes(kind)){
       el.placeholder='↵ Enter';
@@ -378,19 +466,30 @@ export function bindStudio(base){
     return node(tag,arg,kind==='badge'?'ui-badge':kind==='callout'?'ui-callout':'');
    }
    function show(nodes){
+    started=performance.now();
     const container=node('div',null,'pv-stack');
     container.append(...nodes.map(paint));releaseMedia(area);area.replaceChildren(container);resize();
    }
    show(program.root);message(program.title+' · '+program.theme);
-  }catch(e){message(e.message,true)}
+  }catch(e){if(version===rev)message(e.message,true)}
  }
- function load(result){
+ function load(result,mode){
   extension=result.config?'infinite':'infy';
   source.value=result.source;config.value=result.config||'';
   for(const el of [source,config])el.dispatchEvent(new Event('highlight'));
   get('fields').hidden=!result.config;get('name').textContent='main.'+extension;
-  render();
+  render(mode);
  }
+ get('app').onchange=async e=>{
+  const key=e.target.value;if(!key)return;
+  e.target.value='';const rev=++version;stop();
+  try{
+   const [source,config]=await Promise.all(['main.infy','ui/native.conf'].map(async file=>{
+    const res=await fetch(new URL('apps/'+key+'/'+file,base));if(!res.ok)throw Error(key);return res.text();
+   }));
+   if(rev===version){select.value='';load({source,config},'run')}
+  }catch(e){if(rev===version)message(e.message,true)}
+ };
  async function sample(key){
   if(!key){if(converted)load(converted);return}
   if(!Array.from(select.options).some(option=>option.value===key&&key))return;
@@ -417,8 +516,8 @@ export function bindStudio(base){
    if(!program||files.length!==(conf?2:1)||files.some(f=>f.size>262144)||conf&&conf.size>16384)throw Error('main.infinite + native.conf / main.infy');
    const [code,settings]=await Promise.all([program.text(),conf?.text()]);
    if(rev!==version)return;
-   if(/\bfn\s+view\s*\(/.test(code)&&!settings)throw Error('main.infinite + native.conf');
-   select.value='';load({source:code,config:settings});extension=program.name.split('.').at(-1).toLowerCase();
+
+   select.value='';load({source:code,config:settings},settings?undefined:"run");extension=program.name.split('.').at(-1).toLowerCase();
    get('name').textContent='main.'+extension;
   }catch(error){if(rev===version)message(error.message,true)}
  };
@@ -427,7 +526,7 @@ export function bindStudio(base){
   if(!get('fields').hidden&&config.value)save('ui/native.conf',config.value);
  };
  for(const el of [source,config]){
-  el.oninput=()=>{delete status.dataset.loaded;version++;discard();releaseMedia(area);area.replaceChildren();message(studio.dataset.edited)};
+  el.oninput=()=>{stop();delete status.dataset.loaded;version++;discard();releaseMedia(area);area.replaceChildren();message(studio.dataset.edited)};
   el.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();render()}};
  }
  return result=>{

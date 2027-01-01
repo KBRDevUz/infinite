@@ -113,6 +113,7 @@ export function renderPortal({root,data,ids,repo,website,canonical,assets,editor
  add('assets/uilibs/native-kit/src/lib.infy',read('uilibs/native-kit/src/lib.infy'));
  add('assets/uilibs/native-kit/src/lib.infinite',read('uilibs/native-kit/src/lib.infy'));
  add('assets/uilibs/infinite-css.infy',cssSource);
+ for(const app of ['calculator','block-shift','typing-practice'])for(const file of ['main.infy','ui/native.conf'])add('assets/apps/'+app+'/'+file,read('examples/desktop/'+app+'/'+file));
  add('assets/uilibs/native-samples/catalog.json',read('uilibs/native-samples/catalog.json'));
  for(const [key,entry] of Object.entries(nativeCatalog))if(entry.path){
   const base='uilibs/native-samples/'+key+'/';
