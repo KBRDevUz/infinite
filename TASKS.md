@@ -4,7 +4,8 @@
 
 - [x] Generate typed config, add source imports and prune the executable call graph.
 - [x] Run the compiler and VM in a browser worker and translate simple JavaScript.
-- [ ] Extend JavaScript beyond the documented grammar and compare high-DPI controls on physical Windows displays.
+- [x] Translate integer functions, for loops and ID-based click handlers.
+- [ ] Compare high-DPI controls on physical Windows displays and implement additional DOM and numeric translation.
 
 ## Compact native UI and build follow-up
 

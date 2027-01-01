@@ -2,7 +2,7 @@
 
 ## Studio isolation and source linking
 
-Use the same checked IR for desktop and browser applications. The browser worker holds a session between events and has no guest filesystem, networking or FFI imports. Termination cancels the entire instance. Keep the small Render interpreter for fast visual previews. Only link bundled source by explicit header name. Prune executable IR from main, view and declared handlers, preserving general library export semantics elsewhere.
+Translate the supported JavaScript grammar with bounded recursive parsing and explicit allowed calls. Serialize event requests in each Studio session to preserve action order. Use the same checked IR for desktop and browser applications. The browser worker holds a session between events and has no guest filesystem, networking or FFI imports. Termination cancels the entire instance. Keep the small Render interpreter for fast visual previews. Only link bundled source by explicit header name. Prune executable IR from main, view and declared handlers, preserving general library export semantics elsewhere.
 
 ## Compact runtime and responsive native adapters
 

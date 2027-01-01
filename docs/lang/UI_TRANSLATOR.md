@@ -4,13 +4,22 @@
 
 Run executes checked INFINITE IR locally in a dedicated WebAssembly worker.
 Use Stop to discard the session. The worker has a 128 MiB memory ceiling and
-a 15 second timeout per operation. Host I/O, native extensions and desktop
+a 30 second timeout per operation. Host I/O, native extensions and desktop
 processes require the installed tools. Render is the smaller preview mode.
-Auto .conf uses the same inference as the CLI.
+Auto .conf uses the same inference as the CLI. Ctrl+Enter runs the current
+source. Choose Console to run main when a file also declares a view, or
+choose Native UI to use the configured view. The expanded editor closes
+with Escape. The editor inserts a tab in configuration fields and four
+spaces in source. Shift+Tab moves keyboard focus out of the editor.
 
 Clear HTML and CSS for console translation. Use explicit semicolons,
 declarations with initializers, numeric arithmetic, comparisons, if/else,
 while blocks, standalone increments and console.log with one expression.
+Counted for loops require a declared mutable counter, a condition, an
+assignment or increment and a braced body. Named functions use immutable
+integer parameters and return an integer. Define them before use. Math.abs,
+Math.min, Math.max and Math.pow map to checked integer operations. No
+closures, var hoisting, break, continue or implicit type conversion.
 INFINITE type and division semantics apply. JavaScript coercion, async,
 imports and general DOM manipulation are unsupported. Translation is a
 source transformation and Run checks the generated code.
@@ -23,7 +32,10 @@ console.log(n * 7);
 
 For a native counter use HTML `<output id="v">0</output><button id="up">+</button>`
 with the following JavaScript. Multiple buttons can increment or decrement
-the same integer. Use one output and no form inputs.
+the same integer. Use one output and no form inputs. ID-only querySelector,
+onclick assignments and function() callbacks are supported. A handler
+may reset to an unsigned integer literal or apply +=, -= or *= before
+assigning the counter to textContent or innerText.
 
 ~~~js
 let n = 0;

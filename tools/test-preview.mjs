@@ -38,3 +38,8 @@ const choice=convert('<div><input type="radio" name="plan" value="One" checked><
 const radios=previewProgram(choice.source,choice.config);
 assert.match(radios.tree,/button\tfield0\tprimary/);
 assert.match(radios.dispatch('field1',true).tree,/button\tfield0\toutline\nbutton\tfield1\tprimary/);
+const grouped=previewProgram(read('buttonGroup/main.infy'),read('buttonGroup/ui/native.conf'));
+assert.match(grouped.dispatch('prev',true).tree,/button\titem2\tprimary/);
+assert.match(grouped.dispatch('next',true).tree,/button\titem0\tprimary/);
+const nav=previewProgram(read('navigationBar/main.infy'),read('navigationBar/ui/native.conf'));
+assert.match(nav.dispatch('explore',true).tree,/button\texplore\tprimary/);

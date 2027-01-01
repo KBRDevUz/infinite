@@ -212,3 +212,11 @@ Other fragments include `ui.profile(name, description, status)`,
 `ui.timeline_entry(time, title, detail)`, `ui.loading(message)`,
 `ui.breadcrumb(parent, current)`, `ui.empty_state(title, reason)` and
 `ui.key_value(key, value)`. All arguments in this list are strings.
+
+### Compact controls
+
+Rows and toolbars containing only single-symbol buttons use square controls
+and wrap when space runs out. Named HTML radio groups translate to mutually
+exclusive buttons. Their selected state is stored independently of checkboxes
+and switches. Native symbols depend on the installed font. Platform file
+choosers, calendars and media controls retain their system behavior.
