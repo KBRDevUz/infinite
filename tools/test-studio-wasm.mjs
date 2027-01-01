@@ -26,3 +26,6 @@ assert.equal(invoke('run',convert('','','infinite','let n=0; while(n<6){n++;} co
 const counter=convert('<output id="value">0</output><button id="inc">+</button>','','infinite','let n=0; document.getElementById("inc").addEventListener("click",()=>{n++;document.getElementById("value").textContent=n;});');
 assert.match(invoke('open',counter.config,counter.source),/\"text\":\"0\"/);
 assert.match(invoke('event','action0','true'),/\"text\":\"1\"/);
+const buttons=convert('<button>x</button>'.repeat(64));
+assert.match(invoke('open',buttons.config,buttons.source),/"input":"action63:bool"/);
+assert.match(invoke('event','action63','true'),/"text":"x"/);

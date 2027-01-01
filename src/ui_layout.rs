@@ -2,8 +2,8 @@
 use crate::ui_core::Event;
 use std::fmt::Write;
 
-const MAX_NODES: usize = 128;
-const MAX_DEPTH: usize = 8;
+const MAX_NODES: usize = 256;
+const MAX_DEPTH: usize = 12;
 const MAX_FIELD: usize = 2048;
 
 #[derive(Clone, Debug)]

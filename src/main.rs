@@ -154,7 +154,7 @@ fn ui_serve_cli(args: &[String]) -> Result<String, String> {
     let mut sass = None;
     while cursor < args.len() {
         match args[cursor].as_str() {
-            "--event" if cursor + 4 < args.len() && events.len() < 32 => {
+            "--event" if cursor + 4 < args.len() && events.len() < 64 => {
                 events.push(Event {
                     id: args[cursor + 1].clone(),
                     handler: args[cursor + 2].clone(),
@@ -235,7 +235,7 @@ fn ui_native_cli(args: &[String]) -> Result<String, String> {
     let mut i = 4;
     while i < args.len() {
         match args[i].as_str() {
-            "--event" if i + 4 < args.len() && events.len() < 32 => {
+            "--event" if i + 4 < args.len() && events.len() < 64 => {
                 events.push(Event {
                     id: args[i + 1].clone(),
                     handler: args[i + 2].clone(),
@@ -615,7 +615,7 @@ fn cli(args: &[String]) -> Result<String, String> {
             let target=dir.join("native.conf");
             let mut out=std::fs::File::create_new(&target).map_err(|e|e.to_string())?;
             out.write_all(config.as_bytes()).map_err(|e|e.to_string())?;
-            Ok(format!("Created {}\\n",target.display()))
+            Ok(format!("Created {}\n",target.display()))
         }
         Some("build")=>{
             use infinite::app_build::{Engine, Ui};

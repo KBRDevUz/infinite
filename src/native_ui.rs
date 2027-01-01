@@ -297,8 +297,8 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
                 return Err("invalid native input type".into());
             }
             let index = form.actions.len();
-            if index >= 32 {
-                return Err("native form permits at most 32 visible actions".into());
+            if index >= 64 {
+                return Err("native form permits at most 64 visible actions".into());
             }
             form.actions.push(Action {
                 event: event.into(),

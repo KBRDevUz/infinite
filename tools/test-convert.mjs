@@ -9,7 +9,7 @@ assert.ok(!native.json&&!native.source.includes('print('));
 const web=convert(input,css,'infy');
 assert.equal(JSON.parse(web.json).html,input);
 assert.ok(!web.config&&web.source.includes('print('));
-for(const bad of ['<script>x</script>','<img src="x">','<p onclick="a">x</p>','<p>x</div>','<div></div>','<button>x</button>'.repeat(33)])assert.throws(()=>convert(bad));
+for(const bad of ['<script>x</script>','<img src="x">','<p onclick="a">x</p>','<p>x</div>','<div></div>','<button>x</button>'.repeat(65)])assert.throws(()=>convert(bad));
 assert.throws(()=>convert(input,'div {position:absolute}'));
 assert.match(convert('<p style="font-weight: bold">A &amp; B</p>').source,/heading\\tA & B/);
 if(process.argv[2]){
@@ -29,7 +29,7 @@ for(const [input,expected] of [
  ['<div style="display:grid"><p>1</p><p>2</p><p>3</p></div>','grid']
 ])assert.ok(convert(input).source.includes(expected));
 
-assert.throws(()=>convert('<div>'.repeat(8)+'<hr>'+'</div>'.repeat(8)));
+assert.throws(()=>convert('<div>'.repeat(12)+'<hr>'+'</div>'.repeat(12)));
 assert.match(convert('<hr/>').source,/divider/);
 assert.throws(()=>convert('<p>Hi</p>','/*'+'🌱'.repeat(33000)+'*/'));
 assert.match(convert('<article><p>Hi</p></article>','article {color-scheme: light}').config,/theme\tlight/);
@@ -67,3 +67,5 @@ assert.match(convert('<dialog><meter value="0.5"></meter></dialog>','dialog{back
 assert.throws(()=>convert('','','infinite','fetch("url")'));
 assert.throws(()=>convert('','','infinite','const x=1; x++;'));
 assert.match(convert('','','infinite','let x=0;while(x<3){x++;}console.log(x);').source,/print/);
+assert.equal(convert('<button>x</button>'.repeat(64)).config.split('\nevent\t').length,65);
+assert.ok(convert('<p>x</p>'.repeat(200)).source);

@@ -145,7 +145,7 @@ pub fn parse(source: &str) -> Result<Config, String> {
                 let [event, handler, ty, caption] = parts.as_slice() else {
                     return Err("event requires ID, handler, type and label".into());
                 };
-                if events.len() == 32 || !event_ids.insert(*event) {
+                if events.len() == 64 || !event_ids.insert(*event) {
                     return Err("too many or duplicate UI events".into());
                 }
                 events.push(Event {

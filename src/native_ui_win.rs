@@ -260,9 +260,9 @@ thread_local! {
     static RESPONSE: Cell<i32> = const { Cell::new(-1) };
     static SCROLL: Cell<(i32,i32)> = const { Cell::new((0,0)) };
     static SHADOW: Cell<i32> = const { Cell::new(0) };
-    static COLOR_IDS: Cell<[bool;32]> = const {Cell::new([false;32])};
+    static COLOR_IDS: Cell<[bool;64]> = const {Cell::new([false;64])};
     static SURFACES: RefCell<Vec<Surface>> = const { RefCell::new(Vec::new()) };
-    static BUTTON_STYLES: Cell<[Variant;32]> = const { Cell::new([Variant::Primary;32]) };
+    static BUTTON_STYLES: Cell<[Variant;64]> = const { Cell::new([Variant::Primary;64]) };
     static THEME: Cell<Option<Palette>> = const { Cell::new(None) };
     static PAINT: Cell<Option<Paint>> = const { Cell::new(None) };
     static CHROME: Cell<Option<Chrome>> = const { Cell::new(None) };
@@ -755,7 +755,7 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
                         }
                         return 1;
                     }
-                    let variant = if (1000..1032).contains(&item.id) {
+                    let variant = if (1000..1064).contains(&item.id) {
                         BUTTON_STYLES.with(Cell::get)[(item.id - 1000) as usize]
                     } else {
                         Variant::Primary
@@ -832,7 +832,7 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
             0
         }
         0x0111
-            if (2000..2032).contains(&(w & 0xffff))
+            if (2000..2064).contains(&(w & 0xffff))
                 && w >> 16 == 0
                 && COLOR_IDS.with(Cell::get)[(w & 0xffff) - 2000] =>
         {
@@ -881,12 +881,12 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
         }
         0x0114 if l != 0 && w & 0xffff == 8 => {
             let id = unsafe { GetDlgCtrlID(l as H) };
-            if (2000..2032).contains(&id) {
+            if (2000..2064).contains(&id) {
                 RESPONSE.with(|r| r.set(id - 2000));
             }
             0
         }
-        0x0111 if (1000..1032).contains(&(w & 0xffff)) && w >> 16 == 0 => {
+        0x0111 if (1000..1064).contains(&(w & 0xffff)) && w >> 16 == 0 => {
             RESPONSE.with(|r| r.set((w & 0xffff) as i32 - 1000));
             0
         }
@@ -1170,7 +1170,7 @@ pub fn present_live(
                         // Enter submits the focused input, without reopening the window.
                         if msg.message == 0x0100 && msg.wparam == 0x0d {
                             let id = GetDlgCtrlID(msg.hwnd);
-                            if (2000..2032).contains(&id)
+                            if (2000..2064).contains(&id)
                                 && form.actions.get((id - 2000) as usize).is_some_and(|a| {
                                     matches!(
                                         a.input.as_str(),
@@ -1327,14 +1327,14 @@ unsafe fn smoke_geometry(c: Chrome) -> Result<()> {
 fn configure_controls(form: &Form) {
     SHADOW.with(|value| value.set(form.window.shadow));
     SURFACES.with(|s| *s.borrow_mut() = form.surfaces.clone());
-    let mut button_styles = [Variant::Primary; 32];
+    let mut button_styles = [Variant::Primary; 64];
     for c in &form.controls {
         if let Kind::Trigger(index) = c.kind {
             button_styles[index] = c.variant;
         }
     }
     BUTTON_STYLES.with(|s| s.set(button_styles));
-    let mut color_ids = [false; 32];
+    let mut color_ids = [false; 64];
     for c in &form.controls {
         if let Kind::Color(index) = c.kind {
             color_ids[index] = true;

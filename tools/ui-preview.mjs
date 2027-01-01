@@ -1,7 +1,7 @@
 // Bounded interpreter for the scalar UI subset. No generated JS or user HTML.
 export function previewProgram(source,config=''){
  const error=message=>{throw Error(message)};
- if(source.length>262144||config.length>16384)error('Source limit');
+ if(source.length>262144||config.length>32768)error('Source limit');
  const lex=/\s+|\/\/[^\n]*|"(?:[^"\\\n]|\\.)*"|[a-zA-Z_][\w.]*|\d+|->|==|!=|>=|<=|[{}();,:=+<>*-]/gy;
  const tokens=[];
  for(let i=0;i<source.length;){
@@ -152,7 +152,7 @@ export function previewProgram(source,config=''){
   const [k,a,b,c,d]=line.split('\t');
   if(k==='state'){stateType=a;initial=a==='string'?b:JSON.parse(b);check(initial,a)}
   else if(k==='event'){
-   if(!a||!d||events.has(a)||events.size>=32)error('event · '+a);
+   if(!a||!d||events.has(a)||events.size>=64)error('event · '+a);
    events.set(a,{fn:b,type:c,label:d});
   }else if(k==='view')view=a;
   else if(k==='theme')theme=a;
@@ -172,14 +172,14 @@ export function previewProgram(source,config=''){
   for(const line of rows){
    const [kind,arg,...rest]=line.split('\t');
    if(kind==='end'){if(stack.length<2)error('Extra end');stack.pop();continue}
-   if(++count>128||line.length>2056)error('Node limits');
+   if(++count>256||line.length>2056)error('Node limits');
    const node={kind,arg,rest};stack.at(-1).push(node);
    if(['card','column','grid','row','panel','list','toolbar','navigation'].includes(kind)){
-    if(stack.length>=8||arg!==undefined)error('Group · '+kind);
+    if(stack.length>=12||arg!==undefined)error('Group · '+kind);
     node.children=[];stack.push(node.children);
    }else if(['button','input','password','select','checkbox','switch','date','color','number','slider','time'].includes(kind)){
     const event=events.get(arg);
-    if(!event||++controls>32)error('event · '+arg);
+    if(!event||++controls>64)error('event · '+arg);
     const t=['button','checkbox','switch'].includes(kind)?'bool':['number','slider'].includes(kind)?'int':'string';
     if(event.type!==t)error('Input type · '+arg);
     if(kind==='select'&&!rest.slice(1).includes(rest[0]))error('select · '+arg);
@@ -478,7 +478,7 @@ export function bindStudio(base){
   source.value=result.source;config.value=result.config||'';
   for(const el of [source,config])el.dispatchEvent(new Event('highlight'));
   get('fields').hidden=!result.config;get('name').textContent='main.'+extension;
-  render(mode);
+  render(result.script?"run":mode);
  }
  get('app').onchange=async e=>{
   const key=e.target.value;if(!key)return;
@@ -491,7 +491,7 @@ export function bindStudio(base){
   }catch(e){if(rev===version)message(e.message,true)}
  };
  async function sample(key){
-  if(!key){if(converted)load(converted);return}
+  stop();if(!key){if(converted)load(converted);return}
   if(!Array.from(select.options).some(option=>option.value===key&&key))return;
   const rev=++version;
   try{
@@ -513,7 +513,7 @@ export function bindStudio(base){
   try{
    const program=files.find(f=>/\.(infy|infinite)$/i.test(f.name));
    const conf=files.find(f=>f.name==='native.conf');
-   if(!program||files.length!==(conf?2:1)||files.some(f=>f.size>262144)||conf&&conf.size>16384)throw Error('main.infinite + native.conf / main.infy');
+   if(!program||files.length!==(conf?2:1)||files.some(f=>f.size>1000000)||conf&&conf.size>32768)throw Error('main.infinite + native.conf / main.infy');
    const [code,settings]=await Promise.all([program.text(),conf?.text()]);
    if(rev!==version)return;
 

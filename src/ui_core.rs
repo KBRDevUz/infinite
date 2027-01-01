@@ -98,7 +98,7 @@ impl Session {
         tree: bool,
         invoke: impl Fn(&str, Vec<Value>) -> Result<Value, String> + 'static,
     ) -> Result<Self, String> {
-        if !bounded_state(&state) || !valid_id(view) || !(1..=32).contains(&events.len()) {
+        if !bounded_state(&state) || !valid_id(view) || !(1..=64).contains(&events.len()) {
             return Err("invalid UI state, view, or event count".into());
         }
         let mut ids = HashSet::new();

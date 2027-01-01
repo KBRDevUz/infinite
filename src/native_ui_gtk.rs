@@ -525,7 +525,7 @@ pub fn present_live(
             return Err("cannot create GTK dialog".into());
         }
         let mut theme_provider = std::ptr::null_mut();
-        let mut callbacks: Box<[_]> = (0..32)
+        let mut callbacks: Box<[_]> = (0..64)
             .map(|index| Callback {
                 dialog,
                 response: 1000 + index as I,
