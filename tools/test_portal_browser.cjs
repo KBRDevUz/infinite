@@ -38,6 +38,12 @@ const server=http.createServer((req,res)=>{
    assert.equal(await preview.locator('h3').first().innerText(),'Studio ABC');
    await page.click('#studio-save');
    assert.equal(await page.locator('#studio-files a').count(),2);
+   const settings=await page.locator('#studio-config').inputValue();
+   await page.locator('#studio-open').setInputFiles([
+    {name:'main.infinite',mimeType:'text/plain',buffer:Buffer.from(text.replace('heading\\tINFINITE','heading\\tImported'))},
+    {name:'native.conf',mimeType:'text/plain',buffer:Buffer.from(settings)}
+   ]);
+   await page.waitForFunction(()=>document.querySelector('#studio-preview h3')?.textContent==='Imported',null,{timeout:5000});
    await source.fill('fn main() { print(fetch("invalid")); }');
    await page.click('#studio-render');
    assert.equal(await page.locator('#studio-status').getAttribute('data-error'),'1');
@@ -51,6 +57,7 @@ const server=http.createServer((req,res)=>{
     await page.waitForFunction(k=>document.querySelector('#studio-status').dataset.loaded===k,key,{timeout:5000});
     assert.equal(await page.locator('#studio-status').getAttribute('data-error'),'0',key);
     assert.ok(await preview.locator('.pv-stack').count(),key);
+    if(key==='animations')assert.equal(await preview.locator('.ui-animation-shape').count(),8);
     if(key==='clock'){
      await preview.locator('[data-event=second]').click();
      assert.match(await preview.locator('time').innerText(),/^\d\d:\d\d:\d\d$/);

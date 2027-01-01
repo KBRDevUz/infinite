@@ -152,3 +152,8 @@ button text. Group containers, the view function and typed events remain
 available for composing these leaves. For runnable examples see
 [clock](../../uilibs/native-samples/clock/main.infy) and
 [media](../../uilibs/native-samples/media/main.infy).
+
+The motion gallery uses fixed leaves named fade, slide, scale, pulse, spin,
+bounce, flip and shimmer. Switch to still to stop the effect. Native adapters
+share a 1.8 second transform cycle. AppKit uses text size for the horizontal
+flip and system controls can render at a different refresh rate.

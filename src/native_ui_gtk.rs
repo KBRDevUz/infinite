@@ -304,7 +304,10 @@ unsafe extern "C" fn draw_mark(w: P, ctx: P, data: P) -> I {
         (a.cairo_set_source_rgba)(ctx, ink, ink, ink, alpha);
         if fx {
             let unit = std::f64::consts::FRAC_PI_2;
-            for (i, (cx, cy)) in [(10., -10.), (10., 10.), (-10., 10.), (-10., -10.)].iter().enumerate() {
+            for (i, (cx, cy)) in [(10., -10.), (10., 10.), (-10., 10.), (-10., -10.)]
+                .iter()
+                .enumerate()
+            {
                 let end = i as f64 * unit;
                 (a.cairo_arc)(ctx, *cx, *cy, 11., end - unit, end);
             }
@@ -386,9 +389,19 @@ unsafe fn local_widget(a: &Api, name: &str, dark: bool) -> P {
             }
             _ => {
                 let w = (a.gtk_drawing_area_new)();
-                let effect = crate::ui_layout::EFFECTS.iter().position(|v| *v == name).unwrap_or(9);
+                let effect = crate::ui_layout::EFFECTS
+                    .iter()
+                    .position(|v| *v == name)
+                    .unwrap_or(9);
                 let id = effect + if dark { 16 } else { 0 };
-                (a.g_signal_connect_data)(w, c"draw".as_ptr(), draw_mark as *const c_void, id as P, null, 0);
+                (a.g_signal_connect_data)(
+                    w,
+                    c"draw".as_ptr(),
+                    draw_mark as *const c_void,
+                    id as P,
+                    null,
+                    0,
+                );
                 if (1..9).contains(&effect) {
                     (a.gtk_widget_add_tick_callback)(w, animate, null, null);
                 }

@@ -300,15 +300,24 @@ pub(super) fn present_live(
                     let mut clock = false;
                     for (c, &widget) in form.controls.iter().zip(&controls.widgets) {
                         if c.kind == Kind::Widget {
-                            if let Some(index) = crate::ui_layout::EFFECTS.iter().position(|v| *v == c.text) {
+                            if let Some(index) =
+                                crate::ui_layout::EFFECTS.iter().position(|v| *v == c.text)
+                            {
                                 clock |= index != 0;
-                                let now = send!(objc_getClass(c"NSDate".as_ptr()), "timeIntervalSinceReferenceDate", f64);
+                                let now = send!(
+                                    objc_getClass(c"NSDate".as_ptr()),
+                                    "timeIntervalSinceReferenceDate",
+                                    f64
+                                );
                                 let [x, y, sx, sy, angle, opacity] = super::motion(index, now);
                                 let size = 42.0 * (sx * sy).sqrt();
                                 let font = send!(objc_getClass(c"NSFont".as_ptr()),"systemFontOfSize:",P,size=>f64);
                                 send!(widget,"setFont:",(),font=>P);
                                 send!(widget,"setAlphaValue:",(),opacity=>f64);
-                                let origin = Point { x: f64::from(c.x) + x, y: f64::from(form.height.max(viewport) - c.y - c.h) - y };
+                                let origin = Point {
+                                    x: f64::from(c.x) + x,
+                                    y: f64::from(form.height.max(viewport) - c.y - c.h) - y,
+                                };
                                 send!(widget,"setFrameOrigin:",(),origin=>Point);
                                 send!(widget,"setFrameCenterRotation:",(),angle.to_degrees()=>f64);
                             }

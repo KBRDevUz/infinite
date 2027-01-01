@@ -590,7 +590,8 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
                     FillRect(item.dc, &item.rect, if chrome { p.title } else { p.bg });
                     if (5200..=5208).contains(&item.id) {
                         let seconds = GetTickCount64() as f64 / 1000.0;
-                        let [x, y, sx, sy, angle, alpha] = super::motion((item.id - 5200) as usize, seconds);
+                        let [x, y, sx, sy, angle, alpha] =
+                            super::motion((item.id - 5200) as usize, seconds);
                         let gray = if p.text & 255 > 127 { 235.0 } else { 28.0 };
                         let color = (gray * alpha + (255.0 - gray) * (1.0 - alpha)) as u32;
                         let pen = CreatePen(0, 4, color * 0x010101);

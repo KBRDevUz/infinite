@@ -161,3 +161,7 @@ The bounded INFINITE-UI 1 tree accepts a standalone `widget` leaf followed
 by a tab and one of clock, utc, file, scroll, tone, video, poster, motion
 or vector. See [native UI](NATIVE_UI.md) for the closed set of local
 presentations. Program syntax and scalar types are unchanged.
+
+The widget vocabulary also accepts the built-in motion names fade, slide,
+scale, pulse, spin, bounce, flip, shimmer and still. No additional arguments
+are accepted.
