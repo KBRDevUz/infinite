@@ -3,7 +3,11 @@ use crate::{ast::Type, ir::Module, ui_config};
 use std::fmt::Write;
 
 pub fn infer(module: &Module, initial: Option<&str>) -> Result<String, String> {
-    let view = module.functions.iter().find(|f| f.name == "view").ok_or("expected fn view(state: T) -> string")?;
+    let view = module
+        .functions
+        .iter()
+        .find(|f| f.name == "view")
+        .ok_or("expected fn view(state: T) -> string")?;
     let [state] = view.params.as_slice() else {
         return Err("view must take exactly one state argument".into());
     };
@@ -23,7 +27,9 @@ pub fn infer(module: &Module, initial: Option<&str>) -> Result<String, String> {
     let mut out = format!("INFINITE-NATIVE 1\nstate\t{state}\t{value}\nview\tview\n");
     for f in &module.functions {
         if let [first, input] = f.params.as_slice() {
-            if first == state && f.result == *state && !f.name.contains('.')
+            if first == state
+                && f.result == *state
+                && !f.name.contains('.')
                 && matches!(input, Type::Int | Type::Float | Type::Bool | Type::String)
             {
                 let id = &f.name;

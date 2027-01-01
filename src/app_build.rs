@@ -277,7 +277,8 @@ pub fn build(input: &Path, output: &Path, engine: Engine, ui: Ui, kind: &str) ->
                         .map_err(|e| e.to_string())?
                 };
                 let cfg = crate::ui_config::parse(config)?;
-                let module = crate::optimizer::for_app(module, Some(&cfg)).map_err(|e| e.to_string())?;
+                let module =
+                    crate::optimizer::for_app(module, Some(&cfg)).map_err(|e| e.to_string())?;
                 if engine == Engine::Rust {
                     native::build_ui(&module, config, &target)?;
                 } else {
@@ -417,14 +418,20 @@ pub fn build_executable(
             Err(error) if error.kind() == std::io::ErrorKind::NotFound && ui == Ui::Native => {
                 crate::ui_infer::infer(&module, None)?
             }
-            Ok(info) if info.is_file() && fs::symlink_metadata(base.join("ui")).is_ok_and(|m| m.is_dir()) => {
+            Ok(info)
+                if info.is_file()
+                    && fs::symlink_metadata(base.join("ui")).is_ok_and(|m| m.is_dir()) =>
+            {
                 web_build::read_bounded(&native_path)?
             }
-            _ => return Err("native UI requires a real ui directory and regular native.conf".into()),
+            _ => {
+                return Err("native UI requires a real ui directory and regular native.conf".into())
+            }
         };
         count(&mut total, config.len())?;
         let settings = crate::ui_config::parse(&config)?;
-        let module = crate::optimizer::for_app(module, Some(&settings)).map_err(|e| e.to_string())?;
+        let module =
+            crate::optimizer::for_app(module, Some(&settings)).map_err(|e| e.to_string())?;
         progress.done("Native UI configuration loaded");
         if engine == Engine::Rust {
             native::build_ui(&module, &config, output)?;

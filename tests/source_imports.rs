@@ -17,3 +17,8 @@ fn packages_link_individually() {
         assert_eq!(optimizer::for_app(module, None).unwrap().functions.len(), 1);
     }
 }
+#[test]
+fn standard_extensions_link_together() {
+    let source = "use bigint;use bits;use complex;use convert;use decimal;use finance;use geometry;use int;use list;use math;use matrix;use numeric;use poly;use rational;use robust;use signal;use special;use stats;use text;use ui;use units;use web;fn main(){}";
+    ir::compile(source).unwrap();
+}
