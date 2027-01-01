@@ -44,13 +44,22 @@ const server=http.createServer((req,res)=>{
    assert.equal(await preview.locator('button').count(),0);
    const {catalogCategories}=await import('./portal-catalog.mjs');
    const options=await page.locator('#studio-sample option').evaluateAll(els=>els.map(x=>x.value).filter(Boolean));
-   assert.equal(options.length,41);
+   assert.equal(options.length,52);
    for(const key of options){
     assert.ok(catalogCategories.some(c=>c.keys.includes(key)));
     await page.selectOption('#studio-sample',key);
     await page.waitForFunction(k=>document.querySelector('#studio-status').dataset.loaded===k,key,{timeout:5000});
     assert.equal(await page.locator('#studio-status').getAttribute('data-error'),'0',key);
     assert.ok(await preview.locator('.pv-stack').count(),key);
+    if(key==='clock'){
+     await preview.locator('[data-event=second]').click();
+     assert.match(await preview.locator('time').innerText(),/^\d\d:\d\d:\d\d$/);
+    }
+    if(key==='media'){
+     await preview.locator('[data-event=second]').click();
+     await page.waitForFunction(()=>document.querySelector('#studio-preview video')?.readyState>=1,null,{timeout:8000});
+    }
+    if(key==='scroll')assert.ok(await preview.locator('.ui-scroll-demo').evaluate(el=>el.scrollHeight>el.clientHeight));
     if(key==='checks'){
      await preview.locator('[data-event=check]').click();
      assert.ok(await preview.locator('[data-event=check]').isChecked());

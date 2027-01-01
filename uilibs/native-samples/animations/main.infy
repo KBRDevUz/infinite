@@ -1,0 +1,7 @@
+// Animations — native INFINITE UI, standalone engine or optional Rust AOT.
+fn view(state: string) -> string {
+    if state == "Play" { return "INFINITE-UI 1\nheading\tAnimations\npanel\nwidget\tmotion\nend\nrow\nbutton\tfirst\tprimary\nbutton\tsecond\toutline\nend"; } return "INFINITE-UI 1\nheading\tAnimations\npanel\nheading\t●\nend\nrow\nbutton\tfirst\toutline\nbutton\tsecond\tprimary\nend";
+}
+fn first(state: string, input: bool) -> string { if input { return "Play"; } return state; }
+fn second(state: string, input: bool) -> string { if input { return "Stop"; } return state; }
+fn main() {}

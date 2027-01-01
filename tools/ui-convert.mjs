@@ -4,11 +4,11 @@ const quote=JSON.stringify;
 const fail=message=>{throw Error(message)};
 const clean=s=>s.replace(/\s+/gu,' ').trim();
 const decode=s=>s.replace(/&(lt|gt|amp|quot|apos|nbsp|#39);/g,(_,id)=>({lt:'<',gt:'>',amp:'&',quot:'"',apos:"'",nbsp:' ','#39':"'"}[id]));
-const tags='div main section article header footer nav h1 h2 h3 h4 h5 h6 form input select option ul ol li table thead tbody tr th td pre p span small strong code button hr progress'.split(' ');
+const tags='div main section article header footer nav h1 h2 h3 h4 h5 h6 form input select option ul ol li table thead tbody tr th td pre p span small strong code button hr progress label br time ruby rt rp aside figure figcaption blockquote em b mark kbd samp'.split(' ');
 function parse(html){
  const root={tag:'root',children:[]}, stack=[root];
  let count=0;
- for(const token of html.match(/<[^<>]*>|[^<]+|</g)||[]){
+ for(const token of html.replace(/<!--[^]*?-->/g,'').match(/<[^<>]*>|[^<]+|</g)||[]){
   const parent=stack.at(-1);
   if(!token.startsWith('<')){
    if(clean(token))parent.children.push(clean(decode(token)));
@@ -24,7 +24,7 @@ function parse(html){
 
   if(!tags.includes(tag)||++count>90||stack.length>8)fail('HTML: '+tag+' (max 90 / depth 8)');
   const node={tag,children:[]};
-  let rest=['hr','input'].includes(tag)?attrs.replace(/\/\s*$/,''):attrs;
+  let rest=['hr','br','input'].includes(tag)?attrs.replace(/\/\s*$/,''):attrs;
   while(rest.trim()){
    const flag=/^\s+(checked|selected)(?=\s|$)/.exec(rest);
    if(flag){node[flag[1]]='';rest=rest.slice(flag[0].length);continue}
@@ -33,7 +33,7 @@ function parse(html){
    node[attr[1]]=decode(attr[2]??attr[3]);rest=rest.slice(attr[0].length);
   }
   parent.children.push(node);
-  if(!['hr','input'].includes(tag))stack.push(node);
+  if(!['hr','br','input'].includes(tag))stack.push(node);
  }
  if(stack.length!==1)fail('</'+stack.at(-1).tag+'>');
  return root;
@@ -58,12 +58,24 @@ function rules(css){
  const list=[];
  let rest=css.replace(/\/\*[\s\S]*?\*\//g,'').trim();
  while(rest){
-  const m=/^([.#]?[a-zA-Z_][\w-]*)\s*\{([^{}]*)\}/.exec(rest);
-  if(!m||list.length>=128)fail('CSS: '+rest.slice(0,64));
-  const s=m[1],rank=s.startsWith('#')?2:s.startsWith('.')?1:0;
-  list.push({s,rank,props:declarations(m[2])});rest=rest.slice(m[0].length).trim();
+  const m=/^([^{}]+)\{([^{}]*)\}/.exec(rest);
+  if(!m)fail('CSS: '+rest.slice(0,64));
+  const props=declarations(m[2]);
+  for(const raw of m[1].split(',')){
+   const s=raw.trim();
+   if(!/^(?:[a-zA-Z_][\w-]*)?(?:[.#][a-zA-Z_][\w-]*)*$/.test(s)||!s||list.length>=128)fail('CSS: '+s);
+   const parts=s.match(/[.#]?[\w-]+/g);
+   const rank=parts.reduce((n,v)=>n+(v.startsWith('#')?65536:v.startsWith('.')?2:1),0);
+   list.push({parts,rank,props});
+  }
+  rest=rest.slice(m[0].length).trim();
  }
  return list.sort((a,b)=>a.rank-b.rank);
+}
+function computed(n,sheet){
+ const classes=(n.class||'').split(/\s+/);
+ const match=s=>s[0]==='#'?s.slice(1)===n.id:s[0]==='.'?classes.includes(s.slice(1)):s.toLowerCase()===n.tag;
+ return Object.assign({},...sheet.filter(r=>r.parts.every(match)).map(r=>r.props),declarations(n.style||''));
 }
 // The host exposes a single scalar state. Give each field a separate bounded slot.
 function formBuilder(events,handlers,lines){
@@ -83,7 +95,7 @@ function formBuilder(events,handlers,lines){
   if(kind==='select'&&(!choices.length||choices.length>20||choices.length!==n.children.length||new Set(choices).size!==choices.length||choices.some(x=>!x||x.length>32)))fail('select · 1–20 unique options');
   const fallback=({date:'2000-01-01',time:'12:00',color:'#6b7461',number:'0',slider:'50'})[kind]||'';
   const v=bool?String('checked' in n):kind==='select'?choices[Math.max(0,options.findIndex(o=>'selected' in o))]:clean(n.value??fallback);
-  if(v.length>64||kind==='password'&&v||int&&(!/^\d+$/.test(v)||+v>100||n.min&&n.min!=='0'||n.max&&n.max!=='100')||
+  if(Array.from(v).length>64||kind==='password'&&v||int&&(!/^\d+$/.test(v)||+v>100||n.min&&n.min!=='0'||n.max&&n.max!=='100')||
     kind==='color'&&!/^#[0-9a-f]{6}$/i.test(v)||kind==='time'&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(v)||
     kind==='date'&&(!/^\d{4}-\d\d-\d\d$/.test(v)||+v.slice(0,4)<1601||!Number.isFinite(Date.parse(v))||new Date(v).toISOString().slice(0,10)!==v))fail('Invalid '+type+' value');
   events.push(['event',id,id,valueType,label].join('\t'));
@@ -137,10 +149,10 @@ export function convert(html,css='',target='infinite'){
  function visit(n,depth){
   if(typeof n==='string')n={tag:'span',children:[n]};
   const {tag,children}=n,classes=(n.class||'').split(/\s+/);
-  const style=Object.assign({},...sheet.filter(({s})=>s===tag||s==='#'+(n.id||'')||s.startsWith('.')&&classes.includes(s.slice(1))).map(r=>r.props),declarations(n.style||''));
+  const style=computed(n,sheet);
   if(style.display==='none')return;
   if(++nodes>120)fail('Max 120 nodes');
-  const group=['div','main','section','article','header','footer','nav','ul','ol','table','thead','tbody','tr','form'].includes(tag);
+  const group=['aside','figure','div','main','section','article','header','footer','nav','ul','ol','table','thead','tbody','tr','form'].includes(tag);
   for(const k of Object.keys(style)){
    if(k==='width'&&depth===0&&group)width=style.width;
    else if(k==='color-scheme'&&depth===0)theme=style[k];
@@ -158,9 +170,31 @@ export function convert(html,css='',target='infinite'){
    if(lines.length===start)fail('Empty '+tag);
    lines.push('end');return;
   }
+  if(tag==='label'){
+   const controls=children.filter(x=>x.tag==='input'||x.tag==='select');
+   if(controls.length!==1||children.some(x=>typeof x!=='string'&&x!==controls[0]))fail('label · input / select');
+   const control=controls[0],name=children.filter(x=>typeof x==='string').join(' ');
+   visit({...control,'aria-label':name||control['aria-label']},depth);return;
+  }
+  if(tag==='input'&&n.type==='file'){
+   if(n['aria-label'])lines.push('caption\t'+clean(n['aria-label']));
+   lines.push('widget\tfile');return;
+  }
+  if(tag==='time'&&!children.length){lines.push('widget\tclock');return}
+  if(tag==='ruby'){
+   const base=children.filter(x=>typeof x==='string').join(''),rt=children.filter(x=>x.tag==='rt');
+   if(depth>=7||!base||!rt.length||children.some(x=>typeof x!=='string'&&(!['rt','rp'].includes(x.tag)||x.children.some(y=>typeof y!=='string'))))fail('ruby · rt');
+   lines.push('column','caption\t'+rt.map(x=>x.children.join('')).join(' '),'heading\t'+base,'end');return;
+  }
+  if(tag==='rt'||tag==='rp')fail('ruby · rt');
+  if(tag==='br'){lines.push('spacer');return}
   if(['input','select'].includes(tag)){form.field(n);return}
   if(tag==='option')fail('option / select');
-  if(children.some(c=>typeof c!=='string'))fail('Nested '+tag);
+  if(children.some(c=>typeof c!=='string')){
+   if(!['p','span','blockquote','li'].includes(tag))fail('Nested '+tag);
+   for(const child of children)visit(child,depth);
+   return;
+  }
   const label=children.join(' ');
   if(tag==='hr'){lines.push('divider');return}
   if(tag==='progress'){
@@ -177,7 +211,7 @@ export function convert(html,css='',target='infinite'){
    handlers.push('fn '+id+'(state: string, input: bool) -> string { if input { return '+quote(label)+'; } return state; }');
    lines.push('button\t'+id+'\t'+role);
   }else{
-   const kind=tag==='li'?'list-item':tag==='pre'?'code':tag==='th'?'heading':/^h\d$/.test(tag)||tag==='strong'||['bold','700'].includes(style['font-weight'])?'heading':tag==='small'?'caption':tag==='code'?'code':classes.includes('ui-badge')?'badge':'text';
+   const kind=tag==='li'?'list-item':tag==='pre'?'code':tag==='th'?'heading':/^h\d$/.test(tag)||['strong','b'].includes(tag)||['bold','700'].includes(style['font-weight'])?'heading':['small','figcaption'].includes(tag)?'caption':['code','kbd','samp'].includes(tag)?'code':['blockquote','mark'].includes(tag)?'callout':classes.includes('ui-badge')?'badge':'text';
    lines.push(kind+'\t'+label);
   }
  }

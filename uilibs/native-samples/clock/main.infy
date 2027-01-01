@@ -1,0 +1,7 @@
+// Clock — native INFINITE UI, standalone engine or optional Rust AOT.
+fn view(state: string) -> string {
+    if state == "Local" { return "INFINITE-UI 1\nheading\tClock\nwidget\tclock\nrow\nbutton\tfirst\tprimary\nbutton\tsecond\toutline\nend"; } return "INFINITE-UI 1\nheading\tClock\nwidget\tutc\nrow\nbutton\tfirst\toutline\nbutton\tsecond\tprimary\nend";
+}
+fn first(state: string, input: bool) -> string { if input { return "Local"; } return state; }
+fn second(state: string, input: bool) -> string { if input { return "UTC"; } return state; }
+fn main() {}

@@ -1,0 +1,6 @@
+// Scrollbar / selection — native INFINITE UI, standalone engine or optional Rust AOT.
+fn view(state: string) -> string {
+    return "INFINITE-UI 1\nheading\tScrollbar / selection\ncard\nwidget\tscroll\nend";
+}
+fn refresh(state: string, input: bool) -> string { return state; }
+fn main() {}

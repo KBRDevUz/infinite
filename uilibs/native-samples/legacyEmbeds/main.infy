@@ -1,0 +1,6 @@
+// Frames · embeds — native INFINITE UI, standalone engine or optional Rust AOT.
+fn view(state: string) -> string {
+    return "INFINITE-UI 1\nheading\tFrames · embeds\ncaption\tframe frameset noframes  →  iframe div\nrow\ncard\nheading\tINFINITE · A\nend\ncard\nheading\tINFINITE · B\nend\nend\ncaption\tobject · embed\nrow\npanel\nwidget\tvector\nend\npanel\nwidget\tvector\nend\nend\ncode\t<param name=\"preview\" value=\"local\">\ncaption\tCanvas\nwidget\tvector";
+}
+fn refresh(state: string, input: bool) -> string { return state; }
+fn main() {}

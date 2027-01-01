@@ -1,0 +1,7 @@
+// Tooltips — native INFINITE UI, standalone engine or optional Rust AOT.
+fn view(state: string) -> string {
+    return "INFINITE-UI 1\nheading\tTooltips\nrow\nbutton\tedit\toutline\nbutton\tshare\toutline\nend\ntext\t" + state;
+}
+fn edit(state: string, input: bool) -> string { if input { return "Edit"; } return state; }
+fn share(state: string, input: bool) -> string { if input { return "Share"; } return state; }
+fn main() {}

@@ -26,3 +26,6 @@ native.dispatch('field2','O‘zbekcha 😀');
 const state=native.dispatch('action3',true).tree;
 assert.match(state,/checkbox\tfield0\ttrue\nswitch\tfield1\ttrue\ninput\tfield2\tO‘zbekcha 😀/);
 assert.ok(state.endsWith('Save'));
+assert.equal(count,52);
+const widget=convert('<time></time>');
+assert.throws(()=>previewProgram(widget.source.replace('clock','url'),widget.config));
