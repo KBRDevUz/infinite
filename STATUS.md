@@ -287,3 +287,9 @@ Alpha 2.1.4 candidate: responsive catalog flow, header/footer, component search 
 Alpha 2.1.4 setup follow-up: user reported overlapping/clipped Win32 surfaces and an unwanted terminal in 2.1.3. Added buffered paint, absolute scroll geometry, caption buttons, compact setup/uninstall and GUI-subsystem package checks. Exact updated candidate must pass all hosted jobs.
 
 Added package regression for stale managed uninstall executable replacement and current localized uninstall title/version, across all hosts. Local installer-format and documentation checks pass; Rust toolchain and Windows desktop are unavailable here.
+
+## UI translation preview
+
+Linux packaged compiler checked 41 native samples, 52 gallery pages and
+native/static/web conversion fixtures. Eleven entries have no native sample.
+Pixel matching, other desktop themes and shared hosting remain unverified.

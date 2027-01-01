@@ -250,3 +250,9 @@ Keep platform window identity throughout setup; only trusted host steps receive 
 
 ## Alpha 2.1.4 — Windows installer repaint and launch
 Use GUI-subsystem setup/uninstall binaries. Explicit CLI use attaches to an existing console only when all standard handles are missing; redirected automation remains unchanged. Child console helpers use CREATE_NO_WINDOW. HWND layout derives from absolute model positions and scroll offset, not ScrollWindowEx. The top-level and viewport clip their children; complete background and card geometry paint into a bounded compatible bitmap, then copy to the clipped paint DC. Retain transactional workflow and one outer HWND.
+
+## UI conversion preview 0.1.0
+
+Use a narrow fragment parser without a DOM or network. Map CSS to native
+roles before building. Keep web printing and source JSON in the .infy export.
+Preserve existing compiler suffix compatibility and native.conf bindings.

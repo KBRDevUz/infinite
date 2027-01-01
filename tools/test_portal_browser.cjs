@@ -27,6 +27,17 @@ const server=http.createServer((req,res)=>{
   const page=await context.newPage();const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   page.on('response',r=>{if(r.url().startsWith(base)&&r.status()>=400&&!r.url().endsWith('/favicon.ico'))errors.push(r.status()+' '+r.url());});
+  if(process.env.UI_REVIEW==='1'){
+   const {catalogCategories}=await import('./portal-catalog.mjs');
+   for(const {slug,keys} of catalogCategories){
+    if(!keys.length)continue;
+    await page.goto(base+'en/uilibs/'+slug+'/');
+    await page.addStyleTag({content:'.ui-code-samples{display:none!important}'});
+    for(const key of keys)await page.locator('[data-component-key="'+key+'"]').screenshot({path:'review/web-'+key+'.png',animations:'disabled'});
+   }
+   assert.deepEqual(errors,[]);
+   return;
+  }
   await page.goto(base+'uz/');
   assert.equal(await page.locator('html').getAttribute('lang'),'uz');
   assert.ok(await page.locator('.tok-keyword').count());
