@@ -55,13 +55,13 @@
   },
   "checks": {
     "support": "partial",
-    "note": "Native checkbox and switch (Windows/macOS checkbox fallback); radio/indeterminate not implemented.",
+    "note": "Separate checked and unchecked examples. Radio and indeterminate states differ.",
     "path": "checks",
-    "noteUz": "Checkbox va switch (Windows/macOS: checkbox); radio va indeterminate hali yo‘q."
+    "noteUz": "Checkbox va switch mustaqil ishlaydi. Radio va oraliq holat hali yo‘q."
   },
   "forms": {
     "support": "partial",
-    "note": "Independent form values. File picking and browser validation are unavailable.",
+    "note": "Independent values and a local file picker. Browser validation differs.",
     "path": "forms",
     "noteUz": "Matn, raqam va bitta tanlov; barcha brauzer input turlari hali moslanmagan."
   },
@@ -94,9 +94,10 @@
     "path": "color"
   },
   "sliders": {
-    "support": "native",
-    "note": "",
-    "path": "sliders"
+    "support": "partial",
+    "note": "Independent 0–100 sliders. Min and max are separate controls.",
+    "path": "sliders",
+    "noteUz": "0–100 oralig‘idagi mustaqil slayderlar. Min va Max alohida boshqariladi."
   },
   "navigationBar": {
     "support": "partial",
@@ -207,9 +208,9 @@
   },
   "loadingStyles": {
     "support": "partial",
-    "note": "Determinate progress only; animated loading styles remain web-only.",
+    "note": "Five native motion studies with determinate progress. Shapes differ from CSS.",
     "path": "loadingStyles",
-    "noteUz": "Foizli progress; animatsion loader faqat web."
+    "noteUz": "Beshta harakat namunasi va foizli progress. Shakllar CSS dan farq qiladi."
   },
   "animations": {
     "support": "partial",
@@ -225,9 +226,9 @@
   },
   "media": {
     "support": "partial",
-    "note": "Bundled test tone and silent loop. Win32 draws the time grid. Linux audio requires PulseAudio. No arbitrary codecs.",
+    "note": "Choose a local file for ffplay, or use the built-in sample. Playback depends on installed decoders.",
     "path": "media",
-    "noteUz": "Ichki WAV va ovozsiz rolik. Windows vaqtni chizadi. Linux ovozi uchun PulseAudio kerak."
+    "noteUz": "Mahalliy fayl uchun ffplay va mos kodek kerak. Ichki namuna ham bor."
   },
   "typography": {
     "support": "partial",
@@ -291,20 +292,20 @@
   },
   "legacyEmbeds": {
     "support": "partial",
-    "note": "Native local panels and vectors. No plugins or remote browsing.",
+    "note": "Local static documents and SVG outlines. No remote frames or plugins.",
     "path": "legacyEmbeds",
     "noteUz": "Mahalliy panellar va chizmalar. Tashqi plaginlar ochilmaydi."
   },
   "legacyMedia": {
     "support": "partial",
-    "note": "Bundled test tone and silent loop. Win32 draws the time grid. Linux audio requires PulseAudio. No arbitrary codecs.",
+    "note": "Choose a local file for ffplay, or use the built-in sample. Playback depends on installed decoders.",
     "path": "legacyMedia",
-    "noteUz": "Mahalliy ovoz, rolik va harakat. Tashqi kodeklar yo‘q."
+    "noteUz": "Mahalliy fayl uchun ffplay va mos kodek kerak."
   },
   "legacyGraphics": {
     "support": "partial",
-    "note": "Fixed native infinity mark and typeset formula. No general SVG or MathML parser.",
+    "note": "Native strokes and stacked fractions. Fills and font metrics vary.",
     "path": "legacyGraphics",
-    "noteUz": "Cheksizlik belgisi va formula. Umumiy SVG yoki MathML tahlilchisi yo‘q."
+    "noteUz": "SVG konturlari va MathML ifodalari. Rang va shriftlar farq qilishi mumkin."
   }
 }

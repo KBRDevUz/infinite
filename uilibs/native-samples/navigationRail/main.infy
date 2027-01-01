@@ -1,8 +1,8 @@
 // Navigation rail — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
-    return "INFINITE-UI 1\nheading\tNavigation rail\ngrid\npanel\nbutton\tcreate\tprimary\nbutton\thome\tsecondary\nbutton\texplore\tghost\nbutton\tprofile\tghost\nend\ncolumn\nheading\tINFINITE\ncaption\tWorkspace\nend\nend\ntext\t" + state;
+    if state == "Ready" { return "INFINITE-UI 1\nheading\tNavigation rail\ngrid\npanel\nbutton\tcreate\tprimary\nbutton\thome\tprimary\nbutton\texplore\tghost\nbutton\tprofile\tghost\nend\ncolumn\nheading\tINFINITE\ncaption\tWorkspace\nend\nend"; } return "INFINITE-UI 1\nheading\tNavigation rail\ngrid\npanel\nbutton\tcreate\tprimary\nbutton\thome\tprimary\nbutton\texplore\tghost\nbutton\tprofile\tghost\nend\ncolumn\nheading\tINFINITE\ncaption\tWorkspace\nend\nend\ntext\t" + state;
 }
-fn create(state: string, input: bool) -> string { if input { return "+ Create"; } return state; }
+fn create(state: string, input: bool) -> string { if input { return "Create"; } return state; }
 fn home(state: string, input: bool) -> string { if input { return "Home"; } return state; }
 fn explore(state: string, input: bool) -> string { if input { return "Explore"; } return state; }
 fn profile(state: string, input: bool) -> string { if input { return "Profile"; } return state; }

@@ -1,6 +1,6 @@
 // Toolbars — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
-    return "INFINITE-UI 1\nheading\tToolbars\ntoolbar\nbutton\tedit\tghost\nbutton\tfavorite\tghost\nbutton\tshare\tghost\nbutton\tremove\tdanger\nend\ntext\t" + state;
+    if state == "Ready" { return "INFINITE-UI 1\nheading\tToolbars\ntoolbar\nbutton\tedit\tghost\nbutton\tfavorite\tghost\nbutton\tshare\tghost\nbutton\tremove\tdanger\nend"; } return "INFINITE-UI 1\nheading\tToolbars\ntoolbar\nbutton\tedit\tghost\nbutton\tfavorite\tghost\nbutton\tshare\tghost\nbutton\tremove\tdanger\nend\ntext\t" + state;
 }
 fn edit(state: string, input: bool) -> string { if input { return "Edit"; } return state; }
 fn favorite(state: string, input: bool) -> string { if input { return "♡ Favorite"; } return state; }

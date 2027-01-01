@@ -6,10 +6,10 @@ INFINITE es un lenguaje experimental y un conjunto de herramientas en Rust para 
 
 [English](https://github.com/KBRDevUz/infinite/tree/main/docs/en) · [O‘zbekcha](https://github.com/KBRDevUz/infinite/tree/main/docs/uz) · [Русский](https://github.com/KBRDevUz/infinite/tree/main/docs/ru) · [简体中文](https://github.com/KBRDevUz/infinite/tree/main/docs/zh) · [Español](https://github.com/KBRDevUz/infinite/tree/main/docs/es) · [हिन्दी](https://github.com/KBRDevUz/infinite/tree/main/docs/hi) · [العربية](https://github.com/KBRDevUz/infinite/tree/main/docs/ar) · [Français](https://github.com/KBRDevUz/infinite/tree/main/docs/fr) · [Português](https://github.com/KBRDevUz/infinite/tree/main/docs/pt) · [Deutsch](https://github.com/KBRDevUz/infinite/tree/main/docs/de)
 
-## New — Novedades — v0.1.0-alpha.2.1.5
+## New — Novedades — v0.1.0-alpha.2.1.6
 
-- Los 52 elementos de UI Kit incluyen ejemplos nativos con selección de archivos, reloj y multimedia local. Cada ejemplo indica las diferencias entre plataformas.
-- Studio 0.3 importa código y native.conf. El conversor admite selectores CSS agrupados, etiquetas de formulario y anotaciones ruby.
+- Studio y el traductor tienen páginas separadas, resaltado de sintaxis y transferencia de código. Se admiten 128 KiB y selectores descendientes.
+- Los ejemplos nativos muestran contornos SVG, expresiones MathML y paneles locales. Los archivos seleccionados requieren ffplay.
 
 ## Sistemas existentes
 
@@ -69,6 +69,11 @@ INFINITE es un lenguaje experimental y un conjunto de herramientas en Rust para 
 - Correcciones de Calculator, Block Shift y Typing Practice; archivos autónomos para Windows x64, Linux x64 y macOS Apple Silicon.
 - El instalador y desinstalador de Windows usan el subsistema gráfico sin consola independiente, procesos auxiliares ocultos, etapas localizadas compactas y repintado con búfer.
 
+### v0.1.0-alpha.2.1.5
+
+- Los 52 elementos de UI Kit incluyen ejemplos nativos con selección de archivos, reloj y multimedia local. Cada ejemplo indica las diferencias entre plataformas.
+- Studio 0.3 importa código y native.conf. El conversor admite selectores CSS agrupados, etiquetas de formulario y anotaciones ruby.
+
 ## Inicio rápido
 
 ~~~sh
@@ -86,9 +91,9 @@ Descarga el instalador y su SHA-256 de la misma versión y compara el hash antes
 
 | OS | Descargar | Sumas de verificación |
 |---|---|---|
-| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-windows-x64-setup.exe.sha256) |
-| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-linux-x64.run.sha256) |
-| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-macos-arm64.command.sha256) |
+| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.6/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.6/infinite-windows-x64-setup.exe.sha256) |
+| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.6/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.6/infinite-linux-x64.run.sha256) |
+| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.6/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.6/infinite-macos-arm64.command.sha256) |
 
 ### Windows x64
 
@@ -244,13 +249,14 @@ inf diagnostics prune
 
 ## Historial de versiones
 
-- [v0.1.0-alpha.2.1.5](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.5)
+- [v0.1.0-alpha.2.1.6](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.6)
 - [v0.1.0-alpha.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2)
 - [v0.1.0-alpha.2.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1)
 - [v0.1.0-alpha.2.1.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.1)
 - [v0.1.0-alpha.2.1.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.2)
 - [v0.1.0-alpha.2.1.3](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.3)
 - [v0.1.0-alpha.2.1.4](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.4)
+- [v0.1.0-alpha.2.1.5](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.5)
 
 ## Referencia técnica completa
 

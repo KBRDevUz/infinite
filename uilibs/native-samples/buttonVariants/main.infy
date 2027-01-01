@@ -1,6 +1,6 @@
 // Button variants — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
-    return "INFINITE-UI 1\nheading\tButton variants\nrow\nbutton\tchoice0\tprimary\nbutton\tchoice1\tsecondary\nbutton\tchoice2\toutline\nbutton\tchoice3\tghost\nend\nrow\nbutton\tchoice4\tdanger\nbutton\tchoice5\tprimary\nbutton\tchoice6\toutline\nbutton\tchoice7\tsecondary\nend\nrow\nbutton\tchoice8\toutline\nbutton\tchoice9\toutline\nbutton\tchoice10\toutline\nbutton\tchoice11\tchip\nend\ntext\t" + state;
+    if state == "Ready" { return "INFINITE-UI 1\nheading\tButton variants\nrow\nbutton\tchoice0\tprimary\nbutton\tchoice1\tsecondary\nbutton\tchoice2\toutline\nbutton\tchoice3\tghost\nend\nrow\nbutton\tchoice4\tdanger\nbutton\tchoice5\tprimary\nbutton\tchoice6\toutline\nbutton\tchoice7\tsecondary\nend\nrow\nbutton\tchoice8\toutline\nbutton\tchoice9\toutline\nbutton\tchoice10\toutline\nbutton\tchoice11\tchip\nend"; } return "INFINITE-UI 1\nheading\tButton variants\nrow\nbutton\tchoice0\tprimary\nbutton\tchoice1\tsecondary\nbutton\tchoice2\toutline\nbutton\tchoice3\tghost\nend\nrow\nbutton\tchoice4\tdanger\nbutton\tchoice5\tprimary\nbutton\tchoice6\toutline\nbutton\tchoice7\tsecondary\nend\nrow\nbutton\tchoice8\toutline\nbutton\tchoice9\toutline\nbutton\tchoice10\toutline\nbutton\tchoice11\tchip\nend\ntext\t" + state;
 }
 fn choice0(state: string, input: bool) -> string { if input { return "Save"; } return state; }
 fn choice1(state: string, input: bool) -> string { if input { return "Edit"; } return state; }

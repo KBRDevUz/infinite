@@ -1,5 +1,13 @@
 # INFINITE changelog
 
+## 0.1.0-alpha.2.1.6
+
+- Separate Studio and translator routes, highlight code, transfer the output
+  and give downloads and header controls explicit spacing.
+- Translate larger fragments, nested selectors, static SVG, linear MathML,
+  local embeds and media pickers. External ffplay is optional.
+- Update catalog layouts and exercise web and native review fixtures.
+
 ## 0.1.0-alpha.2.1.5
 
 - Ship 52 native catalog views with per-example limitations, compact form

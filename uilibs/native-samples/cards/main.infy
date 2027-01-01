@@ -1,6 +1,6 @@
 // Cards — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
-    return "INFINITE-UI 1\nheading\tCards\ngrid\ncard\nheading\t∞ INFINITE\ncaption\tUI Library\nbutton\topen_a\tprimary\nend\ncard\nheading\tCSS / HTML\nbadge\tRecent\nbutton\topen_b\toutline\nend\nend\ntext\t" + state;
+    if state == "Ready" { return "INFINITE-UI 1\nheading\tCards\ncard\nheading\t∞\nheading\tINFINITE\ncaption\tUI Library\nbutton\topen_a\toutline\nend\ncard\nheading\tCSS / HTML\nbadge\tRecent\nbutton\topen_b\tghost\nend"; } return "INFINITE-UI 1\nheading\tCards\ncard\nheading\t∞\nheading\tINFINITE\ncaption\tUI Library\nbutton\topen_a\toutline\nend\ncard\nheading\tCSS / HTML\nbadge\tRecent\nbutton\topen_b\tghost\nend\ntext\t" + state;
 }
 fn open_a(state: string, input: bool) -> string { if input { return "Open"; } return state; }
 fn open_b(state: string, input: bool) -> string { if input { return "Edit"; } return state; }

@@ -273,3 +273,12 @@ and plugins. The system owns selection and audio. Use the existing local
 test-tone.wav and a 12 fps GIF rendition of the silent preview.webm on
 Linux and macOS. Draw its grid and time display directly on Win32. Include
 the bytes when emitting Rust AOT so a build can run away from the source tree.
+
+## Static document translation and media selection
+
+Compile SVG outlines to validated integer paths and lower MathML to text.
+Translate local embedded fragments to nested panels. No general document
+loader runs in the desktop host. Only a native picker may supply media.
+The host passes a file handle as stdin to an optional fixed ffplay executable
+with pipe-only protocols. Studio transfers generated source through per-tab
+storage on explicit request and renders highlighted tokens as text nodes.

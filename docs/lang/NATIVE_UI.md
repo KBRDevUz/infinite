@@ -92,16 +92,16 @@ The tree uses literal TAB separators. It is shared across all renderers.
 | color | String event ID, #RRGGBB |
 
 The UI session rejects invalid widget payloads before invoking user handlers.
-Input fields use an Apply action; compatible controls are patched after validated dispatch.
+Use Enter in text fields. Checkboxes, switches, sliders and single selections dispatch their values directly. Timed actions still use Apply.
 The underlying OS controls are Win32, GTK 3, AppKit; system metrics vary.
 All three adapters use shared button roles and panel surfaces; Mac buttons are inline native controls with generated palette styling. GTK time uses a
-validated text field; Windows/macOS switch uses a checkbox.
+validated text field. Windows draws a toggle and macOS uses NSSwitch.
 
 ## Native catalog and design parity
 
-Every one of the 50 web gallery entries has an explicit native support
+Every one of the 52 web gallery entries has an explicit native support
 record in [catalog.json](../../uilibs/native-samples/catalog.json). There
-are 39 runnable INFINITE examples, including partial alternatives. Each
+are 52 runnable INFINITE examples, including partial alternatives. Each
 directory contains `main.infy` and `ui/native.conf`; the portal also
 offers the equivalent `.infinite` source and the Rust emission command.
 Run `node tools/native-samples.mjs --check` to verify generated sources.
@@ -110,13 +110,11 @@ stylesheet remains unchanged. `node tools/generate-native-tokens.mjs --check`
 checks exact shared color, spacing and radius values. GTK uses a small
 toolkit-specific theme constructed from Rust properties, not browser CSS.
 
-Not pixel-identical: button placement, text metrics and OS-owned controls
-differ. Carousel uses previous/next, menus/dialogs/sheets use inline
-panels, local chat uses one message and loading uses determinate progress.
-Media, animations, timers, tooltip overlays, file selection, SVG/canvas
-and full HTML semantics remain web-only. Arbitrary custom titlebar child
-composition, accessibility certification and cross-platform GUI binary
-are not claimed.
+Button placement, text metrics and OS controls differ. The carousel has
+previous and next controls. Menus, dialogs and sheets use inline panels.
+Local chat retains one message. Loading includes five motion examples and
+a progress bar. The host accepts static outlines and local media as described
+below. Remote frames, full HTML semantics and plugin execution are unsupported.
 
 Trusted local small apps only; the GUI is not an untrusted-code sandbox.
 
@@ -157,3 +155,19 @@ The motion gallery uses fixed leaves named fade, slide, scale, pulse, spin,
 bounce, flip and shimmer. Switch to still to stop the effect. Native adapters
 share a 1.8 second transform cycle. AppKit uses text size for the horizontal
 flip and system controls can render at a different refresh rate.
+
+## Native drawing and selected media in alpha.2.1.6
+
+The draw: widget accepts paths separated by slash. Separate points with
+spaces and write each point as x,y using integers from 0 to 1000. Each
+path needs at least two points. The renderer accepts up to 256 points
+across all paths. GTK uses Cairo, Win32 uses GDI and AppKit uses NSBezierPath.
+The [translator](UI_TRANSLATOR.md) creates these values from SVG.
+
+The media widget opens a system file picker. Install ffplay separately at
+/usr/bin/ffplay, /usr/local/bin/ffplay, /opt/homebrew/bin/ffplay,
+C:\ffmpeg\bin\ffplay.exe or C:\Program Files\ffmpeg\bin\ffplay.exe.
+The host streams the selected file to the player on stdin. Guest code cannot
+supply a path. Playback opens a separate window. It requires an installed
+decoder and a streamable file. Formats requiring seeks or linked resources
+may fail. The bundled demo remains usable without this player.

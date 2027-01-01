@@ -69,13 +69,26 @@ for key in ['native','static','form','gallery']:
     if key == 'native':
         assert ' Save\nStyle' in check(app, '--event','action0','true')
 pages = (out/'gallery/review.tsv').read_text().splitlines()
-(out/'gallery/version.txt').write_text('UI Kit review 0.3.0\n'+os.environ.get('GITHUB_SHA', 'local')+'\n')
+(out/'gallery/version.txt').write_text('UI Kit review 0.4.0\n'+os.environ.get('GITHUB_SHA', 'local')+'\n')
 for i, row in enumerate(pages):
     key, support, _ = row.split('\t')
     desc = check(app, *(['--events']+['next','true']*i if i else ['--describe']))
     assert f'{i+1} / {len(pages)}   {key}' in desc
     if support != 'web':
         sample = build(key, Path('uilibs/native-samples')/key/'main.infy')
+        if key in ('legacyGraphics', 'legacyEmbeds', 'media', 'checks', 'sliders'):
+            layout = check(sample, '--describe')
+            if key == 'legacyGraphics':
+                assert 'draw:' in layout and 'Divider' in layout and '2a' in layout, layout
+            elif key == 'legacyEmbeds':
+                assert layout.count('draw:') == 2, layout
+            elif key == 'media':
+                assert ' media\n' in layout, layout
+            elif key == 'checks':
+                assert layout.count('Checkbox(') == layout.count('Switch(') == 2, layout
+                assert ' Apply' not in layout
+            else:
+                assert layout.count('Slider(') == 4 and ' Apply' not in layout, layout
         if key == 'searchBox':
             results = check(sample,'--event','query','css')
             assert ' CSS' in results and ' HTML' not in results

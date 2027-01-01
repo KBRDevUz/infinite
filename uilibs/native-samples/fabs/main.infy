@@ -1,7 +1,9 @@
 // Floating actions — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
-    return "INFINITE-UI 1\ncard\nheading\tNew item\ncaption\tCreate or edit an item\nrow\nbutton\tcreate\tprimary\nbutton\tedit\tsecondary\nend\nend\ntext\t" + state;
+    if state == "Ready" { return "INFINITE-UI 1\nheading\tFAB / extended FAB\nrow\nbutton\tplus\tprimary\nbutton\tedit\tprimary\nbutton\tshare\tprimary\nend\nbutton\tcreate\tprimary"; } return "INFINITE-UI 1\nheading\tFAB / extended FAB\nrow\nbutton\tplus\tprimary\nbutton\tedit\tprimary\nbutton\tshare\tprimary\nend\nbutton\tcreate\tprimary\ntext\t" + state;
 }
-fn create(state: string, input: bool) -> string { if input { return "+ Create"; } return state; }
+fn plus(state: string, input: bool) -> string { if input { return "Create"; } return state; }
 fn edit(state: string, input: bool) -> string { if input { return "Edit"; } return state; }
+fn share(state: string, input: bool) -> string { if input { return "Share"; } return state; }
+fn create(state: string, input: bool) -> string { if input { return "+ Create"; } return state; }
 fn main() {}

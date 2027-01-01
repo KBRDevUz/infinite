@@ -1,6 +1,6 @@
 // App bars — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
-    return "INFINITE-UI 1\nheading\tApp bars\ntoolbar\nbutton\tmenu\tghost\nheading\tINFINITE\nbutton\tsearch\tghost\nbutton\tmore\tghost\nend\npanel\nrow\nbutton\tback\tghost\nbutton\tshare\tghost\nend\nheading\tExplore\nend\ntext\t" + state;
+    if state == "Ready" { return "INFINITE-UI 1\nheading\tApp bars\ntoolbar\nbutton\tmenu\tghost\nheading\tINFINITE\nbutton\tsearch\tghost\nbutton\tmore\tghost\nend\npanel\nrow\nbutton\tback\tghost\nbutton\tshare\tghost\nend\nheading\tExplore\nend"; } return "INFINITE-UI 1\nheading\tApp bars\ntoolbar\nbutton\tmenu\tghost\nheading\tINFINITE\nbutton\tsearch\tghost\nbutton\tmore\tghost\nend\npanel\nrow\nbutton\tback\tghost\nbutton\tshare\tghost\nend\nheading\tExplore\nend\ntext\t" + state;
 }
 fn menu(state: string, input: bool) -> string { if input { return "☰"; } return state; }
 fn search(state: string, input: bool) -> string { if input { return "Search"; } return state; }

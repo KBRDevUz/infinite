@@ -31,7 +31,7 @@ for(const [input,expected] of [
 
 assert.throws(()=>convert('<div>'.repeat(8)+'<hr>'+'</div>'.repeat(8)));
 assert.match(convert('<hr/>').source,/divider/);
-assert.throws(()=>convert('<p>Hi</p>','/*'+'🌱'.repeat(8500)+'*/'));
+assert.throws(()=>convert('<p>Hi</p>','/*'+'🌱'.repeat(33000)+'*/'));
 assert.match(convert('<article><p>Hi</p></article>','article {color-scheme: light}').config,/theme\tlight/);
 const form=convert('<form><input type="checkbox" name="Enabled"><input type="checkbox" role="switch" name="Alerts" checked><input type="text" name="Name"><select name="Mode"><option>Low</option><option selected>High</option></select><input type="range" value="45"><button>Save</button></form>','form {width: 520px}');
 assert.match(form.config,/width\t520/);
@@ -50,3 +50,16 @@ assert.match(convert('<label>Ism<input></label>').config,/string\tIsm/);
 assert.match(convert('<button class="save primary">Save</button>','button.save.primary, #ok {background:#191b18}').source,/secondary/);
 assert.throws(()=>convert('<ruby><rt>read</rt></ruby>'));
 assert.throws(()=>convert('<input type="file" src="x">'));
+assert.match(convert('<article><div><button>Go</button></div></article>','article div > button{background:#191b18}').source,/secondary/);
+assert.match(convert('<audio controls></audio><video controls></video>').source,/media\\nwidget\\tmedia/);
+assert.match(convert('<svg viewBox="0 0 200 100"><path d="M0 0 L200 100Z"/></svg>').source,/draw:0,0 1000,1000 0,0/);
+assert.match(convert('<svg><circle cx="20" cy="30" r="10"/><polyline points="1,2 3,4"/></svg>').source,/draw:/);
+assert.match(convert('<math><mfrac><msqrt><mi>x</mi></msqrt><msup><mi>y</mi><mn>2</mn></msup></mfrac></math>').source,/√\(x\).*divider.*y²/);
+assert.match(convert('<iframe srcdoc="&lt;h1&gt;Local&lt;/h1&gt;"></iframe>').source,/panel\\nheading\\tLocal/);
+assert.match(convert('<embed src="data:text/html,%3Cp%3ELocal%3C%2Fp%3E">').source,/text\\tLocal/);
+assert.match(convert('<p>'+'a'.repeat(1000)+'</p>','/*'+'b'.repeat(65000)+'*/').source,/aaaa/);
+for(const bad of ['<embed src="https://example.org">','<object data="file:///tmp/x"></object>','<svg><path d="M0"/></svg>','<svg><path d="M0 0 A1 2"/></svg>','<math><msup><mi>x</mi></msup></math>','<iframe srcdoc="&lt;script&gt;bad()&lt;/script&gt;"></iframe>'])assert.throws(()=>convert(bad));
+
+assert.match(convert('<div><label for="q">Find</label><input id="q"></div>').config,/string\tFind/);
+assert.match(convert('<section><p>A</p><p>B</p></section>','section {gap:36px}').source,/A\\nspacer\\ntext\\tB/);
+assert.throws(()=>convert('<div><button>OK</button></div>','div >> button {display:none}'));

@@ -4,8 +4,8 @@ const quote=JSON.stringify;
 const fail=message=>{throw Error(message)};
 const clean=s=>s.replace(/\s+/gu,' ').trim();
 const decode=s=>s.replace(/&(lt|gt|amp|quot|apos|nbsp|#39);/g,(_,id)=>({lt:'<',gt:'>',amp:'&',quot:'"',apos:"'",nbsp:' ','#39':"'"}[id]));
-const tags='div main section article header footer nav h1 h2 h3 h4 h5 h6 form input select option ul ol li table thead tbody tr th td pre p span small strong code button hr progress label br time ruby rt rp aside figure figcaption blockquote em b mark kbd samp'.split(' ');
-function parse(html){
+const tags='div main section article header footer nav h1 h2 h3 h4 h5 h6 form input select option ul ol li table thead tbody tr th td pre p span small strong code button hr progress label br time ruby rt rp aside figure figcaption blockquote em b mark kbd samp fieldset legend address details summary dl dt dd tfoot caption i u s sub sup abbr cite q var del ins textarea audio video svg title g path line rect circle ellipse polyline polygon math mi mn mtext mo mrow msqrt mroot mfrac msup msub msubsup iframe embed object'.split(' ');
+function parse(html,native=false){
  const root={tag:'root',children:[]}, stack=[root];
  let count=0;
  for(const token of html.replace(/<!--[^]*?-->/g,'').match(/<[^<>]*>|[^<]+|</g)||[]){
@@ -22,21 +22,113 @@ function parse(html){
    stack.pop();continue;
   }
 
-  if(!tags.includes(tag)||++count>90||stack.length>8)fail('HTML: '+tag+' (max 90 / depth 8)');
+  if(!tags.includes(tag)||++count>320||stack.length>20)fail('HTML: '+tag+' (max 320 / depth 20)');
+  if(!native&&['embed','iframe','object','audio','video','svg','math'].includes(tag))fail('Native only · '+tag);
   const node={tag,children:[]};
-  let rest=['hr','br','input'].includes(tag)?attrs.replace(/\/\s*$/,''):attrs;
+  const empty=['hr','br','input','embed'].includes(tag)||/\/\s*$/.test(attrs);
+  let rest=empty?attrs.replace(/\/\s*$/,''):attrs;
   while(rest.trim()){
-   const flag=/^\s+(checked|selected)(?=\s|$)/.exec(rest);
+   const flag=/^\s+(checked|selected|controls)(?=\s|$)/.exec(rest);
    if(flag){node[flag[1]]='';rest=rest.slice(flag[0].length);continue}
-   const attr=/^\s+(id|class|style|value|max|min|name|role|aria-label|placeholder|type|checked|selected)\s*=\s*(?:"([^"]*)"|'([^']*)')/.exec(rest);
+   const attr=/^\s+(id|class|style|value|max|min|name|role|aria-label|placeholder|type|checked|selected|controls|viewBox|xmlns|width|height|x|y|x1|x2|y1|y2|cx|cy|rx|ry|r|points|d|stroke|fill|stroke-width|stroke-linecap|display|srcdoc|src|data|title|for|aria-hidden)\s*=\s*(?:"([^"]*)"|'([^']*)')/.exec(rest);
    if(!attr||Object.hasOwn(node,attr[1]))fail('Attribute: '+rest);
+   if(['src','data','srcdoc'].includes(attr[1])&&(!native||!['embed','object','iframe'].includes(tag)))fail('Local embeds only');
    node[attr[1]]=decode(attr[2]??attr[3]);rest=rest.slice(attr[0].length);
   }
   parent.children.push(node);
-  if(!['hr','br','input'].includes(tag))stack.push(node);
+  if(!empty)stack.push(node);
  }
  if(stack.length!==1)fail('</'+stack.at(-1).tag+'>');
  return root;
+}
+// Lower static SVG outlines to a compact 2:1 coordinate space shared by all hosts.
+function drawing(svg){
+ const box=(svg.viewBox||('0 0 '+(svg.width||200)+' '+(svg.height||100))).trim().split(/[\s,]+/).map(Number);
+ const [left,top,width,height]=box;
+ if(box.length!==4||!box.every(Number.isFinite)||width<=0||height<=0)fail('SVG viewBox');
+ const scale=Math.min(1000/width,500/height),paths=[];
+ let count=0,line;
+ function point(x,y,move=false){
+  if(!Number.isFinite(x+y)||++count>256)fail('SVG · max 256 points');
+  if(move){line=[];paths.push(line)}
+  if(!line)fail('SVG · M');
+  const coord=n=>Math.round(Math.min(1000,Math.max(0,n)));
+  line.push(coord(500+(x-left-width/2)*scale)+','+coord(500+(y-top-height/2)*scale*2));
+ }
+ function path(d){
+  const a=d.match(/[a-z]|[-+]?(?:\d*\.?\d+)(?:e[+-]?\d+)?/ig)||[];
+  if(/[^\sa-z0-9.,+-]/i.test(d))fail('SVG path');
+  let i=0,x=0,y=0,bx,by,cmd,cx,cy;
+  const number=()=>{const n=Number(a[i++]);if(!Number.isFinite(n))fail('SVG coordinate');return n};
+  while(i<a.length){
+   if(/^[a-z]$/i.test(a[i]))cmd=a[i++];
+   if(!cmd||bx===undefined&&!/[Mm]/.test(cmd))fail('SVG path · M');
+   const op=cmd.toUpperCase(),dx=op===cmd?0:x,dy=op===cmd?0:y;
+   let u,v;
+   if(op==='Z'){u=bx;v=by;cmd=null}
+   else if(op==='H'){u=number()+dx;v=y}
+   else if(op==='V'){u=x;v=number()+dy}
+   else if(op==='M'||op==='L'){u=number()+dx;v=number()+dy}
+   else if(['C','S','Q'].includes(op)){
+    const ax=op==='S'?2*x-(cx??x):number()+dx,ay=op==='S'?2*y-(cy??y):number()+dy;
+    cx=op==='Q'?ax:number()+dx;cy=op==='Q'?ay:number()+dy;
+    u=number()+dx;v=number()+dy;
+    for(let j=1;j<16;j++){
+     const t=j/16,r=1-t;
+     const curve=(a,b,c,d)=>op==='Q'?r*r*a+2*r*t*b+t*t*d:r**3*a+3*r*r*t*b+3*r*t*t*c+t**3*d;
+     point(curve(x,ax,cx,u),curve(y,ay,cy,v));
+    }
+   }else fail('SVG · '+op);
+   if(op==='M'){bx=u;by=v;cmd=cmd==='M'?'L':'l'}
+   if(!['C','S'].includes(op))cx=cy=undefined;
+   point(u,v,op==='M');x=u;y=v;
+  }
+ }
+ function shape(n){
+  const x=+(n.x||0),y=+(n.y||0),w=+n.width,h=+n.height;
+  if(n.tag==='g')n.children.forEach(shape);
+  else if(n.tag==='path')path(n.d||'');
+  else if(n.tag==='line'){point(+(n.x1||0),+(n.y1||0),true);point(+(n.x2||0),+(n.y2||0))}
+  else if(n.tag==='rect'){
+   if(!(w>0&&h>0))fail('SVG rect');
+   point(x,y,true);point(x+w,y);point(x+w,y+h);point(x,y+h);point(x,y);
+  }else if(['polygon','polyline'].includes(n.tag)){
+   const list=(n.points||'').trim().split(/[\s,]+/).map(Number);
+   for(let i=0;i<list.length;i+=2)point(list[i],list[i+1],!i);
+   if(n.tag==='polygon')point(list[0],list[1]);
+  }else if(['circle','ellipse'].includes(n.tag)){
+   const rx=+(n.r??n.rx),ry=+(n.r??n.ry);
+   if(!(rx>0&&ry>0))fail('SVG radius');
+   for(let i=0;i<=40;i++)point(+(n.cx||0)+rx*Math.cos(i*Math.PI/20),+(n.cy||0)+ry*Math.sin(i*Math.PI/20),!i);
+  }else if(n.tag!=='title')fail('SVG · '+n.tag);
+ }
+ svg.children.forEach(shape);
+ const name='draw:'+paths.map(p=>p.join(' ')).join('/');
+ if(!paths.length||paths.some(p=>p.length<2)||name.length>2048)fail('SVG complexity');
+ return name;
+}
+
+function formula(n){
+ if(typeof n==='string')return n;
+ const a=n.children.map(formula);
+ const arity={msqrt:1,mfrac:2,msup:2,msub:2,mroot:2,msubsup:3};
+ if(arity[n.tag]&&a.length!==arity[n.tag])fail('MathML · '+n.tag);
+ function script(v,up){
+  const glyphs=up?'⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻':'₀₁₂₃₄₅₆₇₈₉₊₋';
+  return /^[0-9+-]+$/.test(v)?Array.from(v,c=>glyphs['0123456789+-'.indexOf(c)]).join(''):(up?'^':'_')+'('+v+')';
+ }
+ const [v,b,c]=a;
+ switch(n.tag){
+  case 'math':case 'mrow':case 'mi':case 'mn':case 'mtext':return a.join('');
+  case 'mo':return ' '+a.join('')+' ';
+  case 'msqrt':return '√('+v+')';
+  case 'mroot':return script(b,true)+'√('+v+')';
+  case 'msup':return v+script(b,true);
+  case 'msub':return v+script(b,false);
+  case 'msubsup':return v+script(b,false)+script(c,true);
+  case 'mfrac':return '('+v+') ⁄ ('+b+')';
+  default:fail('MathML · '+n.tag);
+ }
 }
 function declarations(source){
  const result={};
@@ -48,6 +140,10 @@ function declarations(source){
    const px=parseInt(m[2],10);if(px<360||px>1200)fail('width · 360–1200px');
    result.width=px;continue;
   }
+  if(m&&m[1]==='gap'&&/^(?:0|[0-9]{1,2}px)$/.test(m[2])){
+   result.gap=parseInt(m[2],10);continue;
+  }
+  if(m&&m[1]==='font-weight'&&/^[1-9]00$/.test(m[2]))m[2]=+m[2]>=600?'bold':'normal';
   if(m&&m[1]==='background-color')m[1]='background';
   if(!m||!options[m[1]]?.includes(m[2].toLowerCase()))fail('CSS: '+part);
   result[m[1]]=m[2].toLowerCase();
@@ -62,20 +158,37 @@ function rules(css){
   if(!m)fail('CSS: '+rest.slice(0,64));
   const props=declarations(m[2]);
   for(const raw of m[1].split(',')){
-   const s=raw.trim();
-   if(!/^(?:[a-zA-Z_][\w-]*)?(?:[.#][a-zA-Z_][\w-]*)*$/.test(s)||!s||list.length>=128)fail('CSS: '+s);
+   const selector=raw.trim().replace(/\s*>\s*/g,' > ').split(/\s+/);
+   const s=selector.at(-1);
+   if(!/^(?:[a-zA-Z_][\w-]*)?(?:[.#][a-zA-Z_][\w-]*)*$/.test(s)||!s||list.length>=512)fail('CSS: '+s);
    const parts=s.match(/[.#]?[\w-]+/g);
    const rank=parts.reduce((n,v)=>n+(v.startsWith('#')?65536:v.startsWith('.')?2:1),0);
-   list.push({parts,rank,props});
+   const chain=selector.slice(0,-1);
+   if(chain[0]==='>'||chain.some((v,i)=>v==='>'&&chain[i-1]==='>')||chain.length>16||chain.some(v=>v!=='>'&&!/^(?:[a-zA-Z_][\w-]*)?(?:[.#][a-zA-Z_][\w-]*)*$/.test(v)))fail('CSS: '+raw);
+   list.push({parts,chain,rank:rank+chain.reduce((sum,v)=>sum+(v==='>'?0:v.startsWith('#')?65536:v.startsWith('.')?2:1),0),props});
   }
   rest=rest.slice(m[0].length).trim();
  }
  return list.sort((a,b)=>a.rank-b.rank);
 }
-function computed(n,sheet){
- const classes=(n.class||'').split(/\s+/);
- const match=s=>s[0]==='#'?s.slice(1)===n.id:s[0]==='.'?classes.includes(s.slice(1)):s.toLowerCase()===n.tag;
- return Object.assign({},...sheet.filter(r=>r.parts.every(match)).map(r=>r.props),declarations(n.style||''));
+function computed(n,sheet,parents=[]){
+ function matches(node,parts){
+  const classes=(node.class||'').split(/\s+/);
+  return parts.every(s=>s[0]==='#'?s.slice(1)===node.id:s[0]==='.'?classes.includes(s.slice(1)):s.toLowerCase()===node.tag);
+ }
+ function applies(r){
+  if(!matches(n,r.parts))return false;
+  let cursor=parents.length-1;
+  for(let i=r.chain.length-1;i>=0;i--){
+   const direct=r.chain[i]==='>';
+   if(direct&&--i<0)return false;
+   const parts=r.chain[i].match(/[.#]?[\w-]+/g);
+   while(cursor>=0&&!matches(parents[cursor],parts)){if(direct)return false;cursor--}
+   if(cursor--<0)return false;
+  }
+  return true;
+ }
+ return Object.assign({},...sheet.filter(applies).map(r=>r.props),declarations(n.style||''));
 }
 // The host exposes a single scalar state. Give each field a separate bounded slot.
 function formBuilder(events,handlers,lines){
@@ -135,8 +248,8 @@ function formBuilder(events,handlers,lines){
 }
 
 export function convert(html,css='',target='infinite'){
- if(new TextEncoder().encode(html+css).length>32768||/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(html+css))fail('Input: 32 KiB / control characters');
- const root=parse(html),sheet=rules(css);
+ if(new TextEncoder().encode(html+css).length>131072||/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(html+css))fail('Input: 128 KiB / control characters');
+ const root=parse(html,target==='infinite'),sheet=rules(css);
  if(target==='infy'){
   const doc='<style>\n'+css+'\n</style>\n'+html;
   if(/</.test(css))fail('CSS: <');
@@ -146,29 +259,87 @@ export function convert(html,css='',target='infinite'){
  const events=[],handlers=[],lines=['INFINITE-UI 1'];
  let theme='dark',nodes=0,width=720;
  const form=formBuilder(events,handlers,lines);
- function visit(n,depth){
+ const labels=new Map(),fields=new Map();
+ function associate(n){
+  if(typeof n==='string')return;
+  if(n.tag==='label'&&n.for&&n.children.every(c=>typeof c==='string'))labels.set(n.for,n.children.join(' '));
+  if(n.id&&['textarea','input','select'].includes(n.tag))fields.set(n.id,n);
+  n.children.forEach(associate);
+ }
+ associate(root);
+ for(const [id,name] of labels){
+  if(!fields.has(id))fail('label · '+id);
+  fields.get(id)['aria-label']??=name;
+ }
+ function visit(n,depth,parents=[]){
   if(typeof n==='string')n={tag:'span',children:[n]};
   const {tag,children}=n,classes=(n.class||'').split(/\s+/);
-  const style=computed(n,sheet);
+  const style=computed(n,sheet,parents);
   if(style.display==='none')return;
-  if(++nodes>120)fail('Max 120 nodes');
-  const group=['aside','figure','div','main','section','article','header','footer','nav','ul','ol','table','thead','tbody','tr','form'].includes(tag);
+  if(++nodes>128)fail('Max 128 nodes');
+  if(tag==='svg'){lines.push('widget\t'+drawing(n));return}
+  if(tag==='math'){
+   const text=clean(formula(n));
+   if(!text||new TextEncoder().encode(text).length>2048)fail('MathML length');
+   // Stack a leading equation's final fraction. Deeper expressions keep
+   // explicit grouping in linear notation, including on narrow layouts.
+   let terms=children;
+   while(terms.length===1&&terms[0].tag==='mrow')terms=terms[0].children;
+   const fraction=terms.at(-1);
+   if(fraction?.tag==='mfrac'&&depth<=5){
+    const prefix=clean(terms.slice(0,-1).map(formula).join(''));
+    const [top,bottom]=fraction.children.map(v=>clean(formula(v)));
+    if(!top||!bottom)fail('MathML fraction');
+    if(prefix)lines.push('row','text\t'+prefix);
+    const width=Math.min(40,Math.max([...top].length,[...bottom].length));
+    const centered=v=>'code\t'+' '.repeat(Math.max(0,Math.floor((width-[...v].length)/2)))+v;
+    lines.push('column',centered(top),'divider',centered(bottom),'end');
+    if(prefix)lines.push('end');
+   }else lines.push('code\t'+text);
+   return;
+  }
+  if(['iframe','object','embed'].includes(tag)){
+   if(depth>=7)fail('Embed depth');
+   let content=children;
+   const src=n.src??n.data;
+   if(src!=null){
+    if(!/^data:(?:image\/svg\+xml|text\/html),/i.test(src))fail('Local embed · srcdoc / data');
+    content=parse(decodeURIComponent(src.slice(src.indexOf(',')+1)),true).children;
+   }else if(n.srcdoc!=null)content=parse(n.srcdoc,true).children;
+   if(!content.length)fail('Empty embed');
+   lines.push('panel');
+   for(const child of content)visit(child,depth+1,[]);
+   lines.push('end');return;
+  }
+  if(['audio','video'].includes(tag)){lines.push('widget\tmedia');return}
+  if(tag==='textarea'){form.field({...n,type:'text',value:children.join(' ')});return}
+  const group=['fieldset','address','details','dl','tfoot','aside','figure','div','main','section','article','header','footer','nav','ul','ol','table','thead','tbody','tr','form'].includes(tag);
   for(const k of Object.keys(style)){
    if(k==='width'&&depth===0&&group)width=style.width;
    else if(k==='color-scheme'&&depth===0)theme=style[k];
-   else if(group&&(k==='display'||k==='flex-direction'&&style.display==='flex'))continue;
+   else if(group&&(k==='gap'||k==='display'||k==='flex-direction'&&style.display==='flex'))continue;
    else if(tag==='button'&&['color','background'].includes(k))continue;
    else if(!group&&k==='font-weight'&&['p','span'].includes(tag))continue;
    else fail(tag+' / '+k);
   }
   if(group){
    if(depth>=7)fail('Native group depth > 7');
-   const kind=tag==='tr'||classes.includes('ui-row')?'row':['ul','ol'].includes(tag)?'list':tag==='table'?'card':style.display==='grid'?'grid':style.display==='flex'?(style['flex-direction']||'row'):tag==='article'||classes.includes('ui-card')?'card':tag==='nav'?'navigation':'column';
+   const kind=tag==='tr'||classes.includes('ui-row')?'row':['ul','ol'].includes(tag)?'list':tag==='table'?'card':style.display==='grid'?'grid':style.display==='flex'?(style['flex-direction']||'row'):['fieldset','article','details'].includes(tag)||classes.includes('ui-card')?'card':tag==='nav'?'navigation':'column';
    lines.push(kind);
    const start=lines.length;
-   children.forEach(child=>visit(child,depth+1));
+   for(const child of children){
+    const before=lines.length;
+    visit(child,depth+1,[...parents,n]);
+    if(before!==start&&before!==lines.length&&style.gap>17&&['column','list','card'].includes(kind)){
+     lines.splice(before,0,...Array(Math.min(4,Math.round((style.gap-10)/26)||1)).fill('spacer'));
+    }
+   }
    if(lines.length===start)fail('Empty '+tag);
    lines.push('end');return;
+  }
+  if(tag==='label'&&n.for&&children.every(x=>typeof x==='string')){
+   if(!labels.has(n.for))fail('label · for');
+   return;
   }
   if(tag==='label'){
    const controls=children.filter(x=>x.tag==='input'||x.tag==='select');
@@ -192,7 +363,7 @@ export function convert(html,css='',target='infinite'){
   if(tag==='option')fail('option / select');
   if(children.some(c=>typeof c!=='string')){
    if(!['p','span','blockquote','li'].includes(tag))fail('Nested '+tag);
-   for(const child of children)visit(child,depth);
+   for(const child of children)visit(child,depth,[...parents,n]);
    return;
   }
   const label=children.join(' ');
@@ -202,7 +373,7 @@ export function convert(html,css='',target='infinite'){
    if(!Number.isFinite(value)||!Number.isFinite(max)||max<=0||value<0||value>max)fail('progress');
    lines.push('progress\t'+Math.round(100*(value/max)));return;
   }
-  if(!label||label.length>120)fail(tag+' (1–120)');
+  if(!label||new TextEncoder().encode(label).length>2048)fail(tag+' (1–2048 bytes)');
   if(tag==='button'){
    if(events.length>=32||label.length>60)fail('button (32 / 60)');
    const id='action'+events.length;
@@ -211,17 +382,19 @@ export function convert(html,css='',target='infinite'){
    handlers.push('fn '+id+'(state: string, input: bool) -> string { if input { return '+quote(label)+'; } return state; }');
    lines.push('button\t'+id+'\t'+role);
   }else{
-   const kind=tag==='li'?'list-item':tag==='pre'?'code':tag==='th'?'heading':/^h\d$/.test(tag)||['strong','b'].includes(tag)||['bold','700'].includes(style['font-weight'])?'heading':['small','figcaption'].includes(tag)?'caption':['code','kbd','samp'].includes(tag)?'code':['blockquote','mark'].includes(tag)?'callout':classes.includes('ui-badge')?'badge':'text';
+   const kind=tag==='li'?'list-item':tag==='pre'?'code':['legend','summary','dt','th'].includes(tag)?'heading':/^h\d$/.test(tag)||['strong','b'].includes(tag)||['bold','700'].includes(style['font-weight'])?'heading':['small','figcaption'].includes(tag)?'caption':['code','kbd','samp'].includes(tag)?'code':['blockquote','mark'].includes(tag)?'callout':classes.includes('ui-badge')?'badge':'text';
    lines.push(kind+'\t'+label);
   }
  }
  root.children.forEach(n=>visit(n,0));
+ if(lines.filter(x=>x!=='end').length-1+Number(handlers.some(h=>h.includes('if input')))>128)fail('Max 128 nodes');
  if(!nodes)fail('Empty UI');
  const interactive=handlers.some(h=>h.includes('if input'));
  if(!events.length){
   events.push('event\trefresh\trefresh\tbool\tRefresh');
   handlers.push('fn refresh(state: string, input: bool) -> string { return state; }');
  }
+ if(new TextEncoder().encode(lines.join('\n')).length>60000)fail('Native tree · 60 KiB');
  const view=form.emit(interactive);
  const prefix=form.usesSlots()?'let values = fields(state);\n    ':'';
  return {source:['fn view(state: string) -> string { '+prefix+'return '+view+'; }',...handlers,'fn main() {}',''].join('\n'),

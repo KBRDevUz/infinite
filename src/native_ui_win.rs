@@ -476,7 +476,7 @@ unsafe extern "system" fn refresh_widget(child: H, _: u32, _: usize, _: u32) {
 
 unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isize {
     match msg {
-        0x0111 if w == 5100 => {
+        0x0111 if w == 5100 || w == 5109 => {
             unsafe {
                 let mut file = vec![0u16; 32768];
                 let mut info: OpenFile = std::mem::zeroed();
@@ -486,7 +486,13 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
                 info.max_file = file.len() as u32;
                 info.flags = 0x00081808;
                 if GetOpenFileNameW(&mut info) != 0 {
-                    SetWindowTextW(l as H, file[usize::from(info.offset)..].as_ptr());
+                    let end = file.iter().position(|v| *v == 0).unwrap_or(file.len());
+                    let path = std::path::PathBuf::from(String::from_utf16_lossy(&file[..end]));
+                    if w == 5109 && !super::play_local(&path) {
+                        SetWindowTextW(l as H, wide("Install ffplay in C:\\ffmpeg\\bin").as_ptr());
+                    } else {
+                        SetWindowTextW(l as H, file[usize::from(info.offset)..].as_ptr());
+                    }
                 }
             }
             0
@@ -588,6 +594,30 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
                     let item = &mut *(l as *mut DrawItem);
                     let chrome = (3001..=3003).contains(&item.id);
                     FillRect(item.dc, &item.rect, if chrome { p.title } else { p.bg });
+                    if (5300..5332).contains(&item.id) {
+                        let on = GetWindowTextLengthW(item.hwnd) == 4;
+                        let x = if on { 23 } else { 3 };
+                        for (left, top, right, bottom, color) in [
+                            (1, 1, 43, 23, if on { p.accent } else { p.muted }),
+                            (x, 3, x + 18, 21, p.on_accent),
+                        ] {
+                            let brush = CreateSolidBrush(color);
+                            let pen = CreatePen(0, 1, color);
+                            if !brush.is_null() && !pen.is_null() {
+                                let old_brush = SelectObject(item.dc, brush);
+                                let old_pen = SelectObject(item.dc, pen);
+                                RoundRect(item.dc, left, top, right, bottom, 22, 22);
+                                SelectObject(item.dc, old_pen);
+                                SelectObject(item.dc, old_brush);
+                            }
+                            DeleteObject(brush);
+                            DeleteObject(pen);
+                        }
+                        if item.state & 0x10 != 0 {
+                            DrawFocusRect(item.dc, &item.rect);
+                        }
+                        return 1;
+                    }
                     if (5200..=5208).contains(&item.id) {
                         let seconds = GetTickCount64() as f64 / 1000.0;
                         let [x, y, sx, sy, angle, alpha] =
@@ -646,12 +676,28 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
                             MoveToEx(item.dc, x, 24, null_mut());
                             LineTo(item.dc, x + 6, 24);
                         } else {
-                            MoveToEx(item.dc, width / 2, height / 2, null_mut());
-                            for i in 1..=100 {
-                                let t = f64::from(i) * std::f64::consts::TAU / 100.0;
-                                let x = width / 2 + (70.0 * t.sin()) as i32;
-                                let y = height / 2 + (27.0 * (2.0 * t).sin()) as i32;
-                                LineTo(item.dc, x, y);
+                            let mut path = [0u16; 2049];
+                            let n = GetWindowTextW(item.hwnd, path.as_mut_ptr(), 2049);
+                            let name = String::from_utf16_lossy(&path[..n as usize]);
+                            if let Some(points) = crate::ui_layout::strokes(&name) {
+                                let size = f64::from(width.min(height * 2) - 8);
+                                for (start, x, y) in points {
+                                    let x = width / 2 + ((x - 0.5) * size) as i32;
+                                    let y = height / 2 + ((y - 0.5) * size / 2.) as i32;
+                                    if start {
+                                        MoveToEx(item.dc, x, y, null_mut());
+                                    } else {
+                                        LineTo(item.dc, x, y);
+                                    }
+                                }
+                            } else {
+                                MoveToEx(item.dc, width / 2, height / 2, null_mut());
+                                for i in 1..=100 {
+                                    let t = f64::from(i) * std::f64::consts::TAU / 100.0;
+                                    let x = width / 2 + (70.0 * t.sin()) as i32;
+                                    let y = height / 2 + (27.0 * (2.0 * t).sin()) as i32;
+                                    LineTo(item.dc, x, y);
+                                }
                             }
                         }
                         SelectObject(item.dc, old);
@@ -788,8 +834,29 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
                             (config.result >> 16) as u8,
                         );
                         SetWindowTextW(l as H, wide(&c.css()).as_ptr());
+                        RESPONSE.with(|r| r.set((w & 0xffff) as i32 - 2000));
                     }
                 }
+            }
+            0
+        }
+        0x0111 if (5300..5332).contains(&w) && l != 0 => {
+            unsafe {
+                let on = GetWindowTextLengthW(l as H) == 4;
+                SetWindowTextW(l as H, wide(if on { "false" } else { "true" }).as_ptr());
+                redraw(l as H);
+            }
+            RESPONSE.with(|r| r.set(w as i32 - 5300));
+            0
+        }
+        0x0111 if (5400..5432).contains(&(w & 0xffff)) && w >> 16 == 1 => {
+            RESPONSE.with(|r| r.set((w & 0xffff) as i32 - 5400));
+            0
+        }
+        0x0114 if l != 0 && w & 0xffff == 8 => {
+            let id = unsafe { GetDlgCtrlID(l as H) };
+            if (2000..2032).contains(&id) {
+                RESPONSE.with(|r| r.set(id - 2000));
             }
             0
         }
@@ -1266,6 +1333,7 @@ impl Controls {
                 let (class_name, style, ex, mut id) = match c.kind {
                     Kind::Heading | Kind::Label | Kind::ListItem => ("STATIC", 0x0080, 0, 0),
                     Kind::Widget => match c.text.as_str() {
+                        "media" => ("BUTTON", 0x00010000, 0, 5109),
                         "file" => ("BUTTON", 0x00010000, 0, 5100),
                         "tone" => ("BUTTON", 0x00010000, 0, 5101),
                         "clock" => ("STATIC", 0x0081, 0, 5102),
@@ -1290,10 +1358,9 @@ impl Controls {
                     Kind::Color(index) => ("BUTTON", 0x00010000, 0, 2000 + index),
                     Kind::Password(index) => ("EDIT", 0x000100a0, 0x200, 2000 + index),
                     Kind::Number(index) => ("EDIT", 0x00012080, 0x200, 2000 + index),
-                    Kind::Checkbox(index) | Kind::Switch(index) => {
-                        ("BUTTON", 0x00010003, 0, 2000 + index)
-                    }
-                    Kind::Select(index) => ("COMBOBOX", 0x00210003, 0, 2000 + index),
+                    Kind::Checkbox(index) => ("BUTTON", 0x00010003, 0, 1000 + index),
+                    Kind::Switch(index) => ("BUTTON", 0x0001000b, 0, 5300 + index),
+                    Kind::Select(index) => ("COMBOBOX", 0x00210003, 0, 5400 + index),
                     Kind::Slider(index) => ("msctls_trackbar32", 0x00010005, 0, 2000 + index),
                     Kind::Button(index) | Kind::Trigger(index) => {
                         ("BUTTON", 0x0001000b, 0, 1000 + index)
@@ -1308,13 +1375,15 @@ impl Controls {
                 let label = wide(if c.kind == Kind::Widget {
                     match id {
                         5100 => "Choose file",
+                        5109 => "▶  Play local file",
+                        5108 => &c.text,
                         5101 => "▶  Audio · WAV",
                         5107 => &scroll_items,
                         _ => "",
                     }
                 } else if matches!(
                     c.kind,
-                    Kind::Checkbox(_) | Kind::Switch(_) | Kind::Select(_) | Kind::Slider(_)
+                    Kind::Checkbox(_) | Kind::Select(_) | Kind::Slider(_)
                 ) {
                     ""
                 } else {
@@ -1383,7 +1452,8 @@ impl Controls {
                         SendMessageW(child, 0x00c5, 4096, 0);
                         entries[index] = child;
                     }
-                    Kind::Checkbox(index) | Kind::Switch(index) => {
+                    Kind::Switch(index) => entries[index] = child,
+                    Kind::Checkbox(index) => {
                         SendMessageW(child, 0x00f1, usize::from(c.text == "true"), 0);
                         entries[index] = child;
                     }
@@ -1461,7 +1531,8 @@ impl Controls {
                         format!("{:02}:{:02}", value.hour, value.minute)
                     })
                 }
-                "checkbox" | "switch" => Some((SendMessageW(entry, 0x00f0, 0, 0) == 1).to_string()),
+                "switch" => Some((GetWindowTextLengthW(entry) == 4).to_string()),
+                "checkbox" => Some((SendMessageW(entry, 0x00f0, 0, 0) == 1).to_string()),
                 "slider" => Some(SendMessageW(entry, 0x0400, 0, 0).to_string()),
                 "select" => Some(
                     action
@@ -1541,7 +1612,7 @@ fn record_placements(form: &Form, widgets: &[H]) {
 unsafe fn update_value(widget: H, c: &Control, form: &Form) -> Result<()> {
     unsafe {
         match c.kind {
-            Kind::Checkbox(_) | Kind::Switch(_) => {
+            Kind::Checkbox(_) => {
                 SendMessageW(widget, 0x00f1, usize::from(c.text == "true"), 0);
             }
             Kind::Select(index) => {

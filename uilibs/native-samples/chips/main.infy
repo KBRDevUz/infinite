@@ -1,6 +1,6 @@
 // Chips — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
-    return "INFINITE-UI 1\nheading\tChips\nrow\nbutton\tcreate\tchip\nbutton\tfavorites\tchip\nbutton\trecent\tchip\nend\nrow\nbutton\tcss\tchip\nbutton\thtml\tchip\nbutton\tinfinite\tchip\nend\ntext\t" + state;
+    if state == "Ready" { return "INFINITE-UI 1\nheading\tChips\nrow\nbutton\tcreate\tchip\nbutton\tfavorites\tchip\nbutton\trecent\tprimary\nend\nrow\nbutton\tcss\tprimary\nbutton\thtml\tchip\nbutton\tinfinite\tchip\nend"; } return "INFINITE-UI 1\nheading\tChips\nrow\nbutton\tcreate\tchip\nbutton\tfavorites\tchip\nbutton\trecent\tprimary\nend\nrow\nbutton\tcss\tprimary\nbutton\thtml\tchip\nbutton\tinfinite\tchip\nend\ntext\t" + state;
 }
 fn create(state: string, input: bool) -> string { if input { return "Create"; } return state; }
 fn favorites(state: string, input: bool) -> string { if input { return "Favorites"; } return state; }

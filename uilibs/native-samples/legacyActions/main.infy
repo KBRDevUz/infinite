@@ -1,6 +1,6 @@
 // Actions — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
-    return "INFINITE-UI 1\nheading\tNative actions\nrow\nbutton\tsubmit\tprimary\nbutton\tclear\toutline\nend\ntext\t" + state;
+    if state == "Ready" { return "INFINITE-UI 1\nheading\tNative actions\nrow\nbutton\tsubmit\tprimary\nbutton\tclear\toutline\nend"; } return "INFINITE-UI 1\nheading\tNative actions\nrow\nbutton\tsubmit\tprimary\nbutton\tclear\toutline\nend\ntext\t" + state;
 }
 fn submit(state: string, input: bool) -> string { if input { return "Submit"; } return state; }
 fn clear(state: string, input: bool) -> string { if input { return "Ready"; } return state; }
