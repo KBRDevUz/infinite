@@ -6,10 +6,11 @@ INFINITE is an experimental programming language and Rust-based toolchain for le
 
 [English](https://github.com/KBRDevUz/infinite/tree/main/docs/en) · [O‘zbekcha](https://github.com/KBRDevUz/infinite/tree/main/docs/uz) · [Русский](https://github.com/KBRDevUz/infinite/tree/main/docs/ru) · [简体中文](https://github.com/KBRDevUz/infinite/tree/main/docs/zh) · [Español](https://github.com/KBRDevUz/infinite/tree/main/docs/es) · [हिन्दी](https://github.com/KBRDevUz/infinite/tree/main/docs/hi) · [العربية](https://github.com/KBRDevUz/infinite/tree/main/docs/ar) · [Français](https://github.com/KBRDevUz/infinite/tree/main/docs/fr) · [Português](https://github.com/KBRDevUz/infinite/tree/main/docs/pt) · [Deutsch](https://github.com/KBRDevUz/infinite/tree/main/docs/de)
 
-## New — v0.1.0-alpha.2.1.6
+## New — v0.1.0-alpha.2.1.7
 
-- Studio and the translator have separate pages, syntax highlighting and direct code transfer. The translator accepts 128 KiB of input and descendant selectors.
-- Native examples draw SVG outlines, display MathML expressions and build local panels. Play selected files with an installed ffplay decoder.
+- Studio Run executes console and interactive apps in a local VM. Translate JavaScript for loops and integer functions.
+- inf ui-config infers events. Native UI supports 64 actions, 256 elements, custom colors and shadows.
+- Import libraries with use. Add 30 packages and prune unused functions during application builds.
 
 ## Existing systems
 
@@ -74,6 +75,11 @@ INFINITE is an experimental programming language and Rust-based toolchain for le
 - All 52 UI Kit entries now include native examples. Try local file selection, a live clock and bundled media. Platform differences are listed per example.
 - Studio 0.3 imports source files and native.conf. The converter supports grouped CSS selectors, form labels and ruby annotations.
 
+### v0.1.0-alpha.2.1.6
+
+- Studio and the translator have separate pages, syntax highlighting and direct code transfer. The translator accepts 128 KiB of input and descendant selectors.
+- Native examples draw SVG outlines, display MathML expressions and build local panels. Play selected files with an installed ffplay decoder.
+
 ## Quick start
 
 ~~~sh
@@ -91,9 +97,9 @@ Download the installer and its SHA-256 from the same release. Compare the actual
 
 | OS | Download | Checksums |
 |---|---|---|
-| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.6/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.6/infinite-windows-x64-setup.exe.sha256) |
-| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.6/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.6/infinite-linux-x64.run.sha256) |
-| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.6/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.6/infinite-macos-arm64.command.sha256) |
+| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.7/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.7/infinite-windows-x64-setup.exe.sha256) |
+| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.7/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.7/infinite-linux-x64.run.sha256) |
+| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.7/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.7/infinite-macos-arm64.command.sha256) |
 
 ### Windows x64
 
@@ -249,7 +255,7 @@ inf diagnostics prune
 
 ## Release history
 
-- [v0.1.0-alpha.2.1.6](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.6)
+- [v0.1.0-alpha.2.1.7](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.7)
 - [v0.1.0-alpha.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2)
 - [v0.1.0-alpha.2.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1)
 - [v0.1.0-alpha.2.1.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.1)
@@ -257,6 +263,7 @@ inf diagnostics prune
 - [v0.1.0-alpha.2.1.3](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.3)
 - [v0.1.0-alpha.2.1.4](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.4)
 - [v0.1.0-alpha.2.1.5](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.5)
+- [v0.1.0-alpha.2.1.6](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.6)
 
 ## Full technical reference
 

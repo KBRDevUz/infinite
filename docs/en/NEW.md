@@ -1,8 +1,9 @@
 # INFINITE
 
-## New — v0.1.0-alpha.2.1.6
+## New — v0.1.0-alpha.2.1.7
 
-- Studio and the translator have separate pages, syntax highlighting and direct code transfer. The translator accepts 128 KiB of input and descendant selectors.
-- Native examples draw SVG outlines, display MathML expressions and build local panels. Play selected files with an installed ffplay decoder.
+- Studio Run executes console and interactive apps in a local VM. Translate JavaScript for loops and integer functions.
+- inf ui-config infers events. Native UI supports 64 actions, 256 elements, custom colors and shadows.
+- Import libraries with use. Add 30 packages and prune unused functions during application builds.
 
 [Existing systems](SYSTEMS.md) · [Release history](https://github.com/KBRDevUz/infinite/releases)
