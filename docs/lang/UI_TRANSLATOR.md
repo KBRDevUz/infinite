@@ -1,4 +1,4 @@
-# HTML + CSS to INFINITE · preview 0.2.0
+# HTML + CSS to INFINITE · preview 0.3.0
 
 Open [UI Kit → Resources](https://kbrdevuz.github.io/infinite/en/uilibs/resources/#convert-ui).
 Paste a fragment and a stylesheet into separate fields. Conversion runs locally.
@@ -53,7 +53,7 @@ Whitespace at the edges is trimmed for display. Passwords cannot be prefilled
 and are never echoed into view state. Email and URL use text widgets with no
 network validation. The supported structure also includes lists, table rows,
 headers and cells, preformatted code, progress, cards, columns and grids.
-Use explicit closing tags except for input and hr. Arbitrary CSS and scripts
+Use explicit closing tags except for input, br and hr. Arbitrary CSS and scripts
 remain unsupported.
 
 ## Create a native app
@@ -106,7 +106,7 @@ every initial sample and review page. On Linux the review workflow also
 captures GTK windows under Xvfb. The generated gallery uses numbered controls
 with a legend because a single form supports 32 event IDs. Previous and Next
 navigate snapshots. Use the original standalone apps for interactive tests.
-Web-only pages display the unsupported feature. A successful build does not
+All 52 entries include native source and configuration. A successful build does not
 confer visual approval. Record versioned approval only after comparison with
 the matching web card at the same scale and theme.
 
@@ -118,3 +118,17 @@ response and dispose of request state. Initial design goals include no root,
 no resident daemon, explicit file access, disabled subprocesses and per-request
 time, output and memory limits. Host capabilities and isolation must be
 verified before enabling execution. No shared-host engine ships in this preview.
+
+## Open a saved example
+
+Select the source and its matching native.conf together using the Studio file
+picker. For a print program, select only the source. File contents stay in
+the page. Opening a new sample replaces the editor contents. Save changes
+before switching samples. Studio limits code to 64 KiB and settings to 16 KiB
+on import.
+
+The converter accepts a label wrapping a single input or select, a local
+file picker, an empty time element for the live clock, ruby with rt readings,
+and semantic elements including figure, figcaption and blockquote. Group
+selectors with commas or combine a tag, classes and an ID. Descendant
+selectors, scripts and external resources remain unsupported.

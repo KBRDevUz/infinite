@@ -4,17 +4,17 @@
 
 INFINITE est un langage expérimental et une chaîne d’outils en Rust pour l’apprentissage, le calcul scientifique et les petites applications locales. Vérification statique, plusieurs moteurs et bibliothèque scientifique. Les versions alpha peuvent évoluer ; exécutez uniquement du code local de confiance. Changement incompatible des extensions : .infy est principale, .infinite est équivalente et .inf est refusée. Renommez les fichiers et modifiez entry dans inf.toml. Alpha 2.1.1 publiée utilise l’ancien format.
 
-**v0.1.0-alpha.2.1.4 · Version non stable**
+**v0.1.0-alpha.2.1.5 · Version non stable**
 
-[![ Télécharger Windows x64 ](https://img.shields.io/badge/Windows%20x64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-windows-x64-setup.exe)
-[![ Télécharger Linux x64 ](https://img.shields.io/badge/Linux%20x64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-linux-x64.run)
-[![ Télécharger macOS ARM64 ](https://img.shields.io/badge/macOS%20ARM64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-macos-arm64.command)
+[![ Télécharger Windows x64 ](https://img.shields.io/badge/Windows%20x64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-windows-x64-setup.exe)
+[![ Télécharger Linux x64 ](https://img.shields.io/badge/Linux%20x64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-linux-x64.run)
+[![ Télécharger macOS ARM64 ](https://img.shields.io/badge/macOS%20ARM64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-macos-arm64.command)
 
 | OS | Télécharger | Sommes de contrôle |
 |---|---|---|
-| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-windows-x64-setup.exe.sha256) |
-| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-linux-x64.run.sha256) |
-| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-macos-arm64.command.sha256) |
+| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-windows-x64-setup.exe.sha256) |
+| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-linux-x64.run.sha256) |
+| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-macos-arm64.command.sha256) |
 
 | Extension | Télécharger | SHA-256 |
 |---|---|---|
@@ -31,13 +31,10 @@ INFINITE est un langage expérimental et une chaîne d’outils en Rust pour l�
 
 [English](https://github.com/KBRDevUz/infinite/tree/main/docs/en) · [O‘zbekcha](https://github.com/KBRDevUz/infinite/tree/main/docs/uz) · [Русский](https://github.com/KBRDevUz/infinite/tree/main/docs/ru) · [简体中文](https://github.com/KBRDevUz/infinite/tree/main/docs/zh) · [Español](https://github.com/KBRDevUz/infinite/tree/main/docs/es) · [हिन्दी](https://github.com/KBRDevUz/infinite/tree/main/docs/hi) · [العربية](https://github.com/KBRDevUz/infinite/tree/main/docs/ar) · [Français](https://github.com/KBRDevUz/infinite/tree/main/docs/fr) · [Português](https://github.com/KBRDevUz/infinite/tree/main/docs/pt) · [Deutsch](https://github.com/KBRDevUz/infinite/tree/main/docs/de)
 
-## New — Nouveautés — v0.1.0-alpha.2.1.4
+## New — Nouveautés — v0.1.0-alpha.2.1.5
 
-- Cartes à hauteur indépendante, saisie numérique repensée, en-tête, pied de page et recherche de composants améliorés.
-- Arborescence et flux interactifs avec code web téléchargeable et exemples natifs partiels.
-- La session native réutilise la vue validée lorsqu'un état interne change sans modifier l'interface.
-- Corrections de Calculator, Block Shift et Typing Practice ; archives autonomes Windows x64, Linux x64 et macOS Apple Silicon.
-- Les programmes Windows de configuration et de désinstallation utilisent le sous-système graphique sans console séparée, des processus auxiliaires masqués, des étapes localisées compactes et un redessin tamponné.
+- Les 52 entrées du UI Kit incluent des exemples natifs avec sélecteur de fichier, horloge et médias locaux. Les différences entre plateformes sont indiquées.
+- Studio 0.3 importe le code et native.conf. Le convertisseur accepte les sélecteurs CSS groupés, les libellés de formulaire et les annotations ruby.
 
 ## Systèmes existants
 
@@ -88,6 +85,14 @@ INFINITE est un langage expérimental et une chaîne d’outils en Rust pour l�
 - Installation et désinstallation gardent une fenêtre pour langue, chemin, validation, progression et résultat ; fermer n'interrompt pas la transaction gérée.
 - La recherche du portail au clavier trouve pages, catégories UI et 28 bibliothèques. VSIX ajoute la compilation desktop et les éditeurs compatibles des outils IR.
 - Cache de résolution des appels VM et étapes de compilation réelles ; confirmation distincte si le compilateur externe reste silencieux, pas de surveillance thermique.
+
+### v0.1.0-alpha.2.1.4
+
+- Cartes à hauteur indépendante, saisie numérique repensée, en-tête, pied de page et recherche de composants améliorés.
+- Arborescence et flux interactifs avec code web téléchargeable et exemples natifs partiels.
+- La session native réutilise la vue validée lorsqu'un état interne change sans modifier l'interface.
+- Corrections de Calculator, Block Shift et Typing Practice ; archives autonomes Windows x64, Linux x64 et macOS Apple Silicon.
+- Les programmes Windows de configuration et de désinstallation utilisent le sous-système graphique sans console séparée, des processus auxiliaires masqués, des étapes localisées compactes et un redessin tamponné.
 
 ## Démarrage rapide
 

@@ -6,13 +6,10 @@ INFINITE es un lenguaje experimental y un conjunto de herramientas en Rust para 
 
 [English](https://github.com/KBRDevUz/infinite/tree/main/docs/en) · [O‘zbekcha](https://github.com/KBRDevUz/infinite/tree/main/docs/uz) · [Русский](https://github.com/KBRDevUz/infinite/tree/main/docs/ru) · [简体中文](https://github.com/KBRDevUz/infinite/tree/main/docs/zh) · [Español](https://github.com/KBRDevUz/infinite/tree/main/docs/es) · [हिन्दी](https://github.com/KBRDevUz/infinite/tree/main/docs/hi) · [العربية](https://github.com/KBRDevUz/infinite/tree/main/docs/ar) · [Français](https://github.com/KBRDevUz/infinite/tree/main/docs/fr) · [Português](https://github.com/KBRDevUz/infinite/tree/main/docs/pt) · [Deutsch](https://github.com/KBRDevUz/infinite/tree/main/docs/de)
 
-## New — Novedades — v0.1.0-alpha.2.1.4
+## New — Novedades — v0.1.0-alpha.2.1.5
 
-- Tarjetas de altura independiente, controles numéricos mejorados, cabecera, pie y búsqueda de componentes.
-- Árbol de proyecto y flujo interactivos con código web descargable y ejemplos nativos parciales.
-- Las sesiones nativas reutilizan la vista validada si el estado cambia sin modificar la interfaz.
-- Correcciones de Calculator, Block Shift y Typing Practice; archivos autónomos para Windows x64, Linux x64 y macOS Apple Silicon.
-- El instalador y desinstalador de Windows usan el subsistema gráfico sin consola independiente, procesos auxiliares ocultos, etapas localizadas compactas y repintado con búfer.
+- Los 52 elementos de UI Kit incluyen ejemplos nativos con selección de archivos, reloj y multimedia local. Cada ejemplo indica las diferencias entre plataformas.
+- Studio 0.3 importa código y native.conf. El conversor admite selectores CSS agrupados, etiquetas de formulario y anotaciones ruby.
 
 ## Sistemas existentes
 
@@ -64,6 +61,14 @@ INFINITE es un lenguaje experimental y un conjunto de herramientas en Rust para 
 - La búsqueda localizada del portal encuentra páginas, categorías UI y 28 bibliotecas. VSIX añade compilación de escritorio y los editores compatibles herramientas IR.
 - Caché de llamadas VM e informes por etapas completadas; confirmación separada si el compilador externo no emite salida, no un monitor térmico.
 
+### v0.1.0-alpha.2.1.4
+
+- Tarjetas de altura independiente, controles numéricos mejorados, cabecera, pie y búsqueda de componentes.
+- Árbol de proyecto y flujo interactivos con código web descargable y ejemplos nativos parciales.
+- Las sesiones nativas reutilizan la vista validada si el estado cambia sin modificar la interfaz.
+- Correcciones de Calculator, Block Shift y Typing Practice; archivos autónomos para Windows x64, Linux x64 y macOS Apple Silicon.
+- El instalador y desinstalador de Windows usan el subsistema gráfico sin consola independiente, procesos auxiliares ocultos, etapas localizadas compactas y repintado con búfer.
+
 ## Inicio rápido
 
 ~~~sh
@@ -81,9 +86,9 @@ Descarga el instalador y su SHA-256 de la misma versión y compara el hash antes
 
 | OS | Descargar | Sumas de verificación |
 |---|---|---|
-| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-windows-x64-setup.exe.sha256) |
-| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-linux-x64.run.sha256) |
-| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-macos-arm64.command.sha256) |
+| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-windows-x64-setup.exe.sha256) |
+| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-linux-x64.run.sha256) |
+| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-macos-arm64.command.sha256) |
 
 ### Windows x64
 
@@ -239,12 +244,13 @@ inf diagnostics prune
 
 ## Historial de versiones
 
-- [v0.1.0-alpha.2.1.4](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.4)
+- [v0.1.0-alpha.2.1.5](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.5)
 - [v0.1.0-alpha.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2)
 - [v0.1.0-alpha.2.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1)
 - [v0.1.0-alpha.2.1.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.1)
 - [v0.1.0-alpha.2.1.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.2)
 - [v0.1.0-alpha.2.1.3](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.3)
+- [v0.1.0-alpha.2.1.4](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.4)
 
 ## Referencia técnica completa
 

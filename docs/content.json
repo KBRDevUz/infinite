@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0-alpha.2.1.4",
+  "version": "0.1.0-alpha.2.1.5",
   "history": [
     {
       "version": "0.1.0-alpha.2",
@@ -405,6 +405,81 @@
           "VM-Aufrufcache und echte Build-Etappen; separates Bestätigungsfenster bei stillem externem Compiler, keine Temperaturüberwachung."
         ]
       }
+    },
+    {
+      "version": "0.1.0-alpha.2.1.4",
+      "features": {
+        "en": [
+          "Independently sized UI catalog cards, redesigned number controls, clearer header, footer and searchable component index.",
+          "Interactive project tree and workflow steps with downloadable web code and partial native examples.",
+          "Native reactive sessions reuse a validated unchanged view even when internal state changes, avoiding redundant layout parsing.",
+          "Calculator, Block Shift and Typing Practice fixes; standalone demo archives built and verified on Windows x64, Linux x64 and Apple Silicon macOS.",
+          "Windows setup and uninstall are GUI-subsystem executables with hidden helper processes, compact localized stages and clipped, buffered repainting; scrolling repositions real widgets instead of copying pixels."
+        ],
+        "uz": [
+          "UI katalogida kartalar mustaqil balandlikda, qulay raqam boshqaruvi, yaxshilangan header, footer va komponent qidiruvi.",
+          "Interaktiv loyiha daraxti va ish jarayoni bosqichlari, yuklanadigan web kod va qisman native namunalar.",
+          "Ichki holat o‘zgarsa ham ekrandagi ko‘rinish bir xil bo‘lsa, native sessiya tekshirilgan modelni qayta ishlatadi.",
+          "Calculator, Block Shift va Typing Practice tuzatishlari; Windows x64, Linux x64 va Apple Silicon macOS uchun mustaqil demo arxivlari.",
+          "Windows setup va uninstall konsolsiz GUI executable; yordamchi jarayonlar yashirin, bosqichlar ixcham va tarjima qilingan, scroll va chizishda elementlar o‘z joyiga qayta joylashtiriladi."
+        ],
+        "ru": [
+          "Независимая высота карточек, удобный ввод чисел, улучшенные шапка, подвал и поиск компонентов.",
+          "Интерактивное дерево проекта и этапы процесса; скачиваемый веб-код и частичные нативные примеры.",
+          "Нативная сессия повторно использует проверенное представление, если внутреннее состояние меняется без изменения интерфейса.",
+          "Исправления Calculator, Block Shift и Typing Practice; автономные архивы для Windows x64, Linux x64 и Apple Silicon macOS.",
+          "Установщик и деинсталлятор Windows используют GUI-подсистему без отдельной консоли, скрытые вспомогательные процессы, компактные локализованные этапы и буферизованную перерисовку виджетов."
+        ],
+        "zh": [
+          "独立高度的组件卡片、改进的数字输入、页眉页脚和组件搜索。",
+          "交互式项目树和工作流程，提供可下载网页代码及部分原生示例。",
+          "内部状态变化但视图不变时，原生会话复用已验证视图，避免重复布局解析。",
+          "修复 Calculator、Block Shift 和 Typing Practice；为 Windows x64、Linux x64 和 Apple Silicon macOS 构建独立示例压缩包。",
+          "Windows 安装和卸载程序使用无独立控制台的 GUI 子系统，后台辅助进程隐藏，采用紧凑本地化步骤和缓冲重绘。"
+        ],
+        "es": [
+          "Tarjetas de altura independiente, controles numéricos mejorados, cabecera, pie y búsqueda de componentes.",
+          "Árbol de proyecto y flujo interactivos con código web descargable y ejemplos nativos parciales.",
+          "Las sesiones nativas reutilizan la vista validada si el estado cambia sin modificar la interfaz.",
+          "Correcciones de Calculator, Block Shift y Typing Practice; archivos autónomos para Windows x64, Linux x64 y macOS Apple Silicon.",
+          "El instalador y desinstalador de Windows usan el subsistema gráfico sin consola independiente, procesos auxiliares ocultos, etapas localizadas compactas y repintado con búfer."
+        ],
+        "hi": [
+          "स्वतंत्र ऊँचाई वाले कैटलॉग कार्ड, बेहतर संख्या नियंत्रण, हेडर, फुटर और घटक खोज।",
+          "डाउनलोड योग्य वेब कोड और आंशिक नेटिव उदाहरणों के साथ इंटरैक्टिव प्रोजेक्ट ट्री और कार्यप्रवाह।",
+          "आंतरिक स्थिति बदलने पर भी समान दृश्य होने पर नेटिव सत्र सत्यापित दृश्य का पुनः उपयोग करता है।",
+          "Calculator, Block Shift और Typing Practice में सुधार; Windows x64, Linux x64 और Apple Silicon macOS के लिए स्वतंत्र डेमो।",
+          "Windows सेटअप और अनइंस्टॉलर अलग कंसोल के बिना GUI सबसिस्टम, छिपी सहायक प्रक्रियाएँ, स्थानीयकृत चरण और बफ़रयुक्त पुनः चित्रण उपयोग करते हैं।"
+        ],
+        "ar": [
+          "بطاقات مستقلة الارتفاع وتحسين إدخال الأرقام والرأس والتذييل والبحث عن المكونات.",
+          "شجرة مشروع وسير عمل تفاعليان مع كود ويب قابل للتنزيل وأمثلة أصلية جزئية.",
+          "تعيد الجلسة الأصلية استخدام العرض المتحقق منه عند تغير الحالة الداخلية دون تغير العرض.",
+          "إصلاح Calculator وBlock Shift وTyping Practice؛ أرشيفات مستقلة لنظام Windows x64 وLinux x64 وmacOS Apple Silicon.",
+          "يستخدم مثبت Windows ومزيل التثبيت النظام الرسومي دون طرفية منفصلة مع عمليات مساعدة مخفية ومراحل محلية مدمجة وإعادة رسم مخزنة مؤقتًا."
+        ],
+        "fr": [
+          "Cartes à hauteur indépendante, saisie numérique repensée, en-tête, pied de page et recherche de composants améliorés.",
+          "Arborescence et flux interactifs avec code web téléchargeable et exemples natifs partiels.",
+          "La session native réutilise la vue validée lorsqu'un état interne change sans modifier l'interface.",
+          "Corrections de Calculator, Block Shift et Typing Practice ; archives autonomes Windows x64, Linux x64 et macOS Apple Silicon.",
+          "Les programmes Windows de configuration et de désinstallation utilisent le sous-système graphique sans console séparée, des processus auxiliaires masqués, des étapes localisées compactes et un redessin tamponné."
+        ],
+        "pt": [
+          "Cartões de altura independente, controles numéricos melhorados, cabeçalho, rodapé e busca de componentes.",
+          "Árvore de projeto e fluxo interativos com código web para baixar e exemplos nativos parciais.",
+          "A sessão nativa reutiliza a visão validada quando o estado interno muda sem alterar a interface.",
+          "Correções em Calculator, Block Shift e Typing Practice; arquivos autônomos para Windows x64, Linux x64 e macOS Apple Silicon.",
+          "O instalador e desinstalador Windows usam o subsistema gráfico sem console separado, processos auxiliares ocultos, etapas localizadas compactas e repintura com buffer."
+        ],
+        "de": [
+          "Unabhängige Kartenhöhen, verbesserte Zahleneingabe, Kopf- und Fußbereich sowie Komponentensuche.",
+          "Interaktiver Projektbaum und Arbeitsablauf mit herunterladbarem Webcode und partiellen nativen Beispielen.",
+          "Native Sitzungen verwenden die validierte Ansicht erneut, wenn sich nur der interne Zustand ändert.",
+          "Korrekturen an Calculator, Block Shift und Typing Practice; eigenständige Archive für Windows x64, Linux x64 und Apple Silicon macOS.",
+          "Windows-Setup und Deinstallation verwenden das GUI-Subsystem ohne separate Konsole, verborgene Hilfsprozesse, kompakte lokalisierte Schritte und gepufferte Neuzeichnung."
+        ]
+      }
     }
   ],
   "locales": {
@@ -447,11 +522,8 @@
         "Run only trusted code, libraries and UI. Finite resource limits are not a security sandbox. Native programs have host privileges. The optional host filesystem/FFI bridge is explicit and for trusted hosts. No production multi-tenant server, mobile/WASM SDK or full ownership/lifetime checker; native widgets and editor GUI need further interactive accessibility and compatibility testing. Uninstall preserves unrecorded projects and private state. MIT permits use, modification and redistribution with notice; the software is provided as is, without warranty. Native layout checks bounds and overlap; Linux forms still require GTK3/display. Linux namespace isolation has additional limits, not an audited production sandbox. Distribution remains unsigned; a full unboxed optimizer and complete alpha.1 compatibility are not guaranteed."
       ],
       "new": [
-        "Independently sized UI catalog cards, redesigned number controls, clearer header, footer and searchable component index.",
-        "Interactive project tree and workflow steps with downloadable web code and partial native examples.",
-        "Native reactive sessions reuse a validated unchanged view even when internal state changes, avoiding redundant layout parsing.",
-        "Calculator, Block Shift and Typing Practice fixes; standalone demo archives built and verified on Windows x64, Linux x64 and Apple Silicon macOS.",
-        "Windows setup and uninstall are GUI-subsystem executables with hidden helper processes, compact localized stages and clipped, buffered repainting; scrolling repositions real widgets instead of copying pixels."
+        "All 52 UI Kit entries now include native examples. Try local file selection, a live clock and bundled media. Platform differences are listed per example.",
+        "Studio 0.3 imports source files and native.conf. The converter supports grouped CSS selectors, form labels and ruby annotations."
       ],
       "existing": [
         "Static language checking, checked arithmetic, explicit generics, value semantics and move-flow checks.",
@@ -499,11 +571,8 @@
         "Ishonchli kod, kutubxona va UI ishlating. Resurs chegarasi xavfsiz sandbox emas; native dasturlar host ruxsatlari bilan ishlaydi. FS/FFI ko‘prigi oshkor va ishonchli muhit uchun. Production ko‘p foydalanuvchili xizmat, mobile/WASM SDK va to‘liq ownership/lifetime tekshiruvi yo‘q. Native widget va editor GUI qo‘shimcha interaktiv accessibility va moslik sinoviga muhtoj. Uninstall ro‘yxatga olinmagan loyiha hamda private state’ni saqlaydi. MIT foydalanish, o‘zgartirish va tarqatishga bildirishnoma bilan ruxsat beradi; kafolat yo‘q. Native layout chegaralar va ustma-ust chiqishni tekshiradi. Linux GTK3/displey talab qiladi. Linux namespace chegaralari kuchaytirildi, ammo auditlangan production sandbox emas. Imzo yo‘q; to‘liq unboxed optimizator va alpha.1 bilan to‘liq moslik kafolatlanmagan."
       ],
       "new": [
-        "UI katalogida kartalar mustaqil balandlikda, qulay raqam boshqaruvi, yaxshilangan header, footer va komponent qidiruvi.",
-        "Interaktiv loyiha daraxti va ish jarayoni bosqichlari, yuklanadigan web kod va qisman native namunalar.",
-        "Ichki holat o‘zgarsa ham ekrandagi ko‘rinish bir xil bo‘lsa, native sessiya tekshirilgan modelni qayta ishlatadi.",
-        "Calculator, Block Shift va Typing Practice tuzatishlari; Windows x64, Linux x64 va Apple Silicon macOS uchun mustaqil demo arxivlari.",
-        "Windows setup va uninstall konsolsiz GUI executable; yordamchi jarayonlar yashirin, bosqichlar ixcham va tarjima qilingan, scroll va chizishda elementlar o‘z joyiga qayta joylashtiriladi."
+        "UI Kit’dagi 52 ta bo‘limning barchasida native namuna bor. Mahalliy fayl tanlash, jonli soat va ichki mediani sinang. Platforma farqlari har bir namunada berilgan.",
+        "Studio 0.3 kod va native.conf fayllarini ochadi. Tarjimon guruhlangan CSS selektorlari, forma yozuvlari va ruby izohlarini qo‘llaydi."
       ],
       "existing": [
         "Statik tekshiruv, nazoratli arifmetika, oshkor generiklar, value semantics va move-flow.",
@@ -551,11 +620,8 @@
         "Запускайте только доверенный код, библиотеки и UI. Ограничения ресурсов не являются песочницей; native работает с правами хоста. FS/FFI — явные доверенные мосты. Нет production-мультиарендного сервера, mobile/WASM SDK или полного lifetime-checker. Нужны дальнейшие интерактивные проверки доступности и внешних редакторов. Uninstall сохраняет незарегистрированные проекты и состояние. MIT разрешает использование, изменение и распространение с уведомлением, без гарантий. Проверяются границы и перекрытия интерфейса; Linux требует GTK3/дисплей. Изоляция Linux с дополнительными лимитами не является проверенной промышленной песочницей. Подписи нет, полная unboxed-оптимизация и совместимость alpha.1 не гарантированы."
       ],
       "new": [
-        "Независимая высота карточек, удобный ввод чисел, улучшенные шапка, подвал и поиск компонентов.",
-        "Интерактивное дерево проекта и этапы процесса; скачиваемый веб-код и частичные нативные примеры.",
-        "Нативная сессия повторно использует проверенное представление, если внутреннее состояние меняется без изменения интерфейса.",
-        "Исправления Calculator, Block Shift и Typing Practice; автономные архивы для Windows x64, Linux x64 и Apple Silicon macOS.",
-        "Установщик и деинсталлятор Windows используют GUI-подсистему без отдельной консоли, скрытые вспомогательные процессы, компактные локализованные этапы и буферизованную перерисовку виджетов."
+        "Все 52 раздела UI Kit получили нативные примеры, включая выбор файла, часы и встроенные медиа. Различия платформ указаны в примерах.",
+        "Studio 0.3 открывает код и native.conf. Конвертер поддерживает группы CSS-селекторов, подписи полей и аннотации ruby."
       ],
       "existing": [
         "Статическая проверка, проверяемая арифметика, явные дженерики, семантика значений и move-flow.",
@@ -603,11 +669,8 @@
         "Solo código, bibliotecas y UI de confianza. Límites de recursos no son sandbox; nativo usa permisos del host. FS/FFI explícito para entornos de confianza. Sin servidor multiusuario de producción, SDK móvil/WASM ni comprobador completo de vidas. Accesibilidad y GUI de editores requieren más pruebas interactivas. Desinstalar preserva proyectos no registrados y estado. MIT permite uso, modificación y distribución con aviso, sin garantía. El diseño nativo comprueba límites y solapamientos; Linux requiere GTK3 y pantalla. El aislamiento Linux con límites adicionales no es un sandbox de producción auditado. Sin firma ni garantía de optimización unboxed completa o compatibilidad alpha.1."
       ],
       "new": [
-        "Tarjetas de altura independiente, controles numéricos mejorados, cabecera, pie y búsqueda de componentes.",
-        "Árbol de proyecto y flujo interactivos con código web descargable y ejemplos nativos parciales.",
-        "Las sesiones nativas reutilizan la vista validada si el estado cambia sin modificar la interfaz.",
-        "Correcciones de Calculator, Block Shift y Typing Practice; archivos autónomos para Windows x64, Linux x64 y macOS Apple Silicon.",
-        "El instalador y desinstalador de Windows usan el subsistema gráfico sin consola independiente, procesos auxiliares ocultos, etapas localizadas compactas y repintado con búfer."
+        "Los 52 elementos de UI Kit incluyen ejemplos nativos con selección de archivos, reloj y multimedia local. Cada ejemplo indica las diferencias entre plataformas.",
+        "Studio 0.3 importa código y native.conf. El conversor admite selectores CSS agrupados, etiquetas de formulario y anotaciones ruby."
       ],
       "existing": [
         "Comprobación estática, aritmética comprobada, genéricos explícitos y move-flow.",
@@ -655,11 +718,8 @@
         "Code, bibliothèques et UI de confiance uniquement. Les quotas ne sont pas un bac à sable ; les programmes natifs ont les droits de l’hôte. Pont FS/FFI explicite pour environnement de confiance. Pas de serveur multi-utilisateur de production, SDK mobile/WASM ni vérification complète de durées de vie. Tests interactifs d’accessibilité/GUI nécessaires. La désinstallation conserve projets non enregistrés et état. MIT autorise utilisation, modification et redistribution avec avis, sans garantie. La disposition native vérifie les limites et chevauchements ; Linux nécessite GTK3 et un affichage. L’isolation Linux renforcée n’est pas un bac à sable de production audité. Pas de signature ni de garantie d’optimisation unboxed complète ou de compatibilité alpha.1."
       ],
       "new": [
-        "Cartes à hauteur indépendante, saisie numérique repensée, en-tête, pied de page et recherche de composants améliorés.",
-        "Arborescence et flux interactifs avec code web téléchargeable et exemples natifs partiels.",
-        "La session native réutilise la vue validée lorsqu'un état interne change sans modifier l'interface.",
-        "Corrections de Calculator, Block Shift et Typing Practice ; archives autonomes Windows x64, Linux x64 et macOS Apple Silicon.",
-        "Les programmes Windows de configuration et de désinstallation utilisent le sous-système graphique sans console séparée, des processus auxiliaires masqués, des étapes localisées compactes et un redessin tamponné."
+        "Les 52 entrées du UI Kit incluent des exemples natifs avec sélecteur de fichier, horloge et médias locaux. Les différences entre plateformes sont indiquées.",
+        "Studio 0.3 importe le code et native.conf. Le convertisseur accepte les sélecteurs CSS groupés, les libellés de formulaire et les annotations ruby."
       ],
       "existing": [
         "Vérification statique, arithmétique vérifiée, génériques explicites, sémantique de valeur et move-flow.",
@@ -707,11 +767,8 @@
         "Nur vertrauenswürdigen Code, Bibliotheken und UI verwenden. Ressourcenlimits sind keine Sandbox; native Programme haben Host-Rechte. FS/FFI explizit für vertrauenswürdige Umgebungen. Kein produktiver Mehrmandantenserver, mobiles/WASM-SDK oder vollständiger Lifetime-Checker. Interaktive Barrierefreiheit und Editor-GUI benötigen weitere Tests. Deinstallation bewahrt nicht registrierte Projekte und Zustand. MIT erlaubt Nutzung, Änderung und Verteilung mit Hinweis, ohne Gewährleistung. Native Layouts prüfen Grenzen und Überlappungen; Linux benötigt GTK3 und Anzeige. Zusätzliche Linux-Isolationslimits sind keine auditierte Produktionssandbox. Keine Signatur, vollständige Unboxed-Optimierung oder garantierte alpha.1-Kompatibilität."
       ],
       "new": [
-        "Unabhängige Kartenhöhen, verbesserte Zahleneingabe, Kopf- und Fußbereich sowie Komponentensuche.",
-        "Interaktiver Projektbaum und Arbeitsablauf mit herunterladbarem Webcode und partiellen nativen Beispielen.",
-        "Native Sitzungen verwenden die validierte Ansicht erneut, wenn sich nur der interne Zustand ändert.",
-        "Korrekturen an Calculator, Block Shift und Typing Practice; eigenständige Archive für Windows x64, Linux x64 und Apple Silicon macOS.",
-        "Windows-Setup und Deinstallation verwenden das GUI-Subsystem ohne separate Konsole, verborgene Hilfsprozesse, kompakte lokalisierte Schritte und gepufferte Neuzeichnung."
+        "Alle 52 UI-Kit-Einträge haben native Beispiele, darunter Dateiauswahl, Uhr und lokale Medien. Plattformunterschiede sind je Beispiel angegeben.",
+        "Studio 0.3 öffnet Quellcode und native.conf. Der Konverter unterstützt gruppierte CSS-Selektoren, Feldbeschriftungen und Ruby-Annotationen."
       ],
       "existing": [
         "Statische Prüfung, geprüfte Arithmetik, explizite Generics, Wertsemantik und move-flow.",
@@ -759,11 +816,8 @@
         "Use código, bibliotecas e UI confiáveis. Limites de recursos não são sandbox; nativo tem privilégios do host. FS/FFI explícito para host confiável. Sem servidor multiusuário de produção, SDK móvel/WASM ou lifetime checker completo. Acessibilidade e GUI de editores precisam testes interativos adicionais. Desinstalação mantém projetos não registrados e estado. MIT permite uso, modificação e redistribuição com aviso, sem garantia. O layout nativo verifica limites e sobreposições; Linux precisa de GTK3 e tela. Isolamento Linux reforçado não é sandbox de produção auditado. Sem assinatura nem garantia de otimização unboxed completa ou compatibilidade alpha.1."
       ],
       "new": [
-        "Cartões de altura independente, controles numéricos melhorados, cabeçalho, rodapé e busca de componentes.",
-        "Árvore de projeto e fluxo interativos com código web para baixar e exemplos nativos parciais.",
-        "A sessão nativa reutiliza a visão validada quando o estado interno muda sem alterar a interface.",
-        "Correções em Calculator, Block Shift e Typing Practice; arquivos autônomos para Windows x64, Linux x64 e macOS Apple Silicon.",
-        "O instalador e desinstalador Windows usam o subsistema gráfico sem console separado, processos auxiliares ocultos, etapas localizadas compactas e repintura com buffer."
+        "As 52 entradas do UI Kit incluem exemplos nativos com seleção de arquivo, relógio e mídia local. Cada exemplo aponta diferenças entre plataformas.",
+        "O Studio 0.3 importa código e native.conf. O conversor aceita seletores CSS agrupados, rótulos de formulário e anotações ruby."
       ],
       "existing": [
         "Verificação estática, aritmética verificada, genéricos explícitos, semântica de valor e move-flow.",
@@ -811,11 +865,8 @@
         "仅运行可信代码、库及 UI。资源上限不是安全沙箱，原生程序拥有主机权限。FS/FFI 是显式可信桥接。暂无生产多租户服务、移动/WASM SDK 和完整生命周期检查；无障碍和编辑器 GUI 还需交互测试。卸载保留未登记项目和状态。MIT 允许使用、修改和再分发但需保留声明，无任何担保。 原生布局验证边界和重叠；Linux 仍需要 GTK3 和显示器。Linux 命名空间增强限制，但不是经审计的生产沙箱。尚未签名，完整 unboxed 优化和 alpha.1 兼容性不保证。"
       ],
       "new": [
-        "独立高度的组件卡片、改进的数字输入、页眉页脚和组件搜索。",
-        "交互式项目树和工作流程，提供可下载网页代码及部分原生示例。",
-        "内部状态变化但视图不变时，原生会话复用已验证视图，避免重复布局解析。",
-        "修复 Calculator、Block Shift 和 Typing Practice；为 Windows x64、Linux x64 和 Apple Silicon macOS 构建独立示例压缩包。",
-        "Windows 安装和卸载程序使用无独立控制台的 GUI 子系统，后台辅助进程隐藏，采用紧凑本地化步骤和缓冲重绘。"
+        "UI Kit 的 52 个条目都有原生示例，包括本地文件选择、实时时钟和内置媒体。每个示例均注明平台差异。",
+        "Studio 0.3 可导入源码和 native.conf。转换器支持分组 CSS 选择器、表单标签和 ruby 注音。"
       ],
       "existing": [
         "静态检查、检查算术、显式泛型、值语义及 move-flow。",
@@ -863,11 +914,8 @@
         "केवल विश्वसनीय कोड, लाइब्रेरी और UI। संसाधन सीमा sandbox नहीं; नेटिव के पास host अधिकार हैं। FS/FFI स्पष्ट विश्वसनीय bridge। production multi-user server, mobile/WASM SDK या पूर्ण lifetime checker नहीं। accessibility और editor GUI परीक्षण शेष हैं। uninstall गैर-पंजीकृत प्रोजेक्ट और state रखता है। MIT नोटिस के साथ उपयोग, संशोधन और वितरण की अनुमति देता है; कोई वारंटी नहीं। नेटिव लेआउट सीमाएँ और ओवरलैप जाँचता है; Linux को GTK3 और डिस्प्ले चाहिए। अतिरिक्त Linux नेमस्पेस सीमाएँ ऑडिटेड प्रोडक्शन सैंडबॉक्स नहीं हैं। हस्ताक्षर नहीं है; पूर्ण unboxed ऑप्टिमाइज़र और alpha.1 संगतता की गारंटी नहीं।"
       ],
       "new": [
-        "स्वतंत्र ऊँचाई वाले कैटलॉग कार्ड, बेहतर संख्या नियंत्रण, हेडर, फुटर और घटक खोज।",
-        "डाउनलोड योग्य वेब कोड और आंशिक नेटिव उदाहरणों के साथ इंटरैक्टिव प्रोजेक्ट ट्री और कार्यप्रवाह।",
-        "आंतरिक स्थिति बदलने पर भी समान दृश्य होने पर नेटिव सत्र सत्यापित दृश्य का पुनः उपयोग करता है।",
-        "Calculator, Block Shift और Typing Practice में सुधार; Windows x64, Linux x64 और Apple Silicon macOS के लिए स्वतंत्र डेमो।",
-        "Windows सेटअप और अनइंस्टॉलर अलग कंसोल के बिना GUI सबसिस्टम, छिपी सहायक प्रक्रियाएँ, स्थानीयकृत चरण और बफ़रयुक्त पुनः चित्रण उपयोग करते हैं।"
+        "UI Kit की सभी 52 प्रविष्टियों में नेटिव उदाहरण हैं। स्थानीय फ़ाइल चयन, घड़ी और मीडिया आज़माएँ। हर उदाहरण में प्लेटफ़ॉर्म के अंतर बताए गए हैं।",
+        "Studio 0.3 स्रोत और native.conf आयात करता है। कनवर्टर समूहित CSS चयनकर्ता, फ़ॉर्म लेबल और ruby टिप्पणियाँ समझता है।"
       ],
       "existing": [
         "स्थैतिक जाँच, जाँची हुई गणना, स्पष्ट generics, value semantics और move-flow।",
@@ -915,11 +963,8 @@
         "شغّل شفرة ومكتبات وواجهة موثوقة فقط. حدود الموارد ليست عزلاً أمنياً؛ البرامج الأصلية بصلاحيات المضيف. جسر FS/FFI صريح للمضيف الموثوق. لا خادم إنتاج متعدد المستخدمين أو SDK للهاتف/WASM أو فحص عمر كامل. تحتاج الإتاحة وواجهات المحررات اختباراً تفاعلياً إضافياً. الإزالة تحفظ المشاريع غير المسجلة والحالة. MIT يسمح بالاستخدام والتعديل والتوزيع مع الإشعار ودون ضمان. يفحص التخطيط الحدود والتداخل؛ يتطلب Linux GTK3 وشاشة. قيود العزل الإضافية ليست صندوقاً إنتاجياً مدققاً. التوزيع غير موقّع ولا ضمان للتحسين unboxed الكامل أو توافق alpha.1."
       ],
       "new": [
-        "بطاقات مستقلة الارتفاع وتحسين إدخال الأرقام والرأس والتذييل والبحث عن المكونات.",
-        "شجرة مشروع وسير عمل تفاعليان مع كود ويب قابل للتنزيل وأمثلة أصلية جزئية.",
-        "تعيد الجلسة الأصلية استخدام العرض المتحقق منه عند تغير الحالة الداخلية دون تغير العرض.",
-        "إصلاح Calculator وBlock Shift وTyping Practice؛ أرشيفات مستقلة لنظام Windows x64 وLinux x64 وmacOS Apple Silicon.",
-        "يستخدم مثبت Windows ومزيل التثبيت النظام الرسومي دون طرفية منفصلة مع عمليات مساعدة مخفية ومراحل محلية مدمجة وإعادة رسم مخزنة مؤقتًا."
+        "تتضمن عناصر UI Kit البالغ عددها 52 أمثلة أصلية لاختيار الملفات والساعة والوسائط المحلية. يوضح كل مثال فروق المنصات.",
+        "يستورد Studio 0.3 الشفرة وملف native.conf. يدعم المحول مجموعات محددات CSS وتسميات النماذج وشروح ruby."
       ],
       "existing": [
         "فحص ساكن وحساب مفحوص وتعميم صريح ودلالات القيم وmove-flow.",

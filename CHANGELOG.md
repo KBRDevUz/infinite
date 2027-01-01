@@ -1,5 +1,13 @@
 # INFINITE changelog
 
+## 0.1.0-alpha.2.1.5
+
+- Ship 52 native catalog views with per-example limitations, compact form
+  controls, GTK style fixes and independent local widgets.
+- Add Studio 0.3 file import, editable previews, local media and clock views.
+- Translate grouped and compound selectors, labels and annotated text.
+- Keep the web source JSON export exclusive to the .infy profile.
+
 ## 0.1.0-alpha.2.1.4 — setup/uninstall follow-up
 
 - Windows setup and uninstall use the GUI subsystem; preserve redirected CLI streams and hide helper consoles.

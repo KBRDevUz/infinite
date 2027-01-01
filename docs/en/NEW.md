@@ -1,11 +1,8 @@
 # INFINITE
 
-## New — v0.1.0-alpha.2.1.4
+## New — v0.1.0-alpha.2.1.5
 
-- Independently sized UI catalog cards, redesigned number controls, clearer header, footer and searchable component index.
-- Interactive project tree and workflow steps with downloadable web code and partial native examples.
-- Native reactive sessions reuse a validated unchanged view even when internal state changes, avoiding redundant layout parsing.
-- Calculator, Block Shift and Typing Practice fixes; standalone demo archives built and verified on Windows x64, Linux x64 and Apple Silicon macOS.
-- Windows setup and uninstall are GUI-subsystem executables with hidden helper processes, compact localized stages and clipped, buffered repainting; scrolling repositions real widgets instead of copying pixels.
+- All 52 UI Kit entries now include native examples. Try local file selection, a live clock and bundled media. Platform differences are listed per example.
+- Studio 0.3 imports source files and native.conf. The converter supports grouped CSS selectors, form labels and ruby annotations.
 
 [Existing systems](SYSTEMS.md) · [Release history](https://github.com/KBRDevUz/infinite/releases)
