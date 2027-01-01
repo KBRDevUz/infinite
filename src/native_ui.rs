@@ -133,7 +133,12 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
         };
         let w = (w - 2 * pad).max(1);
         let cols = if matches!(node.kind, "row" | "grid" | "toolbar" | "navigation") {
-            let fit = ((w + gap) / (180 + gap)).max(1) as usize;
+            let compact = node
+                .children
+                .iter()
+                .all(|n| n.kind == "button" && n.text.chars().count() <= 12);
+            let minimum = if compact { 124 } else { 180 };
+            let fit = ((w + gap) / (minimum + gap)).max(1) as usize;
             let limit = if node.kind == "grid" { 2 } else { 4 };
             fit.min(limit).min(node.children.len().max(1))
         } else {
@@ -233,6 +238,27 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
                 };
                 return Ok(y + h);
             }
+            // GTK emits changes from the widget itself. Keep check labels inline.
+            if cfg!(target_os = "linux") && matches!(node.kind, "checkbox" | "switch") {
+                let (kind, size) = if node.kind == "switch" {
+                    (Kind::Switch(index), 44)
+                } else {
+                    (Kind::Checkbox(index), 22)
+                };
+                let inset = size + gap;
+                let label_h = text_height(&node.text, w - inset, 8, 22);
+                control(form, kind, &node.value, x, y + 3, size, 24);
+                control(
+                    form,
+                    Kind::Label,
+                    &node.text,
+                    x + inset,
+                    y,
+                    w - inset,
+                    label_h,
+                );
+                return Ok(y + label_h.max(30));
+            }
             let label_h = text_height(&node.text, w, 8, 22);
             control(form, Kind::Label, &node.text, x, y, w, label_h);
             let initial = if node.kind == "action" && input == "bool" {
@@ -257,6 +283,15 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
             } else {
                 control_h
             };
+            if cfg!(target_os = "linux") && !matches!(node.kind, "action" | "timed-input") {
+                let width = match field {
+                    Kind::Color(_) => w.min(128),
+                    Kind::Date(_) => w.min(350),
+                    _ => w,
+                };
+                control(form, field, initial, x, y + label_h, width, field_h);
+                return Ok(y + label_h + field_h);
+            }
             if w < 220 || field_h > control_h {
                 control(form, field, initial, x, y + label_h, w, field_h);
                 control(
