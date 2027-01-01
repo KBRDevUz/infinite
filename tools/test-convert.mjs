@@ -61,5 +61,9 @@ assert.match(convert('<p>'+'a'.repeat(1000)+'</p>','/*'+'b'.repeat(65000)+'*/').
 for(const bad of ['<embed src="https://example.org">','<object data="file:///tmp/x"></object>','<svg><path d="M0"/></svg>','<svg><path d="M0 0 A1 2"/></svg>','<math><msup><mi>x</mi></msup></math>','<iframe srcdoc="&lt;script&gt;bad()&lt;/script&gt;"></iframe>'])assert.throws(()=>convert(bad));
 
 assert.match(convert('<div><label for="q">Find</label><input id="q"></div>').config,/string\tFind/);
-assert.match(convert('<section><p>A</p><p>B</p></section>','section {gap:36px}').source,/A\\nspacer\\ntext\\tB/);
+assert.match(convert('<section><p>A</p><p>B</p></section>','section {gap:36px}').config,/gap\t36/);
 assert.throws(()=>convert('<div><button>OK</button></div>','div >> button {display:none}'));
+assert.match(convert('<dialog><meter value="0.5"></meter></dialog>','dialog{background:#182235;color:#aabbcc;padding:12px;border-radius:14px}').config,/radius\t14/);
+assert.throws(()=>convert('','','infinite','fetch("url")'));
+assert.throws(()=>convert('','','infinite','const x=1; x++;'));
+assert.match(convert('','','infinite','let x=0;while(x<3){x++;}console.log(x);').source,/print/);

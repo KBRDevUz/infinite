@@ -4,7 +4,7 @@ const quote=JSON.stringify;
 const fail=message=>{throw Error(message)};
 const clean=s=>s.replace(/\s+/gu,' ').trim();
 const decode=s=>s.replace(/&(lt|gt|amp|quot|apos|nbsp|#39);/g,(_,id)=>({lt:'<',gt:'>',amp:'&',quot:'"',apos:"'",nbsp:' ','#39':"'"}[id]));
-const tags='div main section article header footer nav h1 h2 h3 h4 h5 h6 form input select option ul ol li table thead tbody tr th td pre p span small strong code button hr progress label br time ruby rt rp aside figure figcaption blockquote em b mark kbd samp fieldset legend address details summary dl dt dd tfoot caption i u s sub sup abbr cite q var del ins textarea audio video svg title g path line rect circle ellipse polyline polygon math mi mn mtext mo mrow msqrt mroot mfrac msup msub msubsup iframe embed object'.split(' ');
+const tags='div main section article header footer nav h1 h2 h3 h4 h5 h6 form input select option ul ol li table thead tbody tr th td pre p span small strong code button hr progress meter output dialog label br time ruby rt rp aside figure figcaption blockquote em b mark kbd samp fieldset legend address details summary dl dt dd tfoot caption i u s sub sup abbr cite q var del ins textarea audio video svg title g path line rect circle ellipse polyline polygon math mi mn mtext mo mrow msqrt mroot mfrac msup msub msubsup iframe embed object'.split(' ');
 function parse(html,native=false){
  const root={tag:'root',children:[]}, stack=[root];
  let count=0;
@@ -145,6 +145,15 @@ function declarations(source){
   }
   if(m&&m[1]==='font-weight'&&/^[1-9]00$/.test(m[2]))m[2]=+m[2]>=600?'bold':'normal';
   if(m&&m[1]==='background-color')m[1]='background';
+  const ranges={height:[100,2400],padding:[0,48],'border-radius':[0,48],'font-size':[10,32]};
+  if(m&&Object.hasOwn(ranges,m[1])&&/^(?:0|\d+px)$/.test(m[2])){
+   const px=parseInt(m[2]),[lo,hi]=ranges[m[1]];
+   if(px<lo||px>hi)fail('CSS · '+part);
+   result[m[1]]=px;continue;
+  }
+  if(m&&['color','background','border-color','accent-color'].includes(m[1])&&/^#[0-9a-f]{6}$/i.test(m[2])){
+   result[m[1]]=m[2].toLowerCase();continue;
+  }
   if(!m||!options[m[1]]?.includes(m[2].toLowerCase()))fail('CSS: '+part);
   result[m[1]]=m[2].toLowerCase();
  }
@@ -247,7 +256,79 @@ function formBuilder(events,handlers,lines){
  return {field,emit,usesSlots:()=>initial.length>0};
 }
 
-export function convert(html,css='',target='infinite'){
+// Translate a token stream. User input is never installed as a script.
+function scriptTokens(source){
+ const tokens=[],lex=/\s+|\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|[A-Za-z_]\w*|\d+(?:\.\d+)?|===|!==|==|!=|<=|>=|&&|\|\||=>|\+\+|--|[+*/-]=|[-+*/%<>=!(){};,.]/gy;
+ for(let i=0;i<source.length;){
+  lex.lastIndex=i;
+  const word=lex.exec(source)?.[0];
+  if(!word||tokens.length>16000)fail('JavaScript · '+i);
+  i+=word.length;
+  if(/^(?:\s|\/\/|\/\*)/.test(word))continue;
+  if(word.startsWith("'")){
+   if(word.includes('\\'))fail('Use double quotes for escapes');
+   tokens.push(quote(word.slice(1,-1)));
+  }else tokens.push(word);
+ }
+ return tokens;
+}
+function consoleScript(tokens){
+ const out=[],vars=new Set(),constants=new Set();
+ for(let i=0;i<tokens.length;i++){
+  const t=tokens[i],next=tokens[i+1],prev=tokens[i-1];
+  if(['let','const','var'].includes(t)){
+   if(!/^[a-zA-Z_]\w*$/.test(next||'')||vars.has(next)||tokens[i+2]!=='=')fail('Expected variable declaration');
+   vars.add(next);if(t==='const')constants.add(next);
+   out.push(t==='const'?'let':'let mut',next);i++;
+  }else if(t==='console'&&next==='.'&&tokens[i+2]==='log'&&tokens[i+3]==='('){
+   out.push('print');i+=2;
+  }else if(t==='++'||t==='--'||/^[+*/-]=$/.test(t)){
+   if(!vars.has(prev)||constants.has(prev)||![';','{',undefined].includes(tokens[i-2]))fail('Expected mutable variable statement');
+   out.push('=',prev,t[0]);if(t===next)fail('Invalid operator');
+   if(t[1]!=='=')out.push('1');
+  }else if(t==='==='||t==='!==')out.push(t.slice(0,2));
+  else if(t.startsWith('"'))out.push(quote(JSON.parse(t)));
+  else if(vars.has(t)||['true','false','if','else','while','break','continue'].includes(t)||/^\d/.test(t)||/^(?:[-+*/%<>=!(){};]|==|!=|<=|>=|&&|\|\|)$/.test(t))out.push(t);
+  else fail('JavaScript · '+t);
+ }
+ if(![';','}'].includes(out.at(-1)))out.push(';');
+ return {source:'fn main() {\n    '+out.join(' ')+'\n}\n',script:true};
+}
+function counterScript(tokens){
+ let i=0;
+ const take=t=>{if(tokens[i++]!==t)fail('Expected '+t)};
+ const element=()=>{
+  for(const t of ['document','.','getElementById','('])take(t);
+  const id=JSON.parse(tokens[i++]);take(')');take('.');
+  if(typeof id!=='string'||!id)fail('Expected id');
+  return id;
+ };
+ const semi=()=>{if(tokens[i]===';')i++};
+ take('let');const name=tokens[i++];take('=');const initial=tokens[i++];semi();
+ if(!/^[a-zA-Z_]\w*$/.test(name)||!/^\d{1,9}$/.test(initial))fail('Expected integer counter');
+ const actions=new Map();let output;
+ while(i<tokens.length){
+  const button=element();
+  for(const t of ['addEventListener','(','"click"',',','(',')','=>','{',name])take(t);
+  const op=tokens[i++];if(!['++','--'].includes(op)||actions.has(button))fail('Expected ++ or --');
+  semi();const id=element();
+  if(output&&output!==id)fail('Expected one output');
+  output=id;take('textContent');take('=');take(name);semi();take('}');take(')');semi();
+  actions.set(button,op[0]);
+ }
+ return {actions,output,initial};
+}
+export function convert(html,css='',target='infinite',script=''){
+ if(script.length>65536)fail('JavaScript · 64 KiB');
+ const tokens=scriptTokens(script);
+ if(tokens.length&&!html.trim()){
+  if(css.trim())fail('CSS requires HTML');
+  return consoleScript(tokens);
+ }
+ if(tokens.length&&target!=='infinite')fail('Use .infinite for UI events');
+ const counter=tokens.length?counterScript(tokens):null;
+ const styles=new Map();
+
  if(new TextEncoder().encode(html+css).length>131072||/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(html+css))fail('Input: 128 KiB / control characters');
  const root=parse(html,target==='infinite'),sheet=rules(css);
  if(target==='infy'){
@@ -313,10 +394,14 @@ export function convert(html,css='',target='infinite'){
   }
   if(['audio','video'].includes(tag)){lines.push('widget\tmedia');return}
   if(tag==='textarea'){form.field({...n,type:'text',value:children.join(' ')});return}
-  const group=['fieldset','address','details','dl','tfoot','aside','figure','div','main','section','article','header','footer','nav','ul','ol','table','thead','tbody','tr','form'].includes(tag);
+  const group=['dialog','fieldset','address','details','dl','tfoot','aside','figure','div','main','section','article','header','footer','nav','ul','ol','table','thead','tbody','tr','form'].includes(tag);
   for(const k of Object.keys(style)){
    if(k==='width'&&depth===0&&group)width=style.width;
    else if(k==='color-scheme'&&depth===0)theme=style[k];
+   else if(group&&depth===0&&['height','font-size','border-radius','background','color','padding','accent-color','border-color','gap'].includes(k)){
+    if(k==='gap'&&style[k]>48)fail('gap · 0–48');
+    styles.set(({'border-radius':'radius',color:'foreground','border-color':'border','accent-color':'accent'})[k]||k,style[k]);
+   }
    else if(group&&(k==='gap'||k==='display'||k==='flex-direction'&&style.display==='flex'))continue;
    else if(tag==='button'&&['color','background'].includes(k))continue;
    else if(!group&&k==='font-weight'&&['p','span'].includes(tag))continue;
@@ -324,13 +409,13 @@ export function convert(html,css='',target='infinite'){
   }
   if(group){
    if(depth>=7)fail('Native group depth > 7');
-   const kind=tag==='tr'||classes.includes('ui-row')?'row':['ul','ol'].includes(tag)?'list':tag==='table'?'card':style.display==='grid'?'grid':style.display==='flex'?(style['flex-direction']||'row'):['fieldset','article','details'].includes(tag)||classes.includes('ui-card')?'card':tag==='nav'?'navigation':'column';
+   const kind=tag==='tr'||classes.includes('ui-row')?'row':['ul','ol'].includes(tag)?'list':tag==='table'?'card':style.display==='grid'?'grid':style.display==='flex'?(style['flex-direction']||'row'):['dialog','fieldset','article','details'].includes(tag)||classes.includes('ui-card')?'card':tag==='nav'?'navigation':'column';
    lines.push(kind);
    const start=lines.length;
    for(const child of children){
     const before=lines.length;
     visit(child,depth+1,[...parents,n]);
-    if(before!==start&&before!==lines.length&&style.gap>17&&['column','list','card'].includes(kind)){
+    if(before!==start&&before!==lines.length&&depth>0&&style.gap>17&&['column','list','card'].includes(kind)){
      lines.splice(before,0,...Array(Math.min(4,Math.round((style.gap-10)/26)||1)).fill('spacer'));
     }
    }
@@ -368,7 +453,7 @@ export function convert(html,css='',target='infinite'){
   }
   const label=children.join(' ');
   if(tag==='hr'){lines.push('divider');return}
-  if(tag==='progress'){
+  if(tag==='meter'||tag==='progress'){
    const value=Number(n.value),max=Number(n.max??1);
    if(!Number.isFinite(value)||!Number.isFinite(max)||max<=0||value<0||value>max)fail('progress');
    lines.push('progress\t'+Math.round(100*(value/max)));return;
@@ -379,11 +464,18 @@ export function convert(html,css='',target='infinite'){
    const id='action'+events.length;
    const role=style.color==='#ff9ba8'?'danger':({'#111210':'outline','#eeefe9':'primary','#191b18':'secondary','#22241f':'chip'}[style.background]||['secondary','outline','ghost','danger','chip'].find(v=>classes.includes('ui-'+v))||'primary');
    events.push(['event',id,id,'bool',label].join('\t'));
-   handlers.push('fn '+id+'(state: string, input: bool) -> string { if input { return '+quote(label)+'; } return state; }');
+   if(counter){
+    const op=counter.actions.get(n.id);if(!op)fail('Missing click listener');
+    counter.actions.delete(n.id);
+    handlers.push('fn '+id+'(state: int, input: bool) -> int { if input { return state '+op+' 1; } return state; }');
+   }else handlers.push('fn '+id+'(state: string, input: bool) -> string { if input { return '+quote(label)+'; } return state; }');
    lines.push('button\t'+id+'\t'+role);
   }else{
-   const kind=tag==='li'?'list-item':tag==='pre'?'code':['legend','summary','dt','th'].includes(tag)?'heading':/^h\d$/.test(tag)||['strong','b'].includes(tag)||['bold','700'].includes(style['font-weight'])?'heading':['small','figcaption'].includes(tag)?'caption':['code','kbd','samp'].includes(tag)?'code':['blockquote','mark'].includes(tag)?'callout':classes.includes('ui-badge')?'badge':'text';
-   lines.push(kind+'\t'+label);
+   const kind=tag==='li'?'list-item':tag==='pre'?'code':['legend','summary','dt','th'].includes(tag)?'heading':/^h\d$/.test(tag)||['strong','b'].includes(tag)||['bold','700'].includes(style['font-weight'])?'heading':['small','figcaption'].includes(tag)?'caption':['code','kbd','samp'].includes(tag)?'code':['output','blockquote','mark'].includes(tag)?'callout':classes.includes('ui-badge')?'badge':'text';
+   if(counter&&n.id&&n.id===counter.output){
+    if(counter.index)fail('Duplicate output');counter.index=lines.length;
+    lines.push(kind+'\t');
+   }else lines.push(kind+'\t'+label);
   }
  }
  root.children.forEach(n=>visit(n,0));
@@ -395,8 +487,12 @@ export function convert(html,css='',target='infinite'){
   handlers.push('fn refresh(state: string, input: bool) -> string { return state; }');
  }
  if(new TextEncoder().encode(lines.join('\n')).length>60000)fail('Native tree · 60 KiB');
- const view=form.emit(interactive);
+ let view=form.emit(interactive);
+ if(counter){
+  if(!counter.index||counter.actions.size||form.usesSlots()||events.length!==handlers.length||lines.some(x=>x.startsWith('password\t')))fail('Expected button and counter output');
+  view=quote(lines.slice(0,counter.index+1).join('\n'))+' + convert.int_string(state)'+(counter.index+1<lines.length?' + '+quote('\n'+lines.slice(counter.index+1).join('\n')):'');
+ }
  const prefix=form.usesSlots()?'let values = fields(state);\n    ':'';
- return {source:['fn view(state: string) -> string { '+prefix+'return '+view+'; }',...handlers,'fn main() {}',''].join('\n'),
- config:['INFINITE-NATIVE 1','state\tstring\tReady','view\tview',...events,'title\tINFINITE','width\t'+width,'theme\t'+theme,''].join('\n')};
+ return {source:['fn view(state: '+(counter?'int':'string')+') -> string { '+prefix+'return '+view+'; }',...handlers,'fn main() {}',''].join('\n'),
+ config:['INFINITE-NATIVE 1',counter?'state\tint\t'+counter.initial:'state\tstring\tReady','view\tview',...events,'title\tINFINITE','width\t'+width,'theme\t'+theme,...Array.from(styles,([k,v])=>k+'\t'+v),''].join('\n')};
 }

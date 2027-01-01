@@ -14,7 +14,7 @@ export const hostingNote=id=>words[id][3];
 export function workbench(id){
  const [action,native,web]=words[id];
  return `<section class="ui-card" id="convert-ui">
- <h2>HTML + CSS → INFINITE <small>0.4.0</small></h2>
+ <h2>HTML + CSS → INFINITE <small>0.5.0</small></h2>
  <div class="ui-layout-grid ui-field">
  <label>HTML<textarea dir="ltr" rows="8" id="convert-html">&lt;article&gt;
   &lt;h1&gt;INFINITE&lt;/h1&gt;
@@ -25,6 +25,7 @@ export function workbench(id){
 &lt;/article&gt;</textarea></label>
  <label>CSS<textarea dir="ltr" rows="8" id="convert-css">.actions { display: flex }
 #back { background: #191b18 }</textarea></label></div>
+ <label>JavaScript <small>· console.log / click</small><textarea id="convert-js" dir="ltr" rows="5" placeholder="let n = 6; console.log(n * 7);"></textarea></label>
  <div class="ui-row"><label><input name="target" type="radio" value="infinite" checked> .infinite</label>
  <label><input name="target" type="radio" value="infy"> .infy</label>
  <button class="ui-primary" id="translate-ui">${action}</button><button id="send-studio" class="ui-secondary">INFINITE Studio →</button></div>
@@ -37,7 +38,7 @@ export function mount(convert,toStudio){
   return;
  }
  function colorize(pre,code){
-  const tokens=/"(?:\\.|[^"\\\n])*"|'[^'\n]*'|\/\/[^\n]*|#[a-fA-F0-9]{3,8}\b|\b(?:fn|let|return|if|else|true|false|event|view|state|width|theme|title|display|background|color)\b|<\/?[\w-]+|\b(?:string|int|bool|float)\b|\b\d+\b|\b\w+(?=\()/g;
+  const tokens=/"(?:\\.|[^"\\\n])*"|'[^'\n]*'|\/\/[^\n]*|#[a-fA-F0-9]{3,8}\b|\b(?:fn|use|let|mut|const|while|return|if|else|true|false|event|view|state|width|theme|title|display|background|color)\b|<\/?[\w-]+|\b(?:string|int|bool|float)\b|\b\d+\b|\b\w+(?=\()/g;
   let start=0;const fragment=document.createDocumentFragment();
   for(const m of code.matchAll(tokens)){
    const word=m[0],span=document.createElement('span');
@@ -91,7 +92,7 @@ export function mount(convert,toStudio){
   reset();
   try{
    const target=root.querySelector('input[name=target]:checked').value;
-   const result=convert(root.querySelector('#convert-html').value,root.querySelector('#convert-css').value,target);
+   const result=convert(root.querySelector('#convert-html').value,root.querySelector('#convert-css').value,target,root.querySelector('#convert-js').value);
    current=result;send.disabled=false;
    file('main.'+target,result.source);
    if(result.config)file('ui/native.conf',result.config);

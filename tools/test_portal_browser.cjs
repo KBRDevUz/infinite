@@ -89,6 +89,20 @@ const server=http.createServer((req,res)=>{
     if(capture)await page.locator('#ui-studio').screenshot({path:'review/studio-'+viewport+'.png',animations:'disabled'});
    }
    await page.setViewportSize({width:1440,height:960});
+   if(!capture){
+    await source.fill('use ringx; fn main(){print(ringx.previous(0,4));}');
+    await page.click('#studio-run');
+    await preview.locator('pre').waitFor({timeout:20000});
+    assert.equal((await preview.innerText()).trim(),'3');
+    await page.selectOption('#studio-app','calculator');
+    for(const key of ['digit7','plus','digit5','equal']){
+     await preview.locator('[data-event='+key+']').click({timeout:15000});
+     await page.waitForFunction(id=>document.querySelector('#studio-status').textContent.endsWith(' · '+id),key,{timeout:5000});
+    }
+    assert.equal(await preview.locator('h3').first().innerText(),'12');
+    await page.click('#studio-stop');
+    assert.equal(await preview.innerText(),'');
+   }
    await page.goto(base+'uz/translator/');
    if(capture)await page.screenshot({path:'review/translator.png',fullPage:true});
    for(const width of [1182,1280,1440,1600,390]){

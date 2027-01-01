@@ -21,3 +21,8 @@ for(const name of ['calculator','typing-practice','block-shift']){
  }
 }
 assert.equal(invoke('run','use ringx; fn main(){ print(ringx.previous(0,4)); }'),'+3\n');
+import {convert} from './ui-convert.mjs';
+assert.equal(invoke('run',convert('','','infinite','let n=0; while(n<6){n++;} console.log(n*7);').source),'+42\n');
+const counter=convert('<output id="value">0</output><button id="inc">+</button>','','infinite','let n=0; document.getElementById("inc").addEventListener("click",()=>{n++;document.getElementById("value").textContent=n;});');
+assert.match(invoke('open',counter.config,counter.source),/\"text\":\"0\"/);
+assert.match(invoke('event','action0','true'),/\"text\":\"1\"/);

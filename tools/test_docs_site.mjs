@@ -35,7 +35,7 @@ function checkPortal(dir) {
   assert.ok(fs.existsSync(dest),'missing index '+dest);
   if(fragment)assert.ok(fs.readFileSync(dest,'utf8').includes('id="'+fragment+'"'),'missing fragment '+href);
  };
- for(const [id,route,file] of [['en','home',path.join(page,'index.html')],...ids.flatMap(id=>[...routes,...catalogRoutes,'studio','translator'].map(route=>[id,route,path.join(page,id,route==='home'?'':route,'index.html')]))]){
+ for(const [id,route,file] of [['en','home',path.join(page,'index.html')],...ids.flatMap(id=>[...routes,...catalogRoutes,'studio','translator','ui-guide'].map(route=>[id,route,path.join(page,id,route==='home'?'':route,'index.html')]))]){
   const html=fs.readFileSync(file,'utf8');
   assert.ok(html.includes('<html lang="'+id+'" dir="'+model.locales[id].dir+'"'),file);
   assert.equal((html.match(/hreflang=/g)||[]).length,10);
@@ -162,7 +162,7 @@ function checkPortal(dir) {
  for(const colors of Object.values(tokens.colors))for(const [key,value] of Object.entries(colors))assert.ok(css.includes('--ui-'+key+': '+value+';'),'token mismatch '+key);
  assert.equal(tokens.colors.light.bg,'#fafaf8');assert.equal(tokens.colors.dark.bg,'#111210');
  for(const feature of ['::selection','scrollbar-color','prefers-reduced-motion','focus-visible','--ui-cursor','--ui-pointer'])assert.ok(css.includes(feature),feature);
- console.log('Verified '+(ids.length*(routes.length+catalogRoutes.length+2)+1)+' localized pages, links, selects, checksums, '+libs.length+' real libraries and shared UI assets.');
+ console.log('Verified '+(ids.length*(routes.length+catalogRoutes.length+3)+1)+' localized pages, links, selects, checksums, '+libs.length+' real libraries and shared UI assets.');
 }
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'infinite-docs-'));
 try{
