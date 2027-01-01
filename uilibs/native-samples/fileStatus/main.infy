@@ -1,0 +1,6 @@
+// File and status — native INFINITE UI, standalone engine or optional Rust AOT.
+fn view(state: string) -> string {
+    return "INFINITE-UI 1\nheading\tFile and status\ncard\nwidget\tfile\ncaption\tLocal only\nend\nrow\nbadge\tIF\nheading\tINFINITE\nbadge\tMIT\nend\ncaption\tUI Library\nlist\nlist-item\t✓  Plan\nlist-item\t✓  Build\nlist-item\t✓  Test\nend\ncallout\t✓ INFINITE";
+}
+fn refresh(state: string, input: bool) -> string { return state; }
+fn main() {}

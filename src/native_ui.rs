@@ -6,6 +6,11 @@ use crate::{
     ui_config::Window,
     ui_theme::{Palette, Variant},
 };
+#[cfg(not(target_os = "windows"))]
+const PREVIEW: &[u8] = include_bytes!("ui_assets/preview.gif");
+const TONE: &[u8] = include_bytes!("../page/assets/media/test-tone.wav");
+const SCROLL_ITEMS: &str = "INFINITE 1\n\nINFINITE 2\n\nINFINITE 3\n\nINFINITE 4\n\nINFINITE 5\n\nINFINITE 6\n\nINFINITE 7";
+
 type Result<T> = std::result::Result<T, String>;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -25,6 +30,7 @@ pub enum Kind {
     Date(usize),
     Time(usize),
     Color(usize),
+    Widget,
     Code,
     ListItem,
     Divider,
@@ -67,6 +73,30 @@ pub struct Form {
     pub surfaces: Vec<Surface>,
     pub window: Window,
     pub palette: Palette,
+}
+
+// Shared transform for the eight catalog effects. Index zero is stopped.
+pub fn motion(index: usize, seconds: f64) -> [f64; 6] {
+    let phase = seconds * std::f64::consts::TAU / 1.8;
+    let wave = phase.sin();
+    let mut frame = [0.0, 0.0, 1.0, 1.0, 0.0, 1.0];
+    match index {
+        1 => frame[5] = 0.6 + 0.4 * wave,
+        2 => frame[0] = 18.0 * wave,
+        3 | 4 => {
+            frame[2] = 0.9 + 0.23 * wave;
+            frame[3] = frame[2];
+            if index == 4 {
+                frame[5] = 0.8 + 0.2 * wave;
+            }
+        }
+        5 => frame[4] = phase,
+        6 => frame[1] = 8.0 - 23.0 * wave.abs(),
+        7 => frame[2] = phase.cos().abs().max(0.05),
+        8 => frame[5] = 0.45 + 0.55 * wave.abs().powi(6),
+        _ => {}
+    }
+    frame
 }
 
 fn control(form: &mut Form, kind: Kind, text: &str, x: i32, y: i32, w: i32, h: i32) {
@@ -134,6 +164,9 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
         let w = (w - 2 * pad).max(1);
         let cols = if matches!(node.kind, "row" | "grid" | "toolbar" | "navigation") {
             let compact = node.children.iter().all(|n| {
+                if n.kind == "column" && n.children.first().is_some_and(|c| c.kind == "widget") {
+                    return true;
+                }
                 let short_title = node.kind == "toolbar" && n.kind == "heading";
                 (n.kind == "button" || short_title) && n.text.chars().count() <= 12
             });
@@ -184,6 +217,11 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
                 _ => Kind::Label,
             };
             control(form, kind, &node.text, x, y, w, h);
+            h
+        }
+        "widget" => {
+            let h = crate::ui_layout::widget_height(&node.text).ok_or("invalid widget")?;
+            control(form, Kind::Widget, &node.text, x, y, w, h);
             h
         }
         "spacer" => form.palette.space_4,
@@ -459,6 +497,7 @@ pub fn can_reuse(old: &Form, new: &Form) -> bool {
             .all(|(a, b)| a.event == b.event && a.input == b.input && a.options == b.options)
         && old.controls.iter().zip(&new.controls).all(|(a, b)| {
             (a.kind == b.kind || matches!((a.kind, b.kind), (Kind::Progress(_), Kind::Progress(_))))
+                && (a.kind != Kind::Widget || a.text == b.text)
                 && a.variant == b.variant
         })
 }

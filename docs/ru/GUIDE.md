@@ -6,13 +6,10 @@ INFINITE — экспериментальный язык и инструмент
 
 [English](https://github.com/KBRDevUz/infinite/tree/main/docs/en) · [O‘zbekcha](https://github.com/KBRDevUz/infinite/tree/main/docs/uz) · [Русский](https://github.com/KBRDevUz/infinite/tree/main/docs/ru) · [简体中文](https://github.com/KBRDevUz/infinite/tree/main/docs/zh) · [Español](https://github.com/KBRDevUz/infinite/tree/main/docs/es) · [हिन्दी](https://github.com/KBRDevUz/infinite/tree/main/docs/hi) · [العربية](https://github.com/KBRDevUz/infinite/tree/main/docs/ar) · [Français](https://github.com/KBRDevUz/infinite/tree/main/docs/fr) · [Português](https://github.com/KBRDevUz/infinite/tree/main/docs/pt) · [Deutsch](https://github.com/KBRDevUz/infinite/tree/main/docs/de)
 
-## New — Новое — v0.1.0-alpha.2.1.4
+## New — Новое — v0.1.0-alpha.2.1.5
 
-- Независимая высота карточек, удобный ввод чисел, улучшенные шапка, подвал и поиск компонентов.
-- Интерактивное дерево проекта и этапы процесса; скачиваемый веб-код и частичные нативные примеры.
-- Нативная сессия повторно использует проверенное представление, если внутреннее состояние меняется без изменения интерфейса.
-- Исправления Calculator, Block Shift и Typing Practice; автономные архивы для Windows x64, Linux x64 и Apple Silicon macOS.
-- Установщик и деинсталлятор Windows используют GUI-подсистему без отдельной консоли, скрытые вспомогательные процессы, компактные локализованные этапы и буферизованную перерисовку виджетов.
+- Все 52 раздела UI Kit получили нативные примеры, включая выбор файла, часы и встроенные медиа. Различия платформ указаны в примерах.
+- Studio 0.3 открывает код и native.conf. Конвертер поддерживает группы CSS-селекторов, подписи полей и аннотации ruby.
 
 ## Существующие системы
 
@@ -64,6 +61,14 @@ INFINITE — экспериментальный язык и инструмент
 - Локализованный поиск портала с клавиатурой находит страницы, категории UI и 28 библиотек. VSIX получил сборку desktop, поддерживаемые редакторы — команды IR.
 - Кэш разрешения вызовов VM и отчёт о завершённых этапах сборки; отдельное подтверждение при длительном молчании компилятора, а не датчик температуры.
 
+### v0.1.0-alpha.2.1.4
+
+- Независимая высота карточек, удобный ввод чисел, улучшенные шапка, подвал и поиск компонентов.
+- Интерактивное дерево проекта и этапы процесса; скачиваемый веб-код и частичные нативные примеры.
+- Нативная сессия повторно использует проверенное представление, если внутреннее состояние меняется без изменения интерфейса.
+- Исправления Calculator, Block Shift и Typing Practice; автономные архивы для Windows x64, Linux x64 и Apple Silicon macOS.
+- Установщик и деинсталлятор Windows используют GUI-подсистему без отдельной консоли, скрытые вспомогательные процессы, компактные локализованные этапы и буферизованную перерисовку виджетов.
+
 ## Быстрый старт
 
 ~~~sh
@@ -81,9 +86,9 @@ inf shell
 
 | OS | Скачать | Контрольные суммы |
 |---|---|---|
-| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-windows-x64-setup.exe.sha256) |
-| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-linux-x64.run.sha256) |
-| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-macos-arm64.command.sha256) |
+| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-windows-x64-setup.exe.sha256) |
+| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-linux-x64.run.sha256) |
+| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-macos-arm64.command.sha256) |
 
 ### Windows x64
 
@@ -239,12 +244,13 @@ inf diagnostics prune
 
 ## История выпусков
 
-- [v0.1.0-alpha.2.1.4](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.4)
+- [v0.1.0-alpha.2.1.5](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.5)
 - [v0.1.0-alpha.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2)
 - [v0.1.0-alpha.2.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1)
 - [v0.1.0-alpha.2.1.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.1)
 - [v0.1.0-alpha.2.1.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.2)
 - [v0.1.0-alpha.2.1.3](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.3)
+- [v0.1.0-alpha.2.1.4](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.4)
 
 ## Полный технический справочник
 

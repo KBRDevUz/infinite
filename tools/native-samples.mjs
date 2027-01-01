@@ -15,7 +15,7 @@ const plain=(id,label)=>event(id,label,'return text.replace(text.replace(text.re
 const catalog={};
 const files=new Map();
 const sampleWidth=key=>({
- workflow:800,buttonVariants:800,segmentedButtons:620,checks:420,datetime:420,
+ fileStatus:640,legacyRuby:660,animations:580,workflow:800,buttonVariants:800,segmentedButtons:620,checks:420,datetime:420,
  select:420,forms:640,advancedForms:480,searchBox:460,color:400,sliders:480,
  navigationRail:520,navigationBar:480,appBars:650,toolbars:580,chat:480,
  table:620,lists:460,cards:640,carousel:480,tree:460,typography:480
@@ -118,20 +118,26 @@ const stage=i=>tree('heading\tWorkflow',...row(...stages.map((name,j)=>button(na
 add('workflow','Workflow',stages.map((_,i)=>i===3?'return '+stage(i)+';':'if state == '+(i+1)+' { return '+stage(i)+'; }').join(' '),
  [...stages.map((name,i)=>event(name.toLowerCase(),name,'return '+(i+1)+';')),event('previous','Previous','if state > 1 { return state - 1; } return state;'),event('next','Next','if state < 4 { return state + 1; } return state;'),event('reset','Reset','return 1;')],
  {type:'int',initial:'1',...partial('Native stage buttons and progress bar use system metrics.')});
-const unsupported={
- fileStatus:'Native file chooser and upload status are not implemented.',
- tooltips:'Native hover tooltip positioning and timing are not implemented.',
- clock:'Native timer-driven updates are not implemented.',
- animations:'Native animation and transition scheduler is not implemented.',
- frames:'Embedded frames require the web backend.',
- media:'Native audio/video/image players are not implemented.',
- scroll:'Native independent scroll containers and scrollbar styling are not implemented.',
- legacyRuby:'Ruby annotations and rich inline HTML are web-only.',
- legacyEmbeds:'HTML embedding is web-only.',
- legacyMedia:'HTML media playback is web-only.',
- legacyGraphics:'SVG/canvas drawing remains web-only.'
-};
-for(const [key,note] of Object.entries(unsupported))catalog[key]={support:'web',note};
+const widget=name=>'widget\t'+name;
+reading('fileStatus','File and status',['heading\tFile and status','card',widget('file'),'caption\tLocal only','end',...row('badge\tIF','heading\tINFINITE','badge\tMIT'),'caption\tUI Library','list','list-item\t✓  Plan','list-item\t✓  Build','list-item\t✓  Test','end','callout\t✓ INFINITE'],'System picker displays one local selection. No upload or file access by the program.');
+add('tooltips','Tooltips',view('heading\tTooltips',...row(button('edit','outline'),button('share','outline'),button('open_tip','ghost'))),[b('edit','Edit'),b('share','Share'),b('open_tip','Open')],{initial:'INFINITE',...partial('Button hints on GTK and AppKit. Visible text labels on Windows.')});
+function pair(key,title,a,bLabel,one,two,note){
+ const frame=(label,items)=>tree('heading\t'+title,...items,...row(button('first',label===a?'primary':'outline'),button('second',label===bLabel?'primary':'outline')));
+ add(key,title,'if state == '+q(a)+' { return '+frame(a,one)+'; } return '+frame(bLabel,two)+';',[b('first',a),b('second',bLabel)],{initial:a,...partial(note)});
+}
+pair('clock','Clock','Local','UTC',[widget('clock')],[widget('utc')],'Live system time, local and UTC.');
+const fx=['fade','slide','scale','pulse','spin','bounce','flip','shimmer'];
+const motionGrid=run=>[0,4].flatMap(i=>row(...fx.slice(i,i+4).flatMap(effect=>['column',widget(run?effect:'still'),'caption\t'+effect,'end'])));
+pair('animations','Animations','Play','Stop',motionGrid(true),motionGrid(false),'Eight native motion examples. Timing and easing depend on the platform.');
+reading('frames','Frame / canvas',['heading\tFrame / canvas','caption\tINFINITE SVG',...card('Canvas',widget('vector')),...card('Frame','heading\t∞','caption\tINFINITE · Frame')],'Local drawing and framed content. External documents are not loaded.');
+for(const legacy of [false,true]){
+ const clip=playing=>[...card('Audio · WAV',widget('tone')),...card('Silent demo',widget(playing?'video':'poster')),...legacy?['caption\tblink · marquee','panel',playing?widget('motion'):'text\tMARQUEE · BLINK','end']:[]];
+ pair(legacy?'legacyMedia':'media',legacy?'Media · motion':'Audio / video','Stop','Play',clip(false),clip(true),'Bundled test tone and silent loop. Win32 draws the time grid. Linux audio requires PulseAudio. No arbitrary codecs.');
+}
+reading('scroll','Scrollbar / selection',['heading\tScrollbar / selection','card',widget('scroll'),'end'],'Selectable, independently scrolling text using platform scrollbars.');
+reading('legacyRuby','Ruby annotations',['heading\tRuby annotations','caption\trb rtc  →  ruby rt rp','card',...row('column','caption\tむげん','heading\t無限','end','column','caption\tかん','heading\t漢','end','column','caption\tじ','heading\t字','end'),'end','card','caption\tinfinity','heading\t∞','end'],'Reading and base text are paired in rows using installed fonts.');
+reading('legacyEmbeds','Frames · embeds',['heading\tFrames · embeds','caption\tframe frameset noframes  →  iframe div',...row(...card('INFINITE · A'),...card('INFINITE · B')),'caption\tobject · embed',...row('panel',widget('vector'),'end','panel',widget('vector'),'end'),'code\t<param name="preview" value="local">','caption\tCanvas',widget('vector')],'Native local panels and vectors. No plugins or remote browsing.');
+reading('legacyGraphics','SVG · MathML',['heading\tSVG · MathML','caption\tSVG','panel',widget('vector'),'end','caption\tMathML','card','code\tx =  −b ± √(b² − 4ac)','code\t     ───────────────','code\t            2a','end'],'Fixed native infinity mark and typeset formula. No general SVG or MathML parser.');
 // Uzbek limitations on the Uzbek catalog, alongside canonical technical English.
 const uzNotes={
  lists:'Guruhlangan ro‘yxat va holat belgilari tizim shriftidan foydalanadi.',
@@ -171,17 +177,17 @@ const uzNotes={
  legacyPre:'Kod label; to‘liq preformat tahrirlash yo‘q.',
  legacyLayout:'Qator, ustun, karta va grid; ixtiyoriy HTML layout emas.',
  legacyActions:'Typed tugmalar; HTML havola/form submit emas.',
- fileStatus:'Native fayl tanlash va yuklash statusi hali yo‘q.',
- tooltips:'Hover tooltip vaqti va joylashuvi hali yo‘q.',
- clock:'Timer asosidagi native yangilanish hali yo‘q.',
- animations:'Native animatsiya va transition tizimi hali yo‘q.',
- frames:'Ichki frame web backend talab qiladi.',
- media:'Native audio/video/rasm player hali yo‘q.',
- scroll:'Mustaqil scroll konteyner va scrollbar stili hali yo‘q.',
- legacyRuby:'Ruby izohlari va rich HTML faqat web.',
- legacyEmbeds:'HTML embed faqat web.',
- legacyMedia:'HTML media faqat web.',
- legacyGraphics:'SVG/canvas faqat web.'
+ fileStatus:'Bitta mahalliy fayl tanlanadi. Dastur faylni o‘qimaydi va yuklamaydi.',
+ tooltips:'GTK va AppKit tugma izohlarini ko‘rsatadi. Windows’da yozuv doim ko‘rinadi.',
+ clock:'Mahalliy vaqt va UTC. Ko‘rinish tizimga bog‘liq.',
+ animations:'Harakatni boshlash va to‘xtatish mumkin. CSS effektlari farq qiladi.',
+ frames:'Mahalliy panel va chizma. Tashqi sahifalar ochilmaydi.',
+ media:'Ichki WAV va ovozsiz rolik. Windows vaqtni chizadi. Linux ovozi uchun PulseAudio kerak.',
+ scroll:'Matnni tanlash va alohida aylantirish. Yurgich tizim uslubida.',
+ legacyRuby:'O‘qilishi va yozilishi qatorlarda beriladi. Tizim shriftlariga bog‘liq.',
+ legacyEmbeds:'Mahalliy panellar va chizmalar. Tashqi plaginlar ochilmaydi.',
+ legacyMedia:'Mahalliy ovoz, rolik va harakat. Tashqi kodeklar yo‘q.',
+ legacyGraphics:'Cheksizlik belgisi va formula. Umumiy SVG yoki MathML tahlilchisi yo‘q.'
 };
 for(const [key,entry] of Object.entries(catalog))if(entry.note){
  if(!uzNotes[key])throw Error('Missing Uzbek native note '+key);

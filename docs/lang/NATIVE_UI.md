@@ -128,3 +128,32 @@ Setup and uninstall retain the same native window across review, progress and re
 
 Use the [UI translator guide](UI_TRANSLATOR.md) for a two-button example,
 the supported CSS subset and the combined catalog review application.
+
+## Local widgets in alpha.2.1.5
+
+A leaf consists of `widget`, a tab and one identifier. A widget owns its
+platform state. It has no event payload and never gives the program a path,
+file bytes or network access. The parser rejects any extra argument.
+
+| Identifier | Behavior |
+| --- | --- |
+| clock, utc | Show the system time in local time or UTC. |
+| file | Select a single local file and display the selection. |
+| scroll | Select and scroll the built-in seven-line example independently. |
+| tone | Play the bundled WAV on demand. Linux requires a PulseAudio-compatible server. |
+| poster, video | Show the stopped or playing silent demo. GTK and AppKit use a 240 × 135 animation. Win32 draws the time grid. |
+| vector | Display the infinity mark using native text or drawing. |
+| motion | Use the platform motion indicator. Swap out this leaf to stop. |
+
+Use these fixed presentations for local demos. They cannot load arbitrary
+video, web frames, plugins or SVG source. Font coverage controls Japanese
+annotations. Tooltips follow GTK and AppKit defaults. Windows uses visible
+button text. Group containers, the view function and typed events remain
+available for composing these leaves. For runnable examples see
+[clock](../../uilibs/native-samples/clock/main.infy) and
+[media](../../uilibs/native-samples/media/main.infy).
+
+The motion gallery uses fixed leaves named fade, slide, scale, pulse, spin,
+bounce, flip and shimmer. Switch to still to stop the effect. Native adapters
+share a 1.8 second transform cycle. AppKit uses text size for the horizontal
+flip and system controls can render at a different refresh rate.

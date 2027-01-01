@@ -6,13 +6,10 @@ INFINITE Rust में बनी प्रयोगात्मक प्रो
 
 [English](https://github.com/KBRDevUz/infinite/tree/main/docs/en) · [O‘zbekcha](https://github.com/KBRDevUz/infinite/tree/main/docs/uz) · [Русский](https://github.com/KBRDevUz/infinite/tree/main/docs/ru) · [简体中文](https://github.com/KBRDevUz/infinite/tree/main/docs/zh) · [Español](https://github.com/KBRDevUz/infinite/tree/main/docs/es) · [हिन्दी](https://github.com/KBRDevUz/infinite/tree/main/docs/hi) · [العربية](https://github.com/KBRDevUz/infinite/tree/main/docs/ar) · [Français](https://github.com/KBRDevUz/infinite/tree/main/docs/fr) · [Português](https://github.com/KBRDevUz/infinite/tree/main/docs/pt) · [Deutsch](https://github.com/KBRDevUz/infinite/tree/main/docs/de)
 
-## New — नई सुविधाएँ — v0.1.0-alpha.2.1.4
+## New — नई सुविधाएँ — v0.1.0-alpha.2.1.5
 
-- स्वतंत्र ऊँचाई वाले कैटलॉग कार्ड, बेहतर संख्या नियंत्रण, हेडर, फुटर और घटक खोज।
-- डाउनलोड योग्य वेब कोड और आंशिक नेटिव उदाहरणों के साथ इंटरैक्टिव प्रोजेक्ट ट्री और कार्यप्रवाह।
-- आंतरिक स्थिति बदलने पर भी समान दृश्य होने पर नेटिव सत्र सत्यापित दृश्य का पुनः उपयोग करता है।
-- Calculator, Block Shift और Typing Practice में सुधार; Windows x64, Linux x64 और Apple Silicon macOS के लिए स्वतंत्र डेमो।
-- Windows सेटअप और अनइंस्टॉलर अलग कंसोल के बिना GUI सबसिस्टम, छिपी सहायक प्रक्रियाएँ, स्थानीयकृत चरण और बफ़रयुक्त पुनः चित्रण उपयोग करते हैं।
+- UI Kit की सभी 52 प्रविष्टियों में नेटिव उदाहरण हैं। स्थानीय फ़ाइल चयन, घड़ी और मीडिया आज़माएँ। हर उदाहरण में प्लेटफ़ॉर्म के अंतर बताए गए हैं।
+- Studio 0.3 स्रोत और native.conf आयात करता है। कनवर्टर समूहित CSS चयनकर्ता, फ़ॉर्म लेबल और ruby टिप्पणियाँ समझता है।
 
 ## मौजूदा सिस्टम
 
@@ -64,6 +61,14 @@ INFINITE Rust में बनी प्रयोगात्मक प्रो
 - पोर्टल का स्थानीयकृत कीबोर्ड खोज पृष्ठ, UI श्रेणियाँ और 28 लाइब्रेरी ढूँढता है। VSIX में डेस्कटॉप बिल्ड और समर्थित एडिटर में IR टूल हैं।
 - कैश किया गया VM कॉल समाधान और पूर्ण बिल्ड चरण; बाहरी कंपाइलर शांत हो तो अलग पुष्टि, तापमान मॉनिटर नहीं।
 
+### v0.1.0-alpha.2.1.4
+
+- स्वतंत्र ऊँचाई वाले कैटलॉग कार्ड, बेहतर संख्या नियंत्रण, हेडर, फुटर और घटक खोज।
+- डाउनलोड योग्य वेब कोड और आंशिक नेटिव उदाहरणों के साथ इंटरैक्टिव प्रोजेक्ट ट्री और कार्यप्रवाह।
+- आंतरिक स्थिति बदलने पर भी समान दृश्य होने पर नेटिव सत्र सत्यापित दृश्य का पुनः उपयोग करता है।
+- Calculator, Block Shift और Typing Practice में सुधार; Windows x64, Linux x64 और Apple Silicon macOS के लिए स्वतंत्र डेमो।
+- Windows सेटअप और अनइंस्टॉलर अलग कंसोल के बिना GUI सबसिस्टम, छिपी सहायक प्रक्रियाएँ, स्थानीयकृत चरण और बफ़रयुक्त पुनः चित्रण उपयोग करते हैं।
+
 ## त्वरित शुरुआत
 
 ~~~sh
@@ -81,9 +86,9 @@ inf shell
 
 | OS | डाउनलोड | चेकसम |
 |---|---|---|
-| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-windows-x64-setup.exe.sha256) |
-| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-linux-x64.run.sha256) |
-| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-macos-arm64.command.sha256) |
+| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-windows-x64-setup.exe.sha256) |
+| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-linux-x64.run.sha256) |
+| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-macos-arm64.command.sha256) |
 
 ### Windows x64
 
@@ -239,12 +244,13 @@ inf diagnostics prune
 
 ## रिलीज़ इतिहास
 
-- [v0.1.0-alpha.2.1.4](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.4)
+- [v0.1.0-alpha.2.1.5](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.5)
 - [v0.1.0-alpha.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2)
 - [v0.1.0-alpha.2.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1)
 - [v0.1.0-alpha.2.1.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.1)
 - [v0.1.0-alpha.2.1.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.2)
 - [v0.1.0-alpha.2.1.3](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.3)
+- [v0.1.0-alpha.2.1.4](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.4)
 
 ## पूरा तकनीकी संदर्भ
 

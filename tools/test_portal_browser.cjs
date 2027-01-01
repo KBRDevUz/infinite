@@ -38,19 +38,35 @@ const server=http.createServer((req,res)=>{
    assert.equal(await preview.locator('h3').first().innerText(),'Studio ABC');
    await page.click('#studio-save');
    assert.equal(await page.locator('#studio-files a').count(),2);
+   const settings=await page.locator('#studio-config').inputValue();
+   await page.locator('#studio-open').setInputFiles([
+    {name:'main.infinite',mimeType:'text/plain',buffer:Buffer.from(text.replace('heading\\tINFINITE','heading\\tImported'))},
+    {name:'native.conf',mimeType:'text/plain',buffer:Buffer.from(settings)}
+   ]);
+   await page.waitForFunction(()=>document.querySelector('#studio-preview h3')?.textContent==='Imported',null,{timeout:5000});
    await source.fill('fn main() { print(fetch("invalid")); }');
    await page.click('#studio-render');
    assert.equal(await page.locator('#studio-status').getAttribute('data-error'),'1');
    assert.equal(await preview.locator('button').count(),0);
    const {catalogCategories}=await import('./portal-catalog.mjs');
    const options=await page.locator('#studio-sample option').evaluateAll(els=>els.map(x=>x.value).filter(Boolean));
-   assert.equal(options.length,41);
+   assert.equal(options.length,52);
    for(const key of options){
     assert.ok(catalogCategories.some(c=>c.keys.includes(key)));
     await page.selectOption('#studio-sample',key);
     await page.waitForFunction(k=>document.querySelector('#studio-status').dataset.loaded===k,key,{timeout:5000});
     assert.equal(await page.locator('#studio-status').getAttribute('data-error'),'0',key);
     assert.ok(await preview.locator('.pv-stack').count(),key);
+    if(key==='animations')assert.equal(await preview.locator('.ui-animation-shape').count(),8);
+    if(key==='clock'){
+     await preview.locator('[data-event=second]').click();
+     assert.match(await preview.locator('time').innerText(),/^\d\d:\d\d:\d\d$/);
+    }
+    if(key==='media'){
+     await preview.locator('[data-event=second]').click();
+     await page.waitForFunction(()=>document.querySelector('#studio-preview video')?.readyState>=1,null,{timeout:8000});
+    }
+    if(key==='scroll')assert.ok(await preview.locator('.ui-scroll-demo').evaluate(el=>el.scrollHeight>el.clientHeight));
     if(key==='checks'){
      await preview.locator('[data-event=check]').click();
      assert.ok(await preview.locator('[data-event=check]').isChecked());

@@ -69,7 +69,7 @@ for key in ['native','static','form','gallery']:
     if key == 'native':
         assert ' Save\nStyle' in check(app, '--event','action0','true')
 pages = (out/'gallery/review.tsv').read_text().splitlines()
-(out/'gallery/version.txt').write_text('UI Kit review 0.2.0\n'+os.environ.get('GITHUB_SHA', 'local')+'\n')
+(out/'gallery/version.txt').write_text('UI Kit review 0.3.0\n'+os.environ.get('GITHUB_SHA', 'local')+'\n')
 for i, row in enumerate(pages):
     key, support, _ = row.split('\t')
     desc = check(app, *(['--events']+['next','true']*i if i else ['--describe']))
@@ -94,3 +94,16 @@ for i, row in enumerate(pages):
             result = check(sample,'--events','check','true','toggle','true','check','false')
             assert re.search(r'Checkbox.* false$',result,re.M) and re.search(r'Switch.* true$',result,re.M)
 print('Reviewed',len(pages),'pages. Visual approval remains manual.')
+assert len(pages) == 52 and all('\tweb\t' not in row for row in pages)
+for sample_key, expected in [('clock', 'utc'), ('media','video'), ('legacyMedia','video')]:
+    result = check(out/('app-'+sample_key+('.exe' if os.name=='nt' else '')), '--event', 'second','true')
+    assert re.search(r'^Widget .* '+expected+'$', result, re.M), result
+for key in ('animations','legacyRuby','fileStatus'):
+    desc = check(out/('app-'+key+('.exe' if os.name=='nt' else '')), '--describe')
+    if key == 'animations':
+        assert len(re.findall(r'^Widget ', desc, re.M)) == 8, desc
+    if key == 'legacyRuby':
+        readings = re.findall(r'^Caption\s+\d+ (\d+) \d+ \d+ (?:むげん|かん|じ)$',desc,re.M)
+        assert len(readings) == 3 and len(set(readings)) == 1, desc
+    if key == 'fileStatus':
+        assert ' file\n' in desc, desc

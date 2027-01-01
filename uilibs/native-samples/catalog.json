@@ -72,9 +72,10 @@
     "noteUz": "Yashirilgan parol va oddiy matn; email validatsiyasi va ko‘p qatorli tahrir hali yo‘q."
   },
   "fileStatus": {
-    "support": "web",
-    "note": "Native file chooser and upload status are not implemented.",
-    "noteUz": "Native fayl tanlash va yuklash statusi hali yo‘q."
+    "support": "partial",
+    "note": "System picker displays one local selection. No upload or file access by the program.",
+    "path": "fileStatus",
+    "noteUz": "Bitta mahalliy fayl tanlanadi. Dastur faylni o‘qimaydi va yuklamaydi."
   },
   "searchBox": {
     "support": "native",
@@ -187,14 +188,16 @@
     "noteUz": "Doimiy status xabari; vaqtli overlay faqat web."
   },
   "tooltips": {
-    "support": "web",
-    "note": "Native hover tooltip positioning and timing are not implemented.",
-    "noteUz": "Hover tooltip vaqti va joylashuvi hali yo‘q."
+    "support": "partial",
+    "note": "Button hints on GTK and AppKit. Visible text labels on Windows.",
+    "path": "tooltips",
+    "noteUz": "GTK va AppKit tugma izohlarini ko‘rsatadi. Windows’da yozuv doim ko‘rinadi."
   },
   "clock": {
-    "support": "web",
-    "note": "Native timer-driven updates are not implemented.",
-    "noteUz": "Timer asosidagi native yangilanish hali yo‘q."
+    "support": "partial",
+    "note": "Live system time, local and UTC.",
+    "path": "clock",
+    "noteUz": "Mahalliy vaqt va UTC. Ko‘rinish tizimga bog‘liq."
   },
   "workflow": {
     "support": "partial",
@@ -209,19 +212,22 @@
     "noteUz": "Foizli progress; animatsion loader faqat web."
   },
   "animations": {
-    "support": "web",
-    "note": "Native animation and transition scheduler is not implemented.",
-    "noteUz": "Native animatsiya va transition tizimi hali yo‘q."
+    "support": "partial",
+    "note": "Eight native motion examples. Timing and easing depend on the platform.",
+    "path": "animations",
+    "noteUz": "Harakatni boshlash va to‘xtatish mumkin. CSS effektlari farq qiladi."
   },
   "frames": {
-    "support": "web",
-    "note": "Embedded frames require the web backend.",
-    "noteUz": "Ichki frame web backend talab qiladi."
+    "support": "partial",
+    "note": "Local drawing and framed content. External documents are not loaded.",
+    "path": "frames",
+    "noteUz": "Mahalliy panel va chizma. Tashqi sahifalar ochilmaydi."
   },
   "media": {
-    "support": "web",
-    "note": "Native audio/video/image players are not implemented.",
-    "noteUz": "Native audio/video/rasm player hali yo‘q."
+    "support": "partial",
+    "note": "Bundled test tone and silent loop. Win32 draws the time grid. Linux audio requires PulseAudio. No arbitrary codecs.",
+    "path": "media",
+    "noteUz": "Ichki WAV va ovozsiz rolik. Windows vaqtni chizadi. Linux ovozi uchun PulseAudio kerak."
   },
   "typography": {
     "support": "partial",
@@ -242,9 +248,10 @@
     "noteUz": "Guruhlangan ro‘yxat va holat belgilari tizim shriftidan foydalanadi."
   },
   "scroll": {
-    "support": "web",
-    "note": "Native independent scroll containers and scrollbar styling are not implemented.",
-    "noteUz": "Mustaqil scroll konteyner va scrollbar stili hali yo‘q."
+    "support": "partial",
+    "note": "Selectable, independently scrolling text using platform scrollbars.",
+    "path": "scroll",
+    "noteUz": "Matnni tanlash va alohida aylantirish. Yurgich tizim uslubida."
   },
   "chat": {
     "support": "partial",
@@ -259,9 +266,10 @@
     "noteUz": "Typed matn; barcha HTML teglar emas."
   },
   "legacyRuby": {
-    "support": "web",
-    "note": "Ruby annotations and rich inline HTML are web-only.",
-    "noteUz": "Ruby izohlari va rich HTML faqat web."
+    "support": "partial",
+    "note": "Reading and base text are paired in rows using installed fonts.",
+    "path": "legacyRuby",
+    "noteUz": "O‘qilishi va yozilishi qatorlarda beriladi. Tizim shriftlariga bog‘liq."
   },
   "legacyPre": {
     "support": "partial",
@@ -282,18 +290,21 @@
     "noteUz": "Typed tugmalar; HTML havola/form submit emas."
   },
   "legacyEmbeds": {
-    "support": "web",
-    "note": "HTML embedding is web-only.",
-    "noteUz": "HTML embed faqat web."
+    "support": "partial",
+    "note": "Native local panels and vectors. No plugins or remote browsing.",
+    "path": "legacyEmbeds",
+    "noteUz": "Mahalliy panellar va chizmalar. Tashqi plaginlar ochilmaydi."
   },
   "legacyMedia": {
-    "support": "web",
-    "note": "HTML media playback is web-only.",
-    "noteUz": "HTML media faqat web."
+    "support": "partial",
+    "note": "Bundled test tone and silent loop. Win32 draws the time grid. Linux audio requires PulseAudio. No arbitrary codecs.",
+    "path": "legacyMedia",
+    "noteUz": "Mahalliy ovoz, rolik va harakat. Tashqi kodeklar yo‘q."
   },
   "legacyGraphics": {
-    "support": "web",
-    "note": "SVG/canvas drawing remains web-only.",
-    "noteUz": "SVG/canvas faqat web."
+    "support": "partial",
+    "note": "Fixed native infinity mark and typeset formula. No general SVG or MathML parser.",
+    "path": "legacyGraphics",
+    "noteUz": "Cheksizlik belgisi va formula. Umumiy SVG yoki MathML tahlilchisi yo‘q."
   }
 }

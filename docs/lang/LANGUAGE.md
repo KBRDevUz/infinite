@@ -156,3 +156,12 @@ Native Rust GUI builds use the existing declarative tree and typed callbacks, wi
 The [UI translator](UI_TRANSLATOR.md) generates an HTML-printing program
 and optional JSON source pair for .infy, or a typed native view with
 ui/native.conf for .infinite. Existing source parsing stays compatible.
+
+The bounded INFINITE-UI 1 tree accepts a standalone `widget` leaf followed
+by a tab and one of clock, utc, file, scroll, tone, video, poster, motion
+or vector. See [native UI](NATIVE_UI.md) for the closed set of local
+presentations. Program syntax and scalar types are unchanged.
+
+The widget vocabulary also accepts the built-in motion names fade, slide,
+scale, pulse, spin, bounce, flip, shimmer and still. No additional arguments
+are accepted.

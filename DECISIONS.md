@@ -265,3 +265,11 @@ in a restricted shadow tree. Translate form controls to separate scalar
 slots and exclude password values. GTK dispatches changes directly for
 native field widgets. Keep explicit submit semantics for generic actions
 and timed input. Preserve the Windows and macOS adapters.
+
+## Local widgets and Studio 0.3
+
+Keep the widget vocabulary closed and independent of arbitrary URIs, paths
+and plugins. The system owns selection and audio. Use the existing local
+test-tone.wav and a 12 fps GIF rendition of the silent preview.webm on
+Linux and macOS. Draw its grid and time display directly on Win32. Include
+the bytes when emitting Rust AOT so a build can run away from the source tree.

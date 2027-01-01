@@ -50,4 +50,12 @@
 - La recherche du portail au clavier trouve pages, catégories UI et 28 bibliothèques. VSIX ajoute la compilation desktop et les éditeurs compatibles des outils IR.
 - Cache de résolution des appels VM et étapes de compilation réelles ; confirmation distincte si le compilateur externe reste silencieux, pas de surveillance thermique.
 
+### v0.1.0-alpha.2.1.4
+
+- Cartes à hauteur indépendante, saisie numérique repensée, en-tête, pied de page et recherche de composants améliorés.
+- Arborescence et flux interactifs avec code web téléchargeable et exemples natifs partiels.
+- La session native réutilise la vue validée lorsqu'un état interne change sans modifier l'interface.
+- Corrections de Calculator, Block Shift et Typing Practice ; archives autonomes Windows x64, Linux x64 et macOS Apple Silicon.
+- Les programmes Windows de configuration et de désinstallation utilisent le sous-système graphique sans console séparée, des processus auxiliaires masqués, des étapes localisées compactes et un redessin tamponné.
+
 [New — Nouveautés](NEW.md) · [Documentation](GUIDE.md)

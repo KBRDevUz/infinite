@@ -32,8 +32,45 @@ struct ChooseColor {
     hook: H,
     template: *const u16,
 }
+#[repr(C)]
+struct OpenFile {
+    size: u32,
+    owner: H,
+    instance: H,
+    filter: H,
+    custom: H,
+    max_custom: u32,
+    filter_index: u32,
+    file: *mut u16,
+    max_file: u32,
+    title_buffer: H,
+    title_length: u32,
+    directory: H,
+    title: H,
+    flags: u32,
+    offset: u16,
+    extension: u16,
+    default_extension: H,
+    data: isize,
+    hook: H,
+    template: H,
+    reserved: H,
+    reserved_value: u32,
+    flags_ex: u32,
+}
+#[link(name = "winmm")]
+unsafe extern "system" {
+    fn PlaySoundW(data: *const u16, module: H, flags: u32) -> i32;
+}
+#[link(name = "kernel32")]
+unsafe extern "system" {
+    fn GetLocalTime(time: *mut SystemTime);
+    fn GetSystemTime(time: *mut SystemTime);
+    fn GetTickCount64() -> u64;
+}
 #[link(name = "comdlg32")]
 unsafe extern "system" {
+    fn GetOpenFileNameW(config: *mut OpenFile) -> i32;
     fn ChooseColorW(config: *mut ChooseColor) -> i32;
 }
 #[repr(C)]
@@ -416,8 +453,50 @@ unsafe fn paint_window(hwnd: H, p: Paint) {
     }
 }
 
+unsafe extern "system" fn refresh_widget(child: H, _: u32, _: usize, _: u32) {
+    unsafe {
+        match GetDlgCtrlID(child) {
+            id @ (5102 | 5103) => {
+                let mut t = SystemTime::default();
+                if id == 5102 {
+                    GetLocalTime(&mut t);
+                } else {
+                    GetSystemTime(&mut t);
+                }
+                let clock = format!("{:02}:{:02}:{:02}", t.hour, t.minute, t.second);
+                SetWindowTextW(child, wide(&clock).as_ptr());
+            }
+            5104 | 5105 | 5201..=5208 => {
+                InvalidateRect(child, std::ptr::null(), 0);
+            }
+            _ => {}
+        }
+    }
+}
+
 unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isize {
     match msg {
+        0x0111 if w == 5100 => {
+            unsafe {
+                let mut file = vec![0u16; 32768];
+                let mut info: OpenFile = std::mem::zeroed();
+                info.size = std::mem::size_of::<OpenFile>() as u32;
+                info.owner = hwnd;
+                info.file = file.as_mut_ptr();
+                info.max_file = file.len() as u32;
+                info.flags = 0x00081808;
+                if GetOpenFileNameW(&mut info) != 0 {
+                    SetWindowTextW(l as H, file[usize::from(info.offset)..].as_ptr());
+                }
+            }
+            0
+        }
+        0x0111 if w == 5101 => {
+            unsafe {
+                PlaySoundW(super::TONE.as_ptr().cast(), null_mut(), 7);
+            }
+            0
+        }
         0x0005 => {
             if let Some(c) = CHROME.with(Cell::get).filter(|c| c.parent == hwnd) {
                 unsafe {
@@ -509,6 +588,76 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
                     let item = &mut *(l as *mut DrawItem);
                     let chrome = (3001..=3003).contains(&item.id);
                     FillRect(item.dc, &item.rect, if chrome { p.title } else { p.bg });
+                    if (5200..=5208).contains(&item.id) {
+                        let seconds = GetTickCount64() as f64 / 1000.0;
+                        let [x, y, sx, sy, angle, alpha] =
+                            super::motion((item.id - 5200) as usize, seconds);
+                        let gray = if p.text & 255 > 127 { 235.0 } else { 28.0 };
+                        let color = (gray * alpha + (255.0 - gray) * (1.0 - alpha)) as u32;
+                        let pen = CreatePen(0, 4, color * 0x010101);
+                        let old = SelectObject(item.dc, pen);
+                        let cx = item.rect.right / 2 + x as i32;
+                        let cy = item.rect.bottom / 2 + y as i32;
+                        MoveToEx(item.dc, cx, cy, null_mut());
+                        for i in 1..=80 {
+                            let t = f64::from(i) * std::f64::consts::TAU / 80.0;
+                            let u = 20.0 * t.sin() * sx;
+                            let v = 9.0 * (2.0 * t).sin() * sy;
+                            let dx = u * angle.cos() - v * angle.sin();
+                            let dy = u * angle.sin() + v * angle.cos();
+                            LineTo(item.dc, cx + dx as i32, cy + dy as i32);
+                        }
+                        SelectObject(item.dc, old);
+                        DeleteObject(pen);
+                        return 1;
+                    }
+                    if matches!(item.id, 5104..=5106 | 5108) {
+                        let ms = if item.id == 5106 {
+                            0
+                        } else {
+                            GetTickCount64() % 5000
+                        };
+                        let width = item.rect.right;
+                        let height = item.rect.bottom;
+                        let video = matches!(item.id, 5105 | 5106);
+                        let pen = CreatePen(
+                            0,
+                            if video { 1 } else { 5 },
+                            if video { p.raised_color } else { p.text },
+                        );
+                        let old = SelectObject(item.dc, pen);
+                        if video {
+                            for x in (0..width).step_by(28) {
+                                MoveToEx(item.dc, x, 0, null_mut());
+                                LineTo(item.dc, x, height);
+                            }
+                            for y in (0..height).step_by(28) {
+                                MoveToEx(item.dc, 0, y, null_mut());
+                                LineTo(item.dc, width, y);
+                            }
+                            SetTextColor(item.dc, p.text);
+                            SetBkMode(item.dc, 1);
+                            let label =
+                                format!("INFINITE\n\n00:00:0{}.{:03}", ms / 1000, ms % 1000);
+                            item.rect.top += 40;
+                            DrawTextW(item.dc, wide(&label).as_ptr(), -1, &mut item.rect, 1);
+                        } else if item.id == 5104 {
+                            let x = width / 2 + (60.0 * (ms as f64 * 0.005).sin()) as i32;
+                            MoveToEx(item.dc, x, 24, null_mut());
+                            LineTo(item.dc, x + 6, 24);
+                        } else {
+                            MoveToEx(item.dc, width / 2, height / 2, null_mut());
+                            for i in 1..=100 {
+                                let t = f64::from(i) * std::f64::consts::TAU / 100.0;
+                                let x = width / 2 + (70.0 * t.sin()) as i32;
+                                let y = height / 2 + (27.0 * (2.0 * t).sin()) as i32;
+                                LineTo(item.dc, x, y);
+                            }
+                        }
+                        SelectObject(item.dc, old);
+                        DeleteObject(pen);
+                        return 1;
+                    }
                     if chrome {
                         let pen = CreatePen(0, 2, p.title_text);
                         if !pen.is_null() {
@@ -1111,10 +1260,25 @@ impl Controls {
             let mut entries = vec![null_mut(); form.actions.len()];
             let mut widgets = Vec::new();
             let offset = SCROLL.with(Cell::get).0;
+            let scroll_items = super::SCROLL_ITEMS.replace('\n', "\r\n");
             let palette = form.palette;
             for c in &form.controls {
                 let (class_name, style, ex, mut id) = match c.kind {
                     Kind::Heading | Kind::Label | Kind::ListItem => ("STATIC", 0x0080, 0, 0),
+                    Kind::Widget => match c.text.as_str() {
+                        "file" => ("BUTTON", 0x00010000, 0, 5100),
+                        "tone" => ("BUTTON", 0x00010000, 0, 5101),
+                        "clock" => ("STATIC", 0x0081, 0, 5102),
+                        "utc" => ("STATIC", 0x0081, 0, 5103),
+                        "motion" => ("STATIC", 0x000d, 0, 5104),
+                        "video" => ("STATIC", 0x000d, 0, 5105),
+                        "poster" => ("STATIC", 0x000d, 0, 5106),
+                        "scroll" => ("EDIT", 0x00210844, 0x200, 5107),
+                        fx => {
+                            let id = crate::ui_layout::EFFECTS.iter().position(|v| *v == fx);
+                            ("STATIC", 0x000d, 0, id.map_or(5108, |i| 5200 + i))
+                        }
+                    },
                     Kind::Code => ("STATIC", 0x0080, 0, 4002),
                     Kind::Caption => ("STATIC", 0x0080, 0, 4001),
                     Kind::Callout | Kind::Badge => ("STATIC", 0x0080, 0, 4002),
@@ -1141,16 +1305,21 @@ impl Controls {
                     }
                 }
                 let class_name = wide(class_name);
-                let label = wide(
-                    if matches!(
-                        c.kind,
-                        Kind::Checkbox(_) | Kind::Switch(_) | Kind::Select(_) | Kind::Slider(_)
-                    ) {
-                        ""
-                    } else {
-                        &c.text
-                    },
-                );
+                let label = wide(if c.kind == Kind::Widget {
+                    match id {
+                        5100 => "Choose file",
+                        5101 => "▶  Audio · WAV",
+                        5107 => &scroll_items,
+                        _ => "",
+                    }
+                } else if matches!(
+                    c.kind,
+                    Kind::Checkbox(_) | Kind::Switch(_) | Kind::Select(_) | Kind::Slider(_)
+                ) {
+                    ""
+                } else {
+                    &c.text
+                });
                 let child = CreateWindowExW(
                     ex,
                     class_name.as_ptr(),
@@ -1171,6 +1340,11 @@ impl Controls {
                 );
                 if child.is_null() {
                     return Err("cannot create a native Win32 widget".into());
+                }
+                if matches!(id, 5102..=5105 | 5201..=5208) {
+                    refresh_widget(child, 0, 0, 0);
+                    let interval = if id < 5104 { 500 } else { 80 };
+                    SetTimer(child, 1, interval, refresh_widget as *const c_void);
                 }
                 widgets.push(child);
                 SendMessageW(child, 0x0030, fonts.for_kind(c.kind) as usize, 1);

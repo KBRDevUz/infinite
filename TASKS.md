@@ -285,3 +285,9 @@ Detailed requirements and acceptance: [NEXT_AI_HANDOFF.md](NEXT_AI_HANDOFF.md).
 - [x] Check multi-field retention, typed callbacks and input size limits.
 - [ ] Extend native coverage for the eleven browser-only entries and compare
   native Windows and macOS visuals before asserting cross-platform parity.
+
+## Alpha 2.1.5
+- [x] Provide native views for the remaining eleven entries and compare all
+  52 initial trees with Studio.
+- [ ] Compare real Windows and macOS screenshots, extend accessible hover
+  hints on Windows and evaluate general media decoding separately.

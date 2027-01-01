@@ -61,6 +61,22 @@ fn json(node: &Node, out: &mut String) {
     out.push_str("]}");
 }
 
+// Fixed, local presentations. Guest strings cannot specify files or URLs.
+pub const EFFECTS: [&str; 9] = [
+    "still", "fade", "slide", "scale", "pulse", "spin", "bounce", "flip", "shimmer",
+];
+
+pub fn widget_height(name: &str) -> Option<i32> {
+    match name {
+        _ if EFFECTS.contains(&name) => Some(94),
+        "clock" | "utc" => Some(56),
+        "file" | "tone" | "motion" => Some(48),
+        "scroll" | "vector" => Some(112),
+        "video" | "poster" => Some(144),
+        _ => None,
+    }
+}
+
 fn layout(kind: &'static str) -> Node {
     Node {
         kind,
@@ -140,6 +156,7 @@ pub fn parse(source: &str, events: &[Event]) -> Result<Node, String> {
             "time" => layout("time"),
             "number" => layout("number"),
             "input" => layout("input"),
+            "widget" if widget_height(data).is_some() => layout("widget"),
             "code" => layout("code"),
             "list-item" => layout("list-item"),
             "spacer" if data.is_empty() => layout("spacer"),
@@ -357,5 +374,20 @@ fn picker_valid(kind: &str, value: &str) -> bool {
         "time" => time_parts(value).is_some(),
         "color" => crate::ui_theme::Color::parse(value).is_ok(),
         _ => false,
+    }
+}
+
+#[cfg(test)]
+mod widget_tests {
+    #[test]
+    fn fixed_widgets_reject_paths_and_arguments() {
+        for key in [
+            "clock", "utc", "file", "motion", "scroll", "vector", "video", "poster", "tone",
+        ] {
+            assert!(super::parse(&format!("INFINITE-UI 1\nwidget\t{key}"), &[]).is_ok());
+        }
+        for key in ["", "file\tsecret", "https://example.invalid/", "video.mp4"] {
+            assert!(super::parse(&format!("INFINITE-UI 1\nwidget\t{key}"), &[]).is_err());
+        }
     }
 }

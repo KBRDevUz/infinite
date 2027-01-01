@@ -44,3 +44,9 @@ if(process.argv[2]){
  fs.writeFileSync(base+'/main.infinite',form.source);
  fs.writeFileSync(base+'/ui/native.conf',form.config);
 }
+assert.match(convert('<div><!-- example --><label>Photo<input type="file"></label><time></time></div>').source,/widget\\tfile.*widget\\tclock/);
+assert.match(convert('<ruby>無限<rt>むげん</rt></ruby>').source,/caption\\tむげん.*heading\\t無限/);
+assert.match(convert('<label>Ism<input></label>').config,/string\tIsm/);
+assert.match(convert('<button class="save primary">Save</button>','button.save.primary, #ok {background:#191b18}').source,/secondary/);
+assert.throws(()=>convert('<ruby><rt>read</rt></ruby>'));
+assert.throws(()=>convert('<input type="file" src="x">'));

@@ -185,7 +185,8 @@ export function previewProgram(source,config=''){
     if(kind==='select'&&!rest.slice(1).includes(rest[0]))error('select · '+arg);
     if(['switch','checkbox'].includes(kind)&&!['true','false'].includes(rest[0]))error('bool · '+arg);
     node.label=event.label;
-   }else if(!['heading','text','caption','list-item','code','badge','callout','divider','spacer','progress'].includes(kind)||rest.length)error('Component · '+kind);
+   }else if(!['heading','text','caption','list-item','code','badge','callout','divider','spacer','progress','widget'].includes(kind)||rest.length)error('Component · '+kind);
+   if(kind==='widget'&&!['file','clock','utc','vector','scroll','motion','tone','video','poster','still','fade','slide','scale','pulse','spin','bounce','flip','shimmer'].includes(arg))error('Widget · '+arg);
    if(kind==='progress'&&(!/^\d+$/.test(arg)||Number(arg)>100))error('progress');
   }
   if(stack.length!==1||!count)error('Empty tree / missing end');
@@ -216,9 +217,9 @@ function paintOutput(area,output){
  function create(n){
   if(typeof n==='string')return document.createTextNode(n);
   const el=document.createElement(n.tag==='form'?'div':n.tag);
-  const props=Object.assign({},...sheet.filter(({s})=>s===n.tag||s==='#'+(n.id||'')||s.startsWith('.')&&(n.class||'').split(/\s+/).includes(s.slice(1))).map(rule=>rule.props),declarations(n.style||''));
+  const props=computed(n,sheet);
   for(const [key,value] of Object.entries(props))el.style.setProperty(key,key==='width'?value+'px':value);
-  if(n.tag==='input'&&['text','tel','email','url','password','checkbox','range','search','date','time','color','number'].includes(n.type))el.type=n.type;
+  if(n.tag==='input'&&['file','text','tel','email','url','password','checkbox','range','search','date','time','color','number'].includes(n.type))el.type=n.type;
   for(const key of ['min','max','value','placeholder','aria-label','checked','selected'])if(Object.hasOwn(n,key))el.setAttribute(key,n[key]);
   el.append(...n.children.map(create));return el;
  }
@@ -256,6 +257,7 @@ export function bindStudio(base){
  function render(){
   const rev=++version;
   discard();area.replaceChildren();message('');
+  delete status.dataset.loaded;
   try{
    const program=previewProgram(source.value,!/\bfn\s+view\s*\(/.test(source.value)?'':config.value);
    if('output' in program){
@@ -271,16 +273,52 @@ export function bindStudio(base){
      area.querySelectorAll('[data-event]').forEach(el=>{if(el.dataset.event===id)el.focus({preventScroll:true})});
     }catch(e){message(e.message,true)}
    }
+   function widget(name){
+    if(['still','fade','slide','scale','pulse','spin','bounce','flip','shimmer'].includes(name)){
+     const stage=node('div',null,'ui-animation-stage'),shape=node('span','∞','ui-animation-shape');
+     shape.dataset.motion=name;stage.append(shape);return stage;
+    }
+    if(name==='file'){
+     const file=node('input');file.type='file';file.setAttribute('aria-label','File');return file;
+    }
+    if(name==='clock'||name==='utc'){
+     const clock=node('time',null,'ui-clock');
+     const format=new Intl.DateTimeFormat('en-GB',{timeStyle:'medium',hour12:false,timeZone:name==='utc'?'UTC':undefined});
+     const tick=()=>{clock.textContent=format.format(new Date())};
+     tick();
+     const timer=setInterval(()=>{if(!clock.isConnected)clearInterval(timer);else tick()},1000);
+     return clock;
+    }
+    if(name==='scroll'){
+     const box=node('div',null,'ui-scroll-demo');box.tabIndex=0;
+     for(let i=1;i<=7;i++)box.append(node('p','INFINITE '+i));
+     return box;
+    }
+    if(name==='vector'){
+     const canvas=node('canvas');canvas.width=320;canvas.height=112;
+     const ctx=canvas.getContext('2d');ctx.strokeStyle=getComputedStyle(area).color;ctx.lineWidth=7;
+     ctx.beginPath();ctx.moveTo(160,56);
+     for(let i=0;i<=100;i++){const t=i*Math.PI/50;ctx.lineTo(160+70*Math.sin(t),56+27*Math.sin(2*t))}
+     ctx.stroke();return canvas;
+    }
+    if(name==='motion')return node('div','●','pv-motion');
+    const audio=name==='tone',media=node(audio?'audio':'video');
+    media.src=new URL('../../../media/'+(audio?'test-tone.wav':'preview.webm'),base);
+    media.controls=audio;media.preload='metadata';
+    if(!audio){media.playsInline=true;media.muted=true;media.loop=media.autoplay=name==='video'}
+    return media;
+   }
    function paint({kind,arg,rest,children,label}){
     if(children){
      const group=node('div',null,['toolbar','navigation','row'].includes(kind)?'pv-row':kind==='grid'?'pv-grid':kind==='list'?'pv-list':['panel','card'].includes(kind)?'pv-card':'pv-stack');
      group.append(...children.map(paint));return group;
     }
+    if(kind==='widget')return widget(arg);
     if(kind==='spacer')return node('div');
     if(kind==='progress'){const el=node('progress');el.max=100;el.value=Number(arg);return el}
     if(kind==='button'){
      const role=['secondary','outline','ghost','danger','chip'].includes(rest[0])?rest[0]:'primary';
-     const el=node('button',label,'ui-'+role);el.type='button';el.dataset.event=arg;el.onclick=()=>dispatch(arg,true);return el;
+     const el=node('button',label,'ui-'+role);el.type='button';el.title=label;el.dataset.event=arg;el.onclick=()=>dispatch(arg,true);return el;
     }
     if(label!==undefined){
      const toggle=kind==='checkbox'||kind==='switch';
@@ -337,12 +375,27 @@ export function bindStudio(base){
  window.addEventListener('hashchange',fromHash);
  select.onchange=()=>sample(select.value);
  get('render').onclick=render;
+ get('open').onchange=async e=>{
+  const files=[...e.target.files];e.target.value='';
+  if(!files.length)return;
+  const rev=++version;
+  try{
+   const program=files.find(f=>/\.(infy|infinite)$/i.test(f.name));
+   const conf=files.find(f=>f.name==='native.conf');
+   if(!program||files.length!==(conf?2:1)||files.some(f=>f.size>65536)||conf&&conf.size>16384)throw Error('main.infinite + native.conf / main.infy');
+   const [code,settings]=await Promise.all([program.text(),conf?.text()]);
+   if(rev!==version)return;
+   if(/\bfn\s+view\s*\(/.test(code)&&!settings)throw Error('main.infinite + native.conf');
+   select.value='';load({source:code,config:settings});extension=program.name.split('.').at(-1).toLowerCase();
+   get('name').textContent='main.'+extension;
+  }catch(error){if(rev===version)message(error.message,true)}
+ };
  get('save').onclick=()=>{
   discard();save('main.'+extension,source.value);
-  if(extension==='infinite'&&config.value)save('ui/native.conf',config.value);
+  if(!get('fields').hidden&&config.value)save('ui/native.conf',config.value);
  };
  for(const el of [source,config]){
-  el.oninput=()=>{version++;discard();area.replaceChildren();message(studio.dataset.edited)};
+  el.oninput=()=>{delete status.dataset.loaded;version++;discard();area.replaceChildren();message(studio.dataset.edited)};
   el.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();render()}};
  }
  return result=>{

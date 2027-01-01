@@ -320,3 +320,10 @@ UI Kit samples open in the browser editor with main.infinite and native.conf.
 The review generator compares the preview interpreter tree to the installed
 CLI view for each of the 41 native examples. The combined review still flags
 11 web-only entries. Desktop pixel comparison is Linux GTK only.
+
+## Alpha 2.1.5 candidate
+
+All 52 catalog entries now have standalone source and settings. Studio 0.3
+supports file import and fixed local widgets. Review desktop appearance per
+platform. The media sample is limited to bundled assets and the embed demos
+use local panels. Published status depends on the main release workflow.
