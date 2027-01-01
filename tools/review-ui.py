@@ -10,6 +10,8 @@ cli = str(Path(sys.argv[1]).resolve())
 out = Path(sys.argv[2]).resolve()
 out.mkdir(parents=True, exist_ok=False)
 capture = '--capture' in sys.argv
+
+
 def run(*args):
     return subprocess.check_output(args, text=True, timeout=60)
 
@@ -67,6 +69,14 @@ for i, row in enumerate(pages):
     assert f'{i+1} / {len(pages)}   {key}' in desc
     if support != 'web':
         sample = build(key, Path('uilibs/native-samples')/key/'main.infy')
+        if key == 'workflow':
+            assert '4 / 4' in check(sample,'--event','review','true')
+            assert '1 / 4' in check(sample,'--events','next','true','reset','true')
+        if key == 'tree':
+            assert 'src/math.infy' in check(sample,'--event','math_file','true')
+        if key == 'carousel':
+            assert '5 / 5' in check(sample,'--event','prev','true')
+            assert '1 / 5' in check(sample,'--events','prev','true','next','true')
         if key == 'checks':
             result = check(sample,'--events','check','true','toggle','true','check','false')
             assert re.search(r'Checkbox.* false$',result,re.M) and re.search(r'Switch.* true$',result,re.M)

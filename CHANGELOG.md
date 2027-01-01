@@ -296,3 +296,5 @@ Retained native installer window with real timer polling, field snapshot and tra
 - UI converter preview 0.1.0 generates typed native UI or printable HTML with optional JSON.
 - Correct native sample downloads and independent checkbox and notification states.
 - Add a combined gallery review tool and shared hosting roadmap.
+- Fix GTK switch width and use portable window settings for the app bar.
+- Align project files, workflow progress, carousel, cards, buttons and navigation with the web examples.

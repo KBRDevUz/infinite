@@ -563,7 +563,7 @@ impl Controls {
                 if widget.is_null() {
                     return Err("cannot create GTK widget".into());
                 }
-                (a.gtk_widget_set_size_request)(widget, c.w, c.h);
+                (a.gtk_widget_set_size_request)(widget, control_width(c), c.h);
                 (a.gtk_fixed_put)(fixed, widget, c.x, c.y);
                 widgets.push(widget);
             }
@@ -671,7 +671,7 @@ impl Controls {
                     (a.gtk_fixed_move)(fixed, widget, current.x, current.y);
                 }
                 if (previous.w, previous.h) != (current.w, current.h) {
-                    (a.gtk_widget_set_size_request)(widget, current.w, current.h);
+                    (a.gtk_widget_set_size_request)(widget, control_width(current), current.h);
                 }
                 if previous.text != current.text || previous.kind != current.kind {
                     update_value(a, widget, current, next)?;
@@ -679,6 +679,15 @@ impl Controls {
             }
         }
         Ok(())
+    }
+}
+
+// GtkSwitch stretches its thumb across half of the allocated track.
+fn control_width(c: &Control) -> I {
+    if matches!(c.kind, Kind::Switch(_)) {
+        c.w.min(76)
+    } else {
+        c.w
     }
 }
 

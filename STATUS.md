@@ -293,3 +293,7 @@ Added package regression for stale managed uninstall executable replacement and 
 Linux packaged compiler checked 41 native samples, 52 gallery pages and
 native/static/web conversion fixtures. Eleven entries have no native sample.
 Pixel matching, other desktop themes and shared hosting remain unverified.
+
+GTK capture exposed Windows-only chrome in the app bar example and a
+stretched switch. Use system chrome in the portable sample and bound the
+GTK switch track on creation and resize. Review captures in Native UI review.

@@ -1,10 +1,12 @@
 // Workflow — native INFINITE UI, standalone engine or optional Rust AOT.
-fn view(state: string) -> string {
-    return "INFINITE-UI 1\nheading\tWorkflow\ncaption\tSelect a stage\nbutton\tplan\tsecondary\nbutton\tbuild\tsecondary\nbutton\ttest\tsecondary\nbutton\treview\tsecondary\nbutton\treset\toutline\ntext\t" + state;
+fn view(state: int) -> string {
+    if state == 1 { return "INFINITE-UI 1\nheading\tWorkflow\nrow\nbutton\tplan\tprimary\nbutton\tbuild\toutline\nbutton\ttest\toutline\nbutton\treview\toutline\nend\nprogress\t25\ncaption\t1 / 4 · Plan\nrow\nbutton\tprevious\toutline\nbutton\tnext\tprimary\nbutton\treset\tghost\nend"; } if state == 2 { return "INFINITE-UI 1\nheading\tWorkflow\nrow\nbutton\tplan\toutline\nbutton\tbuild\tprimary\nbutton\ttest\toutline\nbutton\treview\toutline\nend\nprogress\t50\ncaption\t2 / 4 · Build\nrow\nbutton\tprevious\toutline\nbutton\tnext\tprimary\nbutton\treset\tghost\nend"; } if state == 3 { return "INFINITE-UI 1\nheading\tWorkflow\nrow\nbutton\tplan\toutline\nbutton\tbuild\toutline\nbutton\ttest\tprimary\nbutton\treview\toutline\nend\nprogress\t75\ncaption\t3 / 4 · Test\nrow\nbutton\tprevious\toutline\nbutton\tnext\tprimary\nbutton\treset\tghost\nend"; } return "INFINITE-UI 1\nheading\tWorkflow\nrow\nbutton\tplan\toutline\nbutton\tbuild\toutline\nbutton\ttest\toutline\nbutton\treview\tprimary\nend\nprogress\t100\ncaption\t4 / 4 · Review\nrow\nbutton\tprevious\toutline\nbutton\tnext\tprimary\nbutton\treset\tghost\nend";
 }
-fn plan(state: string, input: bool) -> string { if input { return "1 / 4 - Plan"; } return state; }
-fn build(state: string, input: bool) -> string { if input { return "2 / 4 - Build"; } return state; }
-fn test(state: string, input: bool) -> string { if input { return "3 / 4 - Test"; } return state; }
-fn review(state: string, input: bool) -> string { if input { return "4 / 4 - Review"; } return state; }
-fn reset(state: string, input: bool) -> string { if input { return "1 / 4 - Plan"; } return state; }
+fn plan(state: int, input: bool) -> int { return 1; }
+fn build(state: int, input: bool) -> int { return 2; }
+fn test(state: int, input: bool) -> int { return 3; }
+fn review(state: int, input: bool) -> int { return 4; }
+fn previous(state: int, input: bool) -> int { if state > 1 { return state - 1; } return state; }
+fn next(state: int, input: bool) -> int { if state < 4 { return state + 1; } return state; }
+fn reset(state: int, input: bool) -> int { return 1; }
 fn main() {}

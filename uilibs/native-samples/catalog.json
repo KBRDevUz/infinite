@@ -1,12 +1,13 @@
 {
   "buttonVariants": {
-    "support": "native",
-    "note": "",
-    "path": "buttonVariants"
+    "support": "partial",
+    "note": "Native button roles and labels. Size presets and link styling differ.",
+    "path": "buttonVariants",
+    "noteUz": "Tugma o‘lchamlari va havola uslubi farq qiladi."
   },
   "buttonGroup": {
     "support": "partial",
-    "note": "Grouped native buttons; joined CSS borders are not reproduced.",
+    "note": "Grouped native buttons use separate borders.",
     "path": "buttonGroup",
     "noteUz": "Guruhlangan native tugmalar; tutash CSS chegaralari hali yo‘q."
   },
@@ -116,9 +117,9 @@
   },
   "appBars": {
     "support": "partial",
-    "note": "Native toolbar and configurable Windows chrome; no scroll effects.",
+    "note": "System window frame and native toolbar without scroll effects.",
     "path": "appBars",
-    "noteUz": "Native toolbar va Windows maxsus titlebar; scroll effekti hali yo‘q."
+    "noteUz": "Tizim oynasi va native asboblar paneli. Scroll effekti hali yo‘q."
   },
   "toolbars": {
     "support": "partial",
@@ -151,7 +152,7 @@
   },
   "carousel": {
     "support": "partial",
-    "note": "Functional previous/next cards; no drag, swipe, or transition animation.",
+    "note": "Five slides with previous and next actions. Swipe and transitions remain web-only.",
     "path": "carousel",
     "noteUz": "Oldingi/keyingi kartalar ishlaydi; drag, swipe va animatsiya hali yo‘q."
   },
@@ -197,9 +198,9 @@
   },
   "workflow": {
     "support": "partial",
-    "note": "Native selectable stages; the web sample adds a graphical progress tracker.",
+    "note": "Native stage buttons and progress bar use system metrics.",
     "path": "workflow",
-    "noteUz": "Native bosqich tanlash; web namunada grafik progress ham bor."
+    "noteUz": "Bosqich tugmalari va jarayon paneli tizim o‘lchamlaridan foydalanadi."
   },
   "loadingStyles": {
     "support": "partial",

@@ -32,7 +32,7 @@ for(const [key,entry] of Object.entries(catalog)){
    }
    lines.push(cols.join('\t'));
   }
-  if(legend.length)lines.push('caption\t'+legend.join('   '));
+  while(legend.length)lines.push('caption\t'+legend.splice(0,4).join('   '));
  }else lines.push('heading\tWeb only');
  if(entry.note)lines.push('caption\t'+entry.note);
  pages.push(lines.join('\n'));
@@ -44,7 +44,7 @@ const code=['fn view(state: int) -> string {',...pages.slice(0,-1).map((p,i)=>' 
  'fn prev(state: int, input: bool) -> int { if state > 1 { return state - 1; } return '+pages.length+'; }',
  'fn next(state: int, input: bool) -> int { if state < '+pages.length+' { return state + 1; } return 1; }'];
 for(const [id,type] of slots){
- conf.push(['event',id,id,type,'#'+(Number(id.at(-1))+1)].join('\t'));
+ conf.push(['event',id,id,type,'#'+(Number(id.replace(/\D/g,''))+1)].join('\t'));
  code.push('fn '+id+'(state: int, input: '+type+') -> int { return state; }');
 }
 fs.writeFileSync(out+'/main.infinite',code.concat('fn main() {}','').join('\n'));
