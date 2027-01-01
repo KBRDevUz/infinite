@@ -589,11 +589,19 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
                     let chrome = (3001..=3003).contains(&item.id);
                     FillRect(item.dc, &item.rect, if chrome { p.title } else { p.bg });
                     if matches!(item.id, 5104..=5106 | 5108) {
-                        let ms = if item.id == 5106 { 0 } else { GetTickCount64() % 5000 };
+                        let ms = if item.id == 5106 {
+                            0
+                        } else {
+                            GetTickCount64() % 5000
+                        };
                         let width = item.rect.right;
                         let height = item.rect.bottom;
                         let video = matches!(item.id, 5105 | 5106);
-                        let pen = CreatePen(0, if video { 1 } else { 5 }, if video { p.raised_color } else { p.text });
+                        let pen = CreatePen(
+                            0,
+                            if video { 1 } else { 5 },
+                            if video { p.raised_color } else { p.text },
+                        );
                         let old = SelectObject(item.dc, pen);
                         if video {
                             for x in (0..width).step_by(28) {
@@ -606,7 +614,8 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
                             }
                             SetTextColor(item.dc, p.text);
                             SetBkMode(item.dc, 1);
-                            let label = format!("INFINITE\n\n00:00:0{}.{:03}", ms / 1000, ms % 1000);
+                            let label =
+                                format!("INFINITE\n\n00:00:0{}.{:03}", ms / 1000, ms % 1000);
                             item.rect.top += 40;
                             DrawTextW(item.dc, wide(&label).as_ptr(), -1, &mut item.rect, 1);
                         } else if item.id == 5104 {
@@ -1269,23 +1278,21 @@ impl Controls {
                     }
                 }
                 let class_name = wide(class_name);
-                let label = wide(
-                    if c.kind == Kind::Widget {
-                        match id {
-                            5100 => "Choose file",
-                            5101 => "▶  Audio · WAV",
-                            5107 => super::SCROLL_ITEMS,
-                            _ => "",
-                        }
-                    } else if matches!(
-                        c.kind,
-                        Kind::Checkbox(_) | Kind::Switch(_) | Kind::Select(_) | Kind::Slider(_)
-                    ) {
-                        ""
-                    } else {
-                        &c.text
-                    },
-                );
+                let label = wide(if c.kind == Kind::Widget {
+                    match id {
+                        5100 => "Choose file",
+                        5101 => "▶  Audio · WAV",
+                        5107 => super::SCROLL_ITEMS,
+                        _ => "",
+                    }
+                } else if matches!(
+                    c.kind,
+                    Kind::Checkbox(_) | Kind::Switch(_) | Kind::Select(_) | Kind::Slider(_)
+                ) {
+                    ""
+                } else {
+                    &c.text
+                });
                 let child = CreateWindowExW(
                     ex,
                     class_name.as_ptr(),

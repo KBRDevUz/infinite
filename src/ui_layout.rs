@@ -371,3 +371,18 @@ fn picker_valid(kind: &str, value: &str) -> bool {
         _ => false,
     }
 }
+
+#[cfg(test)]
+mod widget_tests {
+    #[test]
+    fn fixed_widgets_reject_paths_and_arguments() {
+        for key in [
+            "clock", "utc", "file", "motion", "scroll", "vector", "video", "poster", "tone",
+        ] {
+            assert!(super::parse(&format!("INFINITE-UI 1\nwidget\t{key}"), &[]).is_ok());
+        }
+        for key in ["", "file\tsecret", "https://example.invalid/", "video.mp4"] {
+            assert!(super::parse(&format!("INFINITE-UI 1\nwidget\t{key}"), &[]).is_err());
+        }
+    }
+}

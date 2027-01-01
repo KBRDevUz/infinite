@@ -359,8 +359,14 @@ fn emit_ui_main(
         );
     }
     for (path, bytes) in [
-        ("ui_assets/preview.gif", &include_bytes!("ui_assets/preview.gif")[..]),
-        ("../page/assets/media/test-tone.wav", &include_bytes!("../page/assets/media/test-tone.wav")[..]),
+        (
+            "ui_assets/preview.gif",
+            &include_bytes!("ui_assets/preview.gif")[..],
+        ),
+        (
+            "../page/assets/media/test-tone.wav",
+            &include_bytes!("../page/assets/media/test-tone.wav")[..],
+        ),
     ] {
         widgets = widgets.replace(&format!("include_bytes!({path:?})"), &format!("&{bytes:?}"));
     }

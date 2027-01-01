@@ -45,6 +45,9 @@ api! {
     gtk_file_chooser_button_new: (*const c_char,I) -> P,
     gtk_label_set_selectable: (P,I) -> (),
     gtk_label_set_markup: (P,*const c_char) -> (),
+    g_get_real_time: () -> i64,
+    g_object_get_data: (P,*const c_char) -> P,
+    g_object_set_data: (P,*const c_char,P) -> (),
     g_date_time_new_now_local: () -> P,
     g_date_time_new_now_utc: () -> P,
     g_date_time_format: (P,*const c_char) -> *mut c_char,
@@ -160,6 +163,12 @@ static API: std::sync::OnceLock<Result<Api>> = std::sync::OnceLock::new();
 unsafe extern "C" fn clock_frame(label: P, _: P, mode: P) -> I {
     let Some(Ok(a)) = API.get() else { return 0 };
     unsafe {
+        let second = ((a.g_get_real_time)() / 1_000_000) as P;
+        let key = c"inf-clock-second".as_ptr();
+        if (a.g_object_get_data)(label, key) == second {
+            return 1;
+        }
+        (a.g_object_set_data)(label, key, second);
         let now = if mode.is_null() {
             (a.g_date_time_new_now_local)()
         } else {
@@ -183,10 +192,13 @@ unsafe extern "C" fn tone_click(_: P, _: P) {
     if BUSY.swap(true, Ordering::Relaxed) {
         return;
     }
-    if std::thread::Builder::new().spawn(|| {
-        play_tone();
-        BUSY.store(false, Ordering::Relaxed);
-    }).is_err() {
+    if std::thread::Builder::new()
+        .spawn(|| {
+            play_tone();
+            BUSY.store(false, Ordering::Relaxed);
+        })
+        .is_err()
+    {
         BUSY.store(false, Ordering::Relaxed);
     }
 }
@@ -210,12 +222,37 @@ fn play_tone() {
         let free = dlsym(lib, c"pa_simple_free".as_ptr());
         let null = std::ptr::null_mut();
         if ![open, write, drain, free].contains(&null) {
-            let open: unsafe extern "C" fn(P, *const c_char, I, P, *const c_char, *const Spec, P, P, P) -> P = std::mem::transmute(open);
-            let write: unsafe extern "C" fn(P, *const u8, usize, P) -> I = std::mem::transmute(write);
+            let open: unsafe extern "C" fn(
+                P,
+                *const c_char,
+                I,
+                P,
+                *const c_char,
+                *const Spec,
+                P,
+                P,
+                P,
+            ) -> P = std::mem::transmute(open);
+            let write: unsafe extern "C" fn(P, *const u8, usize, P) -> I =
+                std::mem::transmute(write);
             let drain: unsafe extern "C" fn(P, P) -> I = std::mem::transmute(drain);
             let free: unsafe extern "C" fn(P) = std::mem::transmute(free);
-            let spec = Spec { format: 3, rate: 8000, channels: 1 };
-            let stream = open(null, c"INFINITE".as_ptr(), 1, null, c"Test tone".as_ptr(), &spec, null, null, null);
+            let spec = Spec {
+                format: 3,
+                rate: 8000,
+                channels: 1,
+            };
+            let stream = open(
+                null,
+                c"INFINITE".as_ptr(),
+                1,
+                null,
+                c"Test tone".as_ptr(),
+                &spec,
+                null,
+                null,
+                null,
+            );
             if !stream.is_null() {
                 let wav = super::TONE;
                 if let Some(pos) = wav.windows(4).position(|v| v == b"data") {
@@ -237,7 +274,14 @@ unsafe fn local_widget(a: &Api, name: &str) -> P {
             "file" => (a.gtk_file_chooser_button_new)(c"Choose file".as_ptr(), 0),
             "tone" => {
                 let w = (a.gtk_button_new_with_label)(c"▶  Audio · WAV".as_ptr());
-                (a.g_signal_connect_data)(w, c"clicked".as_ptr(), tone_click as *const c_void, null, null, 0);
+                (a.g_signal_connect_data)(
+                    w,
+                    c"clicked".as_ptr(),
+                    tone_click as *const c_void,
+                    null,
+                    null,
+                    0,
+                );
                 w
             }
             "scroll" => {
@@ -267,14 +311,20 @@ unsafe fn local_widget(a: &Api, name: &str) -> P {
             "clock" | "utc" => {
                 let w = (a.gtk_label_new)(c"".as_ptr());
                 let mode = if name == "utc" { w } else { null };
-                (a.gtk_style_context_add_class)((a.gtk_widget_get_style_context)(w), c"inf-clock".as_ptr());
+                (a.gtk_style_context_add_class)(
+                    (a.gtk_widget_get_style_context)(w),
+                    c"inf-clock".as_ptr(),
+                );
                 clock_frame(w, null, mode);
                 (a.gtk_widget_add_tick_callback)(w, clock_frame, mode, null);
                 w
             }
             "motion" => {
                 let w = (a.gtk_label_new)(c"●".as_ptr());
-                (a.gtk_style_context_add_class)((a.gtk_widget_get_style_context)(w), c"inf-motion".as_ptr());
+                (a.gtk_style_context_add_class)(
+                    (a.gtk_widget_get_style_context)(w),
+                    c"inf-motion".as_ptr(),
+                );
                 w
             }
             _ => {
