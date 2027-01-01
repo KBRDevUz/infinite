@@ -20,3 +20,11 @@ if(process.argv[2]){
   if(result.config)fs.writeFileSync(base+'/ui/native.conf',result.config);
  }
 }
+for(const [input,expected] of [
+ ['<p>&quot;Hello&quot; 👋</p>','Hello'],
+ ['<button>O‘zbekiston 🌱</button>','action0'],
+ ['<nav><button>Home</button><button>Next</button></nav>','navigation'],
+ ['<main><article><section><h2>A</h2></section></article></main>','card'],
+ ['<progress max="100" value="44"></progress>','progress\\t44'],
+ ['<div style="display:grid"><p>1</p><p>2</p><p>3</p></div>','grid']
+])assert.ok(convert(input).source.includes(expected));

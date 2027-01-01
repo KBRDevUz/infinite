@@ -4,6 +4,9 @@ on:
     paths:
       - 'tools/ui-*.mjs'
       - 'tools/review-ui.py'
+      - 'tools/test-convert.mjs'
+      - 'tools/test_portal_browser.cjs'
+      - 'src/native_ui_gtk.rs'
       - 'tools/native-samples.mjs'
       - 'uilibs/native-samples/**'
       - '.github/workflows/ui-review.yml'
@@ -22,6 +25,7 @@ jobs:
       - run: cargo build --locked --bin inf --bin inf-app-host
       - run: xvfb-run -a python3 tools/review-ui.py target/debug/inf review --capture
       - name: Capture the matching web cards
+        if: always()
         run: |
           node tools/docs-site.mjs
           npm install --prefix "$RUNNER_TEMP/gallery" --no-save --package-lock=false playwright@1.51.1
