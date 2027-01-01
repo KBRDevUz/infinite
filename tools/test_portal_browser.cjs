@@ -217,8 +217,20 @@ const server=http.createServer((req,res)=>{
   // All three source formats visible/copyable, no fake clipboard.
   const sampleCard=page.locator('.legacy-gallery>.ui-card').first(),sample=sampleCard.locator('.web-code-samples');await sample.locator('summary').click();
   const htmlCode=sample.locator('.code').first();await htmlCode.locator('[data-copy]').click();assert.ok((await page.evaluate(()=>navigator.clipboard.readText())).startsWith('<!doctype html>'));
-  assert.equal(await sample.locator('a[download][href$=".infinite"]').count(),1);
+  assert.equal(await sample.locator('a[download][href$=".json"]').count(),1);
   const nativeSample=sampleCard.locator('.native-code-samples');await nativeSample.locator('summary').click();assert.equal(await nativeSample.locator('a[download][href$="main.infinite"]').count(),1);
+  await ui('resources');
+  const output=page.locator('#convert-output');
+  await output.locator('[download="main.infinite"]').waitFor();
+  assert.match(await output.innerText(),/INFINITE-UI 1/);
+  assert.equal(await output.locator('[download="source.json"]').count(),0);
+  await page.locator('#convert-ui input[value=infy]').check();
+  await output.locator('[download="source.json"]').waitFor();
+  assert.match(await output.innerText(),/print\(/);
+  await page.fill('#convert-html','<script>bad()</script>');
+  await page.click('#translate-ui');
+  assert.equal(await output.locator('a').count(),0);
+  assert.ok(await page.locator('#convert-status').innerText());
   // Form tools and tab semantics.
   await ui('forms');
   const password=page.locator('[data-ui-password]');await password.locator('button').click();assert.equal(await password.locator('input').getAttribute('type'),'text');await password.locator('button').click();

@@ -1,0 +1,73 @@
+"""Build and inspect the actual host output. Use --capture under Xvfb for GTK."""
+import os
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+cli = str(Path(sys.argv[1]).resolve())
+out = Path(sys.argv[2]).resolve()
+out.mkdir(parents=True, exist_ok=False)
+capture = '--capture' in sys.argv
+def run(*args):
+    return subprocess.check_output(args, text=True, timeout=60)
+
+
+def build(key, source):
+    app = out / ('app-' + key + ('.exe' if os.name == 'nt' else ''))
+    run(cli, 'build', source, '-o', app, '--engine', 'infinite', '--ui', 'native')
+    app.chmod(0o755)
+    check(app, '--describe')
+    if capture:
+        run(app, '--smoke')
+        with subprocess.Popen([app]) as child:
+            try:
+                for _ in range(100):
+                    listing = run('xwininfo', '-root', '-tree')
+                    window = re.search(r'(?m)^\s*(0x[\da-f]+) .*? [3-9]\d\dx\d+[-+]', listing)
+                    if window:
+                        break
+                    time.sleep(.05)
+                if not window:
+                    raise RuntimeError('No mapped window for '+key+' '+listing)
+                time.sleep(.35)
+                run('import','-window',window[1],out/(key+'.png'))
+            finally:
+                child.terminate()
+                child.wait(timeout=10)
+    return app
+
+
+def check(app, *args):
+    desc = run(app, *args)
+    width, height = map(int, re.search(r'Native form (\d+)x(\d+)', desc).groups())
+    rects = []
+    for match in re.finditer(r'^\S+ (-?\d+) (-?\d+) (\d+) (\d+) ', desc, re.M):
+        x, y, w, h = map(int, match.groups())
+        assert x >= 0 and y >= 0 and w*h > 0 and x+w <= width and y+h <= height, desc
+        for a, b, c, d in rects:
+            assert x+w <= a or a+c <= x or y+h <= b or b+d <= y, desc
+        rects.append((x,y,w,h))
+    assert rects, desc
+    return desc
+
+
+run('node', 'tools/test-convert.mjs', out)
+run('node', 'tools/ui-gallery.mjs', cli, out/'gallery')
+assert '<article>' in run(cli, 'run', out/'web/main.infy')
+for key in ['native','static','gallery']:
+    app = build(key, out/key/'main.infinite')
+    if key == 'native':
+        assert ' Save\nStyle' in check(app, '--event','action0','true')
+pages = (out/'gallery/review.tsv').read_text().splitlines()
+for i, row in enumerate(pages):
+    key, support, _ = row.split('\t')
+    desc = check(app, *(['--events']+['next','true']*i if i else ['--describe']))
+    assert f'{i+1} / {len(pages)}   {key}' in desc
+    if support != 'web':
+        sample = build(key, Path('uilibs/native-samples')/key/'main.infy')
+        if key == 'checks':
+            result = check(sample,'--events','check','true','toggle','true','check','false')
+            assert re.search(r'Checkbox.* false$',result,re.M) and re.search(r'Switch.* true$',result,re.M)
+print('Reviewed',len(pages),'pages. Visual approval remains manual.')
