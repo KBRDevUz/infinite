@@ -13,7 +13,7 @@
   },
   "iconButtons": {
     "support": "partial",
-    "note": "Native symbols and labels replace the web SVG set.",
+    "note": "Native glyphs vary by system font.",
     "path": "iconButtons",
     "noteUz": "Matn belgisi va label; web SVG ikonlari emas."
   },
@@ -55,9 +55,9 @@
   },
   "checks": {
     "support": "partial",
-    "note": "Separate checked and unchecked examples. Radio and indeterminate states differ.",
+    "note": "Separate checked and unchecked examples. Radio groups use exclusive native buttons.",
     "path": "checks",
-    "noteUz": "Checkbox va switch mustaqil ishlaydi. Radio va oraliq holat hali yo‘q."
+    "noteUz": "Checkbox va switch mustaqil ishlaydi. Radio guruhi bitta faol tugmani saqlaydi."
   },
   "forms": {
     "support": "partial",
@@ -101,7 +101,7 @@
   },
   "navigationBar": {
     "support": "partial",
-    "note": "Inline navigation with native action labels.",
+    "note": "Inline navigation with active state.",
     "path": "navigationBar",
     "noteUz": "Native navigatsiya qatori; pastga mahkamlanmagan."
   },

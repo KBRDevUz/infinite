@@ -295,10 +295,12 @@ export function bindStudio(base){
   }
   get('stop').disabled=false;
   return new Promise((resolve,reject)=>{
-   const timer=setTimeout(()=>stop('VM timeout'),15000);
+   const timer=setTimeout(()=>stop('VM timeout'),30000);
    pending=err=>{clearTimeout(timer);reject(err)};
-   worker.onerror=e=>stop(e.message);
+   const owner=worker;
+   worker.onerror=e=>{if(owner===worker)stop(e.message)};
    worker.onmessage=({data})=>{
+    if(owner!==worker)return;
     clearTimeout(timer);pending=null;
     if(data.error)reject(Error(data.error));else resolve(data.result);
    };
@@ -317,7 +319,7 @@ export function bindStudio(base){
   }
  }
  function adapt(n){
-  if(n.children.length)return {kind:n.kind,children:n.children.map(adapt)};
+  if(n.children.length||['row','column','card','list','navigation','toolbar','panel','grid'].includes(n.kind))return {kind:n.kind,children:n.children.map(adapt)};
   if(!n.input)return {kind:n.kind,arg:n.text,rest:[]};
   const [arg,type]=n.input.split(':');
   const kind=n.kind==='action'?(type==='bool'?'button':'input'):n.kind;
@@ -326,8 +328,28 @@ export function bindStudio(base){
  function setConfig(text){
   config.value=text;config.dispatchEvent(new Event('highlight'));get('fields').hidden=false;
  }
+ function isUI(code,conf){
+  const mode=get('target').value;
+  if(mode!=='auto')return mode==='ui';
+  const fn=settings(conf).get('view')||'view';
+  const clean=code.replace(/"(?:\\.|[^"\\])*"|\/\/[^\n]*/g,' ');
+  return [...clean.matchAll(/\bfn\s+([A-Za-z_]\w*)\s*\(/g)].some(m=>m[1]===fn||m[1]==='view');
+ }
+ function toggleWide(){
+  const wide=studio.classList.toggle('studio-wide');
+  get('expand').setAttribute('aria-pressed',String(wide));
+  document.body.classList.toggle('studio-expanded',wide);resize();
+ }
+ get('expand').onclick=toggleWide;
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&studio.classList.contains('studio-wide'))toggleWide();
+ });
+ get('target').onchange=()=>{
+  version++;stop();discard();releaseMedia(area);area.replaceChildren();
+  get('fields').hidden=!isUI(source.value,config.value);message(studio.dataset.edited);
+ };
  async function fullRun(code,conf){
-  if(!/\bfn\s+view\s*\(/.test(code))return {output:await invoke('run',code)};
+  if(!isUI(code,conf))return {output:await invoke('run',code)};
   if(!conf.trim()){conf=await invoke('config',code);setConfig(conf)}
   const opts=settings(conf);
   const tree=reply=>({root:[adapt(JSON.parse(reply))]});
@@ -339,6 +361,7 @@ export function bindStudio(base){
  get('infer').onclick=async()=>{
   if(config.value.trim()&&!confirm('Replace ui/native.conf?'))return;
   const rev=++version;stop();
+  get('target').value='ui';
   try{setConfig(await invoke('config',source.value));render('run')}catch(e){if(rev===version)message(e.message,true)}
  };
  async function render(mode){
@@ -349,6 +372,7 @@ export function bindStudio(base){
   delete status.dataset.loaded;
   try{
    const vm=mode==='run';
+   get('fields').hidden=!isUI(source.value,config.value);
    if(vm)message('Running…');
    const program=vm?await fullRun(source.value,config.value):previewProgram(source.value,!/\bfn\s+view\s*\(/.test(source.value)?'':config.value);
    if(rev!==version)return;
@@ -358,7 +382,12 @@ export function bindStudio(base){
     area.style.maxWidth='100%';area.removeAttribute('data-theme');if(vm){area.append(node('pre',program.output));stop();message('Done')}else paintOutput(area,program.output);resize();return;
    }
    area.style.maxWidth='100%';width.value=program.width;area.dataset.theme=program.theme;
-   async function dispatch(id,value){
+   let queue=Promise.resolve();
+   function dispatch(id,value){
+    if(vm){queue=queue.then(()=>applyEvent(id,value));return queue}
+    return applyEvent(id,value);
+   }
+   async function applyEvent(id,value){
     if(version!==rev)return;
     try{
      const result=vm?await program.dispatch(id,value):program.dispatch(id,value);
@@ -429,6 +458,8 @@ export function bindStudio(base){
    function paint({kind,arg,rest,children,label}){
     if(children){
      const group=node('div',null,['toolbar','navigation','row'].includes(kind)?'pv-row':kind==='grid'?'pv-grid':kind==='list'?'pv-list':['panel','card'].includes(kind)?'pv-card':'pv-stack');
+     if(['row','toolbar'].includes(kind)&&children.every(x=>x.kind==='button'&&/^[^\p{L}\p{N}]$/u.test(x.label)))group.classList.add('pv-icons');
+     if(kind==='row'&&children.length===4&&children.every(x=>x.kind==='badge'))group.classList.add('pv-tiles');
      group.append(...children.map(paint));return group;
     }
     if(kind==='widget')return widget(arg);
@@ -471,9 +502,10 @@ export function bindStudio(base){
     container.append(...nodes.map(paint));releaseMedia(area);area.replaceChildren(container);resize();
    }
    show(program.root);message(program.title+' · '+program.theme);
-  }catch(e){if(version===rev)message(e.message,true)}
+  }catch(e){if(version===rev){stop();message(e.message,true)}}
  }
  function load(result,mode){
+  get('target').value='auto';
   extension=result.config?'infinite':'infy';
   source.value=result.source;config.value=result.config||'';
   for(const el of [source,config])el.dispatchEvent(new Event('highlight'));
@@ -491,9 +523,9 @@ export function bindStudio(base){
   }catch(e){if(rev===version)message(e.message,true)}
  };
  async function sample(key){
-  stop();if(!key){if(converted)load(converted);return}
+  if(!key){if(converted)load(converted);return}
   if(!Array.from(select.options).some(option=>option.value===key&&key))return;
-  const rev=++version;
+  const rev=++version;stop();
   try{
    const [code,conf]=await Promise.all(['main.infinite','ui/native.conf'].map(async name=>{
     const res=await fetch(new URL('uilibs/native-samples/'+key+'/'+name,base));
@@ -509,7 +541,7 @@ export function bindStudio(base){
  get('open').onchange=async e=>{
   const files=[...e.target.files];e.target.value='';
   if(!files.length)return;
-  const rev=++version;
+  const rev=++version;stop();
   try{
    const program=files.find(f=>/\.(infy|infinite)$/i.test(f.name));
    const conf=files.find(f=>f.name==='native.conf');
@@ -517,17 +549,23 @@ export function bindStudio(base){
    const [code,settings]=await Promise.all([program.text(),conf?.text()]);
    if(rev!==version)return;
 
-   select.value='';load({source:code,config:settings},settings?undefined:"run");extension=program.name.split('.').at(-1).toLowerCase();
+   select.value='';load({source:code,config:settings},'run');extension=program.name.split('.').at(-1).toLowerCase();
    get('name').textContent='main.'+extension;
   }catch(error){if(rev===version)message(error.message,true)}
  };
  get('save').onclick=()=>{
   discard();save('main.'+extension,source.value);
-  if(!get('fields').hidden&&config.value)save('ui/native.conf',config.value);
+  if(isUI(source.value,config.value)&&config.value)save('ui/native.conf',config.value);
  };
  for(const el of [source,config]){
   el.oninput=()=>{stop();delete status.dataset.loaded;version++;discard();releaseMedia(area);area.replaceChildren();message(studio.dataset.edited)};
-  el.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();render()}};
+  el.onkeydown=e=>{
+   if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();render('run')}
+   if(e.key==='Tab'&&!e.shiftKey&&!e.ctrlKey&&!e.altKey&&!e.metaKey){
+    e.preventDefault();el.setRangeText(el===config?'\t':'    ',el.selectionStart,el.selectionEnd,'end');
+    el.dispatchEvent(new Event('input',{bubbles:true}));
+   }
+  };
  }
  return result=>{
   const first=!converted;

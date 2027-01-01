@@ -34,3 +34,5 @@ const cfg=invoke('config',dashboard);
 assert.match(cfg,/event\tadd\tadd\tbool\tadd/);
 assert.match(invoke('open',cfg.slice(1),dashboard),/"kind":"progress","text":"0"/);
 assert.match(invoke('event','add','true'),/"kind":"progress","text":"1"/);
+const loops='function twice(n){return n*2;} let total=0; for(let i=1;i<=6;++i){total+=twice(i);} console.log(Math.max(1,total));';
+assert.equal(invoke('run',convert('','','infinite',loops).source),'+42\n');

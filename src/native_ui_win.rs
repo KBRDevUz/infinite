@@ -614,12 +614,13 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
                     let item = &mut *(l as *mut DrawItem);
                     let chrome = (3001..=3003).contains(&item.id);
                     FillRect(item.dc, &item.rect, if chrome { p.title } else { p.bg });
-                    if (5300..5332).contains(&item.id) {
+                    if (5300..5364).contains(&item.id) {
                         let on = GetWindowTextLengthW(item.hwnd) == 4;
                         let x = if on { 23 } else { 3 };
+                        let knob = if on { p.on_accent } else { p.surface_color };
                         for (left, top, right, bottom, color) in [
                             (1, 1, 43, 23, if on { p.accent } else { p.muted }),
-                            (x, 3, x + 18, 21, p.on_accent),
+                            (x, 3, x + 18, 21, knob),
                         ] {
                             let brush = CreateSolidBrush(color);
                             let pen = CreatePen(0, 1, color);
@@ -866,7 +867,7 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
             }
             0
         }
-        0x0111 if (5300..5332).contains(&w) && l != 0 => {
+        0x0111 if (5300..5364).contains(&w) && l != 0 => {
             unsafe {
                 let on = GetWindowTextLengthW(l as H) == 4;
                 SetWindowTextW(l as H, wide(if on { "false" } else { "true" }).as_ptr());
@@ -875,7 +876,7 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
             RESPONSE.with(|r| r.set(w as i32 - 5300));
             0
         }
-        0x0111 if (5400..5432).contains(&(w & 0xffff)) && w >> 16 == 1 => {
+        0x0111 if (5400..5464).contains(&(w & 0xffff)) && w >> 16 == 1 => {
             RESPONSE.with(|r| r.set((w & 0xffff) as i32 - 5400));
             0
         }

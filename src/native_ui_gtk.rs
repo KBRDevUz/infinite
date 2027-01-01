@@ -583,6 +583,13 @@ pub fn present_live(
                 spinbutton button, button.color, combobox button {{
                     background: {surface}; color: {fg}; padding: 2px 6px;
                 }}
+                filechooserbutton button, filechooserbutton combobox button {{
+                    background: {surface}; color: {fg}; border: 1px solid {line};
+                }}
+                label.inf-badge {{
+                    background: {raised}; color: {fg}; border-radius: 99px;
+                    padding: 2px 6px; font-size: 13px; font-weight: 600;
+                }}
                 switch {{ min-width: 38px; min-height: 18px; padding: 2px;
                     border: 1px solid {muted}; border-radius: 99px; color: transparent;
                     background: {raised}; }}
@@ -811,11 +818,13 @@ impl Controls {
                         let w = (a.gtk_label_new)(label.as_ptr());
                         if !w.is_null() {
                             (a.gtk_label_set_line_wrap)(w, 1);
-                            (a.gtk_label_set_xalign)(w, 0.0);
+                            let center = matches!(c.kind, Kind::Badge);
+                            (a.gtk_label_set_xalign)(w, if center { 0.5 } else { 0.0 });
                             let class = match c.kind {
                                 Kind::Heading => Some(c"inf-heading"),
                                 Kind::Caption => Some(c"inf-caption"),
-                                Kind::Badge | Kind::Callout => Some(c"inf-callout"),
+                                Kind::Badge => Some(c"inf-badge"),
+                                Kind::Callout => Some(c"inf-callout"),
                                 Kind::Code => Some(c"inf-code"),
                                 _ => None,
                             };

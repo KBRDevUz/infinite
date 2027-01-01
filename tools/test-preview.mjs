@@ -34,3 +34,7 @@ assert.match(previewProgram(graphics.source,graphics.config).tree,/draw:0,0 1000
 for(const bad of ['1001,0 0,0','1,1','0,0 nan,0','0,0 1,1/','http://example.org']){
  assert.throws(()=>previewProgram(graphics.source.replace('0,0 1000,1000',bad),graphics.config));
 }
+const choice=convert('<div><input type="radio" name="plan" value="One" checked><input type="radio" name="plan" value="Two"></div>');
+const radios=previewProgram(choice.source,choice.config);
+assert.match(radios.tree,/button\tfield0\tprimary/);
+assert.match(radios.dispatch('field1',true).tree,/button\tfield0\toutline\nbutton\tfield1\tprimary/);

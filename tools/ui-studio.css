@@ -79,3 +79,13 @@
 #studio-preview .pv-row>.ui-badge{justify-content:center;width:100%;min-height:var(--pv-control-height,38px)}
 #ui-studio .studio-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.65rem}
 #studio-app{width:auto;max-width:100%}
+body.studio-expanded{overflow:hidden}
+#ui-studio.studio-wide{position:fixed;inset:0;z-index:10000;width:100%;max-width:none;height:100dvh;border-radius:0;background:var(--ui-bg);overflow:auto;padding:clamp(12px,2vw,32px);margin:0}
+#ui-studio.studio-wide #studio-source{height:clamp(20rem,65dvh,68rem)}
+#ui-studio.studio-wide .studio-stage{max-height:70dvh}
+#studio-expand[aria-pressed=true]{outline:2px solid var(--ui-accent)}
+#ui-studio .studio-controls>select{width:auto;max-width:100%}
+#studio-preview .pv-icons{display:flex;flex-wrap:wrap;gap:var(--pv-gap,8px)}
+#studio-preview .pv-icons button{width:var(--pv-control-height,44px);height:var(--pv-control-height,44px);padding:0;font-size:1.15rem}
+#studio-preview .pv-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+#studio-preview .pv-tiles .ui-badge{display:flex;align-items:center;justify-content:center}

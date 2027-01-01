@@ -70,3 +70,11 @@ assert.match(convert('','','infinite','let x=0;while(x<3){x++;}console.log(x);')
 assert.equal(convert('<button>x</button>'.repeat(64)).config.split('\nevent\t').length,65);
 assert.ok(convert('<p>x</p>'.repeat(200)).source);
 assert.ok(convert('<div>'.repeat(11)+'<hr>'+'</div>'.repeat(11)).source);
+const loops='function twice(n){return n*2;} let total=0; for(let i=1;i<=6;++i){total+=twice(i);} console.log(Math.max(1,total));';
+const compiled=convert('','','infinite',loops);
+assert.match(compiled.source,/fn twice\(n: int\)/);
+assert.throws(()=>convert('','','infinite','let v=0; while(true){fetch(v);}'));
+assert.throws(()=>convert('','','infinite','let v=0; console.log(v.constructor);'));
+const direct=convert('<output id="v"></output><button id="add">Add</button><button id="reset">Reset</button>','','infinite','let n=0;document.querySelector("#add").onclick=()=>{n+=5;document.querySelector("#v").innerText=n;};document.getElementById("reset").onclick=function(){n=0;document.getElementById("v").textContent=n;};');
+assert.match(direct.source,/return state \+ 5/);
+if(process.argv[2])fs.writeFileSync(process.argv[2]+'/loops.infy',compiled.source);

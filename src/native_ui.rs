@@ -197,7 +197,15 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
             None
         };
         let w = (w - 2 * pad).max(1);
-        let cols = if matches!(node.kind, "row" | "grid" | "toolbar" | "navigation") {
+        let icons = matches!(node.kind, "row" | "toolbar")
+            && node.children.iter().all(|n| {
+                n.kind == "button"
+                    && n.text.chars().count() == 1
+                    && !n.text.chars().any(char::is_alphanumeric)
+            });
+        let cols = if icons {
+            ((w + gap) / (control_h + gap)).max(1) as usize
+        } else if matches!(node.kind, "row" | "grid" | "toolbar" | "navigation") {
             let compact = node.children.iter().all(|n| {
                 if n.kind == "column" && n.children.first().is_some_and(|c| c.kind == "widget") {
                     return true;
@@ -222,7 +230,11 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
         } else {
             1
         };
-        let cell = (w - (cols as i32 - 1) * gap) / cols as i32;
+        let cell = if icons {
+            control_h.min(w)
+        } else {
+            (w - (cols as i32 - 1) * gap) / cols as i32
+        };
         let mut top = y + pad;
         for row in node.children.chunks(cols) {
             let mut bottom = top;

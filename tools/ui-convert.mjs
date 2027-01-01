@@ -201,10 +201,27 @@ function computed(n,sheet,parents=[]){
 }
 // The host exposes a single scalar state. Give each field a separate bounded slot.
 function formBuilder(events,handlers,lines){
- const initial=[],data=[],refs=[];
+ const initial=[],data=[],refs=[],radios=new Map();
  function field(n){
   const options=n.children.filter(child=>child.tag==='option');
   const type=n.tag==='select'?'select':n.type||'text';
+  if(type==='radio'){
+   if(!n.name||events.length>=64)fail('Radio requires name and available event');
+   const id='field'+events.length;
+   const label=clean(n['aria-label']||n.value||n.id||n.name);
+   if(!label||label.length>60)fail('Radio label');
+   if(!radios.has(n.name)){
+    radios.set(n.name,initial.length);initial.push(' '.repeat(64));
+    if(radios.size===1)data.push('fn radio_role(selected: string, option: string) -> string { if selected == option { return "primary"; } return "outline"; }');
+   }
+   const slot=radios.get(n.name),start=slot*64;
+   if('checked' in n)initial[slot]=id.padEnd(64);
+   events.push(['event',id,id,'bool',label].join('\t'));
+   data.push('fn '+id+'(state: string, input: bool) -> string { if input { return store_field(state, '+start+', '+quote(id)+'); } return state; }');
+   lines.push('button\t'+id+'\t');
+   refs.push([lines.length-1,'radio_role(text.trim(text.slice(values, '+start+', '+(start+64)+')), '+quote(id)+')','']);
+   return;
+  }
   const kind=type==='checkbox'&&(n.role==='switch'||n.class?.split(/\s+/).includes('ui-switch'))?'switch':
    ({text:'input',search:'input',tel:'input',email:'input',url:'input',range:'slider',password:'password',checkbox:'checkbox',number:'number',date:'date',time:'time',color:'color',select:'select'})[type];
   if(typeof kind!=='string'||events.length>=64)fail('input · '+type);
@@ -272,49 +289,144 @@ function scriptTokens(source){
  }
  return tokens;
 }
+// Translate a closed subset. Never evaluate user JavaScript or copy raw identifiers
+// into a qualified host call. The INFINITE type checker checks the emitted body.
 function consoleScript(tokens){
- const out=[],vars=new Set(),constants=new Set();
- for(let i=0;i<tokens.length;i++){
-  const t=tokens[i],next=tokens[i+1],prev=tokens[i-1];
-  if(['let','const','var'].includes(t)){
-   if(!/^[a-zA-Z_]\w*$/.test(next||'')||vars.has(next)||tokens[i+2]!=='=')fail('Expected variable declaration');
-   vars.add(next);if(t==='const')constants.add(next);
-   out.push(t==='const'?'let':'let mut',next);i++;
-  }else if(t==='console'&&next==='.'&&tokens[i+2]==='log'&&tokens[i+3]==='('){
-   out.push('print');i+=2;
-  }else if(t==='++'||t==='--'||/^[+*/-]=$/.test(t)){
-   if(!vars.has(prev)||constants.has(prev)||![';','{',undefined].includes(tokens[i-2]))fail('Expected mutable variable statement');
-   out.push('=',prev,t[0]);if(t===next)fail('Invalid operator');
-   if(t[1]!=='=')out.push('1');
-  }else if(t==='==='||t==='!==')out.push(t.slice(0,2));
-  else if(t.startsWith('"'))out.push(quote(JSON.parse(t)));
-  else if(vars.has(t)||['true','false','if','else','while','break','continue'].includes(t)||/^\d/.test(t)||/^(?:[-+*/%<>=!(){};]|==|!=|<=|>=|&&|\|\|)$/.test(t))out.push(t);
-  else fail('JavaScript · '+t);
+ let i=0;
+ const names=new Set(),defs=[],ident=/^[a-zA-Z_]\w*$/;
+ const peek=()=>tokens[i],eat=t=>peek()===t&&Boolean(++i);
+ function need(t){if(!eat(t))fail('JavaScript · expected '+t+' at token '+(i+1))}
+ function name(){
+  const n=tokens[i++];
+  if(!n||!ident.test(n)||['main','print','fn','use','return','while','if','else','true','false','let','mut','console','Math','function','var','const','for'].includes(n))fail('JavaScript · identifier '+n);
+  return n;
  }
- if(![';','}'].includes(out.at(-1)))out.push(';');
- return {source:'fn main() {\n    '+out.join(' ')+'\n}\n',script:true};
+ function exp(scope,depth=0){
+  if(depth>48)fail('JavaScript · expression depth');
+  const words=[];
+  while(i<tokens.length&&![';',',',')','}'].includes(peek())){
+   const t=tokens[i++];
+   if(t==='('){
+    words.push('('+exp(scope,depth+1)+')');need(')');
+   }else if(t==='Math'||names.has(t)){
+    let call=t;
+    if(t==='Math'){
+     need('.');const op=name();
+     if(!['abs','max','min','pow'].includes(op))fail('JavaScript · Math.'+op);
+     call='int.'+op;
+    }
+    need('(');const args=[];
+    if(peek()!==')')do{args.push(exp(scope,depth+1))}while(eat(','));
+    need(')');words.push(call+'('+args.join(', ')+')');
+   }else if(t.startsWith('"'))words.push(quote(JSON.parse(t)));
+   else if(t==='==='||t==='!==')words.push(t.slice(0,2));
+   else if(scope.has(t)||['true','false'].includes(t)||/^\d/.test(t)||/^(?:[-+*/%<>!]|==|!=|<=|>=|&&|\|\|)$/.test(t))words.push(t);
+   else fail('JavaScript · unsupported expression '+t);
+  }
+  if(!words.length)fail('JavaScript · missing expression');
+  return words.join(' ');
+ }
+ function assignment(scope){
+  if(['let','var','const'].includes(peek())){
+   const mutable=tokens[i++]!=='const',id=name();need('=');
+   if(scope.has(id)||names.has(id))fail('JavaScript · duplicate '+id);
+   const value=exp(scope);scope.set(id,mutable);
+   return (mutable?'let mut ':'let ')+id+' = '+value+';';
+  }
+  const prefix=['++','--'].includes(peek())?tokens[i++]:null;
+  const id=name(),op=prefix||tokens[i++];
+  if(!scope.get(id))fail('JavaScript · expected mutable '+id);
+  if(op==='++'||op==='--')return id+' = '+id+' '+op[0]+' 1;';
+  if(!['=','+=','-=','*=','/='].includes(op))fail('JavaScript · assignment');
+  const value=exp(scope);
+  return id+' = '+(op==='='?value:id+' '+op[0]+' ('+value+')')+';';
+ }
+ function block(scope,depth,func){
+  need('{');const body=statements(new Map(scope),depth+1,func);need('}');return body;
+ }
+ function statements(scope,depth,func){
+  if(depth>32)fail('JavaScript · block depth');
+  const out=[];
+  while(i<tokens.length&&peek()!=='}'){
+   if(eat(';'))continue;
+   if(eat('function')){
+    if(depth)fail('JavaScript · nested function');
+    const id=name(),params=new Map();
+    if(names.has(id)||scope.has(id))fail('JavaScript · duplicate '+id);
+    names.add(id);need('(');
+    if(peek()!==')')do{
+     const p=name();if(params.has(p)||names.has(p))fail('JavaScript · parameter '+p);
+     params.set(p,false);
+    }while(eat(','));
+    need(')');
+    defs.push('fn '+id+'('+[...params.keys()].map(k=>k+': int').join(', ')+') -> int {\n'+block(params,depth,true)+'\n}');
+    continue;
+   }
+   if(eat('for')){
+    need('(');
+    if(!['let','var'].includes(peek()))fail('JavaScript · for requires let counter');
+    const local=new Map(scope),init=assignment(local);need(';');
+    const test=exp(local);need(';');const step=assignment(local);need(')');
+    const body=block(local,depth,func);
+    // A one-shot branch gives the induction variable its own lexical scope.
+    out.push('if true {\n'+init+'\nwhile '+test+' {\n'+body+'\n'+step+'\n}\n}');continue;
+   }
+   if(['if','while'].includes(peek())){
+    const kind=tokens[i++];need('(');const cond=exp(scope);need(')');
+    let line=kind+' '+cond+' {\n'+block(scope,depth,func)+'\n}';
+    if(kind==='if'&&eat('else'))line+=' else {\n'+block(scope,depth,func)+'\n}';
+    out.push(line);continue;
+   }
+   if(eat('console')){
+    need('.');need('log');need('(');out.push('print('+exp(scope)+');');need(')');
+   }else if(func&&eat('return'))out.push('return '+exp(scope)+';');
+   else out.push(assignment(scope));
+   if(i<tokens.length&&peek()!=='}')need(';');
+  }
+  return out.join('\n');
+ }
+ const main=statements(new Map(),0,false);
+ if(i!==tokens.length)fail('JavaScript · extra closing brace');
+ let indent=0;
+ const source=[...defs,'fn main() {\n'+main+'\n}\n'].join('\n\n').split('\n').map(line=>{
+  if(line.startsWith('}'))indent--;
+  const result=line?'    '.repeat(indent)+line:'';
+  if(line.endsWith('{'))indent++;
+  return result;
+ }).join('\n');
+ return {source,script:true};
 }
 function counterScript(tokens){
  let i=0;
  const take=t=>{if(tokens[i++]!==t)fail('Expected '+t)};
  const element=()=>{
-  for(const t of ['document','.','getElementById','('])take(t);
-  const id=JSON.parse(tokens[i++]);take(')');take('.');
+  take('document');take('.');
+  const query=tokens[i]==='querySelector';take(query?'querySelector':'getElementById');take('(');
+  let id=JSON.parse(tokens[i++]);
+  if(query){if(typeof id!=='string'||!id.startsWith('#'))fail('Expected #id');id=id.slice(1)}take(')');take('.');
   if(typeof id!=='string'||!id)fail('Expected id');
   return id;
  };
  const semi=()=>{if(tokens[i]===';')i++};
- take('let');const name=tokens[i++];take('=');const initial=tokens[i++];semi();
+ if(!['let','var'].includes(tokens[i++]))fail('Expected let or var');const name=tokens[i++];take('=');const initial=tokens[i++];semi();
  if(!/^[a-zA-Z_]\w*$/.test(name)||!/^\d{1,9}$/.test(initial))fail('Expected integer counter');
  const actions=new Map();let output;
  while(i<tokens.length){
   const button=element();
-  for(const t of ['addEventListener','(','"click"',',','(',')','=>','{',name])take(t);
-  const op=tokens[i++];if(!['++','--'].includes(op)||actions.has(button))fail('Expected ++ or --');
+  const direct=tokens[i]==='onclick';
+  if(direct){take('onclick');take('=')}
+  else for(const t of ['addEventListener','(','"click"',','])take(t);
+  const classic=tokens[i]==='function';if(classic)i++;
+  take('(');take(')');if(!classic)take('=>');take('{');take(name);
+  const op=tokens[i++];
+  if(!['++','--','+=','-=','*=','='].includes(op)||actions.has(button))fail('Expected counter update');
+  const amount=['++','--'].includes(op)?'1':tokens[i++];
+  if(!/^\d{1,9}$/.test(amount))fail('Expected integer');
+  const rhs=op==='='?amount:'state '+op[0]+' '+amount;
   semi();const id=element();
   if(output&&output!==id)fail('Expected one output');
-  output=id;take('textContent');take('=');take(name);semi();take('}');take(')');semi();
-  actions.set(button,op[0]);
+  output=id;take(tokens[i]==='innerText'?'innerText':'textContent');take('=');take(name);semi();take('}');if(!direct)take(')');semi();
+  actions.set(button,rhs);
  }
  return {actions,output,initial};
 }
@@ -458,7 +570,7 @@ export function convert(html,css='',target='infinite',script=''){
    if(!Number.isFinite(value)||!Number.isFinite(max)||max<=0||value<0||value>max)fail('progress');
    lines.push('progress\t'+Math.round(100*(value/max)));return;
   }
-  if(!label||new TextEncoder().encode(label).length>2048)fail(tag+' (1–2048 bytes)');
+  if(!(counter&&n.id&&n.id===counter.output)&&!label||new TextEncoder().encode(label).length>2048)fail(tag+' (1–2048 bytes)');
   if(tag==='button'){
    if(events.length>=64||label.length>60)fail('button (64 / 60)');
    const id='action'+events.length;
@@ -467,7 +579,7 @@ export function convert(html,css='',target='infinite',script=''){
    if(counter){
     const op=counter.actions.get(n.id);if(!op)fail('Missing click listener');
     counter.actions.delete(n.id);
-    handlers.push('fn '+id+'(state: int, input: bool) -> int { if input { return state '+op+' 1; } return state; }');
+    handlers.push('fn '+id+'(state: int, input: bool) -> int { if input { return '+op+'; } return state; }');
    }else handlers.push('fn '+id+'(state: string, input: bool) -> string { if input { return '+quote(label)+'; } return state; }');
    lines.push('button\t'+id+'\t'+role);
   }else{

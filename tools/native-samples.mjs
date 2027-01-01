@@ -16,6 +16,7 @@ const plain=(id,label)=>event(id,label,'return text.replace(text.replace(text.re
 const catalog={};
 const files=new Map();
 const sampleWidth=key=>({
+ iconButtons:400,fabs:380,buttonGroup:440,
  fileStatus:640,legacyRuby:660,animations:580,workflow:800,buttonVariants:800,segmentedButtons:620,checks:420,datetime:420,
  select:420,forms:640,advancedForms:480,searchBox:460,color:400,sliders:480,
  navigationRail:520,navigationBar:480,appBars:650,toolbars:580,chat:480,
@@ -24,7 +25,7 @@ const sampleWidth=key=>({
 function add(key,title,view,events,{type='string',initial='Ready',support='native',note='',window=[]}={}){
  const dir=dest+'/'+key;
  const code='// '+title+' — native INFINITE UI, standalone engine or optional Rust AOT.\nfn view(state: '+type+') -> string {\n    '+view+'\n}\n'+events.map(e=>'fn '+e.id+'(state: '+type+', input: '+e.type+') -> '+type+' { '+e.body+' }').join('\n')+'\nfn main() {}\n';
- const config=['INFINITE-NATIVE 1','state\t'+type+'\t'+initial,'view\tview',...events.map(e=>['event',e.id,e.id,e.type,e.label].join('\t')),'title\t'+title,'width\t'+sampleWidth(key),'theme\tdark',...window].join('\n')+'\n';
+ const config=['INFINITE-NATIVE 1','state\t'+type+'\t'+initial,'view\tview',...events.map(e=>['event',e.id,e.id,e.type,e.label].join('\t')),'title\t'+title,'width\t'+sampleWidth(key),'theme\tdark',...(['buttonGroup','iconButtons','navigationBar','toolbars','chips','segmentedButtons','checks','appBars','navigationRail','badgeVariants'].includes(key)?['gap\t6','control-height\t42']:[]),...window].join('\n')+'\n';
  files.set(dir+'/main.infy',code);files.set(dir+'/ui/native.conf',config);
  catalog[key]={support,note,path:key};
 }
@@ -39,17 +40,19 @@ add('buttonVariants','Button variants',view('heading\tButton variants',...[0,4,8
 const choices=(key,title,labels,note)=>{
  const rows=labels.map((_,i)=>button('item'+i,'outline'));
  const options=labels.map((label,i)=>b('item'+i,label));
- const controls=selected=>[0,3].filter(i=>i<labels.length).flatMap(i=>row(...rows.slice(i,i===0?3:7).map((item,j)=>i+j===selected?button('item'+selected):item)));
+ const controls=selected=>[0,3].filter(i=>i<labels.length).flatMap(i=>row(...rows.slice(i,i===0?3:7).map((item,j)=>i+j===selected?button('item'+selected):item))).concat(key==='buttonGroup'?row(button('prev','ghost'),button('next','ghost')):[]);
+ if(key==='buttonGroup'){
+  for(const [id,label,step] of [['prev','‹',2],['next','›',1]]){
+   options.push(event(id,label,labels.map((v,i)=>'if state == '+q(v)+' { return '+q(labels[(i+step)%3])+'; }').join(' ')+' return state;'));
+  }
+ }
  const body=labels.map((label,i)=>'if state == '+q(label)+' { return '+tree('heading\t'+title,...controls(i))+'; }').join(' ');
  add(key,title,body+' return '+tree('heading\t'+title,...controls(0))+';',options,{initial:labels[0],...partial(note)});
 };
 choices('buttonGroup','Button group',['All','Favorites','Recent'],'Grouped native buttons use separate borders.');
 choices('segmentedButtons','Segmented buttons',['Home','Explore','Profile','S','M','L','XL'],'Native selection highlights one option at a time.');
-const icons=[['favorite','♡'],['search','Search'],['share','Share'],['alerts','Alerts'],['remove','Delete'],['close_item','×']];
-
-
-
-add('iconButtons','Icon buttons',view('heading\tIcon buttons',...row(...icons.slice(0,3).map(([id])=>button(id,'outline'))),...row(button('alerts'),button('remove','danger'),button('close_item','ghost'))),icons.map(([id,label])=>b(id,label,id)),partial('Native symbols and labels replace the web SVG set.'));
+const icons=[['favorite','♡','secondary'],['search','⌕','outline'],['share','↗','ghost'],['alerts','◉','primary'],['remove','⌫','danger'],['close_item','×','ghost']];
+add('iconButtons','Icon buttons',view('heading\tIcon buttons',...row(...icons.map(([id,,role])=>button(id,role)))),icons.map(([id,label])=>b(id,label,id)),partial('Native glyphs vary by system font.'));
 add('fabs','Floating actions',view('heading\tFAB / extended FAB',...row(button('plus'),button('edit'),button('share')),button('create')),[b('plus','+','Create'),b('edit','✎','Edit'),b('share','↑','Share'),b('create','+ Create')],partial('Native actions, not floating/absolute positioning.'));
 const toggleMenu=(key,title,label,options,note)=>add(key,title,'if state == "Open" { return '+tree('heading\t'+title,button('toggle','secondary'),...options.map(([id])=>button(id,'outline')))+'; } '+ 'if state == "Closed" { return '+tree('heading\t'+title,button('toggle'))+'; } '+view('heading\t'+title,button('toggle')), [event('toggle',label,'if input { if state == "Open" { return "Closed"; } return "Open"; } return state;'),...options.map(([id,label])=>b(id,label))],{initial:'Closed',...partial(note)});
 toggleMenu('fabMenu','FAB menu','＋',[['create','Create'],['edit','Edit'],['share','Share']],'Expandable inline action panel, not a floating speed dial.');
@@ -58,7 +61,7 @@ toggleMenu('splitButtons','Split buttons','Save  ▾',[['save','Save'],['share',
 add('chips','Chips',view('heading\tChips',...row(button('create','chip'),button('favorites','chip'),button('recent')),...row(button('css'),button('html','chip'),button('infinite','chip'))),['Create','Favorites','Recent','CSS','HTML','INFINITE'].map(label=>b(label.toLowerCase(),label)),partial('Single selection without chip removal.'));
 add('select','Select', 'return '+tree('heading\tSelect / option','select\tchoose\t')+' + state + '+q('\tOptions 1\tOptions 2\tOptions 3\ntext\tSelected: ')+' + state;', [pick('choose','Options')],{initial:'Options 1',...partial('Single select; multiple options and optgroups remain web-only.')});
 // Encode both independent controls in the scalar state used by the host.
-formSample('checks','Checks and switches','<h2>Checkbox / switch</h2><input type="checkbox" name="Unchecked"><input type="checkbox" name="Checked" checked><input type="checkbox" role="switch" name="Switch · Unchecked"><input type="checkbox" role="switch" name="Switch · Checked" checked>','Separate checked and unchecked examples. Radio and indeterminate states differ.');
+formSample('checks','Checks and switches','<h2>Checkbox / radio / switch</h2><input type="checkbox" name="Unchecked"><input type="checkbox" name="Checked" checked><input type="checkbox" role="switch" name="Switch · Unchecked"><input type="checkbox" role="switch" name="Switch · Checked" checked><div class="ui-row"><input type="radio" name="choice" value="A" checked><input type="radio" name="choice" value="B"></div>','Separate checked and unchecked examples. Radio groups use exclusive native buttons.');
 for(const file of ['main.infy','ui/native.conf']){
  const key=dest+'/checks/'+file;
  files.set(key,files.get(key).replaceAll('field0','check').replaceAll('field2','toggle'));
@@ -84,11 +87,13 @@ formSample('sliders','Sliders','<h2>Sliders</h2><input type="range" value="45" n
 const sliderFile=dest+'/sliders/main.infy';
 files.set(sliderFile,files.get(sliderFile).replace('text.trim(text.slice(values, 0, 64)) +','text.trim(text.slice(values, 0, 64)) + "\\nprogress\\t" + text.trim(text.slice(values, 0, 64)) +'));
 const destinations=[b('home','Home'),b('explore','Explore'),b('profile','Profile')];
-add('navigationBar','Navigation bar',view('heading\tNavigation bar','navigation',button('home'),button('explore','ghost'),button('profile','ghost'),'end'),destinations,{initial:'Home',...partial('Inline navigation with native action labels.')});
+const navLabels=['⌂  Home','◎  Explore','♙  Profile'];
+const navView=destinations.map(({label},i)=>'if state == '+q(label)+' { return '+tree('heading\tNavigation bar','navigation',...destinations.map(({id},j)=>button(id,i===j?'primary':'ghost')),'end')+'; }').join(' ');
+add('navigationBar','Navigation bar',navView+' return '+tree('heading\tNavigation bar')+';',destinations.map(({id,label},i)=>b(id,navLabels[i],label)),{initial:'Home',...partial('Inline navigation with active state.')});
 add('navigationRail','Navigation rail',view('heading\tNavigation rail','grid','panel',button('create'),button('home'),button('explore','ghost'),button('profile','ghost'),'end','column','heading\tINFINITE','caption\tWorkspace','end','end'),[b('create','+','Create'),...destinations],{initial:'Home',...partial('The rail occupies a grid column and follows the content.')});
 toggleMenu('navigationDrawer','Navigation drawer','Open',[['home','Home'],['explore','Explore'],['profile','Profile'],['settings','Settings'],['cancel','Cancel']],'Inline drawer with navigation and settings.');
-add('appBars','App bars',view('heading\tApp bars','toolbar',button('menu','ghost'),'heading\tINFINITE',button('search','ghost'),button('more','ghost'),'end','panel',...row(button('back','ghost'),button('share','ghost')),'heading\tExplore','end'),[b('menu','☰'),b('search','Search'),b('more','•••'),b('back','‹ Back'),b('share','Share')],{initial:'Explore',...partial('Portable system window with two native app bars.')});
-add('toolbars','Toolbars',view('heading\tToolbars','toolbar',button('edit','ghost'),button('favorite','ghost'),button('share','ghost'),button('remove','danger'),'end'),[b('edit','Edit'),b('favorite','♡ Favorite'),b('share','Share'),b('remove','Delete')],partial('Native text and symbols, without a floating overflow panel.'));
+add('appBars','App bars',view('heading\tApp bars','toolbar',button('menu','ghost'),'heading\tINFINITE',button('search','ghost'),button('more','ghost'),'end','panel',...row(button('back','ghost'),button('share','ghost')),'heading\tExplore','end'),[b('menu','☰'),b('search','⌕','Search'),b('more','•••'),b('back','‹','Back'),b('share','↗','Share')],{initial:'Explore',...partial('Portable system window with two native app bars.')});
+add('toolbars','Toolbars',view('heading\tToolbars','toolbar',button('edit','ghost'),button('favorite','ghost'),button('share','ghost'),button('remove','danger'),'end'),[b('edit','✎','Edit'),b('favorite','♡','Favorite'),b('share','↗','Share'),b('remove','⌫','Delete')],partial('Native text and symbols, without a floating overflow panel.'));
 add('navigation','Navigation patterns',view('heading\tNavigation patterns','caption\tINFINITE  /  UI Library  /  Navigation','navigation',button('css'),button('html','outline'),button('inf','outline'),'end','code\tcolor: var(--ui-text);',...row(button('one','secondary'),button('two','ghost'),button('three','ghost'))),[b('css','CSS'),b('html','HTML'),b('inf','INFINITE'),b('one','1'),b('two','2'),b('three','3')],{initial:'CSS',...partial('Local tabs and pagination with no browser routing.')});
 toggleMenu('menus','Menu','Open menu',[['create','Create'],['edit','Edit'],['share','Share'],['delete_item','Delete']],'Native inline menu; popup anchoring and keyboard submenu support are not implemented.');
 add('cards','Cards',view('heading\tCards',...card('∞','heading\tINFINITE','caption\tUI Library',button('open_a','outline')),...card('CSS / HTML','badge\tRecent',button('open_b','ghost'))),[b('open_a','Open'),b('open_b','Edit')]);
@@ -159,7 +164,7 @@ const uzNotes={
  splitButtons:'Ichki kengayuvchi menyu; biriktirilgan popup emas.',
  chips:'Bosiladigan chip; o‘chirish va ko‘p tanlash hali yo‘q.',
  select:'Bitta tanlov; multiple va optgroup faqat web.',
- checks:'Checkbox va switch mustaqil ishlaydi. Radio va oraliq holat hali yo‘q.',
+ checks:'Checkbox va switch mustaqil ishlaydi. Radio guruhi bitta faol tugmani saqlaydi.',
  forms:'Matn, raqam va bitta tanlov; barcha brauzer input turlari hali moslanmagan.',
  advancedForms:'Yashirilgan parol va oddiy matn; email validatsiyasi va ko‘p qatorli tahrir hali yo‘q.',
  datetime:'Sana va vaqt tekshiriladi; GTK vaqti matn orqali; oy/hafta/birlashtirilgan picker hali yo‘q.',

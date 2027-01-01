@@ -73,6 +73,10 @@ const server=http.createServer((req,res)=>{
      await preview.locator('[data-event=check]').click();
      assert.ok(await preview.locator('[data-event=check]').isChecked());
      assert.ok(!await preview.locator('[data-event=toggle]').isChecked());
+     await preview.locator('[data-event=field5]').click();
+     assert.equal(await preview.locator('[data-event=field5]').getAttribute('class'),'ui-primary');
+     assert.equal(await preview.locator('[data-event=field4]').getAttribute('class'),'ui-outline');
+     assert.ok(await preview.locator('[data-event=check]').isChecked());
     }
     if(key==='workflow'){
      await preview.locator('[data-event=next]').click();
@@ -127,6 +131,24 @@ const server=http.createServer((req,res)=>{
    assert.ok(await page.locator('.syntax .tok-keyword').count());
    await page.goto(base+'uz/translator/');
    await page.reload();
+   if(!capture){
+    await page.click('#js-loop');
+    await page.click('#send-studio');
+    await preview.locator('pre').waitFor({timeout:20000});
+    assert.equal((await preview.innerText()).trim(),'42');
+    await page.click('#studio-expand');
+    assert.equal(await page.getAttribute('#studio-expand','aria-pressed'),'true');
+    await page.keyboard.press('Escape');
+    await source.fill('fn main(){print("fn view(x)");}');
+    await source.press('Control+Enter');
+    await preview.locator('pre').waitFor({timeout:20000});
+    assert.equal((await preview.innerText()).trim(),'fn view(x)');
+    await page.goto(base+'uz/translator/');
+    await page.click('#js-counter');
+    await page.click('#send-studio');
+    await preview.locator('[data-event=action0]').click();
+    assert.equal(await preview.locator('.ui-callout').innerText(),'1');
+   }
   };
   if(process.env.UI_REVIEW==='1'){
    await testStudio(true);

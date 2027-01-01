@@ -5,6 +5,6 @@ fn view(state: string) -> string {
 fn menu(state: string, input: bool) -> string { if input { return "☰"; } return state; }
 fn search(state: string, input: bool) -> string { if input { return "Search"; } return state; }
 fn more(state: string, input: bool) -> string { if input { return "•••"; } return state; }
-fn back(state: string, input: bool) -> string { if input { return "‹ Back"; } return state; }
+fn back(state: string, input: bool) -> string { if input { return "Back"; } return state; }
 fn share(state: string, input: bool) -> string { if input { return "Share"; } return state; }
 fn main() {}
