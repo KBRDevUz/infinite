@@ -298,3 +298,4 @@ Retained native installer window with real timer polling, field snapshot and tra
 - Add a combined gallery review tool and shared hosting roadmap.
 - Fix GTK switch width and use portable window settings for the app bar.
 - Align project files, workflow progress, carousel, cards, buttons and navigation with the web examples.
+- Bring the workflow stages onto one line, filter the five search items, and align table, chips and selection examples with the web catalog.

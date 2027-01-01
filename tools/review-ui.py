@@ -63,6 +63,7 @@ for key in ['native','static','gallery']:
     if key == 'native':
         assert ' Save\nStyle' in check(app, '--event','action0','true')
 pages = (out/'gallery/review.tsv').read_text().splitlines()
+(out/'gallery/version.txt').write_text('UI Kit review 0.1.0\n'+os.environ.get('GITHUB_SHA', 'local')+'\n')
 for i, row in enumerate(pages):
     key, support, _ = row.split('\t')
     desc = check(app, *(['--events']+['next','true']*i if i else ['--describe']))
@@ -74,6 +75,8 @@ for i, row in enumerate(pages):
             assert ' CSS' in results and ' HTML' not in results
             assert 'No results' in check(sample,'--event','query','absent')
         if key == 'workflow':
+            stages = re.findall(r'^Trigger.*? \d+ (\d+) \d+ \d+ (?:Plan|Build|Test|Review)$',check(sample,'--describe'),re.M)
+            assert len(stages) == 4 and len(set(stages)) == 1, stages
             assert '4 / 4' in check(sample,'--event','review','true')
             assert '1 / 4' in check(sample,'--events','next','true','reset','true')
         if key == 'tree':
