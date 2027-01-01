@@ -19,7 +19,7 @@ export function studioMarkup(id,catalog){
  '<div class="ui-row"><h2>INFINITE Studio</h2><span class="ui-badge">0.2.0</span></div><p>'+note+'</p>'+
  '<div class="studio-controls"><label>'+sample+'<select id="studio-sample" data-ui-native><option value="">'+result+'</option>'+options+'</select></label>'+
  '<button type="button" id="studio-render" class="ui-primary">▶ Render</button><button type="button" id="studio-save">'+save+'</button></div>'+
- '<div class="studio-layout"><div><label dir="ltr"><b id="studio-name">main.infinite</b><textarea id="studio-source" rows="15" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>'+
+ '<div class="studio-layout"><div><div class="ui-field"><label dir="ltr"><b id="studio-name">main.infinite</b><textarea id="studio-source" rows="15" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label></div>'+
  '<details id="studio-fields" dir="ltr"><summary>ui/native.conf</summary><textarea aria-label="ui/native.conf" id="studio-config" rows="8" spellcheck="false"></textarea></details>'+
  '<div class="ui-row" id="studio-files"></div></div>'+
  '<div><div class="studio-controls"><b>'+preview+'</b><label>'+width+' <input type="range" id="studio-width" min="320" max="1200" value="720" step="10"></label><output id="studio-pixels"></output></div>'+

@@ -66,6 +66,7 @@ const server=http.createServer((req,res)=>{
    for(const viewport of [1440,390]){
     await page.setViewportSize({width:viewport,height:900});
     await page.locator('#ui-studio').scrollIntoViewIfNeeded();
+    assert.ok(await source.evaluate(el=>el.clientWidth >= el.closest(".ui-field").clientWidth - 6),"editor uses available width "+viewport);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'studio width '+viewport);
     if(capture)await page.locator('#ui-studio').screenshot({path:'review/studio-'+viewport+'.png',animations:'disabled'});
    }

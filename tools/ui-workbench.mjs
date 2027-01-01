@@ -17,7 +17,7 @@ export function workbench(id){
  <h2>HTML + CSS → INFINITE <small>0.2.0</small></h2>
  <p><b>.infinite</b> · ${native}</p><p><b>.infy</b> · ${web}</p>
  <details><summary>HTML / CSS</summary><p dir="ltr">div main section article header footer nav h1–h6 form input select option table tr th td ul ol li pre p span small strong code button hr progress<br>id, class, style, value, min, max, name, placeholder, aria-label, checked, selected, type, role · tag, .class, #id<br>width (360–1200px) · display (block, flex, grid, none) · flex-direction (row, column) · font-weight (bold, 700, normal) · color-scheme (dark, light) · button background (#111210, #eeefe9, #191b18, #22241f) · button color (#ff9ba8)</p></details>
- <div class="ui-layout-grid">
+ <div class="ui-layout-grid ui-field">
  <label>HTML<textarea dir="ltr" rows="8" id="convert-html">&lt;article&gt;
   &lt;h1&gt;INFINITE&lt;/h1&gt;
   &lt;div class="actions"&gt;
