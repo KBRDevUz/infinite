@@ -4,17 +4,17 @@
 
 INFINITE 是基于 Rust 的实验性编程语言和工具链，面向学习、科学计算、本地工具和小型应用。提供静态检查、多种执行引擎和科学标准库。Alpha 版本可能变更行为，仅运行可信的本地代码。 源文件扩展名的不兼容变更：.infy 为主要扩展名，.infinite 完全等效，拒绝 .inf。请重命名文件并更新 inf.toml 的 entry。已发布的 Alpha 2.1.1 仍使用旧格式。
 
-**v0.1.0-alpha.2.1.5 · 非稳定版本**
+**v0.1.0-alpha.2.1.6 · 非稳定版本**
 
-[![ 下载 Windows x64 ](https://img.shields.io/badge/Windows%20x64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-windows-x64-setup.exe)
-[![ 下载 Linux x64 ](https://img.shields.io/badge/Linux%20x64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-linux-x64.run)
-[![ 下载 macOS ARM64 ](https://img.shields.io/badge/macOS%20ARM64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-macos-arm64.command)
+[![ 下载 Windows x64 ](https://img.shields.io/badge/Windows%20x64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.6/infinite-windows-x64-setup.exe)
+[![ 下载 Linux x64 ](https://img.shields.io/badge/Linux%20x64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.6/infinite-linux-x64.run)
+[![ 下载 macOS ARM64 ](https://img.shields.io/badge/macOS%20ARM64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.6/infinite-macos-arm64.command)
 
 | OS | 下载 | 校验和 |
 |---|---|---|
-| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-windows-x64-setup.exe.sha256) |
-| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-linux-x64.run.sha256) |
-| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-macos-arm64.command.sha256) |
+| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.6/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.6/infinite-windows-x64-setup.exe.sha256) |
+| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.6/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.6/infinite-linux-x64.run.sha256) |
+| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.6/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.6/infinite-macos-arm64.command.sha256) |
 
 | Extension | 下载 | SHA-256 |
 |---|---|---|
@@ -31,10 +31,10 @@ INFINITE 是基于 Rust 的实验性编程语言和工具链，面向学习、�
 
 [English](https://github.com/KBRDevUz/infinite/tree/main/docs/en) · [O‘zbekcha](https://github.com/KBRDevUz/infinite/tree/main/docs/uz) · [Русский](https://github.com/KBRDevUz/infinite/tree/main/docs/ru) · [简体中文](https://github.com/KBRDevUz/infinite/tree/main/docs/zh) · [Español](https://github.com/KBRDevUz/infinite/tree/main/docs/es) · [हिन्दी](https://github.com/KBRDevUz/infinite/tree/main/docs/hi) · [العربية](https://github.com/KBRDevUz/infinite/tree/main/docs/ar) · [Français](https://github.com/KBRDevUz/infinite/tree/main/docs/fr) · [Português](https://github.com/KBRDevUz/infinite/tree/main/docs/pt) · [Deutsch](https://github.com/KBRDevUz/infinite/tree/main/docs/de)
 
-## New — 新功能 — v0.1.0-alpha.2.1.5
+## New — 新功能 — v0.1.0-alpha.2.1.6
 
-- UI Kit 的 52 个条目都有原生示例，包括本地文件选择、实时时钟和内置媒体。每个示例均注明平台差异。
-- Studio 0.3 可导入源码和 native.conf。转换器支持分组 CSS 选择器、表单标签和 ruby 注音。
+- Studio 和转换器现有独立页面，支持语法高亮和代码传递。转换器支持 128 KiB 输入及后代选择器。
+- 原生示例绘制 SVG 轮廓、显示 MathML 表达式和本地面板。播放所选文件需要安装 ffplay。
 
 ## 现有系统
 
@@ -93,6 +93,11 @@ INFINITE 是基于 Rust 的实验性编程语言和工具链，面向学习、�
 - 内部状态变化但视图不变时，原生会话复用已验证视图，避免重复布局解析。
 - 修复 Calculator、Block Shift 和 Typing Practice；为 Windows x64、Linux x64 和 Apple Silicon macOS 构建独立示例压缩包。
 - Windows 安装和卸载程序使用无独立控制台的 GUI 子系统，后台辅助进程隐藏，采用紧凑本地化步骤和缓冲重绘。
+
+### v0.1.0-alpha.2.1.5
+
+- UI Kit 的 52 个条目都有原生示例，包括本地文件选择、实时时钟和内置媒体。每个示例均注明平台差异。
+- Studio 0.3 可导入源码和 native.conf。转换器支持分组 CSS 选择器、表单标签和 ruby 注音。
 
 ## 快速开始
 

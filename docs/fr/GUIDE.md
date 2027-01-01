@@ -6,10 +6,10 @@ INFINITE est un langage expérimental et une chaîne d’outils en Rust pour l�
 
 [English](https://github.com/KBRDevUz/infinite/tree/main/docs/en) · [O‘zbekcha](https://github.com/KBRDevUz/infinite/tree/main/docs/uz) · [Русский](https://github.com/KBRDevUz/infinite/tree/main/docs/ru) · [简体中文](https://github.com/KBRDevUz/infinite/tree/main/docs/zh) · [Español](https://github.com/KBRDevUz/infinite/tree/main/docs/es) · [हिन्दी](https://github.com/KBRDevUz/infinite/tree/main/docs/hi) · [العربية](https://github.com/KBRDevUz/infinite/tree/main/docs/ar) · [Français](https://github.com/KBRDevUz/infinite/tree/main/docs/fr) · [Português](https://github.com/KBRDevUz/infinite/tree/main/docs/pt) · [Deutsch](https://github.com/KBRDevUz/infinite/tree/main/docs/de)
 
-## New — Nouveautés — v0.1.0-alpha.2.1.5
+## New — Nouveautés — v0.1.0-alpha.2.1.6
 
-- Les 52 entrées du UI Kit incluent des exemples natifs avec sélecteur de fichier, horloge et médias locaux. Les différences entre plateformes sont indiquées.
-- Studio 0.3 importe le code et native.conf. Le convertisseur accepte les sélecteurs CSS groupés, les libellés de formulaire et les annotations ruby.
+- Studio et le traducteur ont des pages distinctes avec coloration syntaxique et transfert de code. Le traducteur accepte 128 Kio et les sélecteurs descendants.
+- Les exemples natifs affichent des contours SVG, des expressions MathML et des panneaux locaux. La lecture des fichiers choisis nécessite ffplay.
 
 ## Systèmes existants
 
@@ -69,6 +69,11 @@ INFINITE est un langage expérimental et une chaîne d’outils en Rust pour l�
 - Corrections de Calculator, Block Shift et Typing Practice ; archives autonomes Windows x64, Linux x64 et macOS Apple Silicon.
 - Les programmes Windows de configuration et de désinstallation utilisent le sous-système graphique sans console séparée, des processus auxiliaires masqués, des étapes localisées compactes et un redessin tamponné.
 
+### v0.1.0-alpha.2.1.5
+
+- Les 52 entrées du UI Kit incluent des exemples natifs avec sélecteur de fichier, horloge et médias locaux. Les différences entre plateformes sont indiquées.
+- Studio 0.3 importe le code et native.conf. Le convertisseur accepte les sélecteurs CSS groupés, les libellés de formulaire et les annotations ruby.
+
 ## Démarrage rapide
 
 ~~~sh
@@ -86,9 +91,9 @@ Téléchargez l’installateur et son SHA-256 de la même version, puis comparez
 
 | OS | Télécharger | Sommes de contrôle |
 |---|---|---|
-| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-windows-x64-setup.exe.sha256) |
-| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-linux-x64.run.sha256) |
-| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-macos-arm64.command.sha256) |
+| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.6/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.6/infinite-windows-x64-setup.exe.sha256) |
+| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.6/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.6/infinite-linux-x64.run.sha256) |
+| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.6/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.6/infinite-macos-arm64.command.sha256) |
 
 ### Windows x64
 
@@ -244,13 +249,14 @@ inf diagnostics prune
 
 ## Historique des versions
 
-- [v0.1.0-alpha.2.1.5](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.5)
+- [v0.1.0-alpha.2.1.6](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.6)
 - [v0.1.0-alpha.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2)
 - [v0.1.0-alpha.2.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1)
 - [v0.1.0-alpha.2.1.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.1)
 - [v0.1.0-alpha.2.1.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.2)
 - [v0.1.0-alpha.2.1.3](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.3)
 - [v0.1.0-alpha.2.1.4](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.4)
+- [v0.1.0-alpha.2.1.5](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.5)
 
 ## Référence technique complète
 

@@ -4,17 +4,17 @@
 
 INFINITE — o‘rganish, ilmiy hisoblash, lokal vositalar va kichik ilovalar uchun Rust asosida yaratilgan tajribaviy dasturlash tili. Statik tekshiruvchi, bir nechta bajarish dvigateli va ilmiy standart kutubxonasi bor. Alpha versiyalar o‘zgarishi mumkin; faqat ishonchli lokal kodni bajaring. Manba fayllari uchun moslikni buzuvchi o‘zgarish: .infy asosiy, .infinite teng muqobil, .inf rad etiladi. Fayllarni qayta nomlang va inf.toml yozuvlarini yangilang. Alpha 2.1.1 binarlari eski formatdan foydalanadi.
 
-**v0.1.0-alpha.2.1.5 · Barqaror reliz emas**
+**v0.1.0-alpha.2.1.6 · Barqaror reliz emas**
 
-[![ Yuklab olish Windows x64 ](https://img.shields.io/badge/Windows%20x64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-windows-x64-setup.exe)
-[![ Yuklab olish Linux x64 ](https://img.shields.io/badge/Linux%20x64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-linux-x64.run)
-[![ Yuklab olish macOS ARM64 ](https://img.shields.io/badge/macOS%20ARM64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-macos-arm64.command)
+[![ Yuklab olish Windows x64 ](https://img.shields.io/badge/Windows%20x64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.6/infinite-windows-x64-setup.exe)
+[![ Yuklab olish Linux x64 ](https://img.shields.io/badge/Linux%20x64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.6/infinite-linux-x64.run)
+[![ Yuklab olish macOS ARM64 ](https://img.shields.io/badge/macOS%20ARM64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.6/infinite-macos-arm64.command)
 
 | OS | Yuklab olish | Nazorat summalari |
 |---|---|---|
-| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-windows-x64-setup.exe.sha256) |
-| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-linux-x64.run.sha256) |
-| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-macos-arm64.command.sha256) |
+| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.6/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.6/infinite-windows-x64-setup.exe.sha256) |
+| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.6/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.6/infinite-linux-x64.run.sha256) |
+| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.6/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.6/infinite-macos-arm64.command.sha256) |
 
 | Extension | Yuklab olish | SHA-256 |
 |---|---|---|
@@ -31,10 +31,10 @@ INFINITE — o‘rganish, ilmiy hisoblash, lokal vositalar va kichik ilovalar uc
 
 [English](https://github.com/KBRDevUz/infinite/tree/main/docs/en) · [O‘zbekcha](https://github.com/KBRDevUz/infinite/tree/main/docs/uz) · [Русский](https://github.com/KBRDevUz/infinite/tree/main/docs/ru) · [简体中文](https://github.com/KBRDevUz/infinite/tree/main/docs/zh) · [Español](https://github.com/KBRDevUz/infinite/tree/main/docs/es) · [हिन्दी](https://github.com/KBRDevUz/infinite/tree/main/docs/hi) · [العربية](https://github.com/KBRDevUz/infinite/tree/main/docs/ar) · [Français](https://github.com/KBRDevUz/infinite/tree/main/docs/fr) · [Português](https://github.com/KBRDevUz/infinite/tree/main/docs/pt) · [Deutsch](https://github.com/KBRDevUz/infinite/tree/main/docs/de)
 
-## New — Yangiliklar — v0.1.0-alpha.2.1.5
+## New — Yangiliklar — v0.1.0-alpha.2.1.6
 
-- UI Kit’dagi 52 ta bo‘limning barchasida native namuna bor. Mahalliy fayl tanlash, jonli soat va ichki mediani sinang. Platforma farqlari har bir namunada berilgan.
-- Studio 0.3 kod va native.conf fayllarini ochadi. Tarjimon guruhlangan CSS selektorlari, forma yozuvlari va ruby izohlarini qo‘llaydi.
+- Studio va tarjimon alohida sahifalarda ochiladi. Kod rangli ko‘rinadi, tarjimani Studio’ga o‘tkazish mumkin. Tarjimon 128 KiB matn va ichma-ich CSS selektorlarini qabul qiladi.
+- Native namunalar SVG konturlari, MathML ifodalari va mahalliy panellarni chiqaradi. Tanlangan media faylini ijro etish uchun ffplay kerak.
 
 ## Mavjud tizimlar
 
@@ -93,6 +93,11 @@ INFINITE — o‘rganish, ilmiy hisoblash, lokal vositalar va kichik ilovalar uc
 - Ichki holat o‘zgarsa ham ekrandagi ko‘rinish bir xil bo‘lsa, native sessiya tekshirilgan modelni qayta ishlatadi.
 - Calculator, Block Shift va Typing Practice tuzatishlari; Windows x64, Linux x64 va Apple Silicon macOS uchun mustaqil demo arxivlari.
 - Windows setup va uninstall konsolsiz GUI executable; yordamchi jarayonlar yashirin, bosqichlar ixcham va tarjima qilingan, scroll va chizishda elementlar o‘z joyiga qayta joylashtiriladi.
+
+### v0.1.0-alpha.2.1.5
+
+- UI Kit’dagi 52 ta bo‘limning barchasida native namuna bor. Mahalliy fayl tanlash, jonli soat va ichki mediani sinang. Platforma farqlari har bir namunada berilgan.
+- Studio 0.3 kod va native.conf fayllarini ochadi. Tarjimon guruhlangan CSS selektorlari, forma yozuvlari va ruby izohlarini qo‘llaydi.
 
 ## Tez boshlash
 

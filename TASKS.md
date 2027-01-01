@@ -291,3 +291,11 @@ Detailed requirements and acceptance: [NEXT_AI_HANDOFF.md](NEXT_AI_HANDOFF.md).
   52 initial trees with Studio.
 - [ ] Compare real Windows and macOS screenshots, extend accessible hover
   hints on Windows and evaluate general media decoding separately.
+
+## Following alpha 2.1.6
+
+- Add seekable in-process audio and video decoders and playback error UI.
+- Extend stroke-only SVG to paint and transforms, typeset stacked MathML,
+  and compare Windows and macOS captures at matched DPI.
+- Close remaining catalog gaps including radio groups, indeterminate state,
+  multiple selection, native overlays and exact slider interaction.

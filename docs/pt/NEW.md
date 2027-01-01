@@ -1,8 +1,8 @@
 # INFINITE
 
-## New — Novidades — v0.1.0-alpha.2.1.5
+## New — Novidades — v0.1.0-alpha.2.1.6
 
-- As 52 entradas do UI Kit incluem exemplos nativos com seleção de arquivo, relógio e mídia local. Cada exemplo aponta diferenças entre plataformas.
-- O Studio 0.3 importa código e native.conf. O conversor aceita seletores CSS agrupados, rótulos de formulário e anotações ruby.
+- Studio e o tradutor têm páginas próprias, destaque de sintaxe e transferência de código. O tradutor aceita 128 KiB e seletores descendentes.
+- Os exemplos nativos exibem contornos SVG, expressões MathML e painéis locais. A reprodução dos arquivos escolhidos exige ffplay.
 
 [Sistemas existentes](SYSTEMS.md) · [Histórico de versões](https://github.com/KBRDevUz/infinite/releases)

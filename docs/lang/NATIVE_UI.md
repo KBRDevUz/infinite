@@ -157,3 +157,19 @@ The motion gallery uses fixed leaves named fade, slide, scale, pulse, spin,
 bounce, flip and shimmer. Switch to still to stop the effect. Native adapters
 share a 1.8 second transform cycle. AppKit uses text size for the horizontal
 flip and system controls can render at a different refresh rate.
+
+## Native drawing and selected media in alpha.2.1.6
+
+The draw: widget accepts paths separated by slash. Separate points with
+spaces and write each point as x,y using integers from 0 to 1000. Each
+path needs at least two points. The renderer accepts up to 256 points
+across all paths. GTK uses Cairo, Win32 uses GDI and AppKit uses NSBezierPath.
+The [translator](UI_TRANSLATOR.md) creates these values from SVG.
+
+The media widget opens a system file picker. Install ffplay separately at
+/usr/bin/ffplay, /usr/local/bin/ffplay, /opt/homebrew/bin/ffplay,
+C:\ffmpeg\bin\ffplay.exe or C:\Program Files\ffmpeg\bin\ffplay.exe.
+The host streams the selected file to the player on stdin. Guest code cannot
+supply a path. Playback opens a separate window. It requires an installed
+decoder and a streamable file. Formats requiring seeks or linked resources
+may fail. The bundled demo remains usable without this player.

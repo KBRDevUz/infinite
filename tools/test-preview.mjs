@@ -29,3 +29,8 @@ assert.ok(state.endsWith('Save'));
 assert.equal(count,52);
 const widget=convert('<time></time>');
 assert.throws(()=>previewProgram(widget.source.replace('clock','url'),widget.config));
+const graphics=convert('<svg><line x2="200" y2="100"/></svg><audio controls></audio>');
+assert.match(previewProgram(graphics.source,graphics.config).tree,/draw:0,0 1000,1000\nwidget\tmedia/);
+for(const bad of ['1001,0 0,0','1,1','0,0 nan,0','0,0 1,1/','http://example.org']){
+ assert.throws(()=>previewProgram(graphics.source.replace('0,0 1000,1000',bad),graphics.config));
+}

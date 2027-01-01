@@ -327,3 +327,10 @@ All 52 catalog entries now have standalone source and settings. Studio 0.3
 supports file import and fixed local widgets. Review desktop appearance per
 platform. The media sample is limited to bundled assets and the embed demos
 use local panels. Published status depends on the main release workflow.
+
+## Alpha 2.1.6 candidate
+
+Compared 52 web and GTK captures. Updated form, card, loading and document
+samples and split the tools. Visual differences remain in platform controls,
+icons, window chrome, overlays and text metrics. Real codec coverage and
+pixel parity on Windows and macOS are unverified.

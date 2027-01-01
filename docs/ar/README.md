@@ -4,17 +4,17 @@
 
 INFINITE لغة برمجة وأدوات تجريبية مبنية بلغة Rust للتعلّم والحساب العلمي والأدوات والتطبيقات المحلية الصغيرة. تتضمن فحصاً ساكناً ومحركات تنفيذ متعددة ومكتبة علمية. قد تتغير إصدارات alpha؛ شغّل الشفرة المحلية الموثوقة فقط. تغيير غير متوافق لامتداد المصدر: .infy هو الأساسي و.infinite مكافئ له، ويُرفض .inf. أعد تسمية الملفات وحدّث entry في inf.toml. يستخدم Alpha 2.1.1 المنشور الصيغة القديمة.
 
-**v0.1.0-alpha.2.1.5 · إصدار غير مستقر**
+**v0.1.0-alpha.2.1.6 · إصدار غير مستقر**
 
-[![ تنزيل Windows x64 ](https://img.shields.io/badge/Windows%20x64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-windows-x64-setup.exe)
-[![ تنزيل Linux x64 ](https://img.shields.io/badge/Linux%20x64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-linux-x64.run)
-[![ تنزيل macOS ARM64 ](https://img.shields.io/badge/macOS%20ARM64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-macos-arm64.command)
+[![ تنزيل Windows x64 ](https://img.shields.io/badge/Windows%20x64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.6/infinite-windows-x64-setup.exe)
+[![ تنزيل Linux x64 ](https://img.shields.io/badge/Linux%20x64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.6/infinite-linux-x64.run)
+[![ تنزيل macOS ARM64 ](https://img.shields.io/badge/macOS%20ARM64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.6/infinite-macos-arm64.command)
 
 | OS | تنزيل | قيم التحقق |
 |---|---|---|
-| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-windows-x64-setup.exe.sha256) |
-| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-linux-x64.run.sha256) |
-| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.5/infinite-macos-arm64.command.sha256) |
+| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.6/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.6/infinite-windows-x64-setup.exe.sha256) |
+| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.6/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.6/infinite-linux-x64.run.sha256) |
+| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.6/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.6/infinite-macos-arm64.command.sha256) |
 
 | Extension | تنزيل | SHA-256 |
 |---|---|---|
@@ -31,10 +31,10 @@ INFINITE لغة برمجة وأدوات تجريبية مبنية بلغة Rust 
 
 [English](https://github.com/KBRDevUz/infinite/tree/main/docs/en) · [O‘zbekcha](https://github.com/KBRDevUz/infinite/tree/main/docs/uz) · [Русский](https://github.com/KBRDevUz/infinite/tree/main/docs/ru) · [简体中文](https://github.com/KBRDevUz/infinite/tree/main/docs/zh) · [Español](https://github.com/KBRDevUz/infinite/tree/main/docs/es) · [हिन्दी](https://github.com/KBRDevUz/infinite/tree/main/docs/hi) · [العربية](https://github.com/KBRDevUz/infinite/tree/main/docs/ar) · [Français](https://github.com/KBRDevUz/infinite/tree/main/docs/fr) · [Português](https://github.com/KBRDevUz/infinite/tree/main/docs/pt) · [Deutsch](https://github.com/KBRDevUz/infinite/tree/main/docs/de)
 
-## New — الجديد — v0.1.0-alpha.2.1.5
+## New — الجديد — v0.1.0-alpha.2.1.6
 
-- تتضمن عناصر UI Kit البالغ عددها 52 أمثلة أصلية لاختيار الملفات والساعة والوسائط المحلية. يوضح كل مثال فروق المنصات.
-- يستورد Studio 0.3 الشفرة وملف native.conf. يدعم المحول مجموعات محددات CSS وتسميات النماذج وشروح ruby.
+- صفحتان منفصلتان للاستوديو والمترجم مع تلوين الصياغة ونقل الشفرة. يدعم المترجم 128 KiB ومحددات العناصر المتداخلة.
+- تعرض الأمثلة الأصلية حدود SVG وصيغ MathML ولوحات محلية. يتطلب تشغيل الملفات المحددة تثبيت ffplay.
 
 ## الأنظمة الموجودة
 
@@ -93,6 +93,11 @@ INFINITE لغة برمجة وأدوات تجريبية مبنية بلغة Rust 
 - تعيد الجلسة الأصلية استخدام العرض المتحقق منه عند تغير الحالة الداخلية دون تغير العرض.
 - إصلاح Calculator وBlock Shift وTyping Practice؛ أرشيفات مستقلة لنظام Windows x64 وLinux x64 وmacOS Apple Silicon.
 - يستخدم مثبت Windows ومزيل التثبيت النظام الرسومي دون طرفية منفصلة مع عمليات مساعدة مخفية ومراحل محلية مدمجة وإعادة رسم مخزنة مؤقتًا.
+
+### v0.1.0-alpha.2.1.5
+
+- تتضمن عناصر UI Kit البالغ عددها 52 أمثلة أصلية لاختيار الملفات والساعة والوسائط المحلية. يوضح كل مثال فروق المنصات.
+- يستورد Studio 0.3 الشفرة وملف native.conf. يدعم المحول مجموعات محددات CSS وتسميات النماذج وشروح ruby.
 
 ## بداية سريعة
 

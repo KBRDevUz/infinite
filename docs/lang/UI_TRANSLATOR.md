@@ -1,12 +1,14 @@
-# HTML + CSS to INFINITE · preview 0.3.0
+# HTML + CSS to INFINITE · preview 0.4.0
 
-Open [UI Kit → Resources](https://kbrdevuz.github.io/infinite/en/uilibs/resources/#convert-ui).
-Paste a fragment and a stylesheet into separate fields. Conversion runs locally.
+Open [Translator](https://kbrdevuz.github.io/infinite/en/translator/).
+Paste a fragment and a stylesheet into separate fields. Select a target and convert.
+Use the Studio arrow to transfer the result once in the current tab. This
+requires session storage. Download both files if storage is blocked.
 The editor treats input as text. It neither mounts a page nor runs scripts.
 
 ## INFINITE Studio
 
-[Open Studio](https://kbrdevuz.github.io/infinite/en/uilibs/resources/#ui-studio)
+[Open Studio](https://kbrdevuz.github.io/infinite/en/studio/)
 and choose an example or translate a fragment. Edit `main.infinite` and its
 matching `ui/native.conf` in the same workspace. Press **Render** or Ctrl /
 Command + Enter. Each render restores the initial state. Click a button,
@@ -14,9 +16,9 @@ change a field, then drag the width control. The pixel counter shows the
 actual viewport. **Save code** prepares both downloads for the current edits.
 Changing the example or translating again replaces the editors.
 
-For a first test, open [Checks](https://kbrdevuz.github.io/infinite/en/uilibs/resources/#studio-checks).
+For a first test, open [Checks](https://kbrdevuz.github.io/infinite/en/studio/#studio-checks).
 Change the heading in the view string, render, then toggle the switch. The
-checkbox must keep its previous state. Open [Workflow](https://kbrdevuz.github.io/infinite/en/uilibs/resources/#studio-workflow)
+checkbox must keep its previous state. Open [Workflow](https://kbrdevuz.github.io/infinite/en/studio/#studio-workflow)
 to exercise typed callbacks and progress. The browser uses the UI Kit CSS
 for the preview. Desktop fonts, window chrome and toolkit behavior may vary.
 
@@ -82,9 +84,8 @@ OS widgets. No HTML, JSON, JavaScript, web server or browser is required.
 
 The subset also supports sections, containers, headings, short text, code,
 badges, buttons, dividers and progress. Use quoted attributes, close each
-element except hr, and keep text inside leaf elements. Use a single tag,
-class or ID per CSS rule. ID overrides class, then tag. Inline declarations
-win. The editor lists accepted values. Flex rows/columns, grids, bold text,
+element except hr, and keep text inside leaf elements. Combine tags, classes and IDs in selectors. ID overrides class, then tag. Inline declarations
+win. Flex rows/columns, grids, bold text,
 visibility, theme and selected button colors map to native roles. Arbitrary
 colors, spacing, media queries, scripts and full browser layout are outside
 this preview. OS metrics can differ. Check the generated result before shipping.
@@ -124,11 +125,39 @@ verified before enabling execution. No shared-host engine ships in this preview.
 Select the source and its matching native.conf together using the Studio file
 picker. For a print program, select only the source. File contents stay in
 the page. Opening a new sample replaces the editor contents. Save changes
-before switching samples. Studio limits code to 64 KiB and settings to 16 KiB
+before switching samples. Studio limits code to 256 KiB and settings to 16 KiB
 on import.
 
 The converter accepts a label wrapping a single input or select, a local
 file picker, an empty time element for the live clock, ruby with rt readings,
 and semantic elements including figure, figcaption and blockquote. Group
-selectors with commas or combine a tag, classes and an ID. Descendant
-selectors, scripts and external resources remain unsupported.
+selectors with commas or combine a tag, classes and an ID. Descendant and direct child selectors are supported. Scripts and external resources remain unsupported.
+
+## Local documents and media
+
+The native translator accepts 128 KiB of combined input, up to 320 parsed
+elements per document, 512 selectors and 2,048 UTF-8 bytes per text leaf.
+The generated UI must fit 128 nodes, seven nested groups and 32 events.
+
+~~~html
+<article>
+  <svg viewBox="0 0 200 100"><path d="M10 50 Q100 0 190 50"/></svg>
+  <math><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><mn>1</mn></math>
+  <iframe srcdoc="&lt;p&gt;Local panel&lt;/p&gt;"></iframe>
+  <video controls></video>
+</article>
+~~~
+
+SVG supports monochrome outlines of lines, polylines, polygons, rectangles,
+circles, ellipses, groups and M/L/H/V/C/S/Q/Z paths. Coordinates are scaled
+to fit a 2:1 drawing area. Curves are sampled. The limit is 256 points and
+2,048 bytes per drawing. Paint attributes, rounded corners, transforms,
+filters and animation are outside this profile. MathML becomes linear text
+with scripts, fractions and roots. Native frames, objects and embeds use
+static srcdoc, inline fallback or percent-encoded data:text/html and
+data:image/svg+xml. Remote documents and executable plugins are excluded.
+
+Empty audio and video elements emit a local media picker. Select a file
+in the running app. Studio uses browser codecs and releases local blob URLs
+when the preview changes. Desktop playback uses [ffplay](NATIVE_UI.md).
+These document and media extensions apply to the native target only.
