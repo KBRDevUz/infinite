@@ -13,7 +13,7 @@
   },
   "iconButtons": {
     "support": "partial",
-    "note": "Text symbols and accessible labels, not the web SVG icons.",
+    "note": "Native symbols and labels replace the web SVG set.",
     "path": "iconButtons",
     "noteUz": "Matn belgisi va label; web SVG ikonlari emas."
   },
@@ -31,7 +31,7 @@
   },
   "segmentedButtons": {
     "support": "partial",
-    "note": "Selection updates state; selected-borders geometry differs by toolkit.",
+    "note": "Native selection highlights one option at a time.",
     "path": "segmentedButtons",
     "noteUz": "Tanlov holati o‘zgaradi; chegara shakli platformaga bog‘liq."
   },
@@ -43,7 +43,7 @@
   },
   "chips": {
     "support": "partial",
-    "note": "Clickable chip variant; removal and multiple selection are not implemented.",
+    "note": "Single selection without chip removal.",
     "path": "chips",
     "noteUz": "Bosiladigan chip; o‘chirish va ko‘p tanlash hali yo‘q."
   },
@@ -176,7 +176,7 @@
   },
   "badgeVariants": {
     "support": "partial",
-    "note": "Status badges share palette; semantic color variants not yet mapped.",
+    "note": "Status badges use the shared native palette.",
     "path": "badgeVariants",
     "noteUz": "Umumiy palitradagi holat belgisi; semantik rang variantlari hali yo‘q."
   },
@@ -225,13 +225,13 @@
   },
   "typography": {
     "support": "partial",
-    "note": "Native heading, label, caption and code; not arbitrary CSS typography.",
+    "note": "Native typography uses a shared heading size.",
     "path": "typography",
     "noteUz": "Native sarlavha, matn, caption va kod; ixtiyoriy CSS shriftlari emas."
   },
   "table": {
     "support": "partial",
-    "note": "Grid cells; native table sorting, headers and selection not yet implemented.",
+    "note": "Native table rows with fixed columns and no sorting.",
     "path": "table",
     "noteUz": "Grid kataklari; jadval sortlash va tanlash hali yo‘q."
   },

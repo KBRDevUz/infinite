@@ -28,3 +28,8 @@ for(const [input,expected] of [
  ['<progress max="100" value="44"></progress>','progress\\t44'],
  ['<div style="display:grid"><p>1</p><p>2</p><p>3</p></div>','grid']
 ])assert.ok(convert(input).source.includes(expected));
+
+assert.throws(()=>convert('<div>'.repeat(8)+'<hr>'+'</div>'.repeat(8)));
+assert.match(convert('<hr/>').source,/divider/);
+assert.throws(()=>convert('<p>Hi</p>','/*'+'🌱'.repeat(8500)+'*/'));
+assert.match(convert('<article><p>Hi</p></article>','article {color-scheme: light}').config,/theme\tlight/);

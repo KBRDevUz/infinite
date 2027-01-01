@@ -69,6 +69,10 @@ for i, row in enumerate(pages):
     assert f'{i+1} / {len(pages)}   {key}' in desc
     if support != 'web':
         sample = build(key, Path('uilibs/native-samples')/key/'main.infy')
+        if key == 'searchBox':
+            results = check(sample,'--event','query','css')
+            assert ' CSS' in results and ' HTML' not in results
+            assert 'No results' in check(sample,'--event','query','absent')
         if key == 'workflow':
             assert '4 / 4' in check(sample,'--event','review','true')
             assert '1 / 4' in check(sample,'--events','next','true','reset','true')

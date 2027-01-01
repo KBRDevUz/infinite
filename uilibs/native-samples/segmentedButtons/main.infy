@@ -1,8 +1,12 @@
-// Segmented selection — native INFINITE UI, standalone engine or optional Rust AOT.
+// Segmented buttons — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
-    return "INFINITE-UI 1\nheading\tView mode\nrow\nbutton\tall\tprimary\nbutton\tactive\toutline\nbutton\tarchived\toutline\nend\ntext\t" + state;
+    if state == "Home" { return "INFINITE-UI 1\nheading\tSegmented buttons\nrow\nbutton\titem0\tprimary\nbutton\titem1\toutline\nbutton\titem2\toutline\nend\nrow\nbutton\titem3\toutline\nbutton\titem4\toutline\nbutton\titem5\toutline\nbutton\titem6\toutline\nend"; } if state == "Explore" { return "INFINITE-UI 1\nheading\tSegmented buttons\nrow\nbutton\titem0\toutline\nbutton\titem1\tprimary\nbutton\titem2\toutline\nend\nrow\nbutton\titem3\toutline\nbutton\titem4\toutline\nbutton\titem5\toutline\nbutton\titem6\toutline\nend"; } if state == "Profile" { return "INFINITE-UI 1\nheading\tSegmented buttons\nrow\nbutton\titem0\toutline\nbutton\titem1\toutline\nbutton\titem2\tprimary\nend\nrow\nbutton\titem3\toutline\nbutton\titem4\toutline\nbutton\titem5\toutline\nbutton\titem6\toutline\nend"; } if state == "S" { return "INFINITE-UI 1\nheading\tSegmented buttons\nrow\nbutton\titem0\toutline\nbutton\titem1\toutline\nbutton\titem2\toutline\nend\nrow\nbutton\titem3\tprimary\nbutton\titem4\toutline\nbutton\titem5\toutline\nbutton\titem6\toutline\nend"; } if state == "M" { return "INFINITE-UI 1\nheading\tSegmented buttons\nrow\nbutton\titem0\toutline\nbutton\titem1\toutline\nbutton\titem2\toutline\nend\nrow\nbutton\titem3\toutline\nbutton\titem4\tprimary\nbutton\titem5\toutline\nbutton\titem6\toutline\nend"; } if state == "L" { return "INFINITE-UI 1\nheading\tSegmented buttons\nrow\nbutton\titem0\toutline\nbutton\titem1\toutline\nbutton\titem2\toutline\nend\nrow\nbutton\titem3\toutline\nbutton\titem4\toutline\nbutton\titem5\tprimary\nbutton\titem6\toutline\nend"; } if state == "XL" { return "INFINITE-UI 1\nheading\tSegmented buttons\nrow\nbutton\titem0\toutline\nbutton\titem1\toutline\nbutton\titem2\toutline\nend\nrow\nbutton\titem3\toutline\nbutton\titem4\toutline\nbutton\titem5\toutline\nbutton\titem6\tprimary\nend"; } return "INFINITE-UI 1\nheading\tSegmented buttons\nrow\nbutton\titem0\tprimary\nbutton\titem1\toutline\nbutton\titem2\toutline\nend\nrow\nbutton\titem3\toutline\nbutton\titem4\toutline\nbutton\titem5\toutline\nbutton\titem6\toutline\nend";
 }
-fn all(state: string, input: bool) -> string { if input { return "all"; } return state; }
-fn active(state: string, input: bool) -> string { if input { return "active"; } return state; }
-fn archived(state: string, input: bool) -> string { if input { return "archived"; } return state; }
+fn item0(state: string, input: bool) -> string { if input { return "Home"; } return state; }
+fn item1(state: string, input: bool) -> string { if input { return "Explore"; } return state; }
+fn item2(state: string, input: bool) -> string { if input { return "Profile"; } return state; }
+fn item3(state: string, input: bool) -> string { if input { return "S"; } return state; }
+fn item4(state: string, input: bool) -> string { if input { return "M"; } return state; }
+fn item5(state: string, input: bool) -> string { if input { return "L"; } return state; }
+fn item6(state: string, input: bool) -> string { if input { return "XL"; } return state; }
 fn main() {}

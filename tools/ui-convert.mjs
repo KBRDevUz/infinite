@@ -21,9 +21,10 @@ function parse(html){
    if(stack.length===1||parent.tag!==tag||attrs.trim())fail('HTML: '+token);
    stack.pop();continue;
   }
+  
   if(!tags.includes(tag)||++count>90||stack.length>8)fail('HTML: '+tag+' (max 90 / depth 8)');
   const node={tag,children:[]};
-  let rest=attrs;
+  let rest=tag==='hr'?attrs.replace(/\/\s*$/,''):attrs;
   while(rest.trim()){
    const attr=/^\s+(id|class|style|value|max)\s*=\s*(?:"([^"]*)"|'([^']*)')/.exec(rest);
    if(!attr||Object.hasOwn(node,attr[1]))fail('Attribute: '+rest);
@@ -58,7 +59,7 @@ function rules(css){
  return list.sort((a,b)=>a.rank-b.rank);
 }
 export function convert(html,css='',target='infinite'){
- if(html.length+css.length>32768||/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(html+css))fail('Input: 32 KiB / control characters');
+ if(new TextEncoder().encode(html+css).length>32768||/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(html+css))fail('Input: 32 KiB / control characters');
  const root=parse(html),sheet=rules(css);
  if(target==='infy'){
   const doc='<style>\n'+css+'\n</style>\n'+html;
@@ -77,12 +78,13 @@ export function convert(html,css='',target='infinite'){
   const group=['div','main','section','article','header','footer','nav'].includes(tag);
   for(const k of Object.keys(style)){
    if(k==='color-scheme'&&depth===0)theme=style[k];
-   else if(group&&['display','flex-direction'].includes(k))continue;
+   else if(group&&(k==='display'||k==='flex-direction'&&style.display==='flex'))continue;
    else if(tag==='button'&&['color','background'].includes(k))continue;
    else if(!group&&k==='font-weight'&&['p','span'].includes(tag))continue;
    else fail(tag+' / '+k);
   }
   if(group){
+   if(depth>=7)fail('Native group depth > 7');
    const kind=style.display==='grid'?'grid':style.display==='flex'?(style['flex-direction']||'row'):tag==='article'||classes.includes('ui-card')?'card':tag==='nav'?'navigation':'column';
    lines.push(kind);
    const start=lines.length;
@@ -96,7 +98,7 @@ export function convert(html,css='',target='infinite'){
   if(tag==='progress'){
    const value=Number(n.value),max=Number(n.max??1);
    if(!Number.isFinite(value)||!Number.isFinite(max)||max<=0||value<0||value>max)fail('progress');
-   lines.push('progress\t'+Math.round(100*value/max));return;
+   lines.push('progress\t'+Math.round(100*(value/max)));return;
   }
   if(!label||label.length>120)fail(tag+' (1–120)');
   if(tag==='button'){
