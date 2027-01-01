@@ -1,0 +1,3 @@
+fn span(values: floats) -> float {
+    return list.max(values)-list.min(values);
+}

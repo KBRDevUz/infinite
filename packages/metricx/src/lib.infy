@@ -15,3 +15,6 @@ fn accuracy(tp: int, tn: int, fp: int, fn_count: int) -> float {
     if total == 0.0 { throw { "empty confusion counts" }; }
     return correct / total;
 }
+fn error_rate(wrong: float, total: float) -> float {
+    return wrong/total;
+}

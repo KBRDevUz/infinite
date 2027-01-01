@@ -1,0 +1,6 @@
+fn nearest(value: float, step: float) -> float {
+    return math.round(value/step)*step;
+}
+fn lower(value: float, step: float) -> float {
+    return math.floor(value/step)*step;
+}

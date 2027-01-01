@@ -1,0 +1,6 @@
+fn pages(count: int, size: int) -> int {
+    return count/size+int.min(1,count%size);
+}
+fn offset(page: int, size: int) -> int {
+    return int.max(0,page-1)*size;
+}

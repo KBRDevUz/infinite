@@ -6,3 +6,6 @@ fn unit_vector(values: floats) -> floats {
     return list.scale(values, 1.0 / magnitude);
 }
 fn projection_length(a: floats, b: floats) -> float { return list.dot(a, b) / list.norm(b); }
+fn energy(values: floats) -> float {
+    return list.dot(values,values);
+}

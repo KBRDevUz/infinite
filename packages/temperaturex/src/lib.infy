@@ -1,0 +1,6 @@
+fn to_kelvin(c: float) -> float {
+    return c+273.15;
+}
+fn to_celsius(k: float) -> float {
+    return k-273.15;
+}

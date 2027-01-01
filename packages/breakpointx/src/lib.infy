@@ -1,0 +1,6 @@
+fn compact(width: int) -> bool {
+    return width<600;
+}
+fn wide(width: int) -> bool {
+    return width>=1024;
+}

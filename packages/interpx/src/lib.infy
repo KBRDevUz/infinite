@@ -13,3 +13,6 @@ fn smoothstep(t: float) -> float {
 fn remap(a: float, b: float, c: float, d: float, x: float) -> float {
     return lerp(c, d, inverse_lerp(a, b, x));
 }
+fn ease_in(t: float) -> float {
+    return t*t;
+}

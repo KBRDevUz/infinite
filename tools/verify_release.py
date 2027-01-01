@@ -79,7 +79,7 @@ def verify_assets(directory, version, commit, extensions=None):
         required |= {f"packages/{package}/{file}" for package in
                      ("anglesx", "colorx", "combinx", "decimalx", "geomx", "integerx", "interpx",
                       "mathx", "metricx", "motionx", "physicsx", "probx", "rangesx", "scalex",
-                      "seriesx", "statsx", "textx", "unitsx", "vec2x", "vectorx", "buildx", "validatex", "algox", "timex", "budgetx", "geometryx", "layoutx", "logx")
+                      "seriesx", "statsx", "textx", "unitsx", "vec2x", "vectorx", "buildx", "validatex", "algox", "timex", "budgetx", "geometryx", "layoutx", "logx", "anchorx", "aspectx", "paddingx", "breakpointx", "dpix", "easingx", "bezierx", "springx", "timelinex", "scrollx", "pagex", "tilex", "hitx", "zoomx", "snapx", "alphax", "contrastx", "fontx", "badgex", "captionx", "searchx", "slugx", "formatx", "durationx", "clockx", "temperaturex", "speedx", "sizex", "ringx", "chartx")
                      for file in ("inf.toml", "src/lib.infy")}
         require(required <= files, f"Missing installed content: {name}")
         require({path.split("/")[1] for path in files if path.startswith("docs/")} == set(LANGS),

@@ -12,3 +12,6 @@ fn float_between(value: float, low: float, high: float) -> bool {
 fn required(value: string) -> string {
     let trimmed = text.trim(value); if text.len(trimmed) == 0 { throw { "empty value" }; } return trimmed;
 }
+fn has_prefix(value: string, prefix: string) -> bool {
+    return prefix!="" && text.starts_with(value,prefix);
+}

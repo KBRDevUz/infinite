@@ -1,0 +1,6 @@
+fn pixels(dp: float, dpi: float) -> float {
+    return math.round(dp*dpi/96.0);
+}
+fn logical(pixels: float, dpi: float) -> float {
+    return pixels*96.0/dpi;
+}

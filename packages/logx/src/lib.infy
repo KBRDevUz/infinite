@@ -8,3 +8,6 @@ fn enabled(level: int, minimum: int) -> bool {
 fn format(level: int, component: string, message: string) -> string {
     return "[" + level_name(level) + "] " + component + ": " + message;
 }
+fn is_error(level: int) -> bool {
+    return level==3;
+}

@@ -16,3 +16,6 @@ fn batches(items: int, capacity: int) -> int {
     if items < 0 || capacity <= 0 { throw { "invalid batch size" }; }
     if items == 0 { return 0; } return 1 + (items - 1) / capacity;
 }
+fn cache_hit(source: string, cached: string) -> bool {
+    return source!="" && source==cached;
+}

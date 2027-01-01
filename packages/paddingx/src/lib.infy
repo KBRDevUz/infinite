@@ -1,0 +1,6 @@
+fn inner(size: int, start: int, finish: int) -> int {
+    return int.max(0,size-start-finish);
+}
+fn outer(size: int, start: int, finish: int) -> int {
+    return size+start+finish;
+}

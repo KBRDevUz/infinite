@@ -1,0 +1,3 @@
+fn peak_abs(values: floats) -> float {
+    return math.max(math.abs(list.min(values)),math.abs(list.max(values)));
+}

@@ -8,3 +8,6 @@ fn average(a: decimal, b: decimal, scale: int) -> decimal {
     return decimal.div(a + b, decimal.from_int(2), scale);
 }
 fn minor_units(value: decimal, scale: int) -> decimal { return decimal.round(value, scale); }
+fn basis_points(value: float) -> float {
+    return value/10000.0;
+}

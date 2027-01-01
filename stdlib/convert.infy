@@ -1,0 +1,3 @@
+fn percent_label(n: int) -> string {
+    return convert.int_string(n)+"%";
+}

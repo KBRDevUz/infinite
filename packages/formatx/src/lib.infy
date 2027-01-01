@@ -1,0 +1,6 @@
+fn percent(value: int) -> string {
+    return convert.int_string(value)+"%";
+}
+fn px(value: int) -> string {
+    return convert.int_string(value)+"px";
+}

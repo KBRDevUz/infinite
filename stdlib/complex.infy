@@ -1,0 +1,3 @@
+fn norm_squared(value: complex) -> float {
+    return math.square(complex.real(value))+math.square(complex.imag(value));
+}

@@ -1,0 +1,6 @@
+fn matches(value: string, query: string) -> bool {
+    return text.contains(text.lower(value),text.lower(text.trim(query)));
+}
+fn starts(value: string, query: string) -> bool {
+    return text.starts_with(text.lower(value),text.lower(query));
+}

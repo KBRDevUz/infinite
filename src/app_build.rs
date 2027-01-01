@@ -422,6 +422,8 @@ pub fn build_executable(
         }
         let config = web_build::read_bounded(&native_path)?;
         count(&mut total, config.len())?;
+        let settings = crate::ui_config::parse(&config)?;
+        let module = crate::optimizer::for_app(module, Some(&settings)).map_err(|e| e.to_string())?;
         progress.done("Native UI configuration loaded");
         if engine == Engine::Rust {
             native::build_ui(&module, &config, output)?;
@@ -442,6 +444,7 @@ pub fn build_executable(
     if ui == Ui::Monochrome || (ui == Ui::Auto && base.join("ui/index.html").exists()) {
         return Err("HTML/monochrome web UI needs an .infapp directory; use --ui native with ui/native.conf for standalone GUI or --ui none for console".into());
     }
+    let module = crate::optimizer::for_app(module, None).map_err(|e| e.to_string())?;
     progress.done("Console backend selected");
     if engine == Engine::Rust {
         native::build_module(&module, output)?;

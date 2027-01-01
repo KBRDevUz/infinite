@@ -12,3 +12,6 @@ fn midpoint(a: float, b: float) -> float {
 fn celsius_to_kelvin(c: float) -> float {
     return c + 273.15;
 }
+fn squared_distance(x: float, y: float) -> float {
+    return x*x+y*y;
+}

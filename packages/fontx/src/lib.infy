@@ -1,0 +1,6 @@
+fn line_height(size: float, factor: float) -> int {
+    return convert.int(math.ceil(size*factor));
+}
+fn points(pixels: float) -> float {
+    return pixels*0.75;
+}

@@ -1,0 +1,3 @@
+fn mean_square(values: floats) -> float {
+    return list.dot(values,values)/convert.float(list.len(values));
+}

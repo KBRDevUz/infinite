@@ -16,3 +16,6 @@ fn contrast_ratio(light: float, dark: float) -> float {
     if a >= b { return (a + 0.05) / (b + 0.05); }
     return (b + 0.05) / (a + 0.05);
 }
+fn invert_channel(v: int) -> int {
+    return 255-int.min(255,int.max(0,v));
+}

@@ -1,0 +1,3 @@
+fn is_square(value: matrix) -> bool {
+    return matrix.rows(value)==matrix.cols(value);
+}

@@ -143,7 +143,7 @@ const server=http.createServer((req,res)=>{
   assert.equal(await page.locator('#library-geomx').count(),1);
   await page.goto(base+'uz/libs/');
   assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
-  assert.equal(await page.locator('[data-library]:visible').count(),28);
+  assert.equal(await page.locator('[data-library]:visible').count(),58);
   await page.fill('#lib-search','geomx');assert.equal(await page.locator('[data-library]:visible').count(),1);
   await page.fill('#lib-search','no-match');assert.equal(await page.locator('#lib-empty').isVisible(),true);
   await page.goto(base+'uz/installation/');

@@ -1,0 +1,6 @@
+fn max_offset(content: int, viewport: int) -> int {
+    return int.max(0,content-viewport);
+}
+fn clamp(offset: int, limit: int) -> int {
+    return int.max(0,int.min(offset,limit));
+}

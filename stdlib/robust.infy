@@ -1,0 +1,3 @@
+fn midrange(values: floats) -> float {
+    return list.min(values)/2.0+list.max(values)/2.0;
+}

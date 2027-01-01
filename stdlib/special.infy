@@ -1,0 +1,3 @@
+fn logistic_derivative(x: float) -> float {
+    return special.expit(x)*(1.0-special.expit(x));
+}

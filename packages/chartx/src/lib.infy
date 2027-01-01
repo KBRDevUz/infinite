@@ -1,0 +1,6 @@
+fn y(value: float, maximum: float, height: float) -> float {
+    return height*(1.0-value/maximum);
+}
+fn bar(index: int, width: int, gap: int) -> int {
+    return index*(width+gap);
+}

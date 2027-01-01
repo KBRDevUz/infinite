@@ -228,3 +228,29 @@ mod local_tests {
         );
     }
 }
+
+/// Strip unreachable functions only at an executable boundary. Embedding
+/// APIs still support later selection of arbitrary exported functions.
+pub fn for_app(mut module: Module, config: Option<&crate::ui_config::Config>) -> Result<Module> {
+    let mut pending = vec!["main".to_string()];
+    if let Some(cfg) = config {
+        pending.push(cfg.view.clone());
+        pending.extend(cfg.events.iter().map(|e| e.handler.clone()));
+    }
+    let mut keep = std::collections::HashSet::new();
+    while let Some(name) = pending.pop() {
+        if !keep.insert(name.clone()) {
+            continue;
+        }
+        if let Some(fun) = module.functions.iter().find(|f| f.name == name) {
+            for ins in &fun.code {
+                if let Kind::Call(callee, _, _) = &ins.kind {
+                    pending.push(callee.clone());
+                }
+            }
+        }
+    }
+    module.functions.retain(|f| keep.contains(&f.name));
+    module.verify()?;
+    Ok(module)
+}

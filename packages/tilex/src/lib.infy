@@ -1,0 +1,6 @@
+fn column(index: int, cols: int) -> int {
+    return index%cols;
+}
+fn row(index: int, cols: int) -> int {
+    return index/cols;
+}

@@ -156,7 +156,7 @@ def main():
         digest = run(stage, sys.executable, stage / "tools" / "generate_registry.py",
                      "https://example.org/packages", index).decode("ascii").strip()
         listed = run(stage, cli, "pkg", "registry", index, digest).decode("utf-8").splitlines()
-        if len(listed) != 28 or "geomx\t1.0.0" not in listed:
+        if len(listed) != 58 or "geomx\t1.0.0" not in listed:
             raise RuntimeError("Registry catalog does not match bundled libraries")
         report["package_manager_smoke_test"] = "passed"
         ui_project = Path(temp) / "native_kit_project"

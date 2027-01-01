@@ -12,3 +12,6 @@ fn triangle_area(base: float, height: float) -> float {
 fn distance3(x: float, y: float, z: float) -> float {
     return math.hypot(math.hypot(x, y), z);
 }
+fn ellipse_area(a: float, b: float) -> float {
+    return math.pi()*math.abs(a*b);
+}

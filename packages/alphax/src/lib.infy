@@ -1,0 +1,6 @@
+fn over(front: float, back: float) -> float {
+    return front+back*(1.0-front);
+}
+fn mix(front: float, back: float, opacity: float) -> float {
+    return back+(front-back)*opacity;
+}

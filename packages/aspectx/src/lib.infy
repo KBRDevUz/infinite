@@ -1,0 +1,6 @@
+fn height(width: float, ratio: float) -> float {
+    return width/ratio;
+}
+fn width(height: float, ratio: float) -> float {
+    return height*ratio;
+}

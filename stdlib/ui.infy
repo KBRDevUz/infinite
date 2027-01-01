@@ -1,0 +1,3 @@
+fn panel_title(title: string) -> string {
+    return ui.element("h2","ui-title",title);
+}

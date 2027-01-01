@@ -393,7 +393,15 @@ unsafe fn paint_background(hwnd: H, dc: H, bounds: &Rect, p: Paint) {
                             let depth = SHADOW.with(Cell::get);
                             if depth > 0 {
                                 let old = SelectObject(dc, p.raised);
-                                RoundRect(dc, s.x + depth, s.y - offset + depth, s.x + s.w + depth, s.y + s.h - offset + depth, theme.radius_md * 2, theme.radius_md * 2);
+                                RoundRect(
+                                    dc,
+                                    s.x + depth,
+                                    s.y - offset + depth,
+                                    s.x + s.w + depth,
+                                    s.y + s.h - offset + depth,
+                                    theme.radius_md * 2,
+                                    theme.radius_md * 2,
+                                );
                                 SelectObject(dc, old);
                             }
                             let old = SelectObject(dc, if s.raised { p.raised } else { p.surface });
@@ -589,7 +597,11 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
                                 p.raised_color
                             },
                         );
-                        return if matches!(id, 4003 | 4005) { p.surface } else { p.raised } as isize;
+                        return if matches!(id, 4003 | 4005) {
+                            p.surface
+                        } else {
+                            p.raised
+                        } as isize;
                     }
                     return p.bg as isize;
                 }
@@ -1381,7 +1393,10 @@ impl Controls {
                         ("BUTTON", 0x0001000b, 0, 1000 + index)
                     }
                 };
-                if matches!(c.kind, Kind::Heading | Kind::Label | Kind::ListItem | Kind::Caption) {
+                if matches!(
+                    c.kind,
+                    Kind::Heading | Kind::Label | Kind::ListItem | Kind::Caption
+                ) {
                     if let Some(surface) = form.surface_at(c) {
                         id = match (c.kind, surface.raised) {
                             (Kind::Caption, true) => 4006,

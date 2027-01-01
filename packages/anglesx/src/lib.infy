@@ -6,3 +6,6 @@ fn wrap_degrees(angle: float) -> float {
 fn shortest_delta(from: float, to: float) -> float {
     return wrap_degrees(to - from + 180.0) - 180.0;
 }
+fn turns(degrees: float) -> float {
+    return degrees/360.0;
+}

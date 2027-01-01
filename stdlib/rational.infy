@@ -1,0 +1,3 @@
+fn square(value: rational) -> rational {
+    return rational.mul(value,value);
+}

@@ -124,7 +124,7 @@ function checkPortal(dir) {
  const inventory=JSON.parse(fs.readFileSync(path.join(page,'assets/uilibs/components.json'),'utf8'));assert.deepEqual(inventory.compatibility,compatibilityInventory);
  const libs=JSON.parse(fs.readFileSync(path.join(page,'assets/libraries.json'),'utf8'));
  assert.deepEqual(libs,libraryCatalog(dir));
- assert.equal(libs.length,28);
+ assert.equal(libs.length,58);
  const css=fs.readFileSync(path.join(dir,'uilibs/infinite.css'),'utf8');
  const emit=program=>Array.from(program.matchAll(/^    print\((".*")\);$/gm),m=>JSON.parse(m[1])).join('\n')+'\n';
  assert.equal(emit(fs.readFileSync(path.join(dir,'uilibs/infinite-css.infy'),'utf8')),css);

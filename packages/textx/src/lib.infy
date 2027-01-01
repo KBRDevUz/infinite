@@ -10,3 +10,6 @@ fn is_blank(value: string) -> bool {
 fn ends_and_starts(value: string, prefix: string, suffix: string) -> bool {
     return text.starts_with(value, prefix) && text.ends_with(value, suffix);
 }
+fn truncate(value: string, count: int) -> string {
+    return text.slice(value,0,int.max(0,int.min(text.len(value),count)));
+}

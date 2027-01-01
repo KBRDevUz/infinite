@@ -1,0 +1,3 @@
+fn clamp_between(n: int, lo: int, hi: int) -> int {
+    return int.min(hi,int.max(lo,n));
+}

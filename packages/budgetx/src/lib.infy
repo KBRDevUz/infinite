@@ -13,3 +13,6 @@ fn capped_add(value: int, delta: int, cap: int) -> int {
     if value < 0 || delta < 0 || cap < 0 || value > cap { throw { "invalid cap" }; }
     if delta > cap - value { return cap; } return value + delta;
 }
+fn exceeded(used: int, limit: int) -> bool {
+    return used>limit;
+}

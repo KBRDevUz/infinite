@@ -17,3 +17,6 @@ fn days_in_month(year: int, month: int) -> int {
     if month == 2 { if is_leap_year(year) { return 29; } return 28; }
     if month == 4 || month == 6 || month == 9 || month == 11 { return 30; } return 31;
 }
+fn seconds_of_day(seconds: int) -> int {
+    return int.rem_euclid(seconds,86400);
+}

@@ -1,0 +1,6 @@
+fn pair(label: string, value: string) -> string {
+    return label+": "+value;
+}
+fn progress(value: int, total: int) -> string {
+    return convert.int_string(value)+" / "+convert.int_string(total);
+}

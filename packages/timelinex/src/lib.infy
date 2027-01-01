@@ -1,0 +1,6 @@
+fn seconds(frame: int, fps: float) -> float {
+    return convert.float(frame)/fps;
+}
+fn frame(time: float, fps: float) -> int {
+    return convert.int(math.floor(time*fps));
+}

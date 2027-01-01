@@ -20,3 +20,4 @@ for(const name of ['calculator','typing-practice','block-shift']){
   assert.match(invoke('event','equal','true'),/"text":"12"/);
  }
 }
+assert.equal(invoke('run','use ringx; fn main(){ print(ringx.previous(0,4)); }'),'+3\n');

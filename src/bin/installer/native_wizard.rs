@@ -152,7 +152,19 @@ fn selection_form(
         if reviewed == action && action != Mode::Blocked {
             view.button(
                 "confirm",
-                ["Confirm", "Tasdiqlash", "Подтвердить", "确认", "Confirmar", "पुष्टि करें", "تأكيد", "Confirmer", "Confirmar", "Bestätigen", "確認"][lang],
+                [
+                    "Confirm",
+                    "Tasdiqlash",
+                    "Подтвердить",
+                    "确认",
+                    "Confirmar",
+                    "पुष्टि करें",
+                    "تأكيد",
+                    "Confirmer",
+                    "Confirmar",
+                    "Bestätigen",
+                    "確認",
+                ][lang],
                 if removing { "danger" } else { "primary" },
             );
         }
@@ -214,7 +226,6 @@ fn selection_form(
         view.group("end");
     }
     view.finish(&title, status)
-
 }
 
 fn status_form(lang: Lang, removing: bool, job: &Shared, done: bool) -> Result<Form, String> {
@@ -502,10 +513,16 @@ mod tests {
         )
         .unwrap();
         assert!(form.actions.iter().any(|a| a.event == "confirm"));
-        assert!(form.actions.iter().any(|a| a.event == "confirm" && a.label == "Tasdiqlash"));
+        assert!(form
+            .actions
+            .iter()
+            .any(|a| a.event == "confirm" && a.label == "Tasdiqlash"));
         let editors = [("Cursor", PathBuf::from("cursor"))];
         let first = selection_form(&root, 1, false, &editors, &BTreeSet::new(), None, "").unwrap();
-        assert!(first.controls.iter().any(|c| matches!(c.kind, native_ui::Kind::Checkbox(_)) && c.w == 22));
+        assert!(first
+            .controls
+            .iter()
+            .any(|c| matches!(c.kind, native_ui::Kind::Checkbox(_)) && c.w == 22));
         assert!(!root.exists());
     }
 

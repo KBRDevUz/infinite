@@ -1,0 +1,3 @@
+fn at_zero(coefficients: floats) -> float {
+    return poly.eval(coefficients,0.0);
+}

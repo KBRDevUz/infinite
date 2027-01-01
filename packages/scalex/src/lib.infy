@@ -13,3 +13,6 @@ fn scaled_power_db(power: float, reference: float) -> float {
     if power <= 0.0 || reference <= 0.0 { throw { "positive power and reference required" }; }
     return 10.0 * (math.ln(power) - math.ln(reference)) / math.ln(10.0);
 }
+fn scale_about(value: float, anchor: float, factor: float) -> float {
+    return anchor+(value-anchor)*factor;
+}

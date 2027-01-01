@@ -2,11 +2,13 @@
 #![allow(dead_code, unused_imports)]
 mod ast;
 mod backend;
+mod bundled;
 mod checker;
 mod collections;
 mod ir;
 mod lexer;
 mod monomorphize;
+mod namespace;
 mod numeric;
 mod optimizer;
 mod parser;

@@ -1,0 +1,3 @@
+fn query_pair(key: string, value: string) -> string {
+    return web.url_encode(key)+"="+web.url_encode(value);
+}

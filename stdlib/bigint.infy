@@ -1,0 +1,3 @@
+fn square(value: bigint) -> bigint {
+    return bigint.mul(value,value);
+}

@@ -1,0 +1,6 @@
+fn minute_angle(minute: float) -> float {
+    return minute*6.0;
+}
+fn hour_angle(hour: float, minute: float) -> float {
+    return hour*30.0+minute*0.5;
+}

@@ -1,0 +1,6 @@
+fn minutes(seconds: int) -> int {
+    return seconds/60;
+}
+fn seconds(ms: int) -> float {
+    return convert.float(ms)/1000.0;
+}

@@ -19,3 +19,6 @@ fn geometric_sum(first: float, ratio: float, count: int) -> float {
     }
     return total;
 }
+fn geometric_term(first: float, ratio: float, index: int) -> float {
+    return first*math.pow(ratio,convert.float(index));
+}

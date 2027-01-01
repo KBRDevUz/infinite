@@ -21,3 +21,6 @@ fn clamp(x: int, low: int, high: int) -> int {
     if x > high { return high; }
     return x;
 }
+fn is_multiple(a: int, b: int) -> bool {
+    return b!=0 && a%b==0;
+}

@@ -18,3 +18,6 @@ fn fibonacci(index: int) -> int {
     let mut a = 0; let mut b = 1; let mut i = 0;
     while i < index { if i + 1 == index { return b; } let c = a + b; a = b; b = c; i = i + 1; } return a;
 }
+fn triangular(n: int) -> int {
+    return n*(n+1)/2;
+}

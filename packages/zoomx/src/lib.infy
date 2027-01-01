@@ -1,0 +1,6 @@
+fn screen(world: float, origin: float, zoom: float) -> float {
+    return (world-origin)*zoom;
+}
+fn world(pixel: float, origin: float, zoom: float) -> float {
+    return pixel/zoom+origin;
+}

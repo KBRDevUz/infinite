@@ -1,0 +1,6 @@
+fn center(parent: int, size: int) -> int {
+    return (parent-size)/2;
+}
+fn end_at(parent: int, size: int, margin: int) -> int {
+    return parent-size-margin;
+}

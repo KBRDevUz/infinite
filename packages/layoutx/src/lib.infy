@@ -10,3 +10,6 @@ fn cell_width(width: int, count: int, gap: int) -> int {
 fn rows(items: int, columns: int) -> int {
     if items < 0 || columns < 1 { throw { "invalid item count" }; } if items == 0 { return 0; } return 1 + (items - 1) / columns;
 }
+fn content_width(outer: int, pad: int) -> int {
+    return int.max(0,outer-2*pad);
+}

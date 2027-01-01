@@ -16,3 +16,6 @@ fn normalize(x: float, low: float, high: float) -> float {
     if low >= high { throw { "empty normalization interval" }; }
     return (clamp(x, low, high) - low) / (high - low);
 }
+fn midpoint(lo: float, hi: float) -> float {
+    return lo/2.0+hi/2.0;
+}

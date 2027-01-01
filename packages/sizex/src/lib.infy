@@ -1,0 +1,6 @@
+fn mib(bytes: int) -> float {
+    return convert.float(bytes)/1048576.0;
+}
+fn kib(bytes: int) -> float {
+    return convert.float(bytes)/1024.0;
+}
