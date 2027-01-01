@@ -495,6 +495,15 @@ impl Controls {
                 send!(panel,"setBorderColor:",(),color(form.palette.line)=>P);
                 send!(panel,"setFillColor:",(),color(if surface.raised{form.palette.raised}else{form.palette.surface})=>P);
                 send!(panel,"setCornerRadius:",(),f64::from(form.palette.radius_md)=>f64);
+                if form.window.shadow > 0 {
+                    let shadow = send!(objc_getClass(c"NSShadow".as_ptr()), "new", P);
+                    let depth = f64::from(form.window.shadow);
+                    send!(shadow,"setShadowBlurRadius:",(),depth=>f64);
+                    send!(shadow,"setShadowOffset:",(),Point{x:0.,y:-depth/2.}=>Point);
+                    send!(panel,"setWantsLayer:",(),1i8=>i8);
+                    send!(panel,"setShadow:",(),shadow=>P);
+                    send!(shadow, "release", ());
+                }
                 send!(content,"addSubview:",(),panel=>P);
                 surfaces.push(panel);
                 send!(panel, "release", ());

@@ -170,7 +170,7 @@ fn text_height(text: &str, width: i32, glyph_width: i32, line_height: i32) -> i3
 
 fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
     let gap = form.palette.gap;
-    let control_h = form.palette.control_height;
+    let control_h = form.palette.control_height.max(form.palette.body_size + 14);
     if matches!(
         node.kind,
         "row" | "grid" | "column" | "card" | "toolbar" | "navigation" | "list" | "panel"
@@ -203,7 +203,8 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
                 let short_title = node.kind == "toolbar" && n.kind == "heading";
                 (n.kind == "button" || short_title) && n.text.chars().count() <= 12
             });
-            let minimum = if compact { 124 } else { 180 };
+            let tiles = node.children.iter().all(|n| n.kind == "badge" && n.text.chars().count() <= 3);
+            let minimum = if tiles { 56 } else if compact { 124 } else { 180 };
             let fit = ((w + gap) / (minimum + gap)).max(1) as usize;
             let limit = if node.kind == "grid" { 2 } else { 4 };
             fit.min(limit).min(node.children.len().max(1))
@@ -225,7 +226,11 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
             }
             top = bottom + gap;
         }
+        if !node.children.is_empty() {
+            top -= gap;
+        }
         if let Some(index) = surface {
+            top = top.max(y + 1);
             form.surfaces[index].h = (top + pad - y).max(1);
         }
         return Ok(top + pad);
@@ -233,11 +238,11 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
     let h = match node.kind {
         "heading" | "text" | "badge" | "caption" | "callout" | "code" | "list-item" => {
             let (glyph, line) = if node.kind == "heading" {
-                (10, 24)
+                (form.palette.heading_size / 2 + 1, form.palette.heading_size + 6)
             } else if node.kind == "caption" {
                 (7, 19)
             } else {
-                (8, 22)
+                (form.palette.body_size / 2 + 2, form.palette.body_size + 9)
             };
             let h = text_height(&node.text, w, glyph, line);
             let kind = match node.kind {
@@ -297,7 +302,7 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
                 initial: node.value.clone(),
             });
             if node.kind == "button" {
-                let h = text_height(&node.text, w, 9, 22).max(form.palette.control_height);
+                let h = text_height(&node.text, w, form.palette.body_size / 2 + 3, form.palette.body_size + 9).max(control_h);
                 control(form, Kind::Trigger(index), &node.text, x, y, w, h);
                 form.controls.last_mut().expect("new button").variant = match node.variant {
                     "secondary" => Variant::Secondary,
@@ -452,7 +457,7 @@ impl Form {
             );
             bottom += height + 8;
         }
-        form.height = bottom + 16;
+        form.height = (bottom + padding.max(8)).max(window.min_height);
         for (i, a) in form.controls.iter().enumerate() {
             if a.x < 0
                 || a.y < 0

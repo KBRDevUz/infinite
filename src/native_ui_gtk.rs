@@ -551,6 +551,10 @@ pub fn present_live(
                 write!(style," button.inf-{name} {{ background-color: {}; color: {}; border-color: {}; border-radius: {}px; }} button.inf-{name}:active {{ background-color: {}; color: {}; }}",b.background.css(),b.foreground.css(),b.border.css(),b.radius,pressed.background.css(),pressed.foreground.css()).unwrap();
             }
             use std::fmt::Write;
+            write!(style, "label, entry, button {{ font-size: {}px; }} label.inf-heading {{ font-size: {}px; }}", p.body_size, p.heading_size).unwrap();
+            if form.window.shadow > 0 {
+                write!(style, "frame.inf-card, frame.inf-raised {{ box-shadow: 0 {}px {}px rgba(0,0,0,.30); }}", form.window.shadow/2, form.window.shadow).unwrap();
+            }
             write!(style," frame.inf-card {{ background-color: {}; border: 1px solid {}; border-radius: {}px; }} frame.inf-raised {{ background-color: {}; border: 1px solid {}; border-radius: {}px; }}",p.surface.css(),p.line.css(),p.radius_md,p.raised.css(),p.line.css(),p.radius_md).unwrap();
             write!(style, "entry, combobox button, spinbutton {{ background-image: none; background-color: {}; color: {}; border: 1px solid {}; border-radius: {}px; }} entry:focus, button:focus, combobox button:focus {{ outline-color: {}; }} entry selection {{ background-color: {}; color: {}; }} scrollbar slider {{ min-width: 8px; min-height: 28px; background-color: {}; border-radius: {}px; }} scrollbar trough {{ background-color: {}; }} checkbutton check, switch {{ border-color: {}; background-color: {}; }} checkbutton check:checked, switch:checked {{ background-color: {}; color: {}; }} scale trough {{ background-color: {}; }} scale highlight {{ background-color: {}; }} scale slider {{ background-color: {}; border-color: {}; }} .inf-callout {{ padding: 4px 8px; }} .inf-code {{ font-family: monospace; background-color: {}; padding: 4px 8px; }} button {{ font-weight: 600; min-height: 24px; }}",
                 p.surface.css(), p.text.css(), p.line.css(), p.radius, p.focus.css(),

@@ -64,7 +64,7 @@ fn view(s:string)->string {
     let mut y=0;
     while y<6 {
         out=out+"row\n"; let mut x=0;
-        while x<4 { out=out+"card\nheading\t"+symbol(tile(s,y*4+x))+"\nend\n"; x=x+1; }
+        while x<4 { out=out+"badge\t"+symbol(tile(s,y*4+x))+"\n"; x=x+1; }
         out=out+"end\n"; y=y+1;
     }
     let mut free=0; let mut c=0;

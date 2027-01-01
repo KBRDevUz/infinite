@@ -74,6 +74,7 @@ unsafe extern "system" {
     fn ChooseColorW(config: *mut ChooseColor) -> i32;
 }
 #[repr(C)]
+#[derive(Clone, Copy)]
 struct Rect {
     left: i32,
     top: i32,
@@ -258,6 +259,7 @@ unsafe extern "system" {
 thread_local! {
     static RESPONSE: Cell<i32> = const { Cell::new(-1) };
     static SCROLL: Cell<(i32,i32)> = const { Cell::new((0,0)) };
+    static SHADOW: Cell<i32> = const { Cell::new(0) };
     static COLOR_IDS: Cell<[bool;32]> = const {Cell::new([false;32])};
     static SURFACES: RefCell<Vec<Surface>> = const { RefCell::new(Vec::new()) };
     static BUTTON_STYLES: Cell<[Variant;32]> = const { Cell::new([Variant::Primary;32]) };
@@ -388,6 +390,12 @@ unsafe fn paint_background(hwnd: H, dc: H, bounds: &Rect, p: Paint) {
                     let offset = SCROLL.with(Cell::get).0;
                     SURFACES.with(|surfaces| {
                         for s in surfaces.borrow().iter() {
+                            let depth = SHADOW.with(Cell::get);
+                            if depth > 0 {
+                                let old = SelectObject(dc, p.raised);
+                                RoundRect(dc, s.x + depth, s.y - offset + depth, s.x + s.w + depth, s.y + s.h - offset + depth, theme.radius_md * 2, theme.radius_md * 2);
+                                SelectObject(dc, old);
+                            }
                             let old = SelectObject(dc, if s.raised { p.raised } else { p.surface });
                             RoundRect(
                                 dc,
@@ -554,7 +562,7 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
                         w as H,
                         if title {
                             p.title_text
-                        } else if id == 4001 {
+                        } else if matches!(id, 4001 | 4005 | 4006) {
                             p.muted
                         } else {
                             p.text
@@ -571,17 +579,17 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
                         SetBkColor(w as H, if title { p.title_color } else { p.raised_color });
                         return if title { p.title } else { p.raised } as isize;
                     }
-                    if matches!(id, 4003 | 4004) {
+                    if matches!(id, 4003..=4006) {
                         SetBkMode(w as H, 2);
                         SetBkColor(
                             w as H,
-                            if id == 4003 {
+                            if matches!(id, 4003 | 4005) {
                                 p.surface_color
                             } else {
                                 p.raised_color
                             },
                         );
-                        return if id == 4003 { p.surface } else { p.raised } as isize;
+                        return if matches!(id, 4003 | 4005) { p.surface } else { p.raised } as isize;
                     }
                     return p.bg as isize;
                 }
@@ -780,7 +788,13 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
                     SetTextColor(item.dc, foreground);
                     let mut label = [0u16; 256];
                     let n = GetWindowTextW(item.hwnd, label.as_mut_ptr(), 256);
-                    DrawTextW(item.dc, label.as_ptr(), n, &mut item.rect, 0x25);
+                    let mut bounds = item.rect;
+                    bounds.left += 5;
+                    bounds.right -= 5;
+                    let mut measured = bounds;
+                    let height = DrawTextW(item.dc, label.as_ptr(), n, &mut measured, 0x0c11);
+                    bounds.top += ((bounds.bottom - bounds.top - height) / 2).max(0);
+                    DrawTextW(item.dc, label.as_ptr(), n, &mut bounds, 0x0811);
                     if item.state & 0x10 != 0 {
                         DrawFocusRect(item.dc, &item.rect);
                     }
@@ -1299,6 +1313,7 @@ unsafe fn smoke_geometry(c: Chrome) -> Result<()> {
 }
 
 fn configure_controls(form: &Form) {
+    SHADOW.with(|value| value.set(form.window.shadow));
     SURFACES.with(|s| *s.borrow_mut() = form.surfaces.clone());
     let mut button_styles = [Variant::Primary; 32];
     for c in &form.controls {
@@ -1351,7 +1366,7 @@ impl Controls {
                     Kind::Caption => ("STATIC", 0x0080, 0, 4001),
                     Kind::Callout | Kind::Badge => ("STATIC", 0x0080, 0, 4002),
                     Kind::Divider => ("STATIC", 0x0010, 0, 0),
-                    Kind::Progress(_) => ("msctls_progress32", 0, 0, 0),
+                    Kind::Progress(_) => ("msctls_progress32", 1, 0, 0),
                     Kind::Input(index) => ("EDIT", 0x00010080, 0x200, 2000 + index),
                     Kind::Date(index) => ("SysDateTimePick32", 0x00010000, 0, 2000 + index),
                     Kind::Time(index) => ("SysDateTimePick32", 0x00010009, 0, 2000 + index),
@@ -1366,9 +1381,14 @@ impl Controls {
                         ("BUTTON", 0x0001000b, 0, 1000 + index)
                     }
                 };
-                if id == 0 && matches!(c.kind, Kind::Heading | Kind::Label | Kind::ListItem) {
+                if matches!(c.kind, Kind::Heading | Kind::Label | Kind::ListItem | Kind::Caption) {
                     if let Some(surface) = form.surface_at(c) {
-                        id = if surface.raised { 4004 } else { 4003 };
+                        id = match (c.kind, surface.raised) {
+                            (Kind::Caption, true) => 4006,
+                            (Kind::Caption, false) => 4005,
+                            (_, true) => 4004,
+                            (_, false) => 4003,
+                        };
                     }
                 }
                 let class_name = wide(class_name);

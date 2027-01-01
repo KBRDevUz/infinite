@@ -20,6 +20,7 @@ mod ui_session;
 mod ui_theme;
 mod value;
 mod vm;
+mod web;
 
 use std::cell::RefCell;
 thread_local! {

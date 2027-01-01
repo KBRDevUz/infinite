@@ -3,7 +3,7 @@
 use super::*;
 use infinite::{
     ast::Type,
-    native_ui::{self, Form, HostEvent, HostUpdate, Kind},
+    native_ui::{self, Form, HostEvent, HostUpdate},
     ui_config::Window,
     ui_core::{Event, Session},
     value::Value,
@@ -122,10 +122,10 @@ fn selection_form(
             "INFINITE {}  ·  {} / 4  ·  {}",
             env!("CARGO_PKG_VERSION"),
             if review.is_some() { 2 } else { 1 },
-            stage
+            WORDS[lang][2]
         ),
     );
-    view.text("progress", if review.is_some() { "25" } else { "0" });
+    view.text("progress", if review.is_some() { "50" } else { "0" });
     view.text("text", w[9]);
     if review.is_some() || removing {
         view.group("card");
@@ -152,7 +152,7 @@ fn selection_form(
         if reviewed == action && action != Mode::Blocked {
             view.button(
                 "confirm",
-                prompt(lang, action.prompt()),
+                ["Confirm", "Tasdiqlash", "Подтвердить", "确认", "Confirmar", "पुष्टि करें", "تأكيد", "Confirmer", "Confirmar", "Bestätigen", "確認"][lang],
                 if removing { "danger" } else { "primary" },
             );
         }
@@ -213,33 +213,8 @@ fn selection_form(
         view.button("cancel", w[6], "outline");
         view.group("end");
     }
-    let mut form = view.finish(&title, status)?;
-    let apply = [
-        "Apply",
-        "Qo‘llash",
-        "Применить",
-        "应用",
-        "Aplicar",
-        "लागू करें",
-        "تطبيق",
-        "Appliquer",
-        "Aplicar",
-        "Anwenden",
-        "適用",
-    ][lang];
-    form.controls.retain(
-        |c| !matches!(c.kind, Kind::Button(i) if form.actions[i].event.starts_with("editor")),
-    );
-    for c in &mut form.controls {
-        match c.kind {
-            Kind::Button(_) => c.text = apply.into(),
-            Kind::Checkbox(i) if form.actions[i].event.starts_with("editor") => {
-                c.w += 84 + form.palette.gap
-            }
-            _ => {}
-        }
-    }
-    Ok(form)
+    view.finish(&title, status)
+
 }
 
 fn status_form(lang: Lang, removing: bool, job: &Shared, done: bool) -> Result<Form, String> {
@@ -435,7 +410,7 @@ pub(super) fn run(
                         };
                         let work = Arc::new(Mutex::new(Job {
                             status: "running",
-                            log: vec![prompt(lang, action.prompt()).into()],
+                            log: Vec::new(),
                             progress: 0,
                         }));
                         let initial_progress = status_form(lang, removing, &work, false)?;
@@ -527,6 +502,10 @@ mod tests {
         )
         .unwrap();
         assert!(form.actions.iter().any(|a| a.event == "confirm"));
+        assert!(form.actions.iter().any(|a| a.event == "confirm" && a.label == "Tasdiqlash"));
+        let editors = [("Cursor", PathBuf::from("cursor"))];
+        let first = selection_form(&root, 1, false, &editors, &BTreeSet::new(), None, "").unwrap();
+        assert!(first.controls.iter().any(|c| matches!(c.kind, native_ui::Kind::Checkbox(_)) && c.w == 22));
         assert!(!root.exists());
     }
 
