@@ -213,7 +213,7 @@
   },
   "animations": {
     "support": "partial",
-    "note": "Toolkit motion with start and stop controls. CSS transitions differ.",
+    "note": "Eight native motion examples. Timing and easing depend on the platform.",
     "path": "animations",
     "noteUz": "Harakatni boshlash va to‘xtatish mumkin. CSS effektlari farq qiladi."
   },

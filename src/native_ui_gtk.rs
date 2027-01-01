@@ -44,7 +44,21 @@ api! {
     gtk_widget_add_tick_callback: (P,unsafe extern "C" fn(P,P,P)->I,P,P) -> u32,
     gtk_file_chooser_button_new: (*const c_char,I) -> P,
     gtk_label_set_selectable: (P,I) -> (),
-    gtk_label_set_markup: (P,*const c_char) -> (),
+    gtk_drawing_area_new: () -> P,
+    gtk_widget_queue_draw: (P) -> (),
+    gtk_widget_get_allocated_width: (P) -> I,
+    gtk_widget_get_allocated_height: (P) -> I,
+    g_get_monotonic_time: () -> i64,
+    cairo_set_source_rgba: (P,f64,f64,f64,f64) -> (),
+    cairo_translate: (P,f64,f64) -> (),
+    cairo_scale: (P,f64,f64) -> (),
+    cairo_rotate: (P,f64) -> (),
+    cairo_move_to: (P,f64,f64) -> (),
+    cairo_line_to: (P,f64,f64) -> (),
+    cairo_set_line_width: (P,f64) -> (),
+    cairo_stroke: (P) -> (),
+    cairo_fill: (P) -> (),
+    cairo_arc: (P,f64,f64,f64,f64,f64) -> (),
     g_get_real_time: () -> i64,
     g_object_get_data: (P,*const c_char) -> P,
     g_object_set_data: (P,*const c_char,P) -> (),
@@ -267,7 +281,50 @@ fn play_tone() {
     }
 }
 
-unsafe fn local_widget(a: &Api, name: &str) -> P {
+unsafe extern "C" fn animate(w: P, _: P, _: P) -> I {
+    if let Some(Ok(a)) = API.get() {
+        unsafe { (a.gtk_widget_queue_draw)(w) };
+    }
+    1
+}
+
+unsafe extern "C" fn draw_mark(w: P, ctx: P, data: P) -> I {
+    let Some(Ok(a)) = API.get() else { return 0 };
+    unsafe {
+        let id = data as usize;
+        let width = f64::from((a.gtk_widget_get_allocated_width)(w));
+        let height = f64::from((a.gtk_widget_get_allocated_height)(w));
+        let fx = (id & 15) < 9;
+        let seconds = (a.g_get_monotonic_time)() as f64 / 1_000_000.0;
+        let [x, y, sx, sy, angle, alpha] = super::motion(id & 15, seconds);
+        let ink = if id & 16 != 0 { 0.94 } else { 0.08 };
+        (a.cairo_translate)(ctx, width / 2.0 + x, height / 2.0 + y);
+        (a.cairo_scale)(ctx, sx, sy);
+        (a.cairo_rotate)(ctx, angle);
+        (a.cairo_set_source_rgba)(ctx, ink, ink, ink, alpha);
+        if fx {
+            let unit = std::f64::consts::FRAC_PI_2;
+            for (i, (cx, cy)) in [(10., -10.), (10., 10.), (-10., 10.), (-10., -10.)].iter().enumerate() {
+                let end = i as f64 * unit;
+                (a.cairo_arc)(ctx, *cx, *cy, 11., end - unit, end);
+            }
+            (a.cairo_fill)(ctx);
+            let bg = 1.0 - ink;
+            (a.cairo_set_source_rgba)(ctx, bg, bg, bg, alpha);
+        }
+        let r = if fx { 11.0 } else { (width * 0.39).min(98.0) };
+        (a.cairo_set_line_width)(ctx, if fx { 2.5 } else { 7.0 });
+        (a.cairo_move_to)(ctx, 0.0, 0.0);
+        for i in 1..=120 {
+            let t = f64::from(i) * std::f64::consts::TAU / 120.0;
+            (a.cairo_line_to)(ctx, r * t.sin(), 0.46 * r * (2.0 * t).sin());
+        }
+        (a.cairo_stroke)(ctx);
+    }
+    1
+}
+
+unsafe fn local_widget(a: &Api, name: &str, dark: bool) -> P {
     unsafe {
         let null = std::ptr::null_mut();
         match name {
@@ -328,8 +385,13 @@ unsafe fn local_widget(a: &Api, name: &str) -> P {
                 w
             }
             _ => {
-                let w = (a.gtk_label_new)(c"".as_ptr());
-                (a.gtk_label_set_markup)(w, c"<span size='64000'>∞</span>".as_ptr());
+                let w = (a.gtk_drawing_area_new)();
+                let effect = crate::ui_layout::EFFECTS.iter().position(|v| *v == name).unwrap_or(9);
+                let id = effect + if dark { 16 } else { 0 };
+                (a.g_signal_connect_data)(w, c"draw".as_ptr(), draw_mark as *const c_void, id as P, null, 0);
+                if (1..9).contains(&effect) {
+                    (a.gtk_widget_add_tick_callback)(w, animate, null, null);
+                }
                 w
             }
         }
@@ -673,7 +735,7 @@ impl Controls {
                         }
                         w
                     }
-                    Kind::Widget => local_widget(a, &c.text),
+                    Kind::Widget => local_widget(a, &c.text, form.window.dark),
                     Kind::Divider => (a.gtk_separator_new)(0),
                     Kind::Progress(value) => {
                         let w = (a.gtk_progress_bar_new)();

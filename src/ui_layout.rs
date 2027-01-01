@@ -62,8 +62,13 @@ fn json(node: &Node, out: &mut String) {
 }
 
 // Fixed, local presentations. Guest strings cannot specify files or URLs.
+pub const EFFECTS: [&str; 9] = [
+    "still", "fade", "slide", "scale", "pulse", "spin", "bounce", "flip", "shimmer",
+];
+
 pub fn widget_height(name: &str) -> Option<i32> {
     match name {
+        _ if EFFECTS.contains(&name) => Some(94),
         "clock" | "utc" => Some(56),
         "file" | "tone" | "motion" => Some(48),
         "scroll" | "vector" => Some(112),

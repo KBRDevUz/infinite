@@ -37,6 +37,7 @@
 #studio-preview :is(.ui-clock,canvas,video,audio){display:block;margin-inline:auto}
 #studio-preview .ui-scroll-demo{overflow-y:auto;height:112px;user-select:text}
 #studio-preview .ui-scroll-demo p{padding:.5rem}
+#studio-preview .ui-animation-stage{--ui-motion-duration:1.8s;--ui-motion-ease:ease-in-out}
 #studio-preview .pv-motion{text-align:center;font-size:24px}
 @media(prefers-reduced-motion:no-preference){
  #studio-preview .pv-motion{animation:pv-slide 1.5s ease-in-out infinite alternate}

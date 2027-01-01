@@ -15,7 +15,7 @@ const plain=(id,label)=>event(id,label,'return text.replace(text.replace(text.re
 const catalog={};
 const files=new Map();
 const sampleWidth=key=>({
- workflow:800,buttonVariants:800,segmentedButtons:620,checks:420,datetime:420,
+ fileStatus:640,legacyRuby:660,animations:580,workflow:800,buttonVariants:800,segmentedButtons:620,checks:420,datetime:420,
  select:420,forms:640,advancedForms:480,searchBox:460,color:400,sliders:480,
  navigationRail:520,navigationBar:480,appBars:650,toolbars:580,chat:480,
  table:620,lists:460,cards:640,carousel:480,tree:460,typography:480
@@ -120,22 +120,24 @@ add('workflow','Workflow',stages.map((_,i)=>i===3?'return '+stage(i)+';':'if sta
  {type:'int',initial:'1',...partial('Native stage buttons and progress bar use system metrics.')});
 const widget=name=>'widget\t'+name;
 reading('fileStatus','File and status',['heading\tFile and status','card',widget('file'),'caption\tLocal only','end',...row('badge\tIF','heading\tINFINITE','badge\tMIT'),'caption\tUI Library','list','list-item\t✓  Plan','list-item\t✓  Build','list-item\t✓  Test','end','callout\t✓ INFINITE'],'System picker displays one local selection. No upload or file access by the program.');
-add('tooltips','Tooltips',view('heading\tTooltips',...row(button('edit','outline'),button('share','outline'))),[b('edit','Edit'),b('share','Share')],{initial:'INFINITE',...partial('Button hints on GTK and AppKit. Visible text labels on Windows.')});
+add('tooltips','Tooltips',view('heading\tTooltips',...row(button('edit','outline'),button('share','outline'),button('open_tip','ghost'))),[b('edit','Edit'),b('share','Share'),b('open_tip','Open')],{initial:'INFINITE',...partial('Button hints on GTK and AppKit. Visible text labels on Windows.')});
 function pair(key,title,a,bLabel,one,two,note){
  const frame=(label,items)=>tree('heading\t'+title,...items,...row(button('first',label===a?'primary':'outline'),button('second',label===bLabel?'primary':'outline')));
  add(key,title,'if state == '+q(a)+' { return '+frame(a,one)+'; } return '+frame(bLabel,two)+';',[b('first',a),b('second',bLabel)],{initial:a,...partial(note)});
 }
 pair('clock','Clock','Local','UTC',[widget('clock')],[widget('utc')],'Live system time, local and UTC.');
-pair('animations','Animations','Play','Stop',['panel',widget('motion'),'end'],['panel','heading\t●','end'],'Toolkit motion with start and stop controls. CSS transitions differ.');
-reading('frames','Frame / canvas',['heading\tFrame / canvas',...card('Canvas',widget('vector')),...card('Frame','text\tINFINITE')],'Local drawing and framed content. External documents are not loaded.');
+const fx=['fade','slide','scale','pulse','spin','bounce','flip','shimmer'];
+const motionGrid=run=>[0,4].flatMap(i=>row(...fx.slice(i,i+4).flatMap(effect=>['column',widget(run?effect:'still'),'caption\t'+effect,'end'])));
+pair('animations','Animations','Play','Stop',motionGrid(true),motionGrid(false),'Eight native motion examples. Timing and easing depend on the platform.');
+reading('frames','Frame / canvas',['heading\tFrame / canvas','caption\tINFINITE SVG',...card('Canvas',widget('vector')),...card('Frame','heading\t∞','caption\tINFINITE · Frame')],'Local drawing and framed content. External documents are not loaded.');
 for(const legacy of [false,true]){
  const clip=playing=>[...card('Audio · WAV',widget('tone')),...card('Silent demo',widget(playing?'video':'poster')),...legacy?['caption\tblink · marquee','panel',playing?widget('motion'):'text\tMARQUEE · BLINK','end']:[]];
  pair(legacy?'legacyMedia':'media',legacy?'Media · motion':'Audio / video','Stop','Play',clip(false),clip(true),'Bundled test tone and silent loop. Win32 draws the time grid. Linux audio requires PulseAudio. No arbitrary codecs.');
 }
 reading('scroll','Scrollbar / selection',['heading\tScrollbar / selection','card',widget('scroll'),'end'],'Selectable, independently scrolling text using platform scrollbars.');
-reading('legacyRuby','Ruby annotations',['heading\tRuby annotations','caption\trb rtc  →  ruby rt rp','card',...row('caption\tむげん','caption\tかん','caption\tじ'),...row('heading\t無限','heading\t漢','heading\t字'),'end','card','caption\tinfinity','heading\t∞','end'],'Reading and base text are paired in rows using installed fonts.');
+reading('legacyRuby','Ruby annotations',['heading\tRuby annotations','caption\trb rtc  →  ruby rt rp','card',...row('column','caption\tむげん','heading\t無限','end','column','caption\tかん','heading\t漢','end','column','caption\tじ','heading\t字','end'),'end','card','caption\tinfinity','heading\t∞','end'],'Reading and base text are paired in rows using installed fonts.');
 reading('legacyEmbeds','Frames · embeds',['heading\tFrames · embeds','caption\tframe frameset noframes  →  iframe div',...row(...card('INFINITE · A'),...card('INFINITE · B')),'caption\tobject · embed',...row('panel',widget('vector'),'end','panel',widget('vector'),'end'),'code\t<param name="preview" value="local">','caption\tCanvas',widget('vector')],'Native local panels and vectors. No plugins or remote browsing.');
-reading('legacyGraphics','SVG · MathML',['heading\tSVG · MathML','caption\tSVG','panel',widget('vector'),'end','caption\tMathML','card','code\tx = (−b ± √(b² − 4ac)) / 2a','end'],'Fixed native infinity mark and typeset formula. No general SVG or MathML parser.');
+reading('legacyGraphics','SVG · MathML',['heading\tSVG · MathML','caption\tSVG','panel',widget('vector'),'end','caption\tMathML','card','code\tx =  −b ± √(b² − 4ac)','code\t     ───────────────','code\t            2a','end'],'Fixed native infinity mark and typeset formula. No general SVG or MathML parser.');
 // Uzbek limitations on the Uzbek catalog, alongside canonical technical English.
 const uzNotes={
  lists:'Guruhlangan ro‘yxat va holat belgilari tizim shriftidan foydalanadi.',

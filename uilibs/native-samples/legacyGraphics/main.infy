@@ -1,6 +1,6 @@
 // SVG · MathML — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
-    return "INFINITE-UI 1\nheading\tSVG · MathML\ncaption\tSVG\npanel\nwidget\tvector\nend\ncaption\tMathML\ncard\ncode\tx = (−b ± √(b² − 4ac)) / 2a\nend";
+    return "INFINITE-UI 1\nheading\tSVG · MathML\ncaption\tSVG\npanel\nwidget\tvector\nend\ncaption\tMathML\ncard\ncode\tx =  −b ± √(b² − 4ac)\ncode\t     ───────────────\ncode\t            2a\nend";
 }
 fn refresh(state: string, input: bool) -> string { return state; }
 fn main() {}

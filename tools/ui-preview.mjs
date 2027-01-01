@@ -186,7 +186,7 @@ export function previewProgram(source,config=''){
     if(['switch','checkbox'].includes(kind)&&!['true','false'].includes(rest[0]))error('bool · '+arg);
     node.label=event.label;
    }else if(!['heading','text','caption','list-item','code','badge','callout','divider','spacer','progress','widget'].includes(kind)||rest.length)error('Component · '+kind);
-   if(kind==='widget'&&!['file','clock','utc','vector','scroll','motion','tone','video','poster'].includes(arg))error('Widget · '+arg);
+   if(kind==='widget'&&!['file','clock','utc','vector','scroll','motion','tone','video','poster','still','fade','slide','scale','pulse','spin','bounce','flip','shimmer'].includes(arg))error('Widget · '+arg);
    if(kind==='progress'&&(!/^\d+$/.test(arg)||Number(arg)>100))error('progress');
   }
   if(stack.length!==1||!count)error('Empty tree / missing end');
@@ -274,6 +274,10 @@ export function bindStudio(base){
     }catch(e){message(e.message,true)}
    }
    function widget(name){
+    if(['still','fade','slide','scale','pulse','spin','bounce','flip','shimmer'].includes(name)){
+     const stage=node('div',null,'ui-animation-stage'),shape=node('span','∞','ui-animation-shape');
+     shape.dataset.motion=name;stage.append(shape);return stage;
+    }
     if(name==='file'){
      const file=node('input');file.type='file';file.setAttribute('aria-label','File');return file;
     }

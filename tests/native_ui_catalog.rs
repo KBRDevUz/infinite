@@ -64,6 +64,8 @@ fn catalog_examples_validate_emit_and_dispatch() {
             true,
         )
         .unwrap_or_else(|e| panic!("{name}: {e}"));
+        let initial = Form::with_window(&session, &cfg.window, "").unwrap();
+        assert!(!initial.controls.is_empty(), "{name}");
         for round in 0..2 {
             let mut events = Vec::new();
             inputs(session.model().unwrap(), &mut events);
@@ -88,7 +90,7 @@ fn catalog_examples_validate_emit_and_dispatch() {
         }
         count += 1;
     }
-    assert_eq!(count, 41);
+    assert_eq!(count, 52);
 }
 
 #[test]

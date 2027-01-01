@@ -466,7 +466,7 @@ unsafe extern "system" fn refresh_widget(child: H, _: u32, _: usize, _: u32) {
                 let clock = format!("{:02}:{:02}:{:02}", t.hour, t.minute, t.second);
                 SetWindowTextW(child, wide(&clock).as_ptr());
             }
-            5104 | 5105 => {
+            5104 | 5105 | 5201..=5208 => {
                 InvalidateRect(child, std::ptr::null(), 0);
             }
             _ => {}
@@ -588,6 +588,28 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
                     let item = &mut *(l as *mut DrawItem);
                     let chrome = (3001..=3003).contains(&item.id);
                     FillRect(item.dc, &item.rect, if chrome { p.title } else { p.bg });
+                    if (5200..=5208).contains(&item.id) {
+                        let seconds = GetTickCount64() as f64 / 1000.0;
+                        let [x, y, sx, sy, angle, alpha] = super::motion((item.id - 5200) as usize, seconds);
+                        let gray = if p.text & 255 > 127 { 235.0 } else { 28.0 };
+                        let color = (gray * alpha + (255.0 - gray) * (1.0 - alpha)) as u32;
+                        let pen = CreatePen(0, 4, color * 0x010101);
+                        let old = SelectObject(item.dc, pen);
+                        let cx = item.rect.right / 2 + x as i32;
+                        let cy = item.rect.bottom / 2 + y as i32;
+                        MoveToEx(item.dc, cx, cy, null_mut());
+                        for i in 1..=80 {
+                            let t = f64::from(i) * std::f64::consts::TAU / 80.0;
+                            let u = 20.0 * t.sin() * sx;
+                            let v = 9.0 * (2.0 * t).sin() * sy;
+                            let dx = u * angle.cos() - v * angle.sin();
+                            let dy = u * angle.sin() + v * angle.cos();
+                            LineTo(item.dc, cx + dx as i32, cy + dy as i32);
+                        }
+                        SelectObject(item.dc, old);
+                        DeleteObject(pen);
+                        return 1;
+                    }
                     if matches!(item.id, 5104..=5106 | 5108) {
                         let ms = if item.id == 5106 {
                             0
@@ -1250,7 +1272,10 @@ impl Controls {
                         "video" => ("STATIC", 0x000d, 0, 5105),
                         "poster" => ("STATIC", 0x000d, 0, 5106),
                         "scroll" => ("EDIT", 0x00210844, 0x200, 5107),
-                        _ => ("STATIC", 0x000d, 0, 5108),
+                        fx => {
+                            let id = crate::ui_layout::EFFECTS.iter().position(|v| *v == fx);
+                            ("STATIC", 0x000d, 0, id.map_or(5108, |i| 5200 + i))
+                        }
                     },
                     Kind::Code => ("STATIC", 0x0080, 0, 4002),
                     Kind::Caption => ("STATIC", 0x0080, 0, 4001),
@@ -1282,7 +1307,7 @@ impl Controls {
                     match id {
                         5100 => "Choose file",
                         5101 => "▶  Audio · WAV",
-                        5107 => super::SCROLL_ITEMS,
+                        5107 => &super::SCROLL_ITEMS.replace('\n', "\r\n"),
                         _ => "",
                     }
                 } else if matches!(
@@ -1314,7 +1339,7 @@ impl Controls {
                 if child.is_null() {
                     return Err("cannot create a native Win32 widget".into());
                 }
-                if (5102..=5105).contains(&id) {
+                if matches!(id, 5102..=5105 | 5201..=5208) {
                     refresh_widget(child, 0, 0, 0);
                     let interval = if id < 5104 { 500 } else { 80 };
                     SetTimer(child, 1, interval, refresh_widget as *const c_void);
