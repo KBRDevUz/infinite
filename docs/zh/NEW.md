@@ -1,13 +1,11 @@
 # INFINITE
 
-## New — 新功能 — v0.1.0-alpha.2.1.3
+## New — 新功能 — v0.1.0-alpha.2.1.4
 
-- Windows、Linux 和 macOS 原生桌面应用使用更小的独立运行宿主及保留控件；启动时无需 rustc 或浏览器。
-- 三个原创演示应用：Calculator、Block Shift 和 Typing Practice，附 INFINITE 源码、SHA-256 和控件/行为测试。
-- 原生安装与卸载界面支持语言、路径、明确确认和编辑器授权；浏览器向导仅供选择。
-- 39 个原生示例、50 个兼容性项目，保留现有 Web CSS 和共享 Rust 设计值。
-- 安装和卸载在同一原生窗口中完成语言、路径、确认、进度和结果；进度反映已完成阶段，关闭不会中断受管事务。
-- 本地化键盘搜索可查找门户页面、UI 分类和 28 个库；VSIX 增加桌面构建命令，支持的编辑器增加 IR 工具。
-- 缓存 VM 调用解析并报告构建阶段；外部编译器长时间无输出时单独询问，不是温度监控。
+- 独立高度的组件卡片、改进的数字输入、页眉页脚和组件搜索。
+- 交互式项目树和工作流程，提供可下载网页代码及部分原生示例。
+- 内部状态变化但视图不变时，原生会话复用已验证视图，避免重复布局解析。
+- 修复 Calculator、Block Shift 和 Typing Practice；为 Windows x64、Linux x64 和 Apple Silicon macOS 构建独立示例压缩包。
+- Windows 安装和卸载程序使用无独立控制台的 GUI 子系统，后台辅助进程隐藏，采用紧凑本地化步骤和缓冲重绘。
 
 [现有系统](SYSTEMS.md) · [版本历史](https://github.com/KBRDevUz/infinite/releases)

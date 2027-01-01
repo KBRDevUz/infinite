@@ -129,7 +129,7 @@ jobs:
         if: github.event_name == 'push'
         run: python tools/package_engines.py
       - name: Build and smoke standalone desktop release examples (no rustc)
-        if: github.event_name == 'push' && runner.os != 'macOS'
+        if: github.event_name == 'push'
         shell: bash
         run: |
           cli=target/release/inf

@@ -131,12 +131,13 @@
  function enhanceNumber(input){
   if(input.dataset.uiEnhanced!==undefined||input.dataset.uiNative!==undefined)return;
   input.dataset.uiEnhanced='';
-  const w=wrap(input,'ui-number');const buttons=e('div','ui-number-buttons');
-  const down=ib('minus',t.decrease),up=ib('plus',t.increase);buttons.append(down,up);w.append(buttons);
+  const w=wrap(input,'ui-number');
+  const down=ib('minus',t.decrease),up=ib('plus',t.increase);
+  down.classList.add('ui-number-step');up.classList.add('ui-number-step');w.prepend(down);w.append(up);
   const sync=()=>{down.disabled=input.disabled||input.readOnly||(input.min!==''&&input.value!==''&&Number(input.value)<=Number(input.min));up.disabled=input.disabled||input.readOnly||(input.max!==''&&input.value!==''&&Number(input.value)>=Number(input.max))};
-  function step(dir){try{if(dir>0)input.stepUp();else input.stepDown()}catch{const n=Number(input.value)||0;input.value=String(n+dir)}change(input);sync()}
+  function step(dir){try{if(dir>0)input.stepUp();else input.stepDown()}catch{const n=Number(input.value)||0;input.value=String(clamp(n+dir,input.min===''?-Infinity:Number(input.min),input.max===''?Infinity:Number(input.max)))}change(input);sync()}
   down.addEventListener('click',ev=>{ev.preventDefault();step(-1)});up.addEventListener('click',ev=>{ev.preventDefault();step(1)});
-  input.addEventListener('input',sync);input.form?.addEventListener('reset',()=>queueMicrotask(sync));sync();
+  input.addEventListener('input',sync);input.addEventListener('change',sync);input.form?.addEventListener('reset',()=>queueMicrotask(sync));new MutationObserver(sync).observe(input,{attributes:true,attributeFilter:['min','max','disabled','readonly','value']});sync();
  }
  function range(input){const min=Number(input.min||0),max=Number(input.max||100),v=Number(input.value);input.style.setProperty('--ui-range-percent',Math.max(0,Math.min(100,max===min?0:(v-min)/(max-min)*100))+'%')}
  function enhanceRange(input){if(input.dataset.uiRange!==undefined)return;input.dataset.uiRange='';input.addEventListener('input',()=>range(input));input.addEventListener('change',()=>range(input));input.form?.addEventListener('reset',()=>queueMicrotask(()=>range(input)));range(input)}
@@ -398,5 +399,14 @@
  qa('input:is([type=date],[type=time],[type=datetime-local],[type=month],[type=week])').forEach(enhanceTemporal);
  qa('[data-ui-media]').forEach(enhanceMedia);
  qa('[data-indeterminate]').forEach(x=>{x.indeterminate=true});
+ qa('[data-ui-tree]').forEach(tree=>{
+  const leaves=qa('[data-tree-file]',tree),out=q('output',tree);
+  leaves.forEach(leaf=>leaf.addEventListener('click',()=>{leaves.forEach(other=>other.setAttribute('aria-pressed',String(other===leaf)));out.value=leaf.dataset.treeFile}));
+ });
+ qa('[data-ui-workflow]').forEach(workflow=>{
+  const steps=qa('.ui-workflow-steps li',workflow),prev=q('[data-workflow-prev]',workflow),next=q('[data-workflow-next]',workflow),reset=q('[data-workflow-reset]',workflow),out=q('output',workflow),bar=q('progress',workflow);let index=0;
+  const render=()=>{steps.forEach((step,i)=>{step.toggleAttribute('data-done',i<index);if(i===index)step.setAttribute('aria-current','step');else step.removeAttribute('aria-current')});prev.disabled=index===0;next.disabled=index===steps.length;bar.value=index;out.value=index===steps.length?workflow.dataset.complete:(index+1)+' / '+steps.length+' · '+steps[index].lastElementChild.textContent};
+  prev.addEventListener('click',()=>{index=Math.max(0,index-1);render()});next.addEventListener('click',()=>{index=Math.min(steps.length,index+1);render()});reset.addEventListener('click',()=>{index=0;render()});render();
+ });
  extras();componentKit();motionExamples();
 })();

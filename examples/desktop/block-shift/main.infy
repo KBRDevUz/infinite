@@ -34,6 +34,7 @@ fn compact(board:string)->string {
     return out;
 }
 fn drop(s:string,col:int)->string {
+    if col<0 || col>=4 { return s; }
     let mut board=text.slice(s,0,24);
     if tile(board,col)!="0" { return s; }
     let next=tile(s,24); let mut score=convert.parse_int(text.slice(s,25,text.len(s)));
@@ -66,7 +67,9 @@ fn view(s:string)->string {
         while x<4 { out=out+"card\nheading\t"+symbol(tile(s,y*4+x))+"\nend\n"; x=x+1; }
         out=out+"end\n"; y=y+1;
     }
-    out=out+"end\nrow\nbutton\tc1\nbutton\tc2\nbutton\tc3\nbutton\tc4\nend\nbutton\treset\toutline\n";
+    let mut free=0; let mut c=0;
+    while c<4 { if tile(s,c)=="0" { free=free+1; } c=c+1; }
+    out=out+"end\ncaption\tOpen columns: "+convert.int_string(free)+" / 4\nrow\nbutton\tc1\nbutton\tc2\nbutton\tc3\nbutton\tc4\nend\nbutton\treset\toutline\n";
     if tile(s,0)!="0" && tile(s,1)!="0" && tile(s,2)!="0" && tile(s,3)!="0" { out=out+"callout\tBoard full - start a new round."; }
     return out;
 }

@@ -22,6 +22,7 @@ pub struct Session {
     events: Vec<Event>,
     view: String,
     text: String,
+    raw_view: Option<String>,
     tree: bool,
     model: Option<crate::ui_layout::Node>,
     revision: u64,
@@ -120,6 +121,7 @@ impl Session {
         } else {
             None
         };
+        let raw_view = tree.then(|| text.clone());
         let text = match &model {
             Some(node) => crate::ui_layout::serialize(node)?,
             None => text,
@@ -130,6 +132,7 @@ impl Session {
             events,
             view: view.into(),
             text,
+            raw_view,
             tree,
             model,
             revision: 0,
@@ -186,15 +189,23 @@ impl Session {
             return Ok(&self.text);
         }
         let text = render(&*self.invoke, &self.view, &next)?;
+        // Internal state can change without changing any visible widget.
+        // Reuse the last validated view and skip parsing and serialization.
+        if self.raw_view.as_deref() == Some(text.as_str()) {
+            self.state = next;
+            return Ok(&self.text);
+        }
         let model = if self.tree {
             Some(crate::ui_layout::parse(&text, &self.events)?)
         } else {
             None
         };
+        let raw_view = self.tree.then(|| text.clone());
         let text = match &model {
             Some(node) => crate::ui_layout::serialize(node)?,
             None => text,
         };
+        self.raw_view = raw_view;
         self.state = next;
         if self.text != text {
             self.revision = self.revision.saturating_add(1);

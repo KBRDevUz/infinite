@@ -4,17 +4,17 @@
 
 INFINITE Rust में बनी प्रयोगात्मक प्रोग्रामिंग भाषा और टूलचेन है। सीखने, वैज्ञानिक गणना, स्थानीय टूल और छोटे ऐप के लिए स्थैतिक जाँच, कई निष्पादन इंजन और वैज्ञानिक लाइब्रेरी उपलब्ध हैं। Alpha संस्करण बदल सकते हैं; केवल विश्वसनीय स्थानीय कोड चलाएँ। स्रोत फ़ाइल एक्सटेंशन में असंगत बदलाव: .infy मुख्य है, .infinite समान है और .inf अस्वीकृत है। फ़ाइलों के नाम और inf.toml की entry बदलें। प्रकाशित Alpha 2.1.1 पुराना प्रारूप उपयोग करता है।
 
-**v0.1.0-alpha.2.1.3 · स्थिर रिलीज़ नहीं**
+**v0.1.0-alpha.2.1.4 · स्थिर रिलीज़ नहीं**
 
-[![ डाउनलोड Windows x64 ](https://img.shields.io/badge/Windows%20x64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-windows-x64-setup.exe)
-[![ डाउनलोड Linux x64 ](https://img.shields.io/badge/Linux%20x64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-linux-x64.run)
-[![ डाउनलोड macOS ARM64 ](https://img.shields.io/badge/macOS%20ARM64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-macos-arm64.command)
+[![ डाउनलोड Windows x64 ](https://img.shields.io/badge/Windows%20x64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-windows-x64-setup.exe)
+[![ डाउनलोड Linux x64 ](https://img.shields.io/badge/Linux%20x64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-linux-x64.run)
+[![ डाउनलोड macOS ARM64 ](https://img.shields.io/badge/macOS%20ARM64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-macos-arm64.command)
 
 | OS | डाउनलोड | चेकसम |
 |---|---|---|
-| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-windows-x64-setup.exe.sha256) |
-| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-linux-x64.run.sha256) |
-| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-macos-arm64.command.sha256) |
+| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-windows-x64-setup.exe.sha256) |
+| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-linux-x64.run.sha256) |
+| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-macos-arm64.command.sha256) |
 
 | Extension | डाउनलोड | SHA-256 |
 |---|---|---|
@@ -31,15 +31,13 @@ INFINITE Rust में बनी प्रयोगात्मक प्रो
 
 [English](https://github.com/KBRDevUz/infinite/tree/main/docs/en) · [O‘zbekcha](https://github.com/KBRDevUz/infinite/tree/main/docs/uz) · [Русский](https://github.com/KBRDevUz/infinite/tree/main/docs/ru) · [简体中文](https://github.com/KBRDevUz/infinite/tree/main/docs/zh) · [Español](https://github.com/KBRDevUz/infinite/tree/main/docs/es) · [हिन्दी](https://github.com/KBRDevUz/infinite/tree/main/docs/hi) · [العربية](https://github.com/KBRDevUz/infinite/tree/main/docs/ar) · [Français](https://github.com/KBRDevUz/infinite/tree/main/docs/fr) · [Português](https://github.com/KBRDevUz/infinite/tree/main/docs/pt) · [Deutsch](https://github.com/KBRDevUz/infinite/tree/main/docs/de)
 
-## New — नई सुविधाएँ — v0.1.0-alpha.2.1.3
+## New — नई सुविधाएँ — v0.1.0-alpha.2.1.4
 
-- Windows, Linux और macOS नेटिव ऐप छोटे समर्पित होस्ट और स्थायी विजेट उपयोग करते हैं; लॉन्च में rustc या ब्राउज़र नहीं चाहिए।
-- तीन मूल डेमो: Calculator, Block Shift और Typing Practice; INFINITE स्रोत, SHA-256 और विजेट/व्यवहार परीक्षण।
-- नेटिव setup और uninstall में भाषा, पथ, स्पष्ट पुष्टि और एडिटर सहमति; ब्राउज़र विकल्प अलग।
-- 39 नेटिव उदाहरण, 50 संगतता रिकॉर्ड, साझा Rust डिज़ाइन मान और मौजूदा वेब CSS।
-- सेटअप और अनइंस्टॉल में भाषा, पथ, पुष्टि, प्रगति और परिणाम एक ही विंडो में हैं; प्रगति पूरी हुई अवस्थाओं पर आधारित है और बंद करने से लेनदेन नहीं टूटता।
-- पोर्टल का स्थानीयकृत कीबोर्ड खोज पृष्ठ, UI श्रेणियाँ और 28 लाइब्रेरी ढूँढता है। VSIX में डेस्कटॉप बिल्ड और समर्थित एडिटर में IR टूल हैं।
-- कैश किया गया VM कॉल समाधान और पूर्ण बिल्ड चरण; बाहरी कंपाइलर शांत हो तो अलग पुष्टि, तापमान मॉनिटर नहीं।
+- स्वतंत्र ऊँचाई वाले कैटलॉग कार्ड, बेहतर संख्या नियंत्रण, हेडर, फुटर और घटक खोज।
+- डाउनलोड योग्य वेब कोड और आंशिक नेटिव उदाहरणों के साथ इंटरैक्टिव प्रोजेक्ट ट्री और कार्यप्रवाह।
+- आंतरिक स्थिति बदलने पर भी समान दृश्य होने पर नेटिव सत्र सत्यापित दृश्य का पुनः उपयोग करता है।
+- Calculator, Block Shift और Typing Practice में सुधार; Windows x64, Linux x64 और Apple Silicon macOS के लिए स्वतंत्र डेमो।
+- Windows सेटअप और अनइंस्टॉलर अलग कंसोल के बिना GUI सबसिस्टम, छिपी सहायक प्रक्रियाएँ, स्थानीयकृत चरण और बफ़रयुक्त पुनः चित्रण उपयोग करते हैं।
 
 ## मौजूदा सिस्टम
 
@@ -80,6 +78,16 @@ INFINITE Rust में बनी प्रयोगात्मक प्रो
 - INFINITE UI 1.2: पुराने HTML के सुरक्षित विकल्प, नेटिव SVG/MathML, HTML/CSS/INFINITE उदाहरण, दो-कॉलम गैलरी, आकार बदलने योग्य साइडबार, स्थानीय कैलेंडर, वॉइस व फ़ाइल चैट और लाइसेंस वाले ब्रांड आइकन।
 - INFINITE UI 1.4–1.5: 17 खोजयोग्य कैटलॉग, 50 इंटरैक्टिव उदाहरण, आठ ऐनिमेशन, दस भाषाओं का पोर्टल और 11 भाषाओं का ग्राफिकल सेटअप/अनइंस्टॉल।
 - पोर्टल व सेटअप में आठ संपादकों के ब्रांड लोगो। VSIX 0.2.4 में स्थानीय संदर्भ, हाइलाइट, ब्लॉक फोल्डिंग, IR रन/निरीक्षण और स्निपेट; अन्य 0.1.2 एक्सटेंशन में सिंटैक्स और स्पष्ट CLI एकीकरण बेहतर।
+
+### v0.1.0-alpha.2.1.3
+
+- Windows, Linux और macOS नेटिव ऐप छोटे समर्पित होस्ट और स्थायी विजेट उपयोग करते हैं; लॉन्च में rustc या ब्राउज़र नहीं चाहिए।
+- तीन मूल डेमो: Calculator, Block Shift और Typing Practice; INFINITE स्रोत, SHA-256 और विजेट/व्यवहार परीक्षण।
+- नेटिव setup और uninstall में भाषा, पथ, स्पष्ट पुष्टि और एडिटर सहमति; ब्राउज़र विकल्प अलग।
+- 39 नेटिव उदाहरण, 50 संगतता रिकॉर्ड, साझा Rust डिज़ाइन मान और मौजूदा वेब CSS।
+- सेटअप और अनइंस्टॉल में भाषा, पथ, पुष्टि, प्रगति और परिणाम एक ही विंडो में हैं; प्रगति पूरी हुई अवस्थाओं पर आधारित है और बंद करने से लेनदेन नहीं टूटता।
+- पोर्टल का स्थानीयकृत कीबोर्ड खोज पृष्ठ, UI श्रेणियाँ और 28 लाइब्रेरी ढूँढता है। VSIX में डेस्कटॉप बिल्ड और समर्थित एडिटर में IR टूल हैं।
+- कैश किया गया VM कॉल समाधान और पूर्ण बिल्ड चरण; बाहरी कंपाइलर शांत हो तो अलग पुष्टि, तापमान मॉनिटर नहीं।
 
 ## त्वरित शुरुआत
 

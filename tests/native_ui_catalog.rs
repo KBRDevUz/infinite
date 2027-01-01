@@ -88,7 +88,7 @@ fn catalog_examples_validate_emit_and_dispatch() {
         }
         count += 1;
     }
-    assert_eq!(count, 39);
+    assert_eq!(count, 41);
 }
 
 #[test]

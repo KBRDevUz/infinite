@@ -247,3 +247,6 @@ Native application builds opt in through a versioned, bounded tab-separated conf
 ## Trusted host wizard
 
 Keep platform window identity throughout setup; only trusted host steps receive clock/close events and snapshots. Progress polls on UI thread while background worker owns managed transaction; no interruption on window close, no automatic editor consent.
+
+## Alpha 2.1.4 — Windows installer repaint and launch
+Use GUI-subsystem setup/uninstall binaries. Explicit CLI use attaches to an existing console only when all standard handles are missing; redirected automation remains unchanged. Child console helpers use CREATE_NO_WINDOW. HWND layout derives from absolute model positions and scroll offset, not ScrollWindowEx. The top-level and viewport clip their children; complete background and card geometry paint into a bounded compatible bitmap, then copy to the clipped paint DC. Retain transactional workflow and one outer HWND.

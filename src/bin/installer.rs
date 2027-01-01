@@ -1,3 +1,8 @@
+// The installer and its managed uninstaller are GUI executables on Windows.
+// Redirected CLI streams still work; explicit terminal mode may attach to the
+// invoking console, but a double-click never allocates a console.
+#![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
+
 use std::{
     collections::BTreeSet,
     env, fs,
@@ -18,6 +23,61 @@ mod location;
 mod update;
 use i18n::{affirmative, tr, Msg};
 type Lang = usize;
+
+fn quiet_command(program: impl AsRef<std::ffi::OsStr>) -> Command {
+    #[allow(unused_mut)]
+    let mut cmd = Command::new(program);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        cmd.creation_flags(0x08000000); // CREATE_NO_WINDOW
+    }
+    cmd
+}
+
+#[cfg(windows)]
+fn attach_cli_console() {
+    use std::ffi::c_void;
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn GetStdHandle(which: u32) -> *mut c_void;
+        fn AttachConsole(process: u32) -> i32;
+    }
+    // Do not replace valid redirected streams used by scripts or CI.
+    unsafe {
+        let missing = |which| {
+            let handle = GetStdHandle(which);
+            handle.is_null() || handle as isize == -1
+        };
+        if missing(-10i32 as u32) && missing(-11i32 as u32) && missing(-12i32 as u32) {
+            AttachConsole(u32::MAX); // ATTACH_PARENT_PROCESS; never AllocConsole.
+        }
+    }
+}
+
+#[cfg(windows)]
+static GUI_ERROR_SHOWN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+#[cfg(windows)]
+fn graphical_error(language: Lang, error: &str) {
+    use std::ffi::c_void;
+    #[link(name = "user32")]
+    extern "system" {
+        fn MessageBoxW(owner: *mut c_void, text: *const u16, title: *const u16, style: u32) -> i32;
+    }
+    let title: Vec<u16> = format!("INFINITE — {}", tr(language, Msg::Error))
+        .encode_utf16()
+        .chain(std::iter::once(0))
+        .collect();
+    let text: Vec<u16> = error
+        .replace('\0', "�")
+        .encode_utf16()
+        .chain(std::iter::once(0))
+        .collect();
+    unsafe {
+        MessageBoxW(std::ptr::null_mut(), text.as_ptr(), title.as_ptr(), 0x10);
+    }
+}
 
 const MAGIC: &[u8] = b"INFINITE-SETUP-1";
 const MARKER: &str = ".infinite-install";
@@ -362,7 +422,7 @@ fn configure_path(root: &Path, remove: bool, _language: Lang) -> Result<(), Stri
     } else {
         "$ErrorActionPreference='Stop'; $p=[Environment]::GetEnvironmentVariable('Path','User'); $a=@($p -split ';' | Where-Object { $_ }); if ($a -icontains $env:INFINITE_SETUP_ROOT) { exit 10 }; [Environment]::SetEnvironmentVariable('Path',(($a + $env:INFINITE_SETUP_ROOT) -join ';'),'User')"
     };
-    let output = Command::new(
+    let output = quiet_command(
         PathBuf::from(env::var_os("SystemRoot").ok_or("SystemRoot is not set")?)
             .join(r"System32\WindowsPowerShell\v1.0\powershell.exe"),
     )
@@ -568,7 +628,7 @@ fn compatible_editors() -> Vec<(&'static str, PathBuf)> {
 
 fn install_extension(path: &Path, extension: &Path) -> bool {
     // The editor owns its diagnostics. Avoid echoing its English startup warnings into setup.
-    let Ok(mut child) = Command::new(path)
+    let Ok(mut child) = quiet_command(path)
         .arg("--install-extension")
         .arg(extension)
         .arg("--force")
@@ -905,6 +965,10 @@ fn main() {
     let mut language = locale_index(&os_locale()).unwrap_or(0);
     let args: Vec<String> = env::args().skip(1).collect();
     let graphical = graphical_args(&args);
+    #[cfg(windows)]
+    if !graphical {
+        attach_cli_console();
+    }
     let result = if graphical {
         gui::run(&args)
     } else {
@@ -912,6 +976,23 @@ fn main() {
     };
     if let Err(error) = &result {
         eprintln!("INFINITE — {}: {error}", tr(language, Msg::Error));
+        #[cfg(windows)]
+        if graphical
+            && !GUI_ERROR_SHOWN.load(std::sync::atomic::Ordering::Relaxed)
+            && !args.iter().any(|a| {
+                matches!(
+                    a.as_str(),
+                    "--native-smoke" | "--native-describe" | "--no-open" | "--web-gui"
+                )
+            })
+        {
+            let language = args
+                .windows(2)
+                .find(|a| a[0] == "--lang")
+                .and_then(|a| locale_index(&a[1]))
+                .unwrap_or(language);
+            graphical_error(language, error);
+        }
     }
     let removing = env::current_exe()
         .is_ok_and(|path| path.file_stem().is_some_and(|name| name == "uninstall"));

@@ -72,6 +72,30 @@ impl View {
     }
 }
 
+fn window_title(lang: Lang, removing: bool) -> String {
+    let removal = [
+        "Uninstall",
+        "Olib tashlash",
+        "Удаление",
+        "卸载",
+        "Desinstalar",
+        "अनइंस्टॉल",
+        "إلغاء التثبيت",
+        "Désinstallation",
+        "Desinstalar",
+        "Deinstallation",
+        "アンインストール",
+    ];
+    format!(
+        "INFINITE — {}",
+        if removing {
+            removal[lang]
+        } else {
+            WORDS[lang][0]
+        }
+    )
+}
+
 fn selection_form(
     root: &Path,
     lang: Lang,
@@ -82,33 +106,37 @@ fn selection_form(
     status: &str,
 ) -> Result<Form, String> {
     let w = WORDS[lang];
-    let title = if removing {
-        prompt(lang, Msg::Remove)
-    } else {
-        tr(lang, Msg::Title)
-    };
+    let title = window_title(lang, removing);
     let action = mode(root, removing);
-    let mut view = View::new(title);
+    let stage = if review.is_some() {
+        w[1]
+    } else if removing {
+        title.trim_start_matches("INFINITE — ")
+    } else {
+        w[0]
+    };
+    let mut view = View::new(stage);
     view.text(
         "caption",
         &format!(
             "INFINITE {}  ·  {} / 4  ·  {}",
             env!("CARGO_PKG_VERSION"),
             if review.is_some() { 2 } else { 1 },
-            if review.is_some() { w[1] } else { w[0] }
+            stage
         ),
     );
-    if review.is_some() {
-        view.text("progress", "25");
-    }
+    view.text("progress", if review.is_some() { "25" } else { "0" });
     view.text("text", w[9]);
-    view.group("card");
-    view.text("caption", tr(lang, Msg::Target));
-    view.text("text", &display_path(root));
-    view.text("callout", prompt(lang, action.prompt()));
-    view.group("end");
+    if review.is_some() || removing {
+        view.group("card");
+        view.text("caption", tr(lang, Msg::Target));
+        view.text("text", &display_path(root));
+        view.text("callout", prompt(lang, action.prompt()));
+        view.group("end");
+    } else {
+        view.text("callout", prompt(lang, action.prompt()));
+    }
     if let Some(reviewed) = review {
-        view.text("heading", w[1]);
         if !selected.is_empty() {
             view.text(
                 "text",
@@ -185,7 +213,7 @@ fn selection_form(
         view.button("cancel", w[6], "outline");
         view.group("end");
     }
-    let mut form = view.finish(title, status)?;
+    let mut form = view.finish(&title, status)?;
     let apply = [
         "Apply",
         "Qo‘llash",
@@ -214,20 +242,16 @@ fn selection_form(
     Ok(form)
 }
 
-fn status_form(lang: Lang, job: &Shared, done: bool) -> Result<Form, String> {
+fn status_form(lang: Lang, removing: bool, job: &Shared, done: bool) -> Result<Form, String> {
     let w = WORDS[lang];
     let state = job.lock().map_err(|_| "Installer status unavailable")?;
-    let mut view = View::new(if done { w[3] } else { w[2] });
-    view.text(
-        "caption",
-        if done && state.status == "error" {
-            tr(lang, Msg::Error)
-        } else if done {
-            w[3]
-        } else {
-            w[2]
-        },
-    );
+    let mut view = View::new(if done && state.status == "error" {
+        tr(lang, Msg::Error)
+    } else if done {
+        w[3]
+    } else {
+        w[2]
+    });
     view.text(
         "caption",
         &format!(
@@ -247,7 +271,7 @@ fn status_form(lang: Lang, job: &Shared, done: bool) -> Result<Form, String> {
         if done { w[7] } else { w[2] },
         "primary",
     );
-    view.finish(tr(lang, Msg::Title), "")
+    view.finish(&window_title(lang, removing), "")
 }
 
 pub(super) fn run(
@@ -258,6 +282,17 @@ pub(super) fn run(
     smoke: bool,
     describe: bool,
 ) -> Result<(), String> {
+    #[cfg(windows)]
+    if smoke {
+        #[link(name = "kernel32")]
+        extern "system" {
+            fn GetConsoleProcessList(list: *mut u32, count: u32) -> u32;
+        }
+        let mut processes = [0u32; 2];
+        if unsafe { GetConsoleProcessList(processes.as_mut_ptr(), 2) } == 1 {
+            return Err("Graphical installer unexpectedly owns a console".into());
+        }
+    }
     if smoke && !removing {
         root = env::temp_dir().join(format!("infinite-setup-smoke-{}", process::id()));
         if root.exists() {
@@ -311,7 +346,7 @@ pub(super) fn run(
                     };
                 let next = if displayed != Some((snapshot, done)) {
                     displayed = Some((snapshot, done));
-                    Some(status_form(lang, work, done)?)
+                    Some(status_form(lang, removing, work, done)?)
                 } else {
                     None
                 };
@@ -403,7 +438,7 @@ pub(super) fn run(
                             log: vec![prompt(lang, action.prompt()).into()],
                             progress: 0,
                         }));
-                        let initial_progress = status_form(lang, &work, false)?;
+                        let initial_progress = status_form(lang, removing, &work, false)?;
                         job = Some(work.clone());
                         if smoke {
                             // The smoke performs real widget transitions and timer
@@ -452,6 +487,10 @@ pub(super) fn run(
         completed = Some(worker.join().map_err(|_| "Installer worker failed")?);
     }
     ui?;
+    #[cfg(windows)]
+    if completed.as_ref().is_some_and(|result| result.is_err()) {
+        GUI_ERROR_SHOWN.store(true, std::sync::atomic::Ordering::Relaxed);
+    }
     if smoke {
         if smoke_steps != 6 {
             return Err("Native setup workflow did not complete all six smoke steps".into());
@@ -470,6 +509,13 @@ mod tests {
         let form = selection_form(&root, 1, false, &[], &BTreeSet::new(), None, "").unwrap();
         assert!(form.actions.iter().any(|a| a.event == "review"));
         assert!(!form.actions.iter().any(|a| a.event == "confirm"));
+        assert_eq!(
+            form.controls
+                .iter()
+                .filter(|c| c.text == display_path(&root))
+                .count(),
+            1
+        );
         let form = selection_form(
             &root,
             1,
@@ -482,5 +528,26 @@ mod tests {
         .unwrap();
         assert!(form.actions.iter().any(|a| a.event == "confirm"));
         assert!(!root.exists());
+    }
+
+    #[test]
+    fn uninstaller_keeps_localized_title_and_current_version() {
+        let root = env::temp_dir().join(format!("infinite-remove-title-{}", process::id()));
+        for lang in 0..LANGUAGES.len() {
+            let form = selection_form(&root, lang, true, &[], &BTreeSet::new(), None, "").unwrap();
+            assert_eq!(form.window.title, window_title(lang, true));
+            assert_ne!(form.window.title, window_title(lang, false));
+            assert!(form
+                .controls
+                .iter()
+                .any(|c| c.text.contains(env!("CARGO_PKG_VERSION"))));
+            assert_eq!(
+                form.controls
+                    .iter()
+                    .filter(|c| c.text == display_path(&root))
+                    .count(),
+                1
+            );
+        }
     }
 }

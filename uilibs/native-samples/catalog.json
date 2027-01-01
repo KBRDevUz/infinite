@@ -132,6 +132,12 @@
     "path": "navigation",
     "noteUz": "Mahalliy sahifa holati o‘zgaradi; brauzer routing yo‘q."
   },
+  "tree": {
+    "support": "partial",
+    "note": "Native folder shortcuts and file selection; nested expansion is web-only.",
+    "path": "tree",
+    "noteUz": "Native papka yo‘llari va fayl tanlash; ichma-ich ochish faqat web namunada."
+  },
   "menus": {
     "support": "partial",
     "note": "Native inline menu; popup anchoring and keyboard submenu support are not implemented.",
@@ -188,6 +194,12 @@
     "support": "web",
     "note": "Native timer-driven updates are not implemented.",
     "noteUz": "Timer asosidagi native yangilanish hali yo‘q."
+  },
+  "workflow": {
+    "support": "partial",
+    "note": "Native selectable stages; the web sample adds a graphical progress tracker.",
+    "path": "workflow",
+    "noteUz": "Native bosqich tanlash; web namunada grafik progress ham bor."
   },
   "loadingStyles": {
     "support": "partial",

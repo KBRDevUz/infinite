@@ -1,5 +1,17 @@
 (() => {
  const $=(sel,root=document)=>root.querySelector(sel);
+ // Measure cards independently; details expansion and responsive width changes
+ // trigger the observer. The CSS grid keeps source/keyboard order intact.
+ if('ResizeObserver' in window)document.querySelectorAll('.ui-catalog-section .gallery-grid').forEach(grid=>{
+  const cards=[...grid.children];let frame=0;
+  const layout=()=>{frame=0;if(!grid.clientWidth)return;cards.forEach(card=>{
+   const span='span '+Math.ceil((card.getBoundingClientRect().height+18)/2);
+   if(card.style.gridRowEnd!==span)card.style.gridRowEnd=span;
+  })};
+  const schedule=()=>{if(!frame)frame=requestAnimationFrame(layout)};
+  grid.dataset.masonry='';const observer=new ResizeObserver(schedule);
+  cards.forEach(card=>observer.observe(card));schedule();
+ });
  const lang=$('#site-language');
  lang?.addEventListener('change',()=>{const option=lang.selectedOptions[0];if(option)location.assign(option.value);});
  const theme=$('#site-theme');
@@ -29,8 +41,10 @@
  if(siteDialog&&siteInput&&siteOpen){
   const entries=[...siteDialog.querySelectorAll('[data-site-result]')],results=$('#site-search-results',siteDialog),empty=$('#site-search-empty',siteDialog),count=$('#site-search-count',siteDialog);
   const normalize=value=>value.normalize('NFKD').replace(/\p{M}/gu,'').replace(/[’‘'ʼʻ]/g,'').toLocaleLowerCase(document.documentElement.lang).trim();
+  const clearSearch=$("[data-site-search-clear]",siteDialog);
   let visible=[];
   function filter(){
+   if(clearSearch)clearSearch.hidden=!siteInput.value;
    const query=normalize(siteInput.value),words=query.split(/\s+/).filter(Boolean);
    visible=entries.filter(entry=>words.every(word=>normalize(entry.textContent+' '+entry.dataset.keywords).includes(word)));
    const score=entry=>{const label=normalize(entry.querySelector('strong').textContent);return label===query?3:label.startsWith(query)?2:label.includes(query)?1:0};
@@ -39,6 +53,7 @@
   }
   function open(){if(siteDialog.open)return;siteInput.value='';filter();siteDialog.showModal();siteInput.focus()}
   siteOpen.addEventListener('click',open);siteInput.addEventListener('input',filter);
+  clearSearch?.addEventListener('click',()=>{siteInput.value='';filter();siteInput.focus()});
   siteDialog.addEventListener('close',()=>siteOpen.focus());
   siteDialog.addEventListener('keydown',event=>{
    const index=visible.indexOf(document.activeElement);

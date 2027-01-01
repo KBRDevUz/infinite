@@ -377,15 +377,6 @@ fn launch(url: &str) -> Result<(), String> {
             show: i32,
         ) -> isize;
     }
-    #[link(name = "kernel32")]
-    extern "system" {
-        fn GetConsoleWindow() -> *mut c_void;
-        fn GetConsoleProcessList(list: *mut u32, count: u32) -> u32;
-    }
-    #[link(name = "user32")]
-    extern "system" {
-        fn ShowWindow(hwnd: *mut c_void, command: i32) -> i32;
-    }
     let wide = |s: &str| {
         s.encode_utf16()
             .chain(std::iter::once(0))
@@ -420,17 +411,6 @@ fn launch(url: &str) -> Result<(), String> {
         } <= 32
     {
         return Err("Cannot open the local setup window".into());
-    }
-    // Hide only a console owned exclusively by the installer; never hide a
-    // terminal opened by the user or a terminal hosting another process.
-    let mut pids = [0u32; 2];
-    unsafe {
-        if GetConsoleProcessList(pids.as_mut_ptr(), 2) == 1 {
-            let window = GetConsoleWindow();
-            if !window.is_null() {
-                ShowWindow(window, 0);
-            }
-        }
     }
     Ok(())
 }

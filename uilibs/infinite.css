@@ -694,3 +694,30 @@ math{color:var(--ui-text);max-width:100%}
 .ui-page-heading h1{letter-spacing:-.035em;text-wrap:balance}
 .ui-layout-grid{display:grid;gap:1rem;min-width:0}
 @media(prefers-reduced-motion:reduce){.ui-surface-link:hover{translate:none}.ui-surface-link,.ui-navigation-link{transition:none!important}}
+
+.ui-number{gap:6px;padding:4px;align-items:center;border-radius:12px}
+.ui-number input[type=number]{min-height:38px;text-align:center;padding-inline:3px;font-variant-numeric:tabular-nums}
+.ui-number .ui-number-step{flex:0 0 38px;min-width:38px;width:38px;min-height:38px;padding:0;display:grid;place-items:center;border:1px solid var(--ui-line);border-radius:9px;background:var(--ui-raised)}
+.ui-number .ui-number-step:hover:not(:disabled){border-color:var(--ui-focus);background:var(--ui-surface)}
+.ui-number .ui-number-step:disabled{opacity:.35;cursor:not-allowed}
+.ui-number:has(input:disabled){opacity:.65}
+@media(max-width:380px){.ui-number{gap:3px}.ui-number .ui-number-step{width:32px;min-width:32px;flex-basis:32px}}
+
+.ui-tree,.ui-workflow{display:grid;gap:12px;min-width:0}
+.ui-tree details{padding:0;border:0;background:transparent}
+.ui-tree summary{padding:9px 10px;border-radius:8px;cursor:pointer;font-weight:650}
+.ui-tree summary:hover{background:var(--ui-raised)}
+.ui-tree-branch{display:grid;gap:4px;margin-inline-start:18px;padding-inline-start:12px;border-inline-start:1px solid var(--ui-line)}
+.ui-tree-leaf{width:100%;text-align:start;justify-content:start;padding:8px 12px;min-width:0;overflow-wrap:anywhere;border-color:transparent;background:transparent}
+.ui-tree-leaf[aria-pressed=true]{border-color:var(--ui-line);background:var(--ui-raised);font-weight:700}
+.ui-tree-status{margin:0;color:var(--ui-muted);overflow-wrap:anywhere}
+.ui-workflow-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;list-style:none;padding:0;margin:0}
+.ui-workflow-steps li{display:grid;gap:8px;justify-items:center;text-align:center;align-content:start;overflow-wrap:anywhere;color:var(--ui-muted);font-size:.78rem}
+.ui-workflow-index{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid var(--ui-line);background:var(--ui-surface);font-weight:700}
+.ui-workflow-steps [aria-current=step]{color:var(--ui-text);font-weight:700}
+.ui-workflow-steps [aria-current=step] .ui-workflow-index{border-color:var(--ui-focus);box-shadow:0 0 0 3px var(--ui-line)}
+.ui-workflow-steps [data-done] .ui-workflow-index{background:var(--ui-accent);color:var(--ui-on-accent)}
+.ui-workflow output{color:var(--ui-muted);font-size:.85rem}
+.ui-workflow progress{width:100%}
+.ui-workflow .ui-row{flex-wrap:wrap}
+@media(prefers-reduced-motion:no-preference){.ui-tree-leaf,.ui-workflow-index{transition:background .16s,border-color .16s,box-shadow .16s}}

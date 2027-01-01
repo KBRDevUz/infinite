@@ -6,15 +6,13 @@ INFINITE 是基于 Rust 的实验性编程语言和工具链，面向学习、�
 
 [English](https://github.com/KBRDevUz/infinite/tree/main/docs/en) · [O‘zbekcha](https://github.com/KBRDevUz/infinite/tree/main/docs/uz) · [Русский](https://github.com/KBRDevUz/infinite/tree/main/docs/ru) · [简体中文](https://github.com/KBRDevUz/infinite/tree/main/docs/zh) · [Español](https://github.com/KBRDevUz/infinite/tree/main/docs/es) · [हिन्दी](https://github.com/KBRDevUz/infinite/tree/main/docs/hi) · [العربية](https://github.com/KBRDevUz/infinite/tree/main/docs/ar) · [Français](https://github.com/KBRDevUz/infinite/tree/main/docs/fr) · [Português](https://github.com/KBRDevUz/infinite/tree/main/docs/pt) · [Deutsch](https://github.com/KBRDevUz/infinite/tree/main/docs/de)
 
-## New — 新功能 — v0.1.0-alpha.2.1.3
+## New — 新功能 — v0.1.0-alpha.2.1.4
 
-- Windows、Linux 和 macOS 原生桌面应用使用更小的独立运行宿主及保留控件；启动时无需 rustc 或浏览器。
-- 三个原创演示应用：Calculator、Block Shift 和 Typing Practice，附 INFINITE 源码、SHA-256 和控件/行为测试。
-- 原生安装与卸载界面支持语言、路径、明确确认和编辑器授权；浏览器向导仅供选择。
-- 39 个原生示例、50 个兼容性项目，保留现有 Web CSS 和共享 Rust 设计值。
-- 安装和卸载在同一原生窗口中完成语言、路径、确认、进度和结果；进度反映已完成阶段，关闭不会中断受管事务。
-- 本地化键盘搜索可查找门户页面、UI 分类和 28 个库；VSIX 增加桌面构建命令，支持的编辑器增加 IR 工具。
-- 缓存 VM 调用解析并报告构建阶段；外部编译器长时间无输出时单独询问，不是温度监控。
+- 独立高度的组件卡片、改进的数字输入、页眉页脚和组件搜索。
+- 交互式项目树和工作流程，提供可下载网页代码及部分原生示例。
+- 内部状态变化但视图不变时，原生会话复用已验证视图，避免重复布局解析。
+- 修复 Calculator、Block Shift 和 Typing Practice；为 Windows x64、Linux x64 和 Apple Silicon macOS 构建独立示例压缩包。
+- Windows 安装和卸载程序使用无独立控制台的 GUI 子系统，后台辅助进程隐藏，采用紧凑本地化步骤和缓冲重绘。
 
 ## 现有系统
 
@@ -56,6 +54,16 @@ INFINITE 是基于 Rust 的实验性编程语言和工具链，面向学习、�
 - INFINITE UI 1.4–1.5：17 个可搜索目录、50 个交互示例、八种动画、十语门户和十一语共享图形安装/卸载向导。
 - 门户与安装器使用八个编辑器品牌标志。VSIX 0.2.4 增加局部引用、出现位置高亮、代码折叠、IR 运行/检查和代码片段；其他 0.1.2 扩展改进语法及显式 CLI 集成。
 
+### v0.1.0-alpha.2.1.3
+
+- Windows、Linux 和 macOS 原生桌面应用使用更小的独立运行宿主及保留控件；启动时无需 rustc 或浏览器。
+- 三个原创演示应用：Calculator、Block Shift 和 Typing Practice，附 INFINITE 源码、SHA-256 和控件/行为测试。
+- 原生安装与卸载界面支持语言、路径、明确确认和编辑器授权；浏览器向导仅供选择。
+- 39 个原生示例、50 个兼容性项目，保留现有 Web CSS 和共享 Rust 设计值。
+- 安装和卸载在同一原生窗口中完成语言、路径、确认、进度和结果；进度反映已完成阶段，关闭不会中断受管事务。
+- 本地化键盘搜索可查找门户页面、UI 分类和 28 个库；VSIX 增加桌面构建命令，支持的编辑器增加 IR 工具。
+- 缓存 VM 调用解析并报告构建阶段；外部编译器长时间无输出时单独询问，不是温度监控。
+
 ## 快速开始
 
 ~~~sh
@@ -73,9 +81,9 @@ inf shell
 
 | OS | 下载 | 校验和 |
 |---|---|---|
-| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-windows-x64-setup.exe.sha256) |
-| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-linux-x64.run.sha256) |
-| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.3/infinite-macos-arm64.command.sha256) |
+| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-windows-x64-setup.exe.sha256) |
+| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-linux-x64.run.sha256) |
+| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.4/infinite-macos-arm64.command.sha256) |
 
 ### Windows x64
 
@@ -231,11 +239,12 @@ inf diagnostics prune
 
 ## 版本历史
 
-- [v0.1.0-alpha.2.1.3](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.3)
+- [v0.1.0-alpha.2.1.4](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.4)
 - [v0.1.0-alpha.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2)
 - [v0.1.0-alpha.2.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1)
 - [v0.1.0-alpha.2.1.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.1)
 - [v0.1.0-alpha.2.1.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.2)
+- [v0.1.0-alpha.2.1.3](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.3)
 
 ## 完整技术参考
 

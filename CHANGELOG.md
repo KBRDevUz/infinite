@@ -1,5 +1,12 @@
 # INFINITE changelog
 
+## 0.1.0-alpha.2.1.4 — setup/uninstall follow-up
+
+- Windows setup and uninstall use the GUI subsystem; preserve redirected CLI streams and hide helper consoles.
+- Compact localized setup, review and uninstall stages with a single destination field, version-matched removal, and clipped buffered Win32 repainting.
+- Check GUI PE headers, real widget geometry, and replacement of stale managed uninstaller bytes on hosted release builds.
+- Preserve existing release assets and require exact-head hosted QA before publication.
+
 ## Compact native host and retained AppKit (unreleased)
 
 - AppKit uses a retained scrollable NSWindow with inline controls, shared palette roles and incremental widget updates; Win32/GTK retain compatible widgets when panel geometry changes.

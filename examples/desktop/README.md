@@ -17,7 +17,7 @@ Windows example: `inf build calculator/main.infy -o calculator.exe --engine infi
 Linux/macOS: `inf build calculator/main.infy -o calculator --engine infinite --ui native`.
 Keep each source's `ui/native.conf` relative to its main file; in release
 archives the source is under `source/<app>/`. Run the standalone executable
-directly. Rebuild older Windows apps to get a GUI executable without an extra console window. The native Win32, GTK and AppKit renderers now keep the same window open and patch compatible widgets instead of reopening the application after each event. On Linux preserve its executable permission when extracting.
+directly. Rebuild older Windows apps to get a GUI executable without an extra console window. The native Win32, GTK and AppKit renderers now keep the same window open and patch compatible widgets instead of reopening the application after each event. On Linux and macOS preserve executable permissions when extracting. Calculator handles incomplete negative input and arithmetic errors, Block Shift shows open columns, and Typing Practice ignores empty or zero-time attempts.
 
 The demo archive contains all three executables, source, license and a
 per-file SHA-256 manifest, and has a separate archive SHA-256 file. Use

@@ -1,0 +1,10 @@
+// Workflow — native INFINITE UI, standalone engine or optional Rust AOT.
+fn view(state: string) -> string {
+    return "INFINITE-UI 1\nheading\tWorkflow\ncaption\tSelect a stage\nbutton\tplan\tsecondary\nbutton\tbuild\tsecondary\nbutton\ttest\tsecondary\nbutton\treview\tsecondary\nbutton\treset\toutline\ntext\t" + state;
+}
+fn plan(state: string, input: bool) -> string { if input { return "1 / 4 - Plan"; } return state; }
+fn build(state: string, input: bool) -> string { if input { return "2 / 4 - Build"; } return state; }
+fn test(state: string, input: bool) -> string { if input { return "3 / 4 - Test"; } return state; }
+fn review(state: string, input: bool) -> string { if input { return "4 / 4 - Review"; } return state; }
+fn reset(state: string, input: bool) -> string { if input { return "1 / 4 - Plan"; } return state; }
+fn main() {}

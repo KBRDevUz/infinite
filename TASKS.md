@@ -261,3 +261,11 @@ Detailed requirements and acceptance: [NEXT_AI_HANDOFF.md](NEXT_AI_HANDOFF.md).
 - [x] Implement single-window setup/uninstall, complete-field review, progress stages and native timer smoke.
 - [x] Add global search and editor command improvements.
 - [ ] Verify exact Windows/Linux/macOS CI, independent packages, and publication of eight editor packages and toolchain.
+
+## Alpha 2.1.4 setup/uninstall
+- [x] Make Windows setup and uninstall GUI-subsystem executables without creating child consoles; preserve CLI streams.
+- [x] Reposition all child HWNDs on scroll and use clipped buffered background painting; add HWND geometry regression smoke.
+- [x] Verify PE32+ GUI subsystem during packaging and independent release verification.
+- [ ] Hosted Windows setup/uninstall, Linux and Apple Silicon tests and independent package checks; no release until exact candidate passes.
+
+- [x] Add stale-uninstaller replacement, exact binary equality and localized current-version regression to packaging (hosted execution pending).

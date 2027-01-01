@@ -2,7 +2,7 @@ import struct
 import tempfile
 import unittest
 from pathlib import Path
-from installer_format import MAGIC, decode, encode, make_installer, read_installer
+from installer_format import MAGIC, decode, encode, make_installer, read_installer, is_windows_gui
 
 
 class InstallerFormatTests(unittest.TestCase):
@@ -22,6 +22,21 @@ class InstallerFormatTests(unittest.TestCase):
                 make_installer(output, root / f"uninstall{suffix}", encode(root), system)
                 self.assertEqual(read_installer(output, system)["docs/START.md"], b"INFINITE")
     
+    def test_pe_gui_subsystem_rejects_console_and_truncated_images(self):
+        image = bytearray(256)
+        image[:2] = b"MZ"
+        struct.pack_into("<I", image, 60, 64)
+        image[64:68] = b"PE\0\0"
+        struct.pack_into("<H", image, 64 + 24, 0x20B)
+        struct.pack_into("<H", image, 64 + 92, 2)
+        self.assertTrue(is_windows_gui(image))
+        self.assertFalse(is_windows_gui(image[:100]))
+        struct.pack_into("<H", image, 64 + 92, 3)
+        self.assertFalse(is_windows_gui(image))
+        struct.pack_into("<H", image, 64 + 92, 2)
+        struct.pack_into("<H", image, 64 + 24, 0x10B)
+        self.assertFalse(is_windows_gui(image))
+
     def test_traversal_duplicate_truncation_and_trailing_data(self):
         def record(name, content):
             return struct.pack("<HI", len(name), len(content)) + name + content

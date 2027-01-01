@@ -17,11 +17,21 @@ NAMES = ("calculator", "block-shift", "typing-practice")
 ASSETS = {
     "Windows": "infinite-desktop-examples-windows-x64.zip",
     "Linux": "infinite-desktop-examples-linux-x64.tar.gz",
+    "Darwin": "infinite-desktop-examples-macos-arm64.tar.gz",
 }
 EVENTS = {
     "calculator": (["--events", "digit7", "true", "plus", "true", "digit5", "true", "equal", "true"], " 12\n"),
     "block-shift": (["--events", "c1", "true", "c2", "true", "c3", "true", "c1", "true", "c2", "true", "c3", "true", "c1", "true"], " 30\n"),
     "typing-practice": (["--event", "type_sentence", "00060000practice makes progress"], "4 WPM | 100% accuracy"),
+}
+ARCH = {"Windows": "amd64", "Linux": "x86_64", "Darwin": "arm64"}
+EXTRA_EVENTS = {
+    "calculator": [
+        (["--events", "digit7", "true", "divide", "true", "digit0", "true", "equal", "true"], "Error"),
+        (["--events", "digit7", "true", "plus", "true", "digit5", "true", "equal", "true", "digit3", "true"], " 3\n"),
+    ],
+    "typing-practice": [(["--event", "type_sentence", "00060000"], "No attempt yet")],
+    "block-shift": [(["--event", "reset", "true"], "Open columns: 4 / 4")],
 }
 LIMIT = 128 * 1024 * 1024
 
@@ -43,9 +53,9 @@ def command(*args, env=None):
 
 def build(cli, dest):
     os_name = platform.system()
-    check(os_name in ASSETS, "Windows and Linux demo archives only")
-    expected_arch = "amd64" if os_name == "Windows" else "x86_64"
-    check(platform.machine().lower() == expected_arch, "Expected x64 host")
+    check(os_name in ASSETS, "Unsupported demo archive platform")
+    expected_arch = ARCH[os_name]
+    check(platform.machine().lower() == expected_arch, f"Expected {expected_arch} host")
     dest.mkdir(parents=True, exist_ok=True)
     archive = dest / ASSETS[os_name]
     checksum = dest / (archive.name + ".sha256")
@@ -67,6 +77,8 @@ def build(cli, dest):
             check("Native form" in command(program, "--describe", env=env), f"No native form: {name}")
             args, expected = EVENTS[name]
             check(expected in command(program, *args, env=env), f"Behavior test failed: {name}")
+            for extra_args, extra_expected in EXTRA_EVENTS[name]:
+                check(extra_expected in command(program, *extra_args, env=env), f"Regression test failed: {name}")
             check("Native widget smoke passed" in command(*widget_prefix, program, "--smoke"), f"Widget smoke failed: {name}")
             report["apps"][name] = {"headless": "passed", "behavior": "passed", "widget_creation": "passed"}
             for relative in ("main.infy", "ui/native.conf"):
@@ -113,17 +125,30 @@ def verify(archive, version, commit, os_name):
             records = t.getmembers()
             check({r.name for r in records} == expected and len(records) == len(expected), "Unexpected TAR entries")
             check(sum(r.size for r in records) < LIMIT and all(r.isfile() for r in records), "Invalid TAR file records")
-            check(all(t.getmember(n).mode & 0o111 for n in NAMES), "Linux executable bit missing")
+            check(all(t.getmember(n).mode & 0o111 for n in NAMES), "Unix executable bit missing")
             contents = {r.name: t.extractfile(r).read() for r in records}
     manifest = json.loads(contents.pop("manifest.json"))
     check(manifest["version"] == "inf " + version and manifest["commit"] == commit
           and manifest["platform"] == os_name, "Demo archive version/commit/OS mismatch")
-    check(manifest["architecture"] == ("amd64" if suffix else "x86_64"), "Demo archive architecture mismatch")
+    check(manifest["architecture"] == ARCH[os_name], "Demo archive architecture mismatch")
     check(manifest["sha256"] == {name: digest(value) for name, value in contents.items()}, "Incorrect demo manifest hashes")
     check(manifest["apps"] == {n: {"headless": "passed", "behavior": "passed", "widget_creation": "passed"} for n in NAMES}, "Incomplete demo smoke tests")
     for name in NAMES:
         binary = contents[name + suffix]
-        check(binary.startswith(b"MZ" if suffix else b"\x7fELF"), f"Wrong executable format: {name}")
+        magic = {"Windows": b"MZ", "Linux": b"\x7fELF", "Darwin": b"\xcf\xfa\xed\xfe"}[os_name]
+        check(binary.startswith(magic), f"Wrong executable format: {name}")
+        if os_name == "Darwin":
+            check(binary[4:8] == b"\x0c\x00\x00\x01", f"Expected Apple Silicon image: {name}")
+            marker = b"INF_MAC_GUI_PAYLOAD_SLOT_V2!"
+            matches, offset = 0, 0
+            while (position := binary.find(marker, offset)) >= 0:
+                offset = position + len(marker)
+                size = int.from_bytes(binary[offset:offset+8], "little")
+                if 4 <= size <= 2_130_000 and offset + 72 + size <= len(binary):
+                    if digest(binary[offset+72:offset+72+size]).encode("ascii") == binary[offset+8:offset+72]:
+                        matches += 1
+            check(matches == 1, f"Expected one verified Mach-O application slot: {name}")
+            continue
         if suffix:
             pe = int.from_bytes(binary[60:64], "little")
             check(64 <= pe <= len(binary) - 94 and binary[pe:pe+4] == b"PE\0\0"
