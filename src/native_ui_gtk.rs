@@ -237,6 +237,8 @@ pub fn present_live(
                 checkbutton check {{ min-width: 18px; min-height: 18px;
                     background: {surface}; border: 1px solid {muted}; border-radius: 5px; }}
                 checkbutton check:checked {{ background: {fg}; color: {bg}; }}
+                scale value, progressbar, progressbar text {{ color: {fg}; text-shadow: none; }}
+                progressbar trough, progressbar progress {{ min-height: 6px; border-radius: 3px; }}
                 scale trough, progressbar trough {{ background: {line}; border: none; }}
                 scale highlight, progressbar progress {{ background: {fg}; border: none; }}
                 scale slider {{ background: {fg}; border: 1px solid {line}; }}

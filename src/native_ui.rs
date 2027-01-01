@@ -133,10 +133,10 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
         };
         let w = (w - 2 * pad).max(1);
         let cols = if matches!(node.kind, "row" | "grid" | "toolbar" | "navigation") {
-            let compact = node
-                .children
-                .iter()
-                .all(|n| n.kind == "button" && n.text.chars().count() <= 12);
+            let compact = node.children.iter().all(|n| {
+                let short_title = node.kind == "toolbar" && n.kind == "heading";
+                (n.kind == "button" || short_title) && n.text.chars().count() <= 12
+            });
             let minimum = if compact { 124 } else { 180 };
             let fit = ((w + gap) / (minimum + gap)).max(1) as usize;
             let limit = if node.kind == "grid" { 2 } else { 4 };

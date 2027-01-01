@@ -310,7 +310,7 @@ three table columns and filters the five options without case sensitivity.
 
 The generator currently lists 5 native examples, 36 partial and 11 web-only.
 These categories describe implementation coverage, not visual acceptance.
-GTK adds Apply/Close controls. Text, distances, icons and widget chrome still
+GTK now handles changes directly. Text, distances, icons and widget chrome still
 differ. Keep the review app out of release archives. Refresh captures for
 every revision and review on Windows and macOS before claiming parity.
 
