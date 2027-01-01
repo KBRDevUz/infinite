@@ -143,7 +143,7 @@ formSample('legacyEmbeds','Frames · embeds','<h2>Frames · embeds</h2><small>fr
 const graphics=compatibilitySamples.legacyGraphics.html;
 const vector=graphics.match(/<svg\b[^]*?<\/svg>/)[0];
 const math=graphics.match(/<math\b[^]*?<\/math>/)[0];
-formSample('legacyGraphics','SVG · MathML','<h2>SVG · MathML</h2><article><small>SVG</small>'+vector+'</article><article><small>MathML</small>'+math+'</article>','Native strokes and linear mathematical notation. Fills and font metrics vary.');
+formSample('legacyGraphics','SVG · MathML','<h2>SVG · MathML</h2><article><small>SVG</small>'+vector+'</article><article><small>MathML</small>'+math+'</article>','Native strokes and stacked fractions. Fills and font metrics vary.');
 // Uzbek limitations on the Uzbek catalog, alongside canonical technical English.
 const uzNotes={
  sliders:'0–100 oralig‘idagi mustaqil slayderlar. Min va Max alohida boshqariladi.',
@@ -159,7 +159,7 @@ const uzNotes={
  splitButtons:'Ichki kengayuvchi menyu; biriktirilgan popup emas.',
  chips:'Bosiladigan chip; o‘chirish va ko‘p tanlash hali yo‘q.',
  select:'Bitta tanlov; multiple va optgroup faqat web.',
- checks:'Checkbox va switch (Windows/macOS: checkbox); radio va indeterminate hali yo‘q.',
+ checks:'Checkbox va switch mustaqil ishlaydi. Radio va oraliq holat hali yo‘q.',
  forms:'Matn, raqam va bitta tanlov; barcha brauzer input turlari hali moslanmagan.',
  advancedForms:'Yashirilgan parol va oddiy matn; email validatsiyasi va ko‘p qatorli tahrir hali yo‘q.',
  datetime:'Sana va vaqt tekshiriladi; GTK vaqti matn orqali; oy/hafta/birlashtirilgan picker hali yo‘q.',

@@ -57,7 +57,7 @@
     "support": "partial",
     "note": "Separate checked and unchecked examples. Radio and indeterminate states differ.",
     "path": "checks",
-    "noteUz": "Checkbox va switch (Windows/macOS: checkbox); radio va indeterminate hali yo‘q."
+    "noteUz": "Checkbox va switch mustaqil ishlaydi. Radio va oraliq holat hali yo‘q."
   },
   "forms": {
     "support": "partial",
@@ -304,7 +304,7 @@
   },
   "legacyGraphics": {
     "support": "partial",
-    "note": "Native strokes and linear mathematical notation. Fills and font metrics vary.",
+    "note": "Native strokes and stacked fractions. Fills and font metrics vary.",
     "path": "legacyGraphics",
     "noteUz": "SVG konturlari va MathML ifodalari. Rang va shriftlar farq qilishi mumkin."
   }

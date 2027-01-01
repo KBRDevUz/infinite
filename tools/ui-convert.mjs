@@ -140,6 +140,9 @@ function declarations(source){
    const px=parseInt(m[2],10);if(px<360||px>1200)fail('width · 360–1200px');
    result.width=px;continue;
   }
+  if(m&&m[1]==='gap'&&/^(?:0|[0-9]{1,2}px)$/.test(m[2])){
+   result.gap=parseInt(m[2],10);continue;
+  }
   if(m&&m[1]==='font-weight'&&/^[1-9]00$/.test(m[2]))m[2]=+m[2]>=600?'bold':'normal';
   if(m&&m[1]==='background-color')m[1]='background';
   if(!m||!options[m[1]]?.includes(m[2].toLowerCase()))fail('CSS: '+part);
@@ -161,7 +164,7 @@ function rules(css){
    const parts=s.match(/[.#]?[\w-]+/g);
    const rank=parts.reduce((n,v)=>n+(v.startsWith('#')?65536:v.startsWith('.')?2:1),0);
    const chain=selector.slice(0,-1);
-   if(chain.length>16||chain.some(v=>v!=='>'&&!/^(?:[a-zA-Z_][\w-]*)?(?:[.#][a-zA-Z_][\w-]*)*$/.test(v)))fail('CSS: '+raw);
+   if(chain[0]==='>'||chain.some((v,i)=>v==='>'&&chain[i-1]==='>')||chain.length>16||chain.some(v=>v!=='>'&&!/^(?:[a-zA-Z_][\w-]*)?(?:[.#][a-zA-Z_][\w-]*)*$/.test(v)))fail('CSS: '+raw);
    list.push({parts,chain,rank:rank+chain.reduce((sum,v)=>sum+(v==='>'?0:v.startsWith('#')?65536:v.startsWith('.')?2:1),0),props});
   }
   rest=rest.slice(m[0].length).trim();
@@ -256,6 +259,18 @@ export function convert(html,css='',target='infinite'){
  const events=[],handlers=[],lines=['INFINITE-UI 1'];
  let theme='dark',nodes=0,width=720;
  const form=formBuilder(events,handlers,lines);
+ const labels=new Map(),fields=new Map();
+ function associate(n){
+  if(typeof n==='string')return;
+  if(n.tag==='label'&&n.for&&n.children.every(c=>typeof c==='string'))labels.set(n.for,n.children.join(' '));
+  if(n.id&&['textarea','input','select'].includes(n.tag))fields.set(n.id,n);
+  n.children.forEach(associate);
+ }
+ associate(root);
+ for(const [id,name] of labels){
+  if(!fields.has(id))fail('label · '+id);
+  fields.get(id)['aria-label']??=name;
+ }
  function visit(n,depth,parents=[]){
   if(typeof n==='string')n={tag:'span',children:[n]};
   const {tag,children}=n,classes=(n.class||'').split(/\s+/);
@@ -266,7 +281,22 @@ export function convert(html,css='',target='infinite'){
   if(tag==='math'){
    const text=clean(formula(n));
    if(!text||new TextEncoder().encode(text).length>2048)fail('MathML length');
-   lines.push('code\t'+text);return;
+   // Stack a leading equation's final fraction. Deeper expressions keep
+   // explicit grouping in linear notation, including on narrow layouts.
+   let terms=children;
+   while(terms.length===1&&terms[0].tag==='mrow')terms=terms[0].children;
+   const fraction=terms.at(-1);
+   if(fraction?.tag==='mfrac'&&depth<=5){
+    const prefix=clean(terms.slice(0,-1).map(formula).join(''));
+    const [top,bottom]=fraction.children.map(v=>clean(formula(v)));
+    if(!top||!bottom)fail('MathML fraction');
+    if(prefix)lines.push('row','text\t'+prefix);
+    const width=Math.min(40,Math.max([...top].length,[...bottom].length));
+    const centered=v=>'code\t'+' '.repeat(Math.max(0,Math.floor((width-[...v].length)/2)))+v;
+    lines.push('column',centered(top),'divider',centered(bottom),'end');
+    if(prefix)lines.push('end');
+   }else lines.push('code\t'+text);
+   return;
   }
   if(['iframe','object','embed'].includes(tag)){
    if(depth>=7)fail('Embed depth');
@@ -287,7 +317,7 @@ export function convert(html,css='',target='infinite'){
   for(const k of Object.keys(style)){
    if(k==='width'&&depth===0&&group)width=style.width;
    else if(k==='color-scheme'&&depth===0)theme=style[k];
-   else if(group&&(k==='display'||k==='flex-direction'&&style.display==='flex'))continue;
+   else if(group&&(k==='gap'||k==='display'||k==='flex-direction'&&style.display==='flex'))continue;
    else if(tag==='button'&&['color','background'].includes(k))continue;
    else if(!group&&k==='font-weight'&&['p','span'].includes(tag))continue;
    else fail(tag+' / '+k);
@@ -297,9 +327,19 @@ export function convert(html,css='',target='infinite'){
    const kind=tag==='tr'||classes.includes('ui-row')?'row':['ul','ol'].includes(tag)?'list':tag==='table'?'card':style.display==='grid'?'grid':style.display==='flex'?(style['flex-direction']||'row'):['fieldset','article','details'].includes(tag)||classes.includes('ui-card')?'card':tag==='nav'?'navigation':'column';
    lines.push(kind);
    const start=lines.length;
-   children.forEach(child=>visit(child,depth+1,[...parents,n]));
+   for(const child of children){
+    const before=lines.length;
+    visit(child,depth+1,[...parents,n]);
+    if(before!==start&&before!==lines.length&&style.gap>17&&['column','list','card'].includes(kind)){
+     lines.splice(before,0,...Array(Math.min(4,Math.round((style.gap-10)/26)||1)).fill('spacer'));
+    }
+   }
    if(lines.length===start)fail('Empty '+tag);
    lines.push('end');return;
+  }
+  if(tag==='label'&&n.for&&children.every(x=>typeof x==='string')){
+   if(!labels.has(n.for))fail('label · for');
+   return;
   }
   if(tag==='label'){
    const controls=children.filter(x=>x.tag==='input'||x.tag==='select');

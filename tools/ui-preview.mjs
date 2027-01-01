@@ -221,7 +221,7 @@ function paintOutput(area,output){
   if(typeof n==='string')return document.createTextNode(n);
   const el=document.createElement(n.tag==='form'?'div':n.tag);
   const props=computed(n,sheet,parents);
-  for(const [key,value] of Object.entries(props))el.style.setProperty(key,key==='width'?value+'px':value);
+  for(const [key,value] of Object.entries(props))el.style.setProperty(key,['width','gap'].includes(key)?value+'px':value);
   if(n.tag==='input'&&['file','text','tel','email','url','password','checkbox','range','search','date','time','color','number'].includes(n.type))el.type=n.type;
   for(const key of ['min','max','value','placeholder','aria-label','checked','selected'])if(Object.hasOwn(n,key))el.setAttribute(key,n[key]);
   el.append(...n.children.map(c=>create(c,[...parents,n])));return el;
@@ -345,7 +345,7 @@ export function bindStudio(base){
      group.append(...children.map(paint));return group;
     }
     if(kind==='widget')return widget(arg);
-    if(kind==='spacer')return node('div');
+    if(kind==='spacer')return node('div',null,'pv-spacer');
     if(kind==='progress'){const el=node('progress');el.max=100;el.value=Number(arg);return el}
     if(kind==='button'){
      const role=['secondary','outline','ghost','danger','chip'].includes(rest[0])?rest[0]:'primary';

@@ -600,9 +600,14 @@ impl Controls {
                         field
                     }
                     Kind::Checkbox(index) | Kind::Switch(index) => {
-                        let field = view(c"NSButton", bounds);
-                        send!(field,"setButtonType:",(),3isize=>isize);
-                        send!(field,"setTitle:",(),string("")=>P);
+                        let field = if matches!(c.kind, Kind::Switch(_)) {
+                            view(c"NSSwitch", bounds)
+                        } else {
+                            let check = view(c"NSButton", bounds);
+                            send!(check,"setButtonType:",(),3isize=>isize);
+                            send!(check,"setTitle:",(),string("")=>P);
+                            check
+                        };
                         send!(field,"setState:",(),isize::from(c.text=="true")=>isize);
                         entries[index] = field;
                         field
@@ -679,6 +684,19 @@ impl Controls {
                 };
                 if widget.is_null() {
                     return Err("cannot create AppKit native widget".into());
+                }
+                if let Kind::Checkbox(index)
+                | Kind::Switch(index)
+                | Kind::Slider(index)
+                | Kind::Select(index)
+                | Kind::Number(index)
+                | Kind::Password(index)
+                | Kind::Input(index) = c.kind
+                {
+                    send!(widget,"setTag:",(),index as isize=>isize);
+                    send!(widget,"setTarget:",(),target=>P);
+                    send!(widget,"setAction:",(),sel_registerName(c"infAction:".as_ptr())=>P);
+                    send!(widget,"setContinuous:",(),0i8=>i8);
                 }
                 send!(content,"addSubview:",(),widget=>P);
                 widgets.push(widget);

@@ -54,8 +54,12 @@ assert.match(convert('<article><div><button>Go</button></div></article>','articl
 assert.match(convert('<audio controls></audio><video controls></video>').source,/media\\nwidget\\tmedia/);
 assert.match(convert('<svg viewBox="0 0 200 100"><path d="M0 0 L200 100Z"/></svg>').source,/draw:0,0 1000,1000 0,0/);
 assert.match(convert('<svg><circle cx="20" cy="30" r="10"/><polyline points="1,2 3,4"/></svg>').source,/draw:/);
-assert.match(convert('<math><mfrac><msqrt><mi>x</mi></msqrt><msup><mi>y</mi><mn>2</mn></msup></mfrac></math>').source,/√\(x\).*⁄.*y²/);
+assert.match(convert('<math><mfrac><msqrt><mi>x</mi></msqrt><msup><mi>y</mi><mn>2</mn></msup></mfrac></math>').source,/√\(x\).*divider.*y²/);
 assert.match(convert('<iframe srcdoc="&lt;h1&gt;Local&lt;/h1&gt;"></iframe>').source,/panel\\nheading\\tLocal/);
 assert.match(convert('<embed src="data:text/html,%3Cp%3ELocal%3C%2Fp%3E">').source,/text\\tLocal/);
 assert.match(convert('<p>'+'a'.repeat(1000)+'</p>','/*'+'b'.repeat(65000)+'*/').source,/aaaa/);
 for(const bad of ['<embed src="https://example.org">','<object data="file:///tmp/x"></object>','<svg><path d="M0"/></svg>','<svg><path d="M0 0 A1 2"/></svg>','<math><msup><mi>x</mi></msup></math>','<iframe srcdoc="&lt;script&gt;bad()&lt;/script&gt;"></iframe>'])assert.throws(()=>convert(bad));
+
+assert.match(convert('<div><label for="q">Find</label><input id="q"></div>').config,/string\tFind/);
+assert.match(convert('<section><p>A</p><p>B</p></section>','section {gap:36px}').source,/A\\nspacer\\ntext\\tB/);
+assert.throws(()=>convert('<div><button>OK</button></div>','div >> button {display:none}'));

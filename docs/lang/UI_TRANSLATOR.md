@@ -49,7 +49,7 @@ form { width: 480px; color-scheme: dark }
 Use integral root widths from 360 to 1200 pixels. The native generator
 supports single-line text, email, telephone, URL, search, masked passwords,
 checkboxes, switches, numbers and ranges (0–100), dates, times, colors and
-single selections. Submit text with Enter on GTK. Each generated field owns
+single selections. Submit text with Enter. Link a separate label to its input with for and id. Large vertical gaps in columns, lists and cards map to discrete spacers. Horizontal gaps use the native theme. Each generated field owns
 a separate 64-character slot. Longer edits leave its saved value unchanged.
 Whitespace at the edges is trimmed for display. Passwords cannot be prefilled
 and are never echoed into view state. Email and URL use text widgets with no
@@ -152,8 +152,7 @@ SVG supports monochrome outlines of lines, polylines, polygons, rectangles,
 circles, ellipses, groups and M/L/H/V/C/S/Q/Z paths. Coordinates are scaled
 to fit a 2:1 drawing area. Curves are sampled. The limit is 256 points and
 2,048 bytes per drawing. Paint attributes, rounded corners, transforms,
-filters and animation are outside this profile. MathML becomes linear text
-with scripts, fractions and roots. Native frames, objects and embeds use
+filters and animation are outside this profile. MathML supports scripts and roots. A final fraction is stacked when depth allows. Nested fractions use grouped linear notation. Native frames, objects and embeds use
 static srcdoc, inline fallback or percent-encoded data:text/html and
 data:image/svg+xml. Remote documents and executable plugins are excluded.
 
