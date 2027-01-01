@@ -31,6 +31,8 @@ jobs:
       - run: node tools/docs-site.mjs --check
       - run: node tools/test_docs_site.mjs
       - run: node tools/docs-site.mjs
+      - name: Compile and exercise the offline Studio VM
+        run: bash tools/build-studio.sh
       - uses: actions/upload-pages-artifact@v3
         with:
           path: page

@@ -1,0 +1,22 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const read=file=>fs.readFileSync(file,'utf8');
+const {instance:{exports:w}}=await WebAssembly.instantiate(fs.readFileSync('page/assets/studio.wasm'),{});
+function invoke(...parts){
+ const bytes=new TextEncoder().encode(parts.join('\0'));
+ const ptr=w.input(bytes.length);
+ new Uint8Array(w.memory.buffer,ptr,bytes.length).set(bytes);
+ const n=w.execute();
+ return new TextDecoder().decode(new Uint8Array(w.memory.buffer,w.output(),n));
+}
+assert.equal(invoke('run','fn main(){ let mut n=0; while n<6 { n=n+1; } print(n*7); }'),'+42\n');
+assert.ok(invoke('run','fn main(){ unknown(); }').startsWith('-'));
+for(const name of ['calculator','typing-practice','block-shift']){
+ const root='examples/desktop/'+name+'/';
+ const response=invoke('open',read(root+'ui/native.conf'),read(root+'main.infy'));
+ assert.ok(response.startsWith('+{'),response);
+ if(name==='calculator'){
+  for(const key of ['digit7','plus','digit5'])assert.ok(invoke('event',key,'true').startsWith('+{'));
+  assert.match(invoke('event','equal','true'),/"text":"12"/);
+ }
+}
