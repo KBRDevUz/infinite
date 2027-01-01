@@ -98,3 +98,12 @@ assert len(pages) == 52 and all('\tweb\t' not in row for row in pages)
 for sample_key, expected in [('clock', 'utc'), ('media','video'), ('legacyMedia','video')]:
     result = check(out/('app-'+sample_key+('.exe' if os.name=='nt' else '')), '--event', 'second','true')
     assert re.search(r'^Widget .* '+expected+'$', result, re.M), result
+for key in ('animations','legacyRuby','fileStatus'):
+    desc = check(out/('app-'+key+('.exe' if os.name=='nt' else '')), '--describe')
+    if key == 'animations':
+        assert len(re.findall(r'^Widget ', desc, re.M)) == 8, desc
+    if key == 'legacyRuby':
+        readings = re.findall(r'^Caption\s+\d+ (\d+) \d+ \d+ (?:むげん|かん|じ)$',desc,re.M)
+        assert len(readings) == 3 and len(set(readings)) == 1, desc
+    if key == 'fileStatus':
+        assert ' file\n' in desc, desc

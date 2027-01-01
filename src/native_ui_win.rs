@@ -1260,6 +1260,7 @@ impl Controls {
             let mut entries = vec![null_mut(); form.actions.len()];
             let mut widgets = Vec::new();
             let offset = SCROLL.with(Cell::get).0;
+            let scroll_items = super::SCROLL_ITEMS.replace('\n', "\r\n");
             let palette = form.palette;
             for c in &form.controls {
                 let (class_name, style, ex, mut id) = match c.kind {
@@ -1308,7 +1309,7 @@ impl Controls {
                     match id {
                         5100 => "Choose file",
                         5101 => "▶  Audio · WAV",
-                        5107 => &super::SCROLL_ITEMS.replace('\n', "\r\n"),
+                        5107 => &scroll_items,
                         _ => "",
                     }
                 } else if matches!(
