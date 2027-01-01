@@ -94,12 +94,18 @@ unsafe fn respond(code: isize) {
 unsafe extern "C" fn clicked(_: P, _: P, sender: P) {
     unsafe {
         match send!(sender, "tag", isize) {
-            100 => {
+            tag @ (100 | 102) => {
                 let panel = send!(objc_getClass(c"NSOpenPanel".as_ptr()), "openPanel", P);
                 let result = send!(panel, "runModal", isize);
                 if result == 1 {
                     let url = send!(panel, "URL", P);
-                    let file = send!(url, "lastPathComponent", P);
+                    let mut file = send!(url, "lastPathComponent", P);
+                    if tag == 102 {
+                        let path = send!(url, "fileSystemRepresentation", *const c_char);
+                        if path.is_null() || !super::play_local(std::path::Path::new(CStr::from_ptr(path).to_string_lossy().as_ref())) {
+                            file = string("Install ffplay to play local files");
+                        }
+                    }
                     send!(sender,"setTitle:",(),file=>P);
                 }
             }
@@ -493,11 +499,11 @@ impl Controls {
             for c in &form.controls {
                 let bounds = rect(c.x, form.height.max(viewport) - c.y - c.h, c.w, c.h);
                 let widget = match c.kind {
-                    Kind::Widget if matches!(c.text.as_str(), "file" | "tone") => {
+                    Kind::Widget if matches!(c.text.as_str(), "file" | "tone" | "media") => {
                         let button = view(c"NSButton", bounds);
                         let file = c.text == "file";
-                        send!(button,"setTag:",(),if file {100isize} else {101isize}=>isize);
-                        send!(button,"setTitle:",(),string(if file {"Choose file"} else {"▶  Audio · WAV"})=>P);
+                        send!(button,"setTag:",(),if c.text=="media" {102isize} else if file {100isize} else {101isize}=>isize);
+                        send!(button,"setTitle:",(),string(if c.text=="media" {"▶  Play local file"} else if file {"Choose file"} else {"▶  Audio · WAV"})=>P);
                         send!(button,"setTarget:",(),target=>P);
                         send!(button,"setAction:",(),sel_registerName(c"infAction:".as_ptr())=>P);
                         button
@@ -510,6 +516,28 @@ impl Controls {
                         let obj = send!(obj,"initWithData:",P,data=>P);
                         send!(image,"setImage:",(),obj=>P);
                         send!(image,"setAnimates:",(),i8::from(c.text=="video")=>i8);
+                        send!(obj, "release", ());
+                        image
+                    }
+                    Kind::Widget if c.text.starts_with("draw:") => {
+                        let image = view(c"NSImageView", bounds);
+                        let obj = send!(objc_getClass(c"NSImage".as_ptr()), "alloc", P);
+                        let obj = send!(obj,"initWithSize:",P,Point{x:220.,y:112.}=>Point);
+                        send!(obj, "lockFocus", ());
+                        send!(color(form.palette.text), "setStroke", ());
+                        let line = send!(objc_getClass(c"NSBezierPath".as_ptr()), "bezierPath", P);
+                        send!(line,"setLineWidth:",(),3.0f64=>f64);
+                        for (start, x, y) in crate::ui_layout::strokes(&c.text).unwrap_or_default() {
+                            let pt = Point { x: 4. + x * 212., y: 109. - y * 106. };
+                            if start {
+                                send!(line,"moveToPoint:",(),pt=>Point);
+                            } else {
+                                send!(line,"lineToPoint:",(),pt=>Point);
+                            }
+                        }
+                        send!(line, "stroke", ());
+                        send!(obj, "unlockFocus", ());
+                        send!(image,"setImage:",(),obj=>P);
                         send!(obj, "release", ());
                         image
                     }

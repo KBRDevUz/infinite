@@ -40,8 +40,9 @@ macro_rules! api {
     }
 }
 api! {
-    gtk_widget_set_tooltip_text: (P,*const c_char) -> (),
     gtk_widget_add_tick_callback: (P,unsafe extern "C" fn(P,P,P)->I,P,P) -> u32,
+    gtk_file_chooser_get_filename: (P) -> *mut c_char,
+    gtk_widget_set_tooltip_text: (P,*const c_char) -> (),
     gtk_file_chooser_button_new: (*const c_char,I) -> P,
     gtk_label_set_selectable: (P,I) -> (),
     gtk_drawing_area_new: () -> P,
@@ -327,10 +328,59 @@ unsafe extern "C" fn draw_mark(w: P, ctx: P, data: P) -> I {
     1
 }
 
+unsafe extern "C" fn media_selected(w: P, _: P) {
+    let Some(Ok(a)) = API.get() else { return };
+    unsafe {
+        use std::os::unix::ffi::OsStrExt;
+        let path = (a.gtk_file_chooser_get_filename)(w);
+        if !path.is_null() {
+            let file = std::ffi::OsStr::from_bytes(CStr::from_ptr(path).to_bytes());
+            let success = super::play_local(std::path::Path::new(file));
+            (a.g_free)(path.cast());
+            let hint = if success { c"Playing" } else { c"Install ffplay to play local files" };
+            (a.gtk_widget_set_tooltip_text)(w, hint.as_ptr());
+        }
+    }
+}
+
+unsafe extern "C" fn drop_path(data: P, _: P) {
+    unsafe { drop(Box::from_raw(data.cast::<String>())) };
+}
+
+unsafe extern "C" fn draw_path(w: P, ctx: P, data: P) -> I {
+    let Some(Ok(a)) = API.get() else { return 0 };
+    unsafe {
+        let path = &*data.cast::<String>();
+        let ink = if path.starts_with('1') { 0.94 } else { 0.08 };
+        (a.cairo_set_source_rgba)(ctx, ink, ink, ink, 1.0);
+        (a.cairo_set_line_width)(ctx, 3.0);
+        let width = f64::from((a.gtk_widget_get_allocated_width)(w));
+        let height = f64::from((a.gtk_widget_get_allocated_height)(w));
+        let size = width.min(height * 2.) - 6.;
+        for (start, x, y) in crate::ui_layout::strokes(&path[1..]).unwrap_or_default() {
+            let draw = if start { a.cairo_move_to } else { a.cairo_line_to };
+            draw(ctx, width / 2. + (x - 0.5) * size, height / 2. + (y - 0.5) * size / 2.);
+        }
+        (a.cairo_stroke)(ctx);
+    }
+    1
+}
+
 unsafe fn local_widget(a: &Api, name: &str, dark: bool) -> P {
     unsafe {
         let null = std::ptr::null_mut();
         match name {
+            "media" => {
+                let w = (a.gtk_file_chooser_button_new)(c"Play local media".as_ptr(), 0);
+                (a.g_signal_connect_data)(w, c"file-set".as_ptr(), media_selected as *const c_void, null, null, 0);
+                w
+            }
+            path if path.starts_with("draw:") => {
+                let w = (a.gtk_drawing_area_new)();
+                let data = Box::new(format!("{}{path}", u8::from(dark)));
+                (a.g_signal_connect_data)(w, c"draw".as_ptr(), draw_path as *const c_void, Box::into_raw(data).cast(), drop_path as *const c_void as P, 0);
+                w
+            }
             "file" => (a.gtk_file_chooser_button_new)(c"Choose file".as_ptr(), 0),
             "tone" => {
                 let w = (a.gtk_button_new_with_label)(c"▶  Audio · WAV".as_ptr());

@@ -476,7 +476,7 @@ unsafe extern "system" fn refresh_widget(child: H, _: u32, _: usize, _: u32) {
 
 unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isize {
     match msg {
-        0x0111 if w == 5100 => {
+        0x0111 if w == 5100 || w == 5109 => {
             unsafe {
                 let mut file = vec![0u16; 32768];
                 let mut info: OpenFile = std::mem::zeroed();
@@ -486,7 +486,13 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
                 info.max_file = file.len() as u32;
                 info.flags = 0x00081808;
                 if GetOpenFileNameW(&mut info) != 0 {
-                    SetWindowTextW(l as H, file[usize::from(info.offset)..].as_ptr());
+                    let end = file.iter().position(|v| *v == 0).unwrap_or(file.len());
+                    let path = std::path::PathBuf::from(String::from_utf16_lossy(&file[..end]));
+                    if w == 5109 && !super::play_local(&path) {
+                        SetWindowTextW(l as H, wide("Install ffplay in C:\\ffmpeg\\bin").as_ptr());
+                    } else {
+                        SetWindowTextW(l as H, file[usize::from(info.offset)..].as_ptr());
+                    }
                 }
             }
             0
@@ -646,12 +652,28 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
                             MoveToEx(item.dc, x, 24, null_mut());
                             LineTo(item.dc, x + 6, 24);
                         } else {
+                            let mut path = [0u16; 2049];
+                            let n = GetWindowTextW(item.hwnd, path.as_mut_ptr(), 2049);
+                            let name = String::from_utf16_lossy(&path[..n as usize]);
+                            if let Some(points) = crate::ui_layout::strokes(&name) {
+                                let size = f64::from(width.min(height * 2) - 8);
+                                for (start, x, y) in points {
+                                    let x = width / 2 + ((x - 0.5) * size) as i32;
+                                    let y = height / 2 + ((y - 0.5) * size / 2.) as i32;
+                                    if start {
+                                        MoveToEx(item.dc, x, y, null_mut());
+                                    } else {
+                                        LineTo(item.dc, x, y);
+                                    }
+                                }
+                            } else {
                             MoveToEx(item.dc, width / 2, height / 2, null_mut());
                             for i in 1..=100 {
                                 let t = f64::from(i) * std::f64::consts::TAU / 100.0;
                                 let x = width / 2 + (70.0 * t.sin()) as i32;
                                 let y = height / 2 + (27.0 * (2.0 * t).sin()) as i32;
                                 LineTo(item.dc, x, y);
+                            }
                             }
                         }
                         SelectObject(item.dc, old);
@@ -1266,6 +1288,7 @@ impl Controls {
                 let (class_name, style, ex, mut id) = match c.kind {
                     Kind::Heading | Kind::Label | Kind::ListItem => ("STATIC", 0x0080, 0, 0),
                     Kind::Widget => match c.text.as_str() {
+                        "media" => ("BUTTON", 0x00010000, 0, 5109),
                         "file" => ("BUTTON", 0x00010000, 0, 5100),
                         "tone" => ("BUTTON", 0x00010000, 0, 5101),
                         "clock" => ("STATIC", 0x0081, 0, 5102),
@@ -1308,6 +1331,8 @@ impl Controls {
                 let label = wide(if c.kind == Kind::Widget {
                     match id {
                         5100 => "Choose file",
+                        5109 => "▶  Play local file",
+                        5108 => &c.text,
                         5101 => "▶  Audio · WAV",
                         5107 => &scroll_items,
                         _ => "",

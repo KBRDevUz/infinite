@@ -11,6 +11,40 @@ const PREVIEW: &[u8] = include_bytes!("ui_assets/preview.gif");
 const TONE: &[u8] = include_bytes!("../page/assets/media/test-tone.wav");
 const SCROLL_ITEMS: &str = "INFINITE 1\n\nINFINITE 2\n\nINFINITE 3\n\nINFINITE 4\n\nINFINITE 5\n\nINFINITE 6\n\nINFINITE 7";
 
+// Only a local picker can supply this path. Use an installed media decoder,
+// never the file association or a shell. Do not allow nested file/network URLs.
+fn play_local(path: &std::path::Path) -> bool {
+    if !path.is_absolute() || !path.is_file() {
+        return false;
+    }
+    let Some(player) = [
+        "/usr/bin/ffplay",
+        "/usr/local/bin/ffplay",
+        "/opt/homebrew/bin/ffplay",
+        r"C:\ffmpeg\bin\ffplay.exe",
+        r"C:\Program Files\ffmpeg\bin\ffplay.exe",
+    ]
+    .iter()
+    .find(|p| std::path::Path::new(p).is_file() && cfg!(windows) == p.ends_with(".exe"))
+    else {
+        return false;
+    };
+    let Ok(file) = std::fs::File::open(path) else {
+        return false;
+    };
+    let mut cmd = std::process::Command::new(player);
+    #[cfg(windows)]
+    std::os::windows::process::CommandExt::creation_flags(&mut cmd, 0x08000000);
+    cmd.args(["-autoexit", "-protocol_whitelist", "pipe", "-i", "pipe:0"]);
+    let Ok(mut child) = cmd.stdin(file).spawn() else {
+        return false;
+    };
+    std::thread::spawn(move || {
+        let _ = child.wait();
+    });
+    true
+}
+
 type Result<T> = std::result::Result<T, String>;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

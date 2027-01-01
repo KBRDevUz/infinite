@@ -66,11 +66,33 @@ pub const EFFECTS: [&str; 9] = [
     "still", "fade", "slide", "scale", "pulse", "spin", "bounce", "flip", "shimmer",
 ];
 
+// Normalized strokes, with a new move at each slash. No markup or URLs.
+pub fn strokes(name: &str) -> Option<Vec<(bool, f64, f64)>> {
+    let mut points = Vec::new();
+    for line in name.strip_prefix("draw:")?.split('/') {
+        let start = points.len();
+        for point in line.split(' ') {
+            let (x, y) = point.split_once(',')?;
+            let x = x.parse::<u16>().ok()?;
+            let y = y.parse::<u16>().ok()?;
+            if x > 1000 || y > 1000 || points.len() >= 256 {
+                return None;
+            }
+            points.push((points.len() == start, f64::from(x) / 1000., f64::from(y) / 1000.));
+        }
+        if points.len() - start < 2 {
+            return None;
+        }
+    }
+    Some(points)
+}
+
 pub fn widget_height(name: &str) -> Option<i32> {
     match name {
         _ if EFFECTS.contains(&name) => Some(94),
         "clock" | "utc" => Some(56),
-        "file" | "tone" | "motion" => Some(48),
+        "media" | "file" | "tone" | "motion" => Some(48),
+        _ if strokes(name).is_some() => Some(112),
         "scroll" | "vector" => Some(112),
         "video" | "poster" => Some(144),
         _ => None,
