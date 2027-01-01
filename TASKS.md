@@ -278,3 +278,10 @@ Detailed requirements and acceptance: [NEXT_AI_HANDOFF.md](NEXT_AI_HANDOFF.md).
 - [ ] Implement missing web-only controls and design shared-host isolation.
 - [x] Capture the 41 native samples and 52 web cards and inspect the initial GTK comparison.
 - [ ] Investigate GTK Apply/Close placement, icon support and alignment with web spacing. Verify Windows and macOS captures separately.
+
+## Studio 0.2.0
+
+- [x] Compare initial preview trees with the actual CLI for every native example.
+- [x] Check multi-field retention, typed callbacks and input size limits.
+- [ ] Extend native coverage for the eleven browser-only entries and compare
+  native Windows and macOS visuals before asserting cross-platform parity.

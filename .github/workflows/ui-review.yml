@@ -5,6 +5,7 @@ on:
       - 'tools/ui-*.mjs'
       - 'tools/review-ui.py'
       - 'tools/test-convert.mjs'
+      - 'tools/test-preview.mjs'
       - 'tools/test_portal_browser.cjs'
       - 'src/native_ui_gtk.rs'
       - 'tools/native-samples.mjs'
@@ -22,6 +23,7 @@ jobs:
         with:
           node-version: '22'
       - run: sudo apt-get update && sudo apt-get install -y xvfb x11-utils imagemagick libgtk-3-0t64
+      - run: node tools/test-preview.mjs
       - run: cargo build --locked --bin inf --bin inf-app-host
       - run: xvfb-run -a python3 tools/review-ui.py target/debug/inf review --capture
       - name: Capture the matching web cards

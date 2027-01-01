@@ -1,0 +1,353 @@
+// Bounded interpreter for the scalar UI subset. No generated JS or user HTML.
+export function previewProgram(source,config=''){
+ const error=message=>{throw Error(message)};
+ if(source.length>65536||config.length>16384)error('Source limit');
+ const lex=/\s+|\/\/[^\n]*|"(?:[^"\\\n]|\\.)*"|[a-zA-Z_][\w.]*|\d+|->|==|!=|>=|<=|[{}();,:=+<>*-]/gy;
+ const tokens=[];
+ for(let i=0;i<source.length;){
+  lex.lastIndex=i;
+  const m=lex.exec(source);
+  if(!m||tokens.length>12000)error('Line '+source.slice(0,i).split('\n').length+' · invalid token or size');
+  if(!/^\s|^\/\//.test(m[0]))tokens.push({value:m[0],i});
+  i=lex.lastIndex;
+ }
+ let pos=0,budget=0,chars=0,output='';
+ const peek=()=>tokens[pos]?.value;
+ const syntax=expected=>error('Line '+source.slice(0,tokens[pos]?.i??source.length).split('\n').length+' · expected '+expected+' · '+(peek()||'EOF'));
+ function take(expected){
+  const t=peek();
+  if(!t||expected&&expected!==t)syntax(expected||'token');
+  pos++;return t;
+ }
+ function accept(t){if(peek()===t){pos++;return true}return false}
+ function id(){if(!/^[a-zA-Z_]\w*$/.test(peek()||''))syntax('name');return take()}
+ function type(){if(!['int','bool','string'].includes(peek()))syntax('int / bool / string');return take()}
+ const types={int:'number',bool:'boolean',string:'string',unit:'undefined'};
+ function check(value,kind){
+  if(typeof value!==types[kind]||kind==='int'&&!Number.isSafeInteger(value))error('Expected '+kind);
+  return value;
+ }
+ const bounded=v=>{
+  if(typeof v==='string')chars+=v.length;
+  if(--budget<0||chars>2000000||typeof v==='string'&&v.length>65536)error('Preview limit');
+  if(typeof v==='number')check(v,'int');
+  return v;
+ };
+ const functions=new Map(),priority=new Map([['==',1],['!=',1],['<',2],['>',2],['<=',2],['>=',2],['+',3],['-',3],['*',4]]);
+ function binary(op,a,b){
+  if(typeof a!==typeof b)error('Mismatched operands '+op);
+  if(op==='==')return a===b;
+  if(op==='!=')return a!==b;
+  if(op==='+'&&typeof a==='string')return bounded(a+b);
+  check(a,'int');
+  return bounded(op==='+'?a+b:op==='-'?a-b:op==='*'?a*b:op==='<'?a<b:op==='>'?a>b:op==='<='?a<=b:a>=b);
+ }
+ function expression(min=0,depth=0){
+  if(depth>40)error('Expression depth');
+  const t=take();let left;
+  if(t==='('){left=expression(0,depth+1);take(')')}
+  else if(t==='-')left={op:'-',a:{literal:0},b:expression(5,depth+1)};
+  else if(t.startsWith('"')||/^\d+$/.test(t)||t==='true'||t==='false')left={literal:JSON.parse(t)};
+  else if(/^[a-zA-Z_]/.test(t)){
+   if(accept('(')){
+    const args=[];
+    if(!accept(')')){do{args.push(expression(0,depth+1))}while(accept(','));take(')')}
+    left={call:t,args};
+   }else left={name:t};
+  }else syntax('expression');
+  while(priority.has(peek())&&priority.get(peek())>=min){
+   const op=take();left={op,a:left,b:expression(priority.get(op)+1,depth+1)};
+  }
+  return left;
+ }
+ function block(depth=0){
+  if(depth>24)error('Block depth');
+  take('{');const statements=[];
+  while(!accept('}')){
+   if(accept('if')){
+    const test=expression(),yes=block(depth+1),no=accept('else')?block(depth+1):[];
+    statements.push({test,yes,no});continue;
+   }
+   if(accept('return'))statements.push({ret:expression()});
+   else if(accept('let')){
+    const mutable=accept('mut'),name=id(),kind=accept(':')?type():null;
+    take('=');statements.push({name,kind,mutable,init:expression()});
+   }else if(accept('print')){
+    take('(');statements.push({print:expression()});take(')');
+   }else{const name=id();take('=');statements.push({name,set:expression()})}
+   take(';');
+  }
+  return statements;
+ }
+ while(peek()){
+  take('fn');const name=id(),args=[];take('(');
+  if(!accept(')')){
+   do{const key=id();take(':');args.push([key,type()])}while(accept(','));
+   take(')');
+  }
+  const result=accept('->')?type():'unit';
+  if(functions.has(name)||new Set(args.map(a=>a[0])).size!==args.length)error('Duplicate '+name);
+  functions.set(name,{args,result,body:block()});
+ }
+ function call(name,args,depth=0){
+  if(depth>24||--budget<0)error('Preview call limit');
+  const [a,b,c]=args;
+  if(name==='convert.int_string'&&args.length===1)return String(check(a,'int'));
+  if(name==='text.trim'&&args.length===1)return check(a,'string').trim();
+  if(name==='text.len'&&args.length===1)return Array.from(check(a,'string')).length;
+  if(name==='text.repeat'&&args.length===2){
+   if(check(a,'string').length*check(b,'int')>65536||b<0||b>65536)error('Repeat limit');
+   return bounded(a.repeat(b));
+  }
+  if(name==='text.slice'&&args.length===3){
+   const chars=Array.from(check(a,'string'));
+   if(check(b,'int')<0||check(c,'int')>chars.length||b>c)error('Slice bounds');
+   return chars.slice(b,c).join('');
+  }
+  if(name==='text.lower'&&args.length===1)return check(a,'string').toLowerCase();
+  if(name==='text.contains'&&args.length===2)return check(a,'string').includes(check(b,'string'));
+  if(name==='text.replace'&&args.length===3){
+   args.forEach(v=>check(v,'string'));
+   if(!b||a.length+Math.floor(a.length/b.length)*Math.max(0,c.length-b.length)>65536)error('Replacement limit');
+   return bounded(a.replaceAll(b,()=>c));
+  }
+  const fn=functions.get(name);
+  if(!fn||args.length!==fn.args.length)error('Function / arity · '+name);
+  const vars=new Map(fn.args.map(([key,t],i)=>[key,{value:check(args[i],t)}]));
+  function value(e,d=0){
+   if(d>64||--budget<0)error('Expression limit');
+   if('literal' in e)return bounded(e.literal);
+   if(e.op)return binary(e.op,value(e.a,d+1),value(e.b,d+1));
+   if(e.call)return call(e.call,e.args.map(item=>value(item,d+1)),depth+1);
+   if(!vars.has(e.name))error('Unknown variable · '+e.name);
+   return vars.get(e.name).value;
+  }
+  function execute(body){
+   for(const s of body){
+    if(s.test){const result=execute(check(value(s.test),'bool')?s.yes:s.no);if(result!==undefined)return result}
+    else if(s.ret)return value(s.ret);
+    else if(s.print)output=bounded(output+value(s.print)+'\n');
+    else if(s.init){
+     const v=value(s.init);if(s.kind)check(v,s.kind);
+     if(vars.has(s.name))error('Duplicate '+s.name);
+     vars.set(s.name,{mutable:s.mutable,value:v});
+    }else{
+     const slot=vars.get(s.name),v=value(s.set);
+     if(!slot?.mutable||typeof slot.value!==typeof v)error('Assignment · '+s.name);
+     slot.value=v;
+    }
+   }
+  }
+  return check(execute(fn.body),fn.result);
+ }
+ if(!functions.has('main'))error('fn main() {}');
+ if(!functions.has('view')&&!config.trim()){
+  budget=15000;call('main',[]);
+  return {output};
+ }
+ const lines=config.trim().split(/\r?\n/),events=new Map();
+ if(lines.shift()!=='INFINITE-NATIVE 1')error('ui/native.conf · INFINITE-NATIVE 1');
+ let initial,stateType,view,theme='dark',width=720,title='INFINITE';
+ for(const line of lines){
+  const [k,a,b,c,d]=line.split('\t');
+  if(k==='state'){stateType=a;initial=a==='string'?b:JSON.parse(b);check(initial,a)}
+  else if(k==='event'){
+   if(!a||!d||events.has(a)||events.size>=32)error('event · '+a);
+   events.set(a,{fn:b,type:c,label:d});
+  }else if(k==='view')view=a;
+  else if(k==='theme')theme=a;
+  else if(k==='width')width=Number(a);
+  else if(k==='title')title=a;
+  else if(k)error('native.conf · '+k);
+ }
+ if(!Number.isInteger(width)||width<360||width>1200||!['light','dark'].includes(theme)||!view||!stateType)error('native.conf · width / theme / view / state');
+ for(const {fn,type} of events.values()){
+  const f=functions.get(fn);
+  if(!f||f.args.length!==2||f.args[0][1]!==stateType||f.args[1][1]!==type||f.result!==stateType)error('Event signature · '+fn);
+ }
+ function draw(state){
+  const tree=check(call(view,[state]),'string');
+  const rows=tree.split('\n');if(rows.shift()!=='INFINITE-UI 1')error('INFINITE-UI 1');
+  const root=[],stack=[root];let count=0,controls=0;
+  for(const line of rows){
+   const [kind,arg,...rest]=line.split('\t');
+   if(kind==='end'){if(stack.length<2)error('Extra end');stack.pop();continue}
+   if(++count>128||line.length>2056)error('Node limits');
+   const node={kind,arg,rest};stack.at(-1).push(node);
+   if(['card','column','grid','row','panel','list','toolbar','navigation'].includes(kind)){
+    if(stack.length>=8||arg!==undefined)error('Group · '+kind);
+    node.children=[];stack.push(node.children);
+   }else if(['button','input','password','select','checkbox','switch','date','color','number','slider','time'].includes(kind)){
+    const event=events.get(arg);
+    if(!event||++controls>32)error('event · '+arg);
+    const t=['button','checkbox','switch'].includes(kind)?'bool':['number','slider'].includes(kind)?'int':'string';
+    if(event.type!==t)error('Input type · '+arg);
+    if(kind==='select'&&!rest.slice(1).includes(rest[0]))error('select · '+arg);
+    if(['switch','checkbox'].includes(kind)&&!['true','false'].includes(rest[0]))error('bool · '+arg);
+    node.label=event.label;
+   }else if(!['heading','text','caption','list-item','code','badge','callout','divider','spacer','progress'].includes(kind)||rest.length)error('Component · '+kind);
+   if(kind==='progress'&&(!/^\d+$/.test(arg)||Number(arg)>100))error('progress');
+  }
+  if(stack.length!==1||!count)error('Empty tree / missing end');
+  return {tree,root};
+ }
+ let state=initial;
+ budget=15000;
+ return {theme,title,width,...draw(state),dispatch(id,input){
+  const e=events.get(id);if(!e)error('event · '+id);
+  budget=15000;chars=0;output='';
+  const next=check(call(e.fn,[state,check(input,e.type)]),stateType);
+  const result=draw(next);state=next;return result;
+ }};
+}
+
+// Only the converter's bounded HTML subset is previewed. No innerHTML,
+// navigation, URLs or page scripts. Treat any other printed output as text.
+function paintOutput(area,output){
+ const doc=/^<style>\n([\s\S]*?)\n<\/style>\n([\s\S]*)$/.exec(output);
+ if(!doc){
+  const text=document.createElement('pre');text.textContent=output;area.append(text);return;
+ }
+ const sheet=rules(doc[1]),root=parse(doc[2]);
+ const host=document.createElement('div'),shadow=host.attachShadow({mode:'open'});
+ const style=document.createElement('style');
+ style.textContent='*{max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}div,form,section,article{gap:.6rem;flex-wrap:wrap}button,input,select{font:inherit;padding:.5rem;border-radius:8px;border:1px solid #888}button{background:#eeefe9;color:#111210}button+button{color:inherit}';
+ shadow.append(style);
+ function create(n){
+  if(typeof n==='string')return document.createTextNode(n);
+  const el=document.createElement(n.tag==='form'?'div':n.tag);
+  const props=Object.assign({},...sheet.filter(({s})=>s===n.tag||s==='#'+(n.id||'')||s.startsWith('.')&&(n.class||'').split(/\s+/).includes(s.slice(1))).map(rule=>rule.props),declarations(n.style||''));
+  for(const [key,value] of Object.entries(props))el.style.setProperty(key,key==='width'?value+'px':value);
+  if(n.tag==='input'&&['text','tel','email','url','password','checkbox','range','search','date','time','color','number'].includes(n.type))el.type=n.type;
+  for(const key of ['min','max','value','placeholder','aria-label','checked','selected'])if(Object.hasOwn(n,key))el.setAttribute(key,n[key]);
+  el.append(...n.children.map(create));return el;
+ }
+ shadow.append(...root.children.map(create));area.append(host);
+}
+
+export function bindStudio(base){
+ const studio=document.querySelector('#ui-studio');
+ if(!studio)return ()=>{};
+ const get=id=>studio.querySelector('#studio-'+id);
+ const source=get('source'),config=get('config'),status=get('status'),area=get('preview'),select=get('sample'),width=get('width');
+ let version=0,converted,links=[],extension='infinite';
+ function message(text,error=false){status.dataset.error=error?'1':'0';status.textContent=text}
+ function node(tag,text,cls){
+  const el=document.createElement(tag);
+  if(cls)el.className=cls;
+  if(text!=null)el.textContent=text;
+  return el;
+ }
+ function discard(){
+  for(const url of links)URL.revokeObjectURL(url);
+  links=[];get('files').replaceChildren();
+ }
+ function save(name,body){
+  const a=node('a','↓ '+name,'ui-button ui-secondary');
+  a.href=URL.createObjectURL(new Blob([body],{type:'text/plain;charset=utf-8'}));
+  links.push(a.href);a.download=name.split('/').at(-1);get('files').append(a);
+ }
+ function resize(){
+  area.style.width=width.value+'px';
+  get('pixels').textContent=Math.round(area.getBoundingClientRect().width)+' px';
+ }
+ width.oninput=()=>{area.style.maxWidth='none';resize()};
+ new ResizeObserver(resize).observe(area.parentNode);
+ function render(){
+  const rev=++version;
+  discard();area.replaceChildren();message('');
+  try{
+   const program=previewProgram(source.value,!/\bfn\s+view\s*\(/.test(source.value)?'':config.value);
+   if('output' in program){
+    area.style.maxWidth='100%';area.removeAttribute('data-theme');paintOutput(area,program.output);resize();return;
+   }
+   area.style.maxWidth='100%';width.value=program.width;area.dataset.theme=program.theme;
+   function dispatch(id,value){
+    if(version!==rev)return;
+    try{
+     const result=program.dispatch(id,value);
+     show(result.root);
+     message(program.title+' · '+id);
+     area.querySelectorAll('[data-event]').forEach(el=>{if(el.dataset.event===id)el.focus({preventScroll:true})});
+    }catch(e){message(e.message,true)}
+   }
+   function paint({kind,arg,rest,children,label}){
+    if(children){
+     const group=node('div',null,['toolbar','navigation','row'].includes(kind)?'pv-row':kind==='grid'?'pv-grid':kind==='list'?'pv-list':['panel','card'].includes(kind)?'pv-card':'pv-stack');
+     group.append(...children.map(paint));return group;
+    }
+    if(kind==='spacer')return node('div');
+    if(kind==='progress'){const el=node('progress');el.max=100;el.value=Number(arg);return el}
+    if(kind==='button'){
+     const role=['secondary','outline','ghost','danger','chip'].includes(rest[0])?rest[0]:'primary';
+     const el=node('button',label,'ui-'+role);el.type='button';el.dataset.event=arg;el.onclick=()=>dispatch(arg,true);return el;
+    }
+    if(label!==undefined){
+     const toggle=kind==='checkbox'||kind==='switch';
+     const wrap=node('label',null,toggle?'pv-check':'pv-field');
+     const el=node(kind==='select'?'select':'input');
+     el.dataset.event=arg;el.autocomplete='off';
+     if(kind==='select')for(const option of rest.slice(1))el.add(new Option(option,option));
+     else el.type=toggle?'checkbox':kind==='slider'?'range':kind==='input'?'text':kind;
+     if(kind==='switch'){el.className='ui-switch';el.setAttribute('role','switch')}
+     if(toggle){el.checked=rest[0]==='true';wrap.append(el,node('span',label))}
+     else{
+      if(kind==='number'||kind==='slider'){el.min=0;el.max=100}
+      el.value=rest[0]||'';wrap.append(node('span',label),el);
+     }
+     const submit=()=>{
+      if(!el.checkValidity()||!el.isConnected)return;
+      dispatch(arg,toggle?el.checked:['number','slider'].includes(kind)?el.valueAsNumber:el.value);
+     };
+     if(['input','password','time'].includes(kind)){
+      el.placeholder='↵ Enter';
+      el.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();submit()}};
+     }else el.onchange=submit;
+     return wrap;
+    }
+    const tag={heading:'h3',text:'p',caption:'small',divider:'hr',code:'pre',badge:'span',callout:'div','list-item':'div'}[kind];
+    return node(tag,arg,kind==='badge'?'ui-badge':kind==='callout'?'ui-callout':'');
+   }
+   function show(nodes){
+    const container=node('div',null,'pv-stack');
+    container.append(...nodes.map(paint));area.replaceChildren(container);resize();
+   }
+   show(program.root);message(program.title+' · '+program.theme);
+  }catch(e){message(e.message,true)}
+ }
+ function load(result){
+  extension=result.config?'infinite':'infy';
+  source.value=result.source;config.value=result.config||'';
+  get('fields').hidden=!result.config;get('name').textContent='main.'+extension;
+  render();
+ }
+ async function sample(key){
+  if(!key){if(converted)load(converted);return}
+  if(!Array.from(select.options).some(option=>option.value===key&&key))return;
+  const rev=++version;
+  try{
+   const [code,conf]=await Promise.all(['main.infinite','ui/native.conf'].map(async name=>{
+    const res=await fetch(new URL('uilibs/native-samples/'+key+'/'+name,base));
+    if(!res.ok)throw Error(key+' · '+res.status);return res.text();
+   }));
+   if(rev===version){select.value=key;load({source:code,config:conf});status.dataset.loaded=key}
+  }catch(e){if(rev===version)message(e.message,true)}
+ }
+ const fromHash=()=>{if(location.hash.startsWith('#studio-'))sample(location.hash.slice(8))};
+ window.addEventListener('hashchange',fromHash);
+ select.onchange=()=>sample(select.value);
+ get('render').onclick=render;
+ get('save').onclick=()=>{
+  discard();save('main.'+extension,source.value);
+  if(extension==='infinite'&&config.value)save('ui/native.conf',config.value);
+ };
+ for(const el of [source,config]){
+  el.oninput=()=>{version++;discard();area.replaceChildren();message(studio.dataset.edited)};
+  el.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();render()}};
+ }
+ return result=>{
+  const first=!converted;
+  converted=result;select.value='';load(result);
+  if(first)fromHash();
+ };
+}

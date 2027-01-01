@@ -61,13 +61,13 @@
   },
   "forms": {
     "support": "partial",
-    "note": "Text, numeric and single-select fields; browser-specific input kinds are not all mapped.",
+    "note": "Independent form values. File picking and browser validation are unavailable.",
     "path": "forms",
     "noteUz": "Matn, raqam va bitta tanlov; barcha brauzer input turlari hali moslanmagan."
   },
   "advancedForms": {
     "support": "partial",
-    "note": "Masked input and plain text; no email validation or multiline editor.",
+    "note": "Single-line fields. Passwords are masked and excluded from view state.",
     "path": "advancedForms",
     "noteUz": "Yashirilgan parol va oddiy matn; email validatsiyasi va ko‘p qatorli tahrir hali yo‘q."
   },
@@ -83,7 +83,7 @@
   },
   "datetime": {
     "support": "partial",
-    "note": "Date and time values validated; GTK time is text; month/week/combined date-time not yet mapped.",
+    "note": "Independent date and time fields. Month and week controls remain web-only.",
     "path": "datetime",
     "noteUz": "Sana va vaqt tekshiriladi; GTK vaqti matn orqali; oy/hafta/birlashtirilgan picker hali yo‘q."
   },
@@ -99,37 +99,37 @@
   },
   "navigationBar": {
     "support": "partial",
-    "note": "Native row navigation; not fixed to the bottom.",
+    "note": "Inline navigation with native action labels.",
     "path": "navigationBar",
     "noteUz": "Native navigatsiya qatori; pastga mahkamlanmagan."
   },
   "navigationRail": {
     "support": "partial",
-    "note": "Vertical navigation, not a pinned rail.",
+    "note": "The rail occupies a grid column and follows the content.",
     "path": "navigationRail",
     "noteUz": "Vertikal navigatsiya; doimiy rail emas."
   },
   "navigationDrawer": {
     "support": "partial",
-    "note": "Inline navigation panel, not an overlay drawer.",
+    "note": "Inline drawer with navigation and settings.",
     "path": "navigationDrawer",
     "noteUz": "Ichki navigatsiya paneli; ustki overlay emas."
   },
   "appBars": {
     "support": "partial",
-    "note": "System window frame and native toolbar without scroll effects.",
+    "note": "Portable system window with two native app bars.",
     "path": "appBars",
     "noteUz": "Tizim oynasi va native asboblar paneli. Scroll effekti hali yo‘q."
   },
   "toolbars": {
     "support": "partial",
-    "note": "Native toolbar actions, without CSS overflow menus.",
+    "note": "Native text and symbols, without a floating overflow panel.",
     "path": "toolbars",
     "noteUz": "Native toolbar amallari; CSS overflow menyusi yo‘q."
   },
   "navigation": {
     "support": "partial",
-    "note": "Navigation updates local state; no browser routing.",
+    "note": "Local tabs and pagination with no browser routing.",
     "path": "navigation",
     "noteUz": "Mahalliy sahifa holati o‘zgaradi; brauzer routing yo‘q."
   },
@@ -176,7 +176,7 @@
   },
   "badgeVariants": {
     "support": "partial",
-    "note": "Status badges use the shared native palette.",
+    "note": "Native badges share a palette.",
     "path": "badgeVariants",
     "noteUz": "Umumiy palitradagi holat belgisi; semantik rang variantlari hali yo‘q."
   },
@@ -225,20 +225,21 @@
   },
   "typography": {
     "support": "partial",
-    "note": "Native typography uses a shared heading size.",
+    "note": "Native heading, body and caption levels with code and keyboard tokens.",
     "path": "typography",
     "noteUz": "Native sarlavha, matn, caption va kod; ixtiyoriy CSS shriftlari emas."
   },
   "table": {
     "support": "partial",
-    "note": "Native table rows with fixed columns and no sorting.",
+    "note": "Native columns with separators. Sorting and interactive headers remain unavailable.",
     "path": "table",
     "noteUz": "Grid kataklari; jadval sortlash va tanlash hali yo‘q."
   },
   "lists": {
-    "support": "native",
-    "note": "",
-    "path": "lists"
+    "support": "partial",
+    "note": "Grouped list and status examples with platform typography.",
+    "path": "lists",
+    "noteUz": "Guruhlangan ro‘yxat va holat belgilari tizim shriftidan foydalanadi."
   },
   "scroll": {
     "support": "web",
@@ -247,13 +248,13 @@
   },
   "chat": {
     "support": "partial",
-    "note": "Local one-message echo, no scrolling history, networking or AI.",
+    "note": "Local echo of the last message. No network, microphone or attachments.",
     "path": "chat",
     "noteUz": "Bitta mahalliy echo; tarix, tarmoq va AI yo‘q."
   },
   "legacyText": {
     "support": "partial",
-    "note": "Typed text nodes, not all HTML text tags.",
+    "note": "Examples use native text levels.",
     "path": "legacyText",
     "noteUz": "Typed matn; barcha HTML teglar emas."
   },
@@ -264,13 +265,13 @@
   },
   "legacyPre": {
     "support": "partial",
-    "note": "Code label, not a full preformatted editor.",
+    "note": "Code lines are displayed as text.",
     "path": "legacyPre",
     "noteUz": "Kod label; to‘liq preformat tahrirlash yo‘q."
   },
   "legacyLayout": {
     "support": "partial",
-    "note": "Rows, columns, cards and grid, not arbitrary HTML layout.",
+    "note": "Responsive native groups with a fixed column threshold.",
     "path": "legacyLayout",
     "noteUz": "Qator, ustun, karta va grid; ixtiyoriy HTML layout emas."
   },

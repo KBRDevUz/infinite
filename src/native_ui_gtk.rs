@@ -52,7 +52,7 @@ api! {
     gtk_dialog_response: (P,I) -> (),
     gtk_button_new_with_label: (*const c_char) -> P,
     gtk_button_clicked: (P) -> (),
-    g_signal_connect_data: (P,*const c_char,unsafe extern "C" fn(P,P),P,P,u32) -> usize,
+    g_signal_connect_data: (P,*const c_char,*const c_void,P,P,u32) -> usize,
     gtk_check_button_new: () -> P,
     gtk_toggle_button_set_active: (P,I) -> (),
     gtk_toggle_button_get_active: (P) -> I,
@@ -80,9 +80,9 @@ api! {
     gtk_init_check: (P,P) -> I,
     gtk_dialog_new: () -> P,
     gtk_dialog_get_content_area: (P) -> P,
-    gtk_dialog_add_button: (P,*const c_char,I) -> P,
     gtk_dialog_run: (P) -> I,
     gtk_window_set_title: (P,*const c_char) -> (),
+    gtk_window_resize: (P,I,I) -> (),
     gtk_window_set_default_size: (P,I,I) -> (),
     gtk_window_set_resizable: (P,I) -> (),
     gtk_frame_new: (*const c_char) -> P,
@@ -132,6 +132,11 @@ unsafe extern "C" fn click(_: P, data: P) {
         (c.send)(c.dialog, c.response);
     }
 }
+// GObject notify passes a GParamSpec before its callback data.
+unsafe extern "C" fn notify_active(widget: P, _: P, data: P) {
+    unsafe { click(widget, data) }
+}
+
 fn text(s: &str) -> CString {
     CString::new(s.replace('\0', "�")).expect("NUL removed")
 }
@@ -203,6 +208,49 @@ pub fn present_live(
                 p.selection.css(), p.selection_text.css(), p.line.css(), p.radius_pill,
                 p.bg.css(), p.line.css(), p.surface.css(), p.accent.css(), p.on_accent.css(),
                 p.line.css(), p.accent.css(), p.accent.css(), p.line.css(), p.code_bg.css()).unwrap();
+            write!(
+                style,
+                r#"
+                frame > border {{ border: none; }}
+                button, entry, spinbutton, switch, switch slider, checkbutton check,
+                scale slider, scale trough, progressbar trough, progressbar progress {{
+                    background-image: none; box-shadow: none; text-shadow: none;
+                }}
+                button {{ padding: 3px 10px; border: 1px solid {line}; }}
+                button:hover {{ border-color: {muted}; }}
+                separator {{ background: {line}; min-height: 1px; }}
+                calendar, calendar.header, calendar.button, calendar.view {{
+                    background: {surface}; color: {fg}; border-color: {line};
+                }}
+                calendar:selected, entry selection {{ background: {fg}; color: {bg}; }}
+                calendar:indeterminate {{ color: {muted}; }}
+                spinbutton button, button.color, combobox button {{
+                    background: {surface}; color: {fg}; padding: 2px 6px;
+                }}
+                switch {{ min-width: 38px; min-height: 18px; padding: 2px;
+                    border: 1px solid {muted}; border-radius: 99px; color: transparent;
+                    background: {raised}; }}
+                switch slider {{ min-width: 18px; min-height: 18px; border: none;
+                    background: {muted}; border-radius: 99px; }}
+                switch:checked {{ color: transparent; background: {fg}; }}
+                switch:checked slider {{ background: {bg}; }}
+                checkbutton check {{ min-width: 18px; min-height: 18px;
+                    background: {surface}; border: 1px solid {muted}; border-radius: 5px; }}
+                checkbutton check:checked {{ background: {fg}; color: {bg}; }}
+                scale value, progressbar, progressbar text {{ color: {fg}; text-shadow: none; }}
+                progressbar trough, progressbar progress {{ min-height: 6px; border-radius: 3px; }}
+                scale trough, progressbar trough {{ background: {line}; border: none; }}
+                scale highlight, progressbar progress {{ background: {fg}; border: none; }}
+                scale slider {{ background: {fg}; border: 1px solid {line}; }}
+                "#,
+                line = p.line.css(),
+                surface = p.surface.css(),
+                raised = p.raised.css(),
+                fg = p.text.css(),
+                bg = p.bg.css(),
+                muted = p.muted.css(),
+            )
+            .unwrap();
             let css = text(&style);
             let provider = (a.gtk_css_provider_new)();
             if provider.is_null() {
@@ -225,8 +273,8 @@ pub fn present_live(
             // viewport visible instead of clipping the last row of controls.
             (a.gtk_window_set_default_size)(
                 dialog,
-                form.width + 36,
-                form.height.clamp(240, 650) + 80,
+                form.width + 20,
+                form.height.clamp(64, 680) + 8,
             );
             // Width-specific native reflow is computed before construction.
             (a.gtk_window_set_resizable)(dialog, 0);
@@ -239,9 +287,6 @@ pub fn present_live(
             (a.gtk_widget_set_size_request)(fixed, form.width, form.height);
             (a.gtk_container_add)(scroll, fixed);
             (a.gtk_box_pack_start)((a.gtk_dialog_get_content_area)(dialog), scroll, 1, 1, 0);
-            if !host {
-                (a.gtk_dialog_add_button)(dialog, c"Close".as_ptr(), -7);
-            }
             let mut controls = Controls::create(a, fixed, &form, &mut callbacks)?;
             (a.gtk_widget_show_all)(dialog);
             let mut smoke_steps = 0;
@@ -331,6 +376,10 @@ pub fn present_live(
                     }
                     (a.gtk_widget_set_size_request)(fixed, next.width, next.height);
                     (a.gtk_window_set_title)(dialog, text(&next.window.title).as_ptr());
+                    if !host && form.height != next.height {
+                        let height = next.height.clamp(64, 680) + 8;
+                        (a.gtk_window_resize)(dialog, next.width + 20, height);
+                    }
                     form = next;
                 }
                 if update.clear_input {
@@ -469,7 +518,7 @@ impl Controls {
                             if (a.g_signal_connect_data)(
                                 w,
                                 c"activate".as_ptr(),
-                                click,
+                                click as *const c_void,
                                 &mut callbacks[index] as *mut Callback as P,
                                 std::ptr::null_mut(),
                                 0,
@@ -548,7 +597,7 @@ impl Controls {
                             if (a.g_signal_connect_data)(
                                 w,
                                 c"clicked".as_ptr(),
-                                click,
+                                click as *const c_void,
                                 &mut callbacks[index] as *mut Callback as P,
                                 std::ptr::null_mut(),
                                 0,
@@ -562,6 +611,36 @@ impl Controls {
                 };
                 if widget.is_null() {
                     return Err("cannot create GTK widget".into());
+                }
+                let signal = match c.kind {
+                    Kind::Checkbox(i) => Some((i, c"toggled")),
+                    Kind::Switch(i) => Some((i, c"notify::active")),
+                    Kind::Slider(i) | Kind::Number(i) => Some((i, c"value-changed")),
+                    Kind::Select(i) => Some((i, c"changed")),
+                    Kind::Date(i) => Some((i, c"day-selected")),
+                    Kind::Color(i) => Some((i, c"color-set")),
+                    _ => None,
+                };
+                if let Some((i, name)) = signal {
+                    // Explicit submit controls (including installer forms) retain their semantics.
+                    let submit = form.controls.iter().any(|v| v.kind == Kind::Button(i));
+                    let handler = if matches!(c.kind, Kind::Switch(_)) {
+                        notify_active as *const c_void
+                    } else {
+                        click as *const c_void
+                    };
+                    if !submit
+                        && (a.g_signal_connect_data)(
+                            widget,
+                            name.as_ptr(),
+                            handler,
+                            &mut callbacks[i] as *mut Callback as P,
+                            std::ptr::null_mut(),
+                            0,
+                        ) == 0
+                    {
+                        return Err("cannot connect GTK field change".into());
+                    }
                 }
                 (a.gtk_widget_set_size_request)(widget, control_width(c), c.h);
                 (a.gtk_fixed_put)(fixed, widget, c.x, c.y);
@@ -685,7 +764,7 @@ impl Controls {
 // GtkSwitch stretches its thumb across half of the allocated track.
 fn control_width(c: &Control) -> I {
     if matches!(c.kind, Kind::Switch(_)) {
-        c.w.min(76)
+        c.w.min(44)
     } else {
         c.w
     }

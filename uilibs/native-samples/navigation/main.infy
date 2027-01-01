@@ -1,8 +1,11 @@
-// Navigation — native INFINITE UI, standalone engine or optional Rust AOT.
+// Navigation patterns — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
-    return "INFINITE-UI 1\nheading\tNavigation\nnavigation\nbutton\thome\tprimary\nbutton\tfiles\tsecondary\nbutton\tsettings\tghost\nend\ncard\ncaption\tCurrent page\nend\ntext\t" + state;
+    return "INFINITE-UI 1\nheading\tNavigation patterns\ncaption\tINFINITE  /  UI Library  /  Navigation\nnavigation\nbutton\tcss\tprimary\nbutton\thtml\toutline\nbutton\tinf\toutline\nend\ncode\tcolor: var(--ui-text);\nrow\nbutton\tone\tsecondary\nbutton\ttwo\tghost\nbutton\tthree\tghost\nend\ntext\t" + state;
 }
-fn home(state: string, input: bool) -> string { if input { return "Home"; } return state; }
-fn files(state: string, input: bool) -> string { if input { return "Explore"; } return state; }
-fn settings(state: string, input: bool) -> string { if input { return "Profile"; } return state; }
+fn css(state: string, input: bool) -> string { if input { return "CSS"; } return state; }
+fn html(state: string, input: bool) -> string { if input { return "HTML"; } return state; }
+fn inf(state: string, input: bool) -> string { if input { return "INFINITE"; } return state; }
+fn one(state: string, input: bool) -> string { if input { return "1"; } return state; }
+fn two(state: string, input: bool) -> string { if input { return "2"; } return state; }
+fn three(state: string, input: bool) -> string { if input { return "3"; } return state; }
 fn main() {}

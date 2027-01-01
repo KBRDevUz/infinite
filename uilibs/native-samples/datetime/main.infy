@@ -1,7 +1,16 @@
-// Date and time — native INFINITE UI, standalone engine or optional Rust AOT.
-fn view(state: string) -> string {
-    return "INFINITE-UI 1\nheading\tDate and time\ndate\tdate_value\t2026-12-31\ntime\ttime_value\t12:30\ntext\t" + state;
+// Date and time
+fn view(state: string) -> string { let values = fields(state);
+    return "INFINITE-UI 1\nheading\tDate and time\ndate\tfield0\t" +
+        text.trim(text.slice(values, 0, 64)) +
+        "\ntime\tfield1\t" +
+        text.trim(text.slice(values, 64, 128)); }
+fn fields(state: string) -> string { if state == "Ready" { return "2026-12-31                                                      12:30                                                           Ready"; } return state; }
+fn flag(input: bool) -> string { if input { return "true"; } return "false"; }
+fn store_field(state: string, start: int, value: string) -> string {
+    let values = fields(state);
+    if text.len(value) > 64 { return state; }
+    return text.slice(values, 0, start) + value + text.repeat(" ", 64 - text.len(value)) + text.slice(values, start + 64, text.len(values));
 }
-fn date_value(state: string, input: string) -> string { return input; }
-fn time_value(state: string, input: string) -> string { return input; }
+fn field0(state: string, input: string) -> string { return store_field(state, 0, text.replace(text.replace(text.replace(input, "\n", " "), "\r", " "), "\t", " ")); }
+fn field1(state: string, input: string) -> string { return store_field(state, 64, text.replace(text.replace(text.replace(input, "\n", " "), "\r", " "), "\t", " ")); }
 fn main() {}

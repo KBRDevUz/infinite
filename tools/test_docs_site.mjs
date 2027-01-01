@@ -170,7 +170,7 @@ try{
  for(const p of ['tools/docs-site.mjs','tools/portal.mjs','tools/portal-locales.mjs','tools/portal-libraries.mjs','tools/portal-ui-samples.mjs','tools/portal-components.mjs','tools/portal-catalog.mjs','docs/content.json','Cargo.toml','LICENSE','Extension/extensions.json','page/style.css','page/icon.svg','page/assets/appearance.js','page/assets/portal.js','page/assets/media/test-tone.wav','page/assets/media/preview.webm','uilibs/infinite.css','uilibs/tokens.json','uilibs/components.json','uilibs/example.html','uilibs/example.infy','uilibs/infinite-css.infy','uilibs/controls.js','uilibs/README.md','uilibs/native-theme.rs','uilibs/native-tokens.rs','uilibs/native-components.json','examples/native_counter/main.infy','examples/native_counter/ui/native.conf',...['NOTICE.md','material-web-LICENSE.txt','reui-LICENSE.md','material-elevation.scss','reui-button.tsx','reui-badge.tsx','reui-carousel.tsx','reui-slider.tsx'].map(f=>'uilibs/third-party/'+f)])cp(p);
  fs.cpSync(path.join(root,'uilibs/native-kit'),path.join(tmp,'uilibs/native-kit'),{recursive:true});
  fs.cpSync(path.join(root,'uilibs/native-samples'),path.join(tmp,'uilibs/native-samples'),{recursive:true});
- for(const p of ['portal-legacy.mjs','portal-extra.mjs','ui-workbench.mjs','ui-convert.mjs'])cp('tools/'+p);
+ for(const p of ['portal-legacy.mjs','portal-extra.mjs','ui-workbench.mjs','ui-convert.mjs','ui-studio.mjs','ui-studio.css','ui-preview.mjs'])cp('tools/'+p);
  for(const p of fs.readdirSync(path.join(root,'page/assets/brands')))cp('page/assets/brands/'+p);
  for(const lib of libraryCatalog(root)){cp(lib.source);cp('packages/'+lib.name+'/inf.toml');}
  const run=(args=[],ok=true)=>{

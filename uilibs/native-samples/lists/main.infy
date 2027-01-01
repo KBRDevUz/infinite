@@ -1,6 +1,6 @@
-// Lists — native INFINITE UI, standalone engine or optional Rust AOT.
+// Lists / dividers — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
-    return "INFINITE-UI 1\nheading\tLists / dividers\nlist\nlist-item\tHome\nlist-item\tExplore\nlist-item\tProfile\nend\ndivider\nlist\nlist-item\tHTML\nlist-item\tCSS\nlist-item\tJSON\nend\nbutton\tdone\tprimary\ntext\t" + state;
+    return "INFINITE-UI 1\nheading\tLists / dividers\ncard\nlist\nlist-item\tHome\ndivider\nlist-item\tExplore\ndivider\nlist-item\tProfile\nend\nend\nlist\nlist-item\t•  HTML\nlist-item\t•  CSS\nlist-item\t•  JSON\nend\ndivider\ncaption\t1.  Step 1\ncaption\t2.  Step 2\ncallout\tINFINITE .infy\nbadge\tSuccess\nbadge\tWarning\nbadge\tError";
 }
-fn done(state: string, input: bool) -> string { if input { return "Tasks completed"; } return state; }
+fn refresh(state: string, input: bool) -> string { return state; }
 fn main() {}

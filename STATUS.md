@@ -310,6 +310,13 @@ three table columns and filters the five options without case sensitivity.
 
 The generator currently lists 5 native examples, 36 partial and 11 web-only.
 These categories describe implementation coverage, not visual acceptance.
-GTK adds Apply/Close controls. Text, distances, icons and widget chrome still
+GTK now handles changes directly. Text, distances, icons and widget chrome still
 differ. Keep the review app out of release archives. Refresh captures for
 every revision and review on Windows and macOS before claiming parity.
+
+## Studio 0.2.0 · 2027-01-01
+
+UI Kit samples open in the browser editor with main.infinite and native.conf.
+The review generator compares the preview interpreter tree to the installed
+CLI view for each of the 41 native examples. The combined review still flags
+11 web-only entries. Desktop pixel comparison is Linux GTK only.

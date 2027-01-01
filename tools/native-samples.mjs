@@ -1,3 +1,4 @@
+import {convert} from './ui-convert.mjs';
 // Native examples for the public UI catalog. No HTML generation or CSS at runtime.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -13,10 +14,16 @@ const pick=(id,label)=>event(id,label,'return input;','string');
 const plain=(id,label)=>event(id,label,'return text.replace(text.replace(text.replace(input, "\\n", " "), "\\r", " "), "\\t", " ");','string');
 const catalog={};
 const files=new Map();
+const sampleWidth=key=>({
+ workflow:800,buttonVariants:800,segmentedButtons:620,checks:420,datetime:420,
+ select:420,forms:640,advancedForms:480,searchBox:460,color:400,sliders:480,
+ navigationRail:520,navigationBar:480,appBars:650,toolbars:580,chat:480,
+ table:620,lists:460,cards:640,carousel:480,tree:460,typography:480
+}[key]||540);
 function add(key,title,view,events,{type='string',initial='Ready',support='native',note='',window=[]}={}){
  const dir=dest+'/'+key;
  const code='// '+title+' — native INFINITE UI, standalone engine or optional Rust AOT.\nfn view(state: '+type+') -> string {\n    '+view+'\n}\n'+events.map(e=>'fn '+e.id+'(state: '+type+', input: '+e.type+') -> '+type+' { '+e.body+' }').join('\n')+'\nfn main() {}\n';
- const config=['INFINITE-NATIVE 1','state\t'+type+'\t'+initial,'view\tview',...events.map(e=>['event',e.id,e.id,e.type,e.label].join('\t')),'title\t'+title,'width\t'+(['workflow','buttonVariants','segmentedButtons'].includes(key)?800:720),'theme\tdark',...window].join('\n')+'\n';
+ const config=['INFINITE-NATIVE 1','state\t'+type+'\t'+initial,'view\tview',...events.map(e=>['event',e.id,e.id,e.type,e.label].join('\t')),'title\t'+title,'width\t'+sampleWidth(key),'theme\tdark',...window].join('\n')+'\n';
  files.set(dir+'/main.infy',code);files.set(dir+'/ui/native.conf',config);
  catalog[key]={support,note,path:key};
 }
@@ -50,32 +57,37 @@ toggleMenu('splitButtons','Split action','More actions',[['save','Save'],['share
 add('chips','Chips',view('heading\tChips',...row(button('create','chip'),button('favorites','chip'),button('recent','chip')),...row(button('css','chip'),button('html','chip'),button('infinite','chip'))),['Create','Favorites','Recent','CSS','HTML','INFINITE'].map(label=>b(label.toLowerCase(),label)),partial('Single selection without chip removal.'));
 add('select','Select', 'return '+tree('heading\tSelect / option','select\tchoose\t')+' + state + '+q('\tOptions 1\tOptions 2\tOptions 3\ntext\tSelected: ')+' + state;', [pick('choose','Options')],{initial:'Options 1',...partial('Single select; multiple options and optgroups remain web-only.')});
 // Encode both independent controls in the scalar state used by the host.
-const preferences=(feature,notifications)=>tree('heading\tPreferences','checkbox\tcheck\t'+feature,'switch\ttoggle\t'+notifications);
+const preferences=(feature,notifications)=>tree('heading\tCheckbox / switch','checkbox\tcheck\t'+feature,'switch\ttoggle\t'+notifications);
 add('checks','Checks and switches',
  'if state == 1 { return '+preferences(true,false)+'; } if state == 2 { return '+preferences(false,true)+'; } if state == 3 { return '+preferences(true,true)+'; } return '+preferences(false,false)+';',
- [event('check','Enable feature','if state >= 2 { if input { return 3; } return 2; } if input { return 1; } return 0;'),
-  event('toggle','Notifications','if state == 1 { if input { return 3; } return 1; } if state == 3 { if input { return 3; } return 1; } if input { return 2; } return 0;')],
+ [event('check','Unchecked','if state >= 2 { if input { return 3; } return 2; } if input { return 1; } return 0;'),
+  event('toggle','Switch','if state == 1 { if input { return 3; } return 1; } if state == 3 { if input { return 3; } return 1; } if input { return 2; } return 0;')],
  {type:'int',initial:'0',...partial('Native checkbox and switch (Windows/macOS checkbox fallback); radio/indeterminate not implemented.')});
-add('forms','Form controls',view('heading\tProfile','input\tname\t','number\tquantity\t5','select\tplan\tBasic\tBasic\tPro','text\tLast submitted value:','divider'),[plain('name','Name'),event('quantity','Quantity','return convert.int_string(input);','int'),pick('plan','Plan')],partial('Text, numeric and single-select fields; browser-specific input kinds are not all mapped.'));
-add('advancedForms','Password and text',view('heading\tAccount','input\temail\t','password\tpassword','text\tLast field result:'),[plain('email','Email'),event('password','Password','return "Password received (not displayed or stored)";','string')],partial('Masked input and plain text; no email validation or multiline editor.'));
+// Use the same typed field translator as the site. Each input retains its own value.
+function formSample(key,title,markup,note){
+ const {source,config}=convert(markup,'');
+ files.set(dest+'/'+key+'/main.infy','// '+title+'\n'+source);
+ files.set(dest+'/'+key+'/ui/native.conf',config.replace('title\tINFINITE','title\t'+title).replace('width\t720','width\t'+sampleWidth(key)));
+ catalog[key]={support:'partial',note,path:key};
+}
+formSample('forms','Forms','<h2>Forms</h2><form><div class="ui-row"><input name="Text · Enter"><input type="tel" name="Tel · Enter"></div><div class="ui-row"><input name="URL · Enter" type="url"><input type="number" value="5" name="Number"></div><select name="Plan"><option>Basic</option><option>Pro</option></select><input type="checkbox" name="Required"><button>Submit</button></form>','Independent form values. File picking and browser validation are unavailable.');
+formSample('advancedForms','Advanced fields','<h2>Advanced fields</h2><input type="search" value="INFINITE" name="Search · Enter"><input type="password" name="Password"><input name="Note · Enter"><input name="Email · Enter" type="email" placeholder="name@example.com">','Single-line fields. Passwords are masked and excluded from view state.');
 const searchItems=['INFINITE','HTML','CSS','JavaScript','JSON'];
 const searchBody='let term = text.lower(text.replace(state, "*", "")); let mut found = ""; '+
  searchItems.map(name=>'if text.contains('+q(name.toLowerCase())+', term) { found = found + '+q('\nlist-item\t'+name)+'; }').join(' ')+
- ' if found == "" { found = "\\ncaption\\tNo results"; } return '+tree('heading\tSearch','input\tquery\t')+' + state + found;';
-add('searchBox','Search',searchBody,[plain('query','Search · *')],{initial:'*'});
+ ' if found == "" { found = "\\ncaption\\tNo results"; } return '+tree('heading\tSearch','input\tquery\t')+' + term + found;';
+add('searchBox','Search',searchBody,[plain('query','Search · Enter')],{initial:'*'});
 
-add('datetime','Date and time',view('heading\tDate and time','date\tdate_value\t2026-12-31','time\ttime_value\t12:30'),[pick('date_value','Date'),pick('time_value','Time')],partial('Date and time values validated; GTK time is text; month/week/combined date-time not yet mapped.'));
-add('color','Color picker','return '+tree('heading\tColor','color\tchoose\t')+' + state + '+q('\ntext\tSelected: ')+' + state;', [pick('choose','Color')],{initial:'#6b7461'});
+formSample('datetime','Date and time','<h2>Date and time</h2><input type="date" value="2026-12-31" name="Date"><input type="time" value="12:30" name="Time · Enter">','Independent date and time fields. Month and week controls remain web-only.');
+add('color','Color picker','return '+tree('heading\tColor picker','color\tchoose\t')+' + state + '+q('\ntext\tSelected: ')+' + state;', [pick('choose','Color')],{initial:'#6b7461'});
 add('sliders','Slider and progress','let amount = convert.int_string(state); return '+tree('heading\tSliders','slider\tvolume\t')+' + amount + '+q('\nprogress\t')+' + amount + '+q('\ntext\tRange: ')+' + amount;', [event('volume','Range','return input;','int')],{type:'int',initial:'45'});
-for(const [key,title,group,note] of [
- ['navigationBar','Navigation bar','navigation','Native row navigation; not fixed to the bottom.'],
- ['navigationRail','Navigation rail','column','Vertical navigation, not a pinned rail.'],
- ['navigationDrawer','Navigation drawer','panel','Inline navigation panel, not an overlay drawer.'],
- ['appBars','App bar','toolbar','System window frame and native toolbar without scroll effects.'],
- ['toolbars','Toolbar','toolbar','Native toolbar actions, without CSS overflow menus.'],
- ['navigation','Navigation','navigation','Navigation updates local state; no browser routing.']]){
- add(key,title,view('heading\t'+title,group,button('home'),button('files','secondary'),button('settings','ghost'),'end','card','caption\tCurrent page','end'),[b('home','Home'),b('files','Explore'),b('settings','Profile')],partial(note));
-}
+const destinations=[b('home','Home'),b('explore','Explore'),b('profile','Profile')];
+add('navigationBar','Navigation bar',view('heading\tNavigation bar','navigation',button('home'),button('explore','ghost'),button('profile','ghost'),'end'),destinations,{initial:'Home',...partial('Inline navigation with native action labels.')});
+add('navigationRail','Navigation rail',view('heading\tNavigation rail','grid','panel',button('create'),button('home','secondary'),button('explore','ghost'),button('profile','ghost'),'end','column','heading\tINFINITE','caption\tWorkspace','end','end'),[b('create','+ Create'),...destinations],{initial:'Home',...partial('The rail occupies a grid column and follows the content.')});
+toggleMenu('navigationDrawer','Navigation drawer','Open',[['home','Home'],['explore','Explore'],['profile','Profile'],['settings','Settings'],['cancel','Cancel']],'Inline drawer with navigation and settings.');
+add('appBars','App bars',view('heading\tApp bars','toolbar',button('menu','ghost'),'heading\tINFINITE',button('search','ghost'),button('more','ghost'),'end','panel',...row(button('back','ghost'),button('share','ghost')),'heading\tExplore','end'),[b('menu','☰'),b('search','Search'),b('more','•••'),b('back','‹ Back'),b('share','Share')],{initial:'Explore',...partial('Portable system window with two native app bars.')});
+add('toolbars','Toolbars',view('heading\tToolbars','toolbar',button('edit','ghost'),button('favorite','ghost'),button('share','ghost'),button('remove','danger'),'end'),[b('edit','Edit'),b('favorite','♡ Favorite'),b('share','Share'),b('remove','Delete')],partial('Native text and symbols, without a floating overflow panel.'));
+add('navigation','Navigation patterns',view('heading\tNavigation patterns','caption\tINFINITE  /  UI Library  /  Navigation','navigation',button('css'),button('html','outline'),button('inf','outline'),'end','code\tcolor: var(--ui-text);',...row(button('one','secondary'),button('two','ghost'),button('three','ghost'))),[b('css','CSS'),b('html','HTML'),b('inf','INFINITE'),b('one','1'),b('two','2'),b('three','3')],{initial:'CSS',...partial('Local tabs and pagination with no browser routing.')});
 toggleMenu('menus','Menu','Open menu',[['create','Create'],['edit','Edit'],['share','Share'],['delete_item','Delete']],'Native inline menu; popup anchoring and keyboard submenu support are not implemented.');
 add('cards','Cards',view('heading\tCards','grid',...card('∞ INFINITE','caption\tUI Library',button('open_a')),...card('CSS / HTML','badge\tRecent',button('open_b','outline')),'end'),[b('open_a','Open'),b('open_b','Edit')]);
 const slides=['INFINITE','CSS','HTML','INFINITE .infy','JSON'];
@@ -88,17 +100,19 @@ for(const [key,title] of [['dialogs','Dialog'],['bottomSheet','Bottom sheet'],['
 add('snackbar','Status message', 'return '+tree('heading\tFeedback','callout\t')+' + state + '+q('\nrow\nbutton\tsave\nbutton\tdismiss\tghost\nend')+';', [b('save','Save','Message saved'),b('dismiss','Undo','Ready')],partial('Persistent status message; timed snackbar overlay is web-only.'));
 add('loadingStyles','Loading progress','return '+tree('heading\tProgress','progress\t')+' + convert.int_string(state) + '+q('\nbutton\tadvance\nbutton\treset\toutline')+';', [event('advance','Advance','if input { if state < 100 { return state + 10; } } return state;'),event('reset','Reset','return 0;')],{type:'int',initial:'0',...partial('Determinate progress only; animated loading styles remain web-only.')});
 
-add('table','Tables',view('heading\tHTML table',...row('heading\tName','heading\tType','heading\tValue'), 'divider',...row('text\tradius','text\tfloat','text\t5.0'),...row('text\tcount','text\tint','text\t42'),...row('text\tenabled','text\tbool','text\ttrue'),'divider',button('refresh','outline')),[b('refresh','Refresh','INFINITE')],{initial:'INFINITE',...partial('Native table rows with fixed columns and no sorting.')});
-add('typography','Typography',view('heading\tHeading 2','heading\tHeading 3','heading\tHeading 4','heading\tHeading 5','heading\tHeading 6','text\tStrong · Emphasis · Mark · Small','code\tlet count = 1;','callout\tINFINITE UI','divider',button('change','outline')),[b('change','Change','Updated body text')],partial('Native typography uses a shared heading size.'));
-add('badgeVariants','Badges',view('heading\tBadges',...row('badge\tNew','badge\tDone','badge\tError'),...row('badge\t12','badge\t3'),button('dismiss','outline')),[b('dismiss','Acknowledge','Acknowledged')],partial('Status badges use the shared native palette.'));
-
-add('lists','Lists',view('heading\tLists / dividers','list','list-item\tHome','list-item\tExplore','list-item\tProfile','end','divider','list','list-item\tHTML','list-item\tCSS','list-item\tJSON','end',button('done')),[b('done','Complete','Tasks completed')]);
-add('chat','Local chat',view('heading\tChatbox','caption\tLocal echo only','card','caption\tINFINITE · Example','end','input\tsend\t'),[plain('send','Send message')],{initial:'No messages',...partial('Local one-message echo, no scrolling history, networking or AI.')});
-add('legacyText','Text elements',view('heading\tTitle','text\tParagraph','caption\tSmall text','code\tExample','divider',button('show','outline')),[b('show','Show','Native text')],partial('Typed text nodes, not all HTML text tags.'));
-add('legacyPre','Preformatted code',view('heading\tCode','code\tfn main() {}',button('show','outline')),[b('show','Show','Code selected')],partial('Code label, not a full preformatted editor.'));
-add('legacyLayout','Layout',view('heading\tResponsive layout','grid',...card('First','text\tContent'),...card('Second','text\tContent'),'end',button('show')),[b('show','Show','Layout active')],partial('Rows, columns, cards and grid, not arbitrary HTML layout.'));
+function reading(key,title,lines,note){
+ add(key,title,'return '+tree(...lines)+';',[event('refresh','Refresh','return state;')],partial(note));
+}
+reading('table','Tables',['heading\tHTML table','card',...row('heading\tName','heading\tType','heading\tValue'),'divider',...row('text\tradius','code\tfloat','text\t5.0'),'divider',...row('text\tcount','code\tint','text\t42'),'divider',...row('text\tenabled','code\tbool','text\ttrue'),'end','badge\tINFINITE'],'Native columns with separators. Sorting and interactive headers remain unavailable.');
+reading('typography','Typography',['heading\tTypography','heading\tHeading 2','heading\tHeading 3','text\tHeading 4','text\tHeading 5','caption\tHeading 6','text\tStrong · Emphasis · Mark · Small','code\tlet count = 1;','callout\tINFINITE UI',...row('badge\tEsc','badge\tTab','badge\tCtrl','badge\tShift')],'Native heading, body and caption levels with code and keyboard tokens.');
+reading('badgeVariants','Badges',['heading\tBadges',...row('badge\tNew','badge\tDone','badge\tError','badge\t12'),...row('badge\tNotifications · 3','badge\tProfile')],'Native badges share a palette.');
+reading('lists','Lists / dividers',['heading\tLists / dividers','card','list','list-item\tHome','divider','list-item\tExplore','divider','list-item\tProfile','end','end','list','list-item\t•  HTML','list-item\t•  CSS','list-item\t•  JSON','end','divider','caption\t1.  Step 1','caption\t2.  Step 2','callout\tINFINITE .infy','badge\tSuccess','badge\tWarning','badge\tError'],'Grouped list and status examples with platform typography.');
+add('chat','Chatbox','return '+tree('heading\tChatbox','caption\tLocal echo only','panel','caption\tINFINITE · Example','callout\t')+' + state + '+q('\nend\ninput\tsend\t')+';',[plain('send','Message · Enter to send')],{initial:'INFINITE',...partial('Local echo of the last message. No network, microphone or attachments.')});
+reading('legacyText','Text · HTML 1–4',['heading\tText · HTML 1–4','caption\tCompatibility replacement','code\t<acronym> → <abbr>','text\tAPI · HTML','divider','code\t<big> → <strong>','heading\tINFINITE','divider','code\t<tt> → <code>','code\tlet count = 1;','divider','code\t<strike> → <del>','text\tPrevious value'],'Examples use native text levels.');
+reading('legacyPre','Preformatted text',['heading\tPreformatted text','caption\tCompatibility replacement','code\t<listing> <xmp> <plaintext> → <pre> <code>','panel','code\t<listing>fn main() {}</listing>','code\t<xmp><p>INFINITE</p></xmp>','code\t<plaintext> safely escaped','end'],'Code lines are displayed as text.');
+reading('legacyLayout','Historical layout',['heading\tHistorical layout','caption\tCompatibility replacement','code\t<spacer> <multicol> → <div> <section>','spacer','grid',...card('Column 1','caption\tINFINITE'),...card('Column 2','caption\tUI Library'),'end','divider','code\t<center> → text-align','callout\tINFINITE UI'],'Responsive native groups with a fixed column threshold.');
 add('legacyActions','Actions',view('heading\tNative actions',...row(button('submit'),button('clear','outline'))),[b('submit','Submit'),b('clear','Clear','Ready')],partial('Typed buttons instead of HTML links and form submission.'));
-add('tree','Project tree',view('heading\tProject tree','card','heading\tINFINITE',button('src','secondary'),button('math_file','outline'),button('ui','secondary'),button('manifest','outline'),'end'),[set('src','src / main.infy','src/main.infy'),set('math_file','src / math.infy','src/math.infy'),set('ui','ui / native.conf','ui/native.conf'),set('manifest','inf.toml','inf.toml')],{initial:'src/main.infy',...partial('Native folder shortcuts and file selection; nested expansion is web-only.')});
+add('tree','Project tree',view('heading\tProject tree','card','heading\tINFINITE','caption\t▾  src',button('src','secondary'),button('math_file','ghost'),'caption\t▾  ui',button('ui','ghost'),'divider',button('manifest','ghost'),'end'),[set('src','main.infy','src/main.infy'),set('math_file','math.infy','src/math.infy'),set('ui','native.conf','ui/native.conf'),set('manifest','inf.toml','inf.toml')],{initial:'src/main.infy',...partial('Native folder shortcuts and file selection; nested expansion is web-only.')});
 const stages=['Plan','Build','Test','Review'];
 const stage=i=>tree('heading\tWorkflow',...row(...stages.map((name,j)=>button(name.toLowerCase(),j===i?'primary':'outline'))),'progress\t'+25*(i+1),'caption\t'+(i+1)+' / 4 · '+stages[i],...row(button('previous','outline'),button('next'),button('reset','ghost')));
 add('workflow','Workflow',stages.map((_,i)=>i===3?'return '+stage(i)+';':'if state == '+(i+1)+' { return '+stage(i)+'; }').join(' '),
@@ -120,6 +134,7 @@ const unsupported={
 for(const [key,note] of Object.entries(unsupported))catalog[key]={support:'web',note};
 // Uzbek limitations on the Uzbek catalog, alongside canonical technical English.
 const uzNotes={
+ lists:'Guruhlangan ro‘yxat va holat belgilari tizim shriftidan foydalanadi.',
  buttonVariants:'Tugma o‘lchamlari va havola uslubi farq qiladi.',
  tree:"Native papka yo‘llari va fayl tanlash; ichma-ich ochish faqat web namunada.",
  workflow:"Bosqich tugmalari va jarayon paneli tizim o‘lchamlaridan foydalanadi.",

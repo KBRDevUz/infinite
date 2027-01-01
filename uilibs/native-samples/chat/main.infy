@@ -1,6 +1,6 @@
-// Local chat — native INFINITE UI, standalone engine or optional Rust AOT.
+// Chatbox — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
-    return "INFINITE-UI 1\nheading\tChatbox\ncaption\tLocal echo only\ncard\ncaption\tINFINITE · Example\nend\ninput\tsend\t\ntext\t" + state;
+    return "INFINITE-UI 1\nheading\tChatbox\ncaption\tLocal echo only\npanel\ncaption\tINFINITE · Example\ncallout\t" + state + "\nend\ninput\tsend\t";
 }
 fn send(state: string, input: string) -> string { return text.replace(text.replace(text.replace(input, "\n", " "), "\r", " "), "\t", " "); }
 fn main() {}

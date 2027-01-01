@@ -1,6 +1,6 @@
-// Preformatted code — native INFINITE UI, standalone engine or optional Rust AOT.
+// Preformatted text — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
-    return "INFINITE-UI 1\nheading\tCode\ncode\tfn main() {}\nbutton\tshow\toutline\ntext\t" + state;
+    return "INFINITE-UI 1\nheading\tPreformatted text\ncaption\tCompatibility replacement\ncode\t<listing> <xmp> <plaintext> → <pre> <code>\npanel\ncode\t<listing>fn main() {}</listing>\ncode\t<xmp><p>INFINITE</p></xmp>\ncode\t<plaintext> safely escaped\nend";
 }
-fn show(state: string, input: bool) -> string { if input { return "Code selected"; } return state; }
+fn refresh(state: string, input: bool) -> string { return state; }
 fn main() {}
