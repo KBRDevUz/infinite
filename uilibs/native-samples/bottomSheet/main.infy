@@ -1,8 +1,8 @@
 // Bottom sheet — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
-    if state == "Open" { return "INFINITE-UI 1\nheading\tBottom sheet\nbutton\ttoggle\tsecondary\nbutton\tconfirm\toutline\nbutton\tcancel\toutline"; } return "INFINITE-UI 1\nheading\tBottom sheet\nbutton\ttoggle\tprimary\ntext\t" + state;
+    if state == "Open" { return "INFINITE-UI 1\nheading\tBottom sheet\nbutton\ttoggle\tsecondary\nbutton\tcancel\toutline\nbutton\tconfirm\toutline"; } return "INFINITE-UI 1\nheading\tBottom sheet\nbutton\ttoggle\tprimary\ntext\t" + state;
 }
 fn toggle(state: string, input: bool) -> string { if input { if state == "Open" { return "Closed"; } return "Open"; } return state; }
-fn confirm(state: string, input: bool) -> string { if input { return "Confirm"; } return state; }
 fn cancel(state: string, input: bool) -> string { if input { return "Cancel"; } return state; }
+fn confirm(state: string, input: bool) -> string { if input { return "Done"; } return state; }
 fn main() {}

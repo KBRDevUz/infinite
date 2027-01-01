@@ -1,0 +1,42 @@
+name: Native UI review
+on:
+  push:
+    paths:
+      - 'tools/ui-*.mjs'
+      - 'tools/review-ui.py'
+      - 'tools/test-convert.mjs'
+      - 'tools/test_portal_browser.cjs'
+      - 'src/native_ui_gtk.rs'
+      - 'tools/native-samples.mjs'
+      - 'uilibs/native-samples/**'
+      - '.github/workflows/ui-review.yml'
+permissions:
+  contents: read
+jobs:
+  gallery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: sudo apt-get update && sudo apt-get install -y xvfb x11-utils imagemagick libgtk-3-0t64
+      - run: cargo build --locked --bin inf --bin inf-app-host
+      - run: xvfb-run -a python3 tools/review-ui.py target/debug/inf review --capture
+      - name: Capture the matching web cards
+        if: always()
+        run: |
+          node tools/docs-site.mjs
+          npm install --prefix "$RUNNER_TEMP/gallery" --no-save --package-lock=false playwright@1.51.1
+          "$RUNNER_TEMP/gallery/node_modules/.bin/playwright" install --with-deps chromium
+          NODE_PATH="$RUNNER_TEMP/gallery/node_modules" UI_REVIEW=1 node tools/test_portal_browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-gallery
+          path: |
+            review/*.png
+            review/gallery/
+            review/native/
+          retention-days: 7

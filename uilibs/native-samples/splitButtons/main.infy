@@ -1,8 +1,9 @@
 // Split action — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
-    if state == "Open" { return "INFINITE-UI 1\nheading\tSplit action\nbutton\ttoggle\tsecondary\nbutton\tsave\toutline\nbutton\texport_doc\toutline"; } return "INFINITE-UI 1\nheading\tSplit action\nbutton\ttoggle\tprimary\ntext\t" + state;
+    if state == "Open" { return "INFINITE-UI 1\nheading\tSplit action\nbutton\ttoggle\tsecondary\nbutton\tsave\toutline\nbutton\tshare\toutline\nbutton\tedit\toutline"; } return "INFINITE-UI 1\nheading\tSplit action\nbutton\ttoggle\tprimary\ntext\t" + state;
 }
 fn toggle(state: string, input: bool) -> string { if input { if state == "Open" { return "Closed"; } return "Open"; } return state; }
 fn save(state: string, input: bool) -> string { if input { return "Save"; } return state; }
-fn export_doc(state: string, input: bool) -> string { if input { return "Export"; } return state; }
+fn share(state: string, input: bool) -> string { if input { return "Share"; } return state; }
+fn edit(state: string, input: bool) -> string { if input { return "Edit"; } return state; }
 fn main() {}

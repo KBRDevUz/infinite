@@ -1,6 +1,6 @@
 // Select — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
-    return "INFINITE-UI 1\nheading\tChoose a plan\nselect\tchoose\t" + state + "\tBasic\tPro\tTeam\ntext\tSelected: " + state;
+    return "INFINITE-UI 1\nheading\tSelect / option\nselect\tchoose\t" + state + "\tOptions 1\tOptions 2\tOptions 3\ntext\tSelected: " + state;
 }
 fn choose(state: string, input: string) -> string { return input; }
 fn main() {}

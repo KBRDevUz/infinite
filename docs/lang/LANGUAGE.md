@@ -150,3 +150,9 @@ See [BUILD](BUILD.md) for bounded application packaging, automatic UI selection,
 See [runtime-assisted AOT and Python-independent native UI](DIRECT_UI.md) for `build-native` and `ui-native`. The former supports all concrete language types via a checked value ABI; the latter uses native OS widgets without Python.
 
 Native Rust GUI builds use the existing declarative tree and typed callbacks, with no new source grammar; see [NATIVE_UI](NATIVE_UI.md).
+
+## UI export profiles
+
+The [UI translator](UI_TRANSLATOR.md) generates an HTML-printing program
+and optional JSON source pair for .infy, or a typed native view with
+ui/native.conf for .infinite. Existing source parsing stays compatible.

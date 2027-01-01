@@ -1,8 +1,9 @@
 // Project tree — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
-    return "INFINITE-UI 1\nheading\tProject tree\ncard\nheading\tINFINITE\nbutton\tsrc\tsecondary\nbutton\tui\tsecondary\nbutton\tmanifest\toutline\nend\ntext\t" + state;
+    return "INFINITE-UI 1\nheading\tProject tree\ncard\nheading\tINFINITE\nbutton\tsrc\tsecondary\nbutton\tmath_file\toutline\nbutton\tui\tsecondary\nbutton\tmanifest\toutline\nend\ntext\t" + state;
 }
 fn src(state: string, input: bool) -> string { if input { return "src/main.infy"; } return state; }
+fn math_file(state: string, input: bool) -> string { if input { return "src/math.infy"; } return state; }
 fn ui(state: string, input: bool) -> string { if input { return "ui/native.conf"; } return state; }
 fn manifest(state: string, input: bool) -> string { if input { return "inf.toml"; } return state; }
 fn main() {}

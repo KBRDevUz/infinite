@@ -269,3 +269,12 @@ Detailed requirements and acceptance: [NEXT_AI_HANDOFF.md](NEXT_AI_HANDOFF.md).
 - [ ] Hosted Windows setup/uninstall, Linux and Apple Silicon tests and independent package checks; no release until exact candidate passes.
 
 - [x] Add stale-uninstaller replacement, exact binary equality and localized current-version regression to packaging (hosted execution pending).
+
+## UI conversion
+
+- [x] Separate native output from HTML/JSON and test independent switches.
+- [x] Build one paged review application and verify layout rectangles.
+- [ ] Compare each native example against its web card before versioned approval.
+- [ ] Implement missing web-only controls and design shared-host isolation.
+- [x] Capture the 41 native samples and 52 web cards and inspect the initial GTK comparison.
+- [ ] Investigate GTK Apply/Close placement, icon support and alignment with web spacing. Verify Windows and macOS captures separately.

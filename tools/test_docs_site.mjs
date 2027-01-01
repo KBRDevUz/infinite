@@ -86,7 +86,7 @@ function checkPortal(dir) {
    const keys=Array.from(html.matchAll(/data-component-key="([^"]+)"/g),m=>m[1]);
    const group=catalogCategories.find(g=>route==='uilibs/'+g.slug);
    assert.deepEqual(keys,group?.keys||[],route+' canonical examples');
-   for(const key of keys)for(const ext of ['css','infy','infinite','html'])assert.ok(html.includes('/samples/'+key+'.'+ext),key+' '+ext);
+   for(const key of keys)for(const ext of ['css','infy','json','html'])assert.ok(html.includes('/samples/'+key+'.'+ext),key+' '+ext);
    if(route==='uilibs/resources')for(const asset of ['tokens.json','components.json','catalog.json'])assert.ok(html.includes(asset));
    if(route==='uilibs/forms')assert.ok(html.includes('type="password"'));
    if(route==='uilibs/chat')for(const marker of ['<textarea','data-ui-chat','data-chat-mic','data-chat-attach'])assert.ok(html.includes(marker),marker);
@@ -101,7 +101,7 @@ function checkPortal(dir) {
    assert.ok(!/<(?:plaintext|xmp|frameset|frame|applet|keygen|bgsound|blink|marquee)(?:[ >])/i.test(html),'unsafe legacy markup');
    assert.ok(html.includes('id="legacy-search"'));assert.ok(html.includes('data-sidebar-resize'));assert.ok(html.includes('<math display="block"'));
   }
-  if(route==='applications'||route==='roadmap')assert.ok(html.includes(extraLocale(id).hosting),id+' hosting status');
+  if(route==='applications'||route==='roadmap')assert.ok(html.includes('INFINITE in Shared Host')&&html.includes('id="shared-host"'),id+' hosting status');
 
  }
  for(const f of ['infinite.css','tokens.json','components.json','example.html','example.infy','infinite-css.infy','controls.js','README.md'])assert.equal(fs.readFileSync(path.join(page,'assets/uilibs',f),'utf8'),fs.readFileSync(path.join(dir,'uilibs',f),'utf8'),'shared asset differs '+f);
@@ -132,7 +132,14 @@ function checkPortal(dir) {
  const samples=buildSamples(css);
  for(const [key,sample] of Object.entries(samples)){
   const asset=ext=>fs.readFileSync(path.join(page,'assets/uilibs/samples',key+'.'+ext),'utf8');
-  assert.equal(emit(asset('infy')),asset('html'));assert.equal(asset('infy'),asset('infinite'));assert.ok(!fs.existsSync(path.join(page,'assets/uilibs/samples',key+'.inf')));assert.equal(asset('css'),sample.css);
+  assert.equal(emit(asset('infy')),asset('html'));assert.deepEqual(JSON.parse(asset('json')),{html:asset('html'),css:asset('css')});
+  const nativeKey=sampleAliases[key]||key;
+  const source=path.join(dir,'uilibs/native-samples',nativeKey,'main.infy');
+  if(fs.existsSync(source)){
+   assert.equal(asset('infinite'),fs.readFileSync(source,'utf8'));
+   assert.ok(asset('infinite').includes('fn view('));
+  }else assert.ok(!fs.existsSync(path.join(page,'assets/uilibs/samples',key+'.infinite')));
+  assert.ok(!fs.existsSync(path.join(page,'assets/uilibs/samples',key+'.inf')));assert.equal(asset('css'),sample.css);
   assert.ok(sample.css.length>100,key);
  }
  for(const [asset,source] of [['native-kit/inf.toml','uilibs/native-kit/inf.toml'],['native-kit/src/lib.infy','uilibs/native-kit/src/lib.infy'],['native-kit/src/lib.infinite','uilibs/native-kit/src/lib.infy'],['native-theme.rs','uilibs/native-theme.rs'],['native-tokens.rs','uilibs/native-tokens.rs'],['native-components.json','uilibs/native-components.json'],['native/main.infy','examples/native_counter/main.infy'],['native/main.infinite','examples/native_counter/main.infy'],['native/ui/native.conf','examples/native_counter/ui/native.conf']]){
@@ -163,7 +170,7 @@ try{
  for(const p of ['tools/docs-site.mjs','tools/portal.mjs','tools/portal-locales.mjs','tools/portal-libraries.mjs','tools/portal-ui-samples.mjs','tools/portal-components.mjs','tools/portal-catalog.mjs','docs/content.json','Cargo.toml','LICENSE','Extension/extensions.json','page/style.css','page/icon.svg','page/assets/appearance.js','page/assets/portal.js','page/assets/media/test-tone.wav','page/assets/media/preview.webm','uilibs/infinite.css','uilibs/tokens.json','uilibs/components.json','uilibs/example.html','uilibs/example.infy','uilibs/infinite-css.infy','uilibs/controls.js','uilibs/README.md','uilibs/native-theme.rs','uilibs/native-tokens.rs','uilibs/native-components.json','examples/native_counter/main.infy','examples/native_counter/ui/native.conf',...['NOTICE.md','material-web-LICENSE.txt','reui-LICENSE.md','material-elevation.scss','reui-button.tsx','reui-badge.tsx','reui-carousel.tsx','reui-slider.tsx'].map(f=>'uilibs/third-party/'+f)])cp(p);
  fs.cpSync(path.join(root,'uilibs/native-kit'),path.join(tmp,'uilibs/native-kit'),{recursive:true});
  fs.cpSync(path.join(root,'uilibs/native-samples'),path.join(tmp,'uilibs/native-samples'),{recursive:true});
- for(const p of ['portal-legacy.mjs','portal-extra.mjs'])cp('tools/'+p);
+ for(const p of ['portal-legacy.mjs','portal-extra.mjs','ui-workbench.mjs','ui-convert.mjs'])cp('tools/'+p);
  for(const p of fs.readdirSync(path.join(root,'page/assets/brands')))cp('page/assets/brands/'+p);
  for(const lib of libraryCatalog(root)){cp(lib.source);cp('packages/'+lib.name+'/inf.toml');}
  const run=(args=[],ok=true)=>{

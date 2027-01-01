@@ -1,18 +1,19 @@
 {
   "buttonVariants": {
-    "support": "native",
-    "note": "",
-    "path": "buttonVariants"
+    "support": "partial",
+    "note": "Native button roles and labels. Size presets and link styling differ.",
+    "path": "buttonVariants",
+    "noteUz": "Tugma o‘lchamlari va havola uslubi farq qiladi."
   },
   "buttonGroup": {
     "support": "partial",
-    "note": "Grouped native buttons; joined CSS borders are not reproduced.",
+    "note": "Grouped native buttons use separate borders.",
     "path": "buttonGroup",
     "noteUz": "Guruhlangan native tugmalar; tutash CSS chegaralari hali yo‘q."
   },
   "iconButtons": {
     "support": "partial",
-    "note": "Text symbols and accessible labels, not the web SVG icons.",
+    "note": "Native symbols and labels replace the web SVG set.",
     "path": "iconButtons",
     "noteUz": "Matn belgisi va label; web SVG ikonlari emas."
   },
@@ -30,7 +31,7 @@
   },
   "segmentedButtons": {
     "support": "partial",
-    "note": "Selection updates state; selected-borders geometry differs by toolkit.",
+    "note": "Native selection highlights one option at a time.",
     "path": "segmentedButtons",
     "noteUz": "Tanlov holati o‘zgaradi; chegara shakli platformaga bog‘liq."
   },
@@ -42,7 +43,7 @@
   },
   "chips": {
     "support": "partial",
-    "note": "Clickable chip variant; removal and multiple selection are not implemented.",
+    "note": "Single selection without chip removal.",
     "path": "chips",
     "noteUz": "Bosiladigan chip; o‘chirish va ko‘p tanlash hali yo‘q."
   },
@@ -116,9 +117,9 @@
   },
   "appBars": {
     "support": "partial",
-    "note": "Native toolbar and configurable Windows chrome; no scroll effects.",
+    "note": "System window frame and native toolbar without scroll effects.",
     "path": "appBars",
-    "noteUz": "Native toolbar va Windows maxsus titlebar; scroll effekti hali yo‘q."
+    "noteUz": "Tizim oynasi va native asboblar paneli. Scroll effekti hali yo‘q."
   },
   "toolbars": {
     "support": "partial",
@@ -151,7 +152,7 @@
   },
   "carousel": {
     "support": "partial",
-    "note": "Functional previous/next cards; no drag, swipe, or transition animation.",
+    "note": "Five slides with previous and next actions. Swipe and transitions remain web-only.",
     "path": "carousel",
     "noteUz": "Oldingi/keyingi kartalar ishlaydi; drag, swipe va animatsiya hali yo‘q."
   },
@@ -175,7 +176,7 @@
   },
   "badgeVariants": {
     "support": "partial",
-    "note": "Status badges share palette; semantic color variants not yet mapped.",
+    "note": "Status badges use the shared native palette.",
     "path": "badgeVariants",
     "noteUz": "Umumiy palitradagi holat belgisi; semantik rang variantlari hali yo‘q."
   },
@@ -197,9 +198,9 @@
   },
   "workflow": {
     "support": "partial",
-    "note": "Native selectable stages; the web sample adds a graphical progress tracker.",
+    "note": "Native stage buttons and progress bar use system metrics.",
     "path": "workflow",
-    "noteUz": "Native bosqich tanlash; web namunada grafik progress ham bor."
+    "noteUz": "Bosqich tugmalari va jarayon paneli tizim o‘lchamlaridan foydalanadi."
   },
   "loadingStyles": {
     "support": "partial",
@@ -224,13 +225,13 @@
   },
   "typography": {
     "support": "partial",
-    "note": "Native heading, label, caption and code; not arbitrary CSS typography.",
+    "note": "Native typography uses a shared heading size.",
     "path": "typography",
     "noteUz": "Native sarlavha, matn, caption va kod; ixtiyoriy CSS shriftlari emas."
   },
   "table": {
     "support": "partial",
-    "note": "Grid cells; native table sorting, headers and selection not yet implemented.",
+    "note": "Native table rows with fixed columns and no sorting.",
     "path": "table",
     "noteUz": "Grid kataklari; jadval sortlash va tanlash hali yo‘q."
   },

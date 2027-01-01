@@ -1,8 +1,8 @@
 // Button group — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
-    return "INFINITE-UI 1\nheading\tAlignment\nrow\nbutton\tleft\toutline\nbutton\tcenter\tsecondary\nbutton\tright\toutline\nend\ntext\t" + state;
+    if state == "All" { return "INFINITE-UI 1\nheading\tButton group\nrow\nbutton\titem0\tprimary\nbutton\titem1\toutline\nbutton\titem2\toutline\nend"; } if state == "Favorites" { return "INFINITE-UI 1\nheading\tButton group\nrow\nbutton\titem0\toutline\nbutton\titem1\tprimary\nbutton\titem2\toutline\nend"; } if state == "Recent" { return "INFINITE-UI 1\nheading\tButton group\nrow\nbutton\titem0\toutline\nbutton\titem1\toutline\nbutton\titem2\tprimary\nend"; } return "INFINITE-UI 1\nheading\tButton group\nrow\nbutton\titem0\tprimary\nbutton\titem1\toutline\nbutton\titem2\toutline\nend";
 }
-fn left(state: string, input: bool) -> string { if input { return "left"; } return state; }
-fn center(state: string, input: bool) -> string { if input { return "center"; } return state; }
-fn right(state: string, input: bool) -> string { if input { return "right"; } return state; }
+fn item0(state: string, input: bool) -> string { if input { return "All"; } return state; }
+fn item1(state: string, input: bool) -> string { if input { return "Favorites"; } return state; }
+fn item2(state: string, input: bool) -> string { if input { return "Recent"; } return state; }
 fn main() {}

@@ -1,11 +1,17 @@
 // Button variants — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
-    return "INFINITE-UI 1\nheading\tButton variants\nrow\nbutton\tprimary\tprimary\nbutton\tsecondary\tsecondary\nbutton\toutline\toutline\nend\nrow\nbutton\tghost\tghost\nbutton\tdanger\tdanger\nbutton\tchip\tchip\nend\ntext\t" + state;
+    return "INFINITE-UI 1\nheading\tButton variants\nrow\nbutton\tchoice0\tprimary\nbutton\tchoice1\tsecondary\nbutton\tchoice2\toutline\nbutton\tchoice3\tghost\nend\nrow\nbutton\tchoice4\tdanger\nbutton\tchoice5\tprimary\nbutton\tchoice6\toutline\nbutton\tchoice7\tsecondary\nend\nrow\nbutton\tchoice8\toutline\nbutton\tchoice9\toutline\nbutton\tchoice10\toutline\nbutton\tchoice11\tchip\nend\ntext\t" + state;
 }
-fn primary(state: string, input: bool) -> string { if input { return "primary"; } return state; }
-fn secondary(state: string, input: bool) -> string { if input { return "secondary"; } return state; }
-fn outline(state: string, input: bool) -> string { if input { return "outline"; } return state; }
-fn ghost(state: string, input: bool) -> string { if input { return "ghost"; } return state; }
-fn danger(state: string, input: bool) -> string { if input { return "danger"; } return state; }
-fn chip(state: string, input: bool) -> string { if input { return "chip"; } return state; }
+fn choice0(state: string, input: bool) -> string { if input { return "Save"; } return state; }
+fn choice1(state: string, input: bool) -> string { if input { return "Edit"; } return state; }
+fn choice2(state: string, input: bool) -> string { if input { return "Share"; } return state; }
+fn choice3(state: string, input: bool) -> string { if input { return "Cancel"; } return state; }
+fn choice4(state: string, input: bool) -> string { if input { return "Delete"; } return state; }
+fn choice5(state: string, input: bool) -> string { if input { return "Create"; } return state; }
+fn choice6(state: string, input: bool) -> string { if input { return "Open"; } return state; }
+fn choice7(state: string, input: bool) -> string { if input { return "Done"; } return state; }
+fn choice8(state: string, input: bool) -> string { if input { return "XS"; } return state; }
+fn choice9(state: string, input: bool) -> string { if input { return "SM"; } return state; }
+fn choice10(state: string, input: bool) -> string { if input { return "LG"; } return state; }
+fn choice11(state: string, input: bool) -> string { if input { return "Pill"; } return state; }
 fn main() {}

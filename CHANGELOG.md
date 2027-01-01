@@ -290,3 +290,12 @@ Documentation follow-up: one ten-language source (docs/content.json), generated 
 ## Alpha.2.1.3 — setup and portal polish
 
 Retained native installer window with real timer polling, field snapshot and translated Apply labels; managed stage progress, global portal search, independent editor versions 0.2.5 / 0.1.3, native desktop build command and IR tools.
+
+## Unreleased · portal
+
+- UI converter preview 0.1.0 generates typed native UI or printable HTML with optional JSON.
+- Correct native sample downloads and independent checkbox and notification states.
+- Add a combined gallery review tool and shared hosting roadmap.
+- Fix GTK switch width and use portable window settings for the app bar.
+- Align project files, workflow progress, carousel, cards, buttons and navigation with the web examples.
+- Bring the workflow stages onto one line, filter the five search items, and align table, chips and selection examples with the web catalog.

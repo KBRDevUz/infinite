@@ -1,6 +1,6 @@
 // Slider and progress — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: int) -> string {
-    let amount = convert.int_string(state); return "INFINITE-UI 1\nheading\tVolume\nslider\tvolume\t" + amount + "\nprogress\t" + amount + "\ntext\tVolume: " + amount;
+    let amount = convert.int_string(state); return "INFINITE-UI 1\nheading\tSliders\nslider\tvolume\t" + amount + "\nprogress\t" + amount + "\ntext\tRange: " + amount;
 }
 fn volume(state: int, input: int) -> int { return input; }
 fn main() {}

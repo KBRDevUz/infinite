@@ -1,7 +1,7 @@
 // Carousel — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: int) -> string {
-    return "INFINITE-UI 1\nheading\tCarousel\ncard\nheading\tCard " + convert.int_string(state) + "\ncaption\tBrowse three cards\nend\nrow\nbutton\tprev\toutline\nbutton\tnext\tprimary\nend";
+    if state == 1 { return "INFINITE-UI 1\nheading\tCarousel\ncard\nheading\t01   INFINITE\ncaption\t1 / 5\nend\nrow\nbutton\tprev\toutline\nbutton\tnext\tprimary\nend"; } if state == 2 { return "INFINITE-UI 1\nheading\tCarousel\ncard\nheading\t02   CSS\ncaption\t2 / 5\nend\nrow\nbutton\tprev\toutline\nbutton\tnext\tprimary\nend"; } if state == 3 { return "INFINITE-UI 1\nheading\tCarousel\ncard\nheading\t03   HTML\ncaption\t3 / 5\nend\nrow\nbutton\tprev\toutline\nbutton\tnext\tprimary\nend"; } if state == 4 { return "INFINITE-UI 1\nheading\tCarousel\ncard\nheading\t04   INFINITE .infy\ncaption\t4 / 5\nend\nrow\nbutton\tprev\toutline\nbutton\tnext\tprimary\nend"; } return "INFINITE-UI 1\nheading\tCarousel\ncard\nheading\t05   JSON\ncaption\t5 / 5\nend\nrow\nbutton\tprev\toutline\nbutton\tnext\tprimary\nend";
 }
-fn prev(state: int, input: bool) -> int { if input { if state > 1 { return state - 1; } return 3; } return state; }
-fn next(state: int, input: bool) -> int { if input { if state < 3 { return state + 1; } return 1; } return state; }
+fn prev(state: int, input: bool) -> int { if state > 1 { return state - 1; } return 5; }
+fn next(state: int, input: bool) -> int { if state < 5 { return state + 1; } return 1; }
 fn main() {}

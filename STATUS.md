@@ -287,3 +287,29 @@ Alpha 2.1.4 candidate: responsive catalog flow, header/footer, component search 
 Alpha 2.1.4 setup follow-up: user reported overlapping/clipped Win32 surfaces and an unwanted terminal in 2.1.3. Added buffered paint, absolute scroll geometry, caption buttons, compact setup/uninstall and GUI-subsystem package checks. Exact updated candidate must pass all hosted jobs.
 
 Added package regression for stale managed uninstall executable replacement and current localized uninstall title/version, across all hosts. Local installer-format and documentation checks pass; Rust toolchain and Windows desktop are unavailable here.
+
+## UI translation preview
+
+Linux packaged compiler checked 41 native samples, 52 gallery pages and
+native/static/web conversion fixtures. Eleven entries have no native sample.
+Pixel matching, other desktop themes and shared hosting remain unverified.
+
+GTK capture exposed Windows-only chrome in the app bar example and a
+stretched switch. Use system chrome in the portable sample and bound the
+GTK switch track on creation and resize. Review captures in Native UI review.
+
+## Native UI review 0.1.0 · 2027-01-01
+
+The release of v0.1.0-alpha.2.1.4 completed at 993e36b2d90b600bd5a90d0ba8d206b0ed75083c.
+The portal and GTK changes follow that release. The Linux evidence in
+[run 53126304844](https://github.com/KBRDevUz/infinite/actions/runs/53126304844)
+covers 52 browser cards and 41 native samples. Comparing those images showed
+wrapping in the workflow and button samples, different table data and a
+single-result search. The follow-up widens four-item rows, maps the same
+three table columns and filters the five options without case sensitivity.
+
+The generator currently lists 5 native examples, 36 partial and 11 web-only.
+These categories describe implementation coverage, not visual acceptance.
+GTK adds Apply/Close controls. Text, distances, icons and widget chrome still
+differ. Keep the review app out of release archives. Refresh captures for
+every revision and review on Windows and macOS before claiming parity.
