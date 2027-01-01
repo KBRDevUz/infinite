@@ -15,6 +15,7 @@ struct Rgba {
 
 #[link(name = "dl")]
 unsafe extern "C" {
+    fn dlclose(handle: P) -> I;
     fn dlopen(name: *const c_char, flags: I) -> P;
     fn dlsym(handle: P, name: *const c_char) -> P;
 }
@@ -39,6 +40,23 @@ macro_rules! api {
     }
 }
 api! {
+    gtk_widget_set_tooltip_text: (P,*const c_char) -> (),
+    gtk_widget_add_tick_callback: (P,unsafe extern "C" fn(P,P,P)->I,P,P) -> u32,
+    gtk_file_chooser_button_new: (*const c_char,I) -> P,
+    gtk_label_set_selectable: (P,I) -> (),
+    gtk_label_set_markup: (P,*const c_char) -> (),
+    g_date_time_new_now_local: () -> P,
+    g_date_time_new_now_utc: () -> P,
+    g_date_time_format: (P,*const c_char) -> *mut c_char,
+    g_date_time_unref: (P) -> (),
+    g_free: (P) -> (),
+    gdk_pixbuf_loader_new: () -> P,
+    gdk_pixbuf_loader_write: (P,*const u8,usize,P) -> I,
+    gdk_pixbuf_loader_close: (P,P) -> I,
+    gdk_pixbuf_loader_get_animation: (P) -> P,
+    gdk_pixbuf_loader_get_pixbuf: (P) -> P,
+    gtk_image_new_from_animation: (P) -> P,
+    gtk_image_new_from_pixbuf: (P) -> P,
     gtk_css_provider_new: () -> P,
     gtk_css_provider_load_from_data: (P,*const c_char,isize,P) -> I,
     gtk_widget_get_style_context: (P) -> P,
@@ -137,6 +155,137 @@ unsafe extern "C" fn notify_active(widget: P, _: P, data: P) {
     unsafe { click(widget, data) }
 }
 
+static API: std::sync::OnceLock<Result<Api>> = std::sync::OnceLock::new();
+
+unsafe extern "C" fn clock_frame(label: P, _: P, mode: P) -> I {
+    let Some(Ok(a)) = API.get() else { return 0 };
+    unsafe {
+        let now = if mode.is_null() {
+            (a.g_date_time_new_now_local)()
+        } else {
+            (a.g_date_time_new_now_utc)()
+        };
+        if !now.is_null() {
+            let time = (a.g_date_time_format)(now, c"%H:%M:%S".as_ptr());
+            if !time.is_null() {
+                (a.gtk_label_set_text)(label, time);
+                (a.g_free)(time.cast());
+            }
+            (a.g_date_time_unref)(now);
+        }
+    }
+    1
+}
+
+unsafe extern "C" fn tone_click(_: P, _: P) {
+    static BUSY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+    use std::sync::atomic::Ordering;
+    if BUSY.swap(true, Ordering::Relaxed) {
+        return;
+    }
+    if std::thread::Builder::new().spawn(|| {
+        play_tone();
+        BUSY.store(false, Ordering::Relaxed);
+    }).is_err() {
+        BUSY.store(false, Ordering::Relaxed);
+    }
+}
+
+fn play_tone() {
+    // Optional PulseAudio simple API, including PipeWire's compatibility server.
+    #[repr(C)]
+    struct Spec {
+        format: I,
+        rate: u32,
+        channels: u8,
+    }
+    unsafe {
+        let lib = dlopen(c"libpulse-simple.so.0".as_ptr(), 2);
+        if lib.is_null() {
+            return;
+        }
+        let open = dlsym(lib, c"pa_simple_new".as_ptr());
+        let write = dlsym(lib, c"pa_simple_write".as_ptr());
+        let drain = dlsym(lib, c"pa_simple_drain".as_ptr());
+        let free = dlsym(lib, c"pa_simple_free".as_ptr());
+        let null = std::ptr::null_mut();
+        if ![open, write, drain, free].contains(&null) {
+            let open: unsafe extern "C" fn(P, *const c_char, I, P, *const c_char, *const Spec, P, P, P) -> P = std::mem::transmute(open);
+            let write: unsafe extern "C" fn(P, *const u8, usize, P) -> I = std::mem::transmute(write);
+            let drain: unsafe extern "C" fn(P, P) -> I = std::mem::transmute(drain);
+            let free: unsafe extern "C" fn(P) = std::mem::transmute(free);
+            let spec = Spec { format: 3, rate: 8000, channels: 1 };
+            let stream = open(null, c"INFINITE".as_ptr(), 1, null, c"Test tone".as_ptr(), &spec, null, null, null);
+            if !stream.is_null() {
+                let wav = super::TONE;
+                if let Some(pos) = wav.windows(4).position(|v| v == b"data") {
+                    let pcm = &wav[pos + 8..];
+                    write(stream, pcm.as_ptr(), pcm.len(), null);
+                    drain(stream, null);
+                }
+                free(stream);
+            }
+        }
+        dlclose(lib);
+    }
+}
+
+unsafe fn local_widget(a: &Api, name: &str) -> P {
+    unsafe {
+        let null = std::ptr::null_mut();
+        match name {
+            "file" => (a.gtk_file_chooser_button_new)(c"Choose file".as_ptr(), 0),
+            "tone" => {
+                let w = (a.gtk_button_new_with_label)(c"▶  Audio · WAV".as_ptr());
+                (a.g_signal_connect_data)(w, c"clicked".as_ptr(), tone_click as *const c_void, null, null, 0);
+                w
+            }
+            "scroll" => {
+                let w = (a.gtk_scrolled_window_new)(null, null);
+                let label = (a.gtk_label_new)(text(super::SCROLL_ITEMS).as_ptr());
+                (a.gtk_label_set_selectable)(label, 1);
+                (a.gtk_label_set_xalign)(label, 0.0);
+                (a.gtk_scrolled_window_set_overlay_scrolling)(w, 0);
+                (a.gtk_container_add)(w, label);
+                w
+            }
+            "video" | "poster" => {
+                let loader = (a.gdk_pixbuf_loader_new)();
+                let bytes = super::PREVIEW;
+                let ok = (a.gdk_pixbuf_loader_write)(loader, bytes.as_ptr(), bytes.len(), null);
+                let closed = (a.gdk_pixbuf_loader_close)(loader, null);
+                let image = if ok == 0 || closed == 0 {
+                    (a.gtk_label_new)(c"GIF decoder unavailable".as_ptr())
+                } else if name == "video" {
+                    (a.gtk_image_new_from_animation)((a.gdk_pixbuf_loader_get_animation)(loader))
+                } else {
+                    (a.gtk_image_new_from_pixbuf)((a.gdk_pixbuf_loader_get_pixbuf)(loader))
+                };
+                (a.g_object_unref)(loader);
+                image
+            }
+            "clock" | "utc" => {
+                let w = (a.gtk_label_new)(c"".as_ptr());
+                let mode = if name == "utc" { w } else { null };
+                (a.gtk_style_context_add_class)((a.gtk_widget_get_style_context)(w), c"inf-clock".as_ptr());
+                clock_frame(w, null, mode);
+                (a.gtk_widget_add_tick_callback)(w, clock_frame, mode, null);
+                w
+            }
+            "motion" => {
+                let w = (a.gtk_label_new)(c"●".as_ptr());
+                (a.gtk_style_context_add_class)((a.gtk_widget_get_style_context)(w), c"inf-motion".as_ptr());
+                w
+            }
+            _ => {
+                let w = (a.gtk_label_new)(c"".as_ptr());
+                (a.gtk_label_set_markup)(w, c"<span size='64000'>∞</span>".as_ptr());
+                w
+            }
+        }
+    }
+}
+
 fn text(s: &str) -> CString {
     CString::new(s.replace('\0', "�")).expect("NUL removed")
 }
@@ -163,7 +312,6 @@ pub fn present_live(
     script: &[&str],
 ) -> Result<Option<(usize, String)>> {
     let mut form = initial.clone();
-    static API: std::sync::OnceLock<Result<Api>> = std::sync::OnceLock::new();
     let a = API.get_or_init(Api::load).as_ref().map_err(Clone::clone)?;
     // The CLI invokes this adapter on the process main thread. All GTK
     // pointers are created/used/destroyed on this one thread.
@@ -211,6 +359,9 @@ pub fn present_live(
             write!(
                 style,
                 r#"
+                .inf-clock {{ font: bold 30px monospace; }}
+                @keyframes inf-motion {{ from {{ margin-right: 120px; }} to {{ margin-left: 120px; }} }}
+                .inf-motion {{ font-size: 24px; animation: inf-motion 1.5s ease-in-out infinite alternate; }}
                 frame > border {{ border: none; }}
                 button, entry, spinbutton, switch, switch slider, checkbutton check,
                 scale slider, scale trough, progressbar trough, progressbar progress {{
@@ -472,6 +623,7 @@ impl Controls {
                         }
                         w
                     }
+                    Kind::Widget => local_widget(a, &c.text),
                     Kind::Divider => (a.gtk_separator_new)(0),
                     Kind::Progress(value) => {
                         let w = (a.gtk_progress_bar_new)();
@@ -582,6 +734,7 @@ impl Controls {
                     Kind::Button(index) | Kind::Trigger(index) => {
                         let w = (a.gtk_button_new_with_label)(label.as_ptr());
                         if !w.is_null() {
+                            (a.gtk_widget_set_tooltip_text)(w, label.as_ptr());
                             let class = match c.variant {
                                 Variant::Primary => c"inf-primary",
                                 Variant::Secondary => c"inf-secondary",
@@ -774,6 +927,7 @@ unsafe fn update_value(a: &Api, widget: P, c: &Control, form: &Form) -> Result<(
     unsafe {
         let label = text(&c.text);
         match c.kind {
+            Kind::Widget => {}
             Kind::Heading
             | Kind::Label
             | Kind::Badge

@@ -6,6 +6,11 @@ use crate::{
     ui_config::Window,
     ui_theme::{Palette, Variant},
 };
+#[cfg(not(target_os = "windows"))]
+const PREVIEW: &[u8] = include_bytes!("ui_assets/preview.gif");
+const TONE: &[u8] = include_bytes!("../page/assets/media/test-tone.wav");
+const SCROLL_ITEMS: &str = "INFINITE 1\n\nINFINITE 2\n\nINFINITE 3\n\nINFINITE 4\n\nINFINITE 5\n\nINFINITE 6\n\nINFINITE 7";
+
 type Result<T> = std::result::Result<T, String>;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -25,6 +30,7 @@ pub enum Kind {
     Date(usize),
     Time(usize),
     Color(usize),
+    Widget,
     Code,
     ListItem,
     Divider,
@@ -184,6 +190,11 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
                 _ => Kind::Label,
             };
             control(form, kind, &node.text, x, y, w, h);
+            h
+        }
+        "widget" => {
+            let h = crate::ui_layout::widget_height(&node.text).ok_or("invalid widget")?;
+            control(form, Kind::Widget, &node.text, x, y, w, h);
             h
         }
         "spacer" => form.palette.space_4,
@@ -459,6 +470,7 @@ pub fn can_reuse(old: &Form, new: &Form) -> bool {
             .all(|(a, b)| a.event == b.event && a.input == b.input && a.options == b.options)
         && old.controls.iter().zip(&new.controls).all(|(a, b)| {
             (a.kind == b.kind || matches!((a.kind, b.kind), (Kind::Progress(_), Kind::Progress(_))))
+                && (a.kind != Kind::Widget || a.text == b.text)
                 && a.variant == b.variant
         })
 }

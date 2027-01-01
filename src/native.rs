@@ -358,6 +358,12 @@ fn emit_ui_main(
             &format!("mod platform {{\n{code}\n}}"),
         );
     }
+    for (path, bytes) in [
+        ("ui_assets/preview.gif", &include_bytes!("ui_assets/preview.gif")[..]),
+        ("../page/assets/media/test-tone.wav", &include_bytes!("../page/assets/media/test-tone.wav")[..]),
+    ] {
+        widgets = widgets.replace(&format!("include_bytes!({path:?})"), &format!("&{bytes:?}"));
+    }
     module(out, "native_ui", &widgets);
     writeln!(out, "fn ui_invoke(name: &str, actual: Vec<Value>) -> std::result::Result<Value, String> {{let mut ctx=Context{{remaining:200_000,work:stdlib::BuiltinBudget::new(),depth:0,output:String::new()}};let s=Span{{line:1,column:1}};match name {{").unwrap();
     let mut exports = std::collections::BTreeSet::from([ui.view.as_str()]);

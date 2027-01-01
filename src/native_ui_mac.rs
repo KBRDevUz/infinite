@@ -93,7 +93,26 @@ unsafe fn respond(code: isize) {
 }
 unsafe extern "C" fn clicked(_: P, _: P, sender: P) {
     unsafe {
-        respond(1000 + send!(sender, "tag", isize));
+        match send!(sender, "tag", isize) {
+            100 => {
+                let panel = send!(objc_getClass(c"NSOpenPanel".as_ptr()), "openPanel", P);
+                let result = send!(panel, "runModal", isize);
+                if result == 1 {
+                    let url = send!(panel, "URL", P);
+                    let file = send!(url, "lastPathComponent", P);
+                    send!(sender,"setTitle:",(),file=>P);
+                }
+            }
+            101 => {
+                let bytes = super::TONE;
+                let data = send!(objc_getClass(c"NSData".as_ptr()),"dataWithBytes:length:",P,bytes.as_ptr()=>*const u8,bytes.len()=>usize);
+                let sound = send!(objc_getClass(c"NSSound".as_ptr()), "alloc", P);
+                let sound = send!(sound,"initWithData:",P,data=>P);
+                send!(sound, "play", i8);
+                send!(sound, "autorelease", P);
+            }
+            tag => respond(1000 + tag),
+        }
     }
 }
 unsafe extern "C" fn timer_tick(_: P, _: P, _: P) {
@@ -278,6 +297,22 @@ pub(super) fn present_live(
                 let mut poll = false;
                 loop {
                     RESPONSE.with(|r| r.set(-1));
+                    let mut clock = false;
+                    for (c, &widget) in form.controls.iter().zip(&controls.widgets) {
+                        if c.kind == Kind::Widget && matches!(c.text.as_str(), "clock" | "utc") {
+                            clock = true;
+                            let date = send!(objc_getClass(c"NSDate".as_ptr()), "date", P);
+                            let fmt = send!(objc_getClass(c"NSDateFormatter".as_ptr()), "new", P);
+                            if c.text == "utc" {
+                                let zone = send!(objc_getClass(c"NSTimeZone".as_ptr()),"timeZoneForSecondsFromGMT:",P,0isize=>isize);
+                                send!(fmt,"setTimeZone:",(),zone=>P);
+                            }
+                            send!(fmt,"setDateFormat:",(),string("HH:mm:ss")=>P);
+                            let value = send!(fmt,"stringFromDate:",P,date=>P);
+                            send!(widget,"setStringValue:",(),value=>P);
+                            send!(fmt, "release", ());
+                        }
+                    }
                     let smoke_tick = smoke && script.get(smoke_steps) == Some(&"@tick");
                     let code = if smoke && !smoke_tick {
                         if react.is_none() {
@@ -299,7 +334,7 @@ pub(super) fn present_live(
                         }
                         code
                     } else {
-                        let timer = if poll {
+                        let timer = if poll || clock {
                             let timer = send!(objc_getClass(c"NSTimer".as_ptr()),"timerWithTimeInterval:target:selector:userInfo:repeats:",P,0.2f64=>f64,target=>P,sel_registerName(c"infTick:".as_ptr())=>P,std::ptr::null_mut::<c_void>()=>P,0i8=>i8);
                             let runloop =
                                 send!(objc_getClass(c"NSRunLoop".as_ptr()), "currentRunLoop", P);
@@ -316,6 +351,9 @@ pub(super) fn present_live(
                         }
                         code
                     };
+                    if clock && !poll && code == 900 {
+                        continue;
+                    }
                     let index = match code {
                         900 if host => TICK,
                         n if n >= 1000 => (n - 1000) as usize,
@@ -432,12 +470,49 @@ impl Controls {
             for c in &form.controls {
                 let bounds = rect(c.x, form.height.max(viewport) - c.y - c.h, c.w, c.h);
                 let widget = match c.kind {
+                    Kind::Widget if matches!(c.text.as_str(), "file" | "tone") => {
+                        let button = view(c"NSButton", bounds);
+                        let file = c.text == "file";
+                        send!(button,"setTag:",(),if file {100isize} else {101isize}=>isize);
+                        send!(button,"setTitle:",(),string(if file {"Choose file"} else {"▶  Audio · WAV"})=>P);
+                        send!(button,"setTarget:",(),target=>P);
+                        send!(button,"setAction:",(),sel_registerName(c"infAction:".as_ptr())=>P);
+                        button
+                    }
+                    Kind::Widget if matches!(c.text.as_str(), "video" | "poster") => {
+                        let image = view(c"NSImageView", bounds);
+                        let bytes = super::PREVIEW;
+                        let data = send!(objc_getClass(c"NSData".as_ptr()),"dataWithBytes:length:",P,bytes.as_ptr()=>*const u8,bytes.len()=>usize);
+                        let obj = send!(objc_getClass(c"NSImage".as_ptr()), "alloc", P);
+                        let obj = send!(obj,"initWithData:",P,data=>P);
+                        send!(image,"setImage:",(),obj=>P);
+                        send!(image,"setAnimates:",(),i8::from(c.text=="video")=>i8);
+                        send!(obj, "release", ());
+                        image
+                    }
+                    Kind::Widget if c.text == "scroll" => {
+                        let scroll = view(c"NSScrollView", bounds);
+                        let field = view(c"NSTextView", rect(0, 0, c.w - 18, 280));
+                        send!(field,"setString:",(),string(super::SCROLL_ITEMS)=>P);
+                        send!(field,"setEditable:",(),0i8=>i8);
+                        send!(scroll,"setHasVerticalScroller:",(),1i8=>i8);
+                        send!(scroll,"setDocumentView:",(),field=>P);
+                        send!(field, "release", ());
+                        scroll
+                    }
+                    Kind::Widget if c.text == "motion" => {
+                        let progress = view(c"NSProgressIndicator", bounds);
+                        send!(progress,"setIndeterminate:",(),1i8=>i8);
+                        send!(progress,"startAnimation:",(),target=>P);
+                        progress
+                    }
                     Kind::Button(index) | Kind::Trigger(index) => {
                         let button = view(c"NSButton", bounds);
                         send!(button,"setTag:",(),index as isize=>isize);
                         send!(button,"setTarget:",(),target=>P);
                         send!(button,"setAction:",(),sel_registerName(c"infAction:".as_ptr())=>P);
                         style_button(button, c, form);
+                        send!(button,"setToolTip:",(),string(&c.text)=>P);
                         button
                     }
                     Kind::Progress(n) => {
@@ -506,6 +581,13 @@ impl Controls {
                         send!(field,"setTextColor:",(),color(if c.kind==Kind::Caption{palette.muted}else{palette.text})=>P);
                         let font = send!(objc_getClass(c"NSFont".as_ptr()),"systemFontOfSize:",P,f64::from(if c.kind==Kind::Caption{palette.caption_size}else{palette.body_size})=>f64);
                         send!(field,"setFont:",(),font=>P);
+                        if c.kind == Kind::Widget {
+                            let size = if c.text == "vector" { 76.0 } else { 30.0 };
+                            let font = send!(objc_getClass(c"NSFont".as_ptr()),"systemFontOfSize:",P,size=>f64);
+                            send!(field,"setFont:",(),font=>P);
+                            send!(field,"setAlignment:",(),1isize=>isize);
+                            send!(field,"setStringValue:",(),string("∞")=>P);
+                        }
                         if c.kind == Kind::Code {
                             let font = send!(objc_getClass(c"NSFont".as_ptr()),"monospacedSystemFontOfSize:weight:",P,f64::from(palette.body_size)=>f64,0.0f64=>f64);
                             send!(field,"setFont:",(),font=>P);

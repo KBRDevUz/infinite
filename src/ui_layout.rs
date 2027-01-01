@@ -61,6 +61,17 @@ fn json(node: &Node, out: &mut String) {
     out.push_str("]}");
 }
 
+// Fixed, local presentations. Guest strings cannot specify files or URLs.
+pub fn widget_height(name: &str) -> Option<i32> {
+    match name {
+        "clock" | "utc" => Some(56),
+        "file" | "tone" | "motion" => Some(48),
+        "scroll" | "vector" => Some(112),
+        "video" | "poster" => Some(144),
+        _ => None,
+    }
+}
+
 fn layout(kind: &'static str) -> Node {
     Node {
         kind,
@@ -140,6 +151,7 @@ pub fn parse(source: &str, events: &[Event]) -> Result<Node, String> {
             "time" => layout("time"),
             "number" => layout("number"),
             "input" => layout("input"),
+            "widget" if widget_height(data).is_some() => layout("widget"),
             "code" => layout("code"),
             "list-item" => layout("list-item"),
             "spacer" if data.is_empty() => layout("spacer"),
