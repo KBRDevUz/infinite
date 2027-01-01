@@ -60,6 +60,12 @@ run('node', 'tools/ui-gallery.mjs', cli, out/'gallery')
 assert '<article>' in run(cli, 'run', out/'web/main.infy')
 for key in ['native','static','form','gallery']:
     app = build(key, out/key/'main.infinite')
+    if key == 'form':
+        result = check(app, '--events','field0','true','field2','Doniyor','field4','75','action5','true')
+        for pattern in (r'Checkbox.* true$',r'Switch.* true$',r'Input.* Doniyor$',r'Slider.* 75$',r'Caption.* Save$'):
+            assert re.search(pattern, result, re.M), result
+        if capture:
+            assert ' Apply' not in result
     if key == 'native':
         assert ' Save\nStyle' in check(app, '--event','action0','true')
 pages = (out/'gallery/review.tsv').read_text().splitlines()

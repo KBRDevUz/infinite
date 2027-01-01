@@ -256,3 +256,12 @@ Use GUI-subsystem setup/uninstall binaries. Explicit CLI use attaches to an exis
 Use a narrow fragment parser without a DOM or network. Map CSS to native
 roles before building. Keep web printing and source JSON in the .infy export.
 Preserve existing compiler suffix compatibility and native.conf bindings.
+
+## Browser UI interpreter and direct GTK input
+
+Preview a bounded scalar grammar using a local parser and explicit function
+allowlist. Build DOM nodes from validated component kinds. Keep HTML output
+in a restricted shadow tree. Translate form controls to separate scalar
+slots and exclude password values. GTK dispatches changes directly for
+native field widgets. Keep explicit submit semantics for generic actions
+and timed input. Preserve the Windows and macOS adapters.

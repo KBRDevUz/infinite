@@ -299,3 +299,10 @@ Retained native installer window with real timer polling, field snapshot and tra
 - Fix GTK switch width and use portable window settings for the app bar.
 - Align project files, workflow progress, carousel, cards, buttons and navigation with the web examples.
 - Bring the workflow stages onto one line, filter the five search items, and align table, chips and selection examples with the web catalog.
+
+## Unreleased · INFINITE Studio 0.2.0
+
+- Edit UI source and configuration, render interactive previews, test widths and save code.
+- Translate forms, list and table elements plus a bounded root width to native layouts.
+- Resize GTK forms to content, style the calendar and switches, and handle field changes directly.
+- Replace duplicated navigation demos, provide independent form state and remove filler controls from static examples.

@@ -1,8 +1,60 @@
-# HTML + CSS to INFINITE · preview 0.1.0
+# HTML + CSS to INFINITE · preview 0.2.0
 
 Open [UI Kit → Resources](https://kbrdevuz.github.io/infinite/en/uilibs/resources/#convert-ui).
 Paste a fragment and a stylesheet into separate fields. Conversion runs locally.
 The editor treats input as text. It neither mounts a page nor runs scripts.
+
+## INFINITE Studio
+
+[Open Studio](https://kbrdevuz.github.io/infinite/en/uilibs/resources/#ui-studio)
+and choose an example or translate a fragment. Edit `main.infinite` and its
+matching `ui/native.conf` in the same workspace. Press **Render** or Ctrl /
+Command + Enter. Each render restores the initial state. Click a button,
+change a field, then drag the width control. The pixel counter shows the
+actual viewport. **Save code** prepares both downloads for the current edits.
+Changing the example or translating again replaces the editors.
+
+For a first test, open [Checks](https://kbrdevuz.github.io/infinite/en/uilibs/resources/#studio-checks).
+Change the heading in the view string, render, then toggle the switch. The
+checkbox must keep its previous state. Open [Workflow](https://kbrdevuz.github.io/infinite/en/uilibs/resources/#studio-workflow)
+to exercise typed callbacks and progress. The browser uses the UI Kit CSS
+for the preview. Desktop fonts, window chrome and toolkit behavior may vary.
+
+Studio interprets a bounded subset locally. It supports functions, simple
+scalar declarations and assignment, conditions, returns, arithmetic,
+comparisons, print and the string helpers used by the examples. It rejects
+unsupported syntax, unknown calls and excessive nesting. No shell, external
+services, local files or native binaries are available to preview code.
+For the full language use the CLI. Printed converter fragments are displayed
+using restricted elements and styles. Plain printed text stays text.
+
+## Forms and sizing
+
+```html
+<form>
+  <h2>Preferences</h2>
+  <input type="checkbox" name="Enable feature">
+  <input type="checkbox" role="switch" name="Notifications" checked>
+  <select name="Plan"><option>Basic</option><option>Pro</option></select>
+  <button>Save</button>
+</form>
+```
+
+```css
+form { width: 480px; color-scheme: dark }
+```
+
+Use integral root widths from 360 to 1200 pixels. The native generator
+supports single-line text, email, telephone, URL, search, masked passwords,
+checkboxes, switches, numbers and ranges (0–100), dates, times, colors and
+single selections. Submit text with Enter on GTK. Each generated field owns
+a separate 64-character slot. Longer edits leave its saved value unchanged.
+Whitespace at the edges is trimmed for display. Passwords cannot be prefilled
+and are never echoed into view state. Email and URL use text widgets with no
+network validation. The supported structure also includes lists, table rows,
+headers and cells, preformatted code, progress, cards, columns and grids.
+Use explicit closing tags except for input and hr. Arbitrary CSS and scripts
+remain unsupported.
 
 ## Create a native app
 
@@ -28,7 +80,7 @@ On Linux or macOS use `-o app`. Run the executable with `--describe` to inspect
 native layout or `--event action0 true` to check Save. Normal launch uses
 OS widgets. No HTML, JSON, JavaScript, web server or browser is required.
 
-The initial subset supports sections, containers, headings, short text, code,
+The subset also supports sections, containers, headings, short text, code,
 badges, buttons, dividers and progress. Use quoted attributes, close each
 element except hr, and keep text inside leaf elements. Use a single tag,
 class or ID per CSS rule. ID overrides class, then tag. Inline declarations
@@ -48,7 +100,7 @@ control generated code. Existing compiler projects still accept both suffixes.
 ## Review the catalog
 
 From the repository root run `python tools/review-ui.py /path/to/inf new-review`.
-Use a new output directory. The script builds the two native conversion
+Use a new output directory. The script builds the native conversion
 fixtures, runs the web fixture and checks bounds and intersections across
 every initial sample and review page. On Linux the review workflow also
 captures GTK windows under Xvfb. The generated gallery uses numbered controls
