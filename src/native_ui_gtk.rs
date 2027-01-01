@@ -337,7 +337,11 @@ unsafe extern "C" fn media_selected(w: P, _: P) {
             let file = std::ffi::OsStr::from_bytes(CStr::from_ptr(path).to_bytes());
             let success = super::play_local(std::path::Path::new(file));
             (a.g_free)(path.cast());
-            let hint = if success { c"Playing" } else { c"Install ffplay to play local files" };
+            let hint = if success {
+                c"Playing"
+            } else {
+                c"Install ffplay to play local files"
+            };
             (a.gtk_widget_set_tooltip_text)(w, hint.as_ptr());
         }
     }
@@ -358,8 +362,16 @@ unsafe extern "C" fn draw_path(w: P, ctx: P, data: P) -> I {
         let height = f64::from((a.gtk_widget_get_allocated_height)(w));
         let size = width.min(height * 2.) - 6.;
         for (start, x, y) in crate::ui_layout::strokes(&path[1..]).unwrap_or_default() {
-            let draw = if start { a.cairo_move_to } else { a.cairo_line_to };
-            draw(ctx, width / 2. + (x - 0.5) * size, height / 2. + (y - 0.5) * size / 2.);
+            let draw = if start {
+                a.cairo_move_to
+            } else {
+                a.cairo_line_to
+            };
+            draw(
+                ctx,
+                width / 2. + (x - 0.5) * size,
+                height / 2. + (y - 0.5) * size / 2.,
+            );
         }
         (a.cairo_stroke)(ctx);
     }
@@ -372,13 +384,27 @@ unsafe fn local_widget(a: &Api, name: &str, dark: bool) -> P {
         match name {
             "media" => {
                 let w = (a.gtk_file_chooser_button_new)(c"Play local media".as_ptr(), 0);
-                (a.g_signal_connect_data)(w, c"file-set".as_ptr(), media_selected as *const c_void, null, null, 0);
+                (a.g_signal_connect_data)(
+                    w,
+                    c"file-set".as_ptr(),
+                    media_selected as *const c_void,
+                    null,
+                    null,
+                    0,
+                );
                 w
             }
             path if path.starts_with("draw:") => {
                 let w = (a.gtk_drawing_area_new)();
                 let data = Box::new(format!("{}{path}", u8::from(dark)));
-                (a.g_signal_connect_data)(w, c"draw".as_ptr(), draw_path as *const c_void, Box::into_raw(data).cast(), drop_path as *const c_void as P, 0);
+                (a.g_signal_connect_data)(
+                    w,
+                    c"draw".as_ptr(),
+                    draw_path as *const c_void,
+                    Box::into_raw(data).cast(),
+                    drop_path as *const c_void as P,
+                    0,
+                );
                 w
             }
             "file" => (a.gtk_file_chooser_button_new)(c"Choose file".as_ptr(), 0),

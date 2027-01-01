@@ -14,9 +14,7 @@ export const hostingNote=id=>words[id][3];
 export function workbench(id){
  const [action,native,web]=words[id];
  return `<section class="ui-card" id="convert-ui">
- <h2>HTML + CSS → INFINITE <small>0.3.0</small></h2>
- <p><b>.infinite</b> · ${native}</p><p><b>.infy</b> · ${web}</p>
- <details><summary>HTML / CSS</summary><p dir="ltr">div main section article header footer nav h1–h6 form label input select option time ruby rt rp aside figure figcaption blockquote em b mark kbd samp br table tr th td ul ol li pre p span small strong code button hr progress<br>id, class, style, value, min, max, name, placeholder, aria-label, checked, selected, type, role · tag, .class, #id<br>width (360–1200px) · display (block, flex, grid, none) · flex-direction (row, column) · font-weight (bold, 700, normal) · color-scheme (dark, light) · button background (#111210, #eeefe9, #191b18, #22241f) · button color (#ff9ba8)</p></details>
+ <h2>HTML + CSS → INFINITE <small>0.4.0</small></h2>
  <div class="ui-layout-grid ui-field">
  <label>HTML<textarea dir="ltr" rows="8" id="convert-html">&lt;article&gt;
   &lt;h1&gt;INFINITE&lt;/h1&gt;
@@ -29,18 +27,55 @@ export function workbench(id){
 #back { background: #191b18 }</textarea></label></div>
  <div class="ui-row"><label><input name="target" type="radio" value="infinite" checked> .infinite</label>
  <label><input name="target" type="radio" value="infy"> .infy</label>
- <button class="ui-primary" id="translate-ui">${action}</button><a class="ui-button ui-secondary" href="#ui-studio">INFINITE Studio ↓</a></div>
+ <button class="ui-primary" id="translate-ui">${action}</button><button id="send-studio" class="ui-secondary">INFINITE Studio →</button></div>
  <p role="status" id="convert-status"></p><div id="convert-output"></div></section>`;
 }
 export function mount(convert,toStudio){
  const root=document.querySelector('#convert-ui');
- if(!root)return;
+ if(!root&&!document.querySelector('#ui-studio')){
+  if(/^#(?:studio-|ui-studio|convert-ui)/.test(location.hash))location.replace('../../'+(location.hash==='#convert-ui'?'translator/':'studio/'+location.hash));
+  return;
+ }
+ function colorize(pre,code){
+  const tokens=/"(?:\\.|[^"\\\n])*"|'[^'\n]*'|\/\/[^\n]*|#[a-fA-F0-9]{3,8}\b|\b(?:fn|let|return|if|else|true|false|event|view|state|width|theme|title|display|background|color)\b|<\/?[\w-]+|\b(?:string|int|bool|float)\b|\b\d+\b|\b\w+(?=\()/g;
+  let start=0;const fragment=document.createDocumentFragment();
+  for(const m of code.matchAll(tokens)){
+   const word=m[0],span=document.createElement('span');
+   const kind=/^["']/.test(word)?'string':word.startsWith('//')?'comment':/^[#0-9]/.test(word)?'number':code[m.index+word.length]==='('?'call':/^(string|int|bool|float)$/.test(word)?'type':'keyword';
+   span.className='tok-'+kind;span.textContent=word;
+   fragment.append(code.slice(start,m.index),span);start=m.index+word.length;
+  }
+  fragment.append(code.slice(start)+'\n');pre.replaceChildren(fragment);
+ }
+ for(const field of document.querySelectorAll('#convert-ui textarea,#ui-studio textarea')){
+  const box=document.createElement('div'),pre=document.createElement('pre');
+  field.before(box);box.className='syntax';box.dir='ltr';pre.setAttribute('aria-hidden','true');box.append(pre,field);
+  const sync=()=>{pre.scrollTop=field.scrollTop;pre.scrollLeft=field.scrollLeft};
+  const refresh=()=>{colorize(pre,field.value);sync()};
+  field.wrap='off';field.spellcheck=false;
+  field.addEventListener('input',refresh);field.addEventListener('highlight',refresh);field.addEventListener('scroll',sync);
+  refresh();
+ }
+ const key='infinite-transfer';
+ if(!root){
+  let data;
+  try{data=JSON.parse(sessionStorage.getItem(key));sessionStorage.removeItem(key)}catch{}
+  toStudio(data?.source&&typeof data.source==='string'?data:convert('<article><h1>INFINITE</h1><div class="ui-row"><button>Save</button><button class="ui-secondary">Back</button></div></article>'));
+  return;
+ }
+ let current;
+ const send=root.querySelector('#send-studio');
+ send.onclick=()=>{
+  if(!current)return;
+  try{sessionStorage.setItem(key,JSON.stringify(current));location.assign('../studio/')}
+  catch(e){status.textContent=e.message}
+ };
  const output=root.querySelector('#convert-output'),status=root.querySelector('#convert-status');
  const urls=[];
  function reset(){
   urls.splice(0).forEach(url=>URL.revokeObjectURL(url));
   status.textContent='';
-  output.replaceChildren();
+  output.replaceChildren();current=null;send.disabled=true;
  }
  function file(name,text){
   const a=document.createElement('a'),pre=document.createElement('pre');
@@ -49,7 +84,7 @@ export function mount(convert,toStudio){
   a.download=name.split('/').pop();
   a.className='ui-button ui-secondary';
   a.textContent='↓ '+name;
-  pre.dir='ltr';pre.textContent=text;
+  pre.dir='ltr';colorize(pre,text);
   output.append(a,pre);
  }
  function update(){
@@ -57,12 +92,11 @@ export function mount(convert,toStudio){
   try{
    const target=root.querySelector('input[name=target]:checked').value;
    const result=convert(root.querySelector('#convert-html').value,root.querySelector('#convert-css').value,target);
-   toStudio(result);
+   current=result;send.disabled=false;
    file('main.'+target,result.source);
    if(result.config)file('ui/native.conf',result.config);
    if(result.json)file('source.json',result.json);
    status.dir='ltr';
-   status.textContent=result.config?'inf build main.infinite -o app.exe --engine infinite --ui native  ·  Linux / macOS → -o app':'inf run main.infy > index.html';
   }catch(error){reset();status.textContent=error.message}
  }
  root.addEventListener('input',reset);

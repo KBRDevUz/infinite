@@ -667,13 +667,13 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
                                     }
                                 }
                             } else {
-                            MoveToEx(item.dc, width / 2, height / 2, null_mut());
-                            for i in 1..=100 {
-                                let t = f64::from(i) * std::f64::consts::TAU / 100.0;
-                                let x = width / 2 + (70.0 * t.sin()) as i32;
-                                let y = height / 2 + (27.0 * (2.0 * t).sin()) as i32;
-                                LineTo(item.dc, x, y);
-                            }
+                                MoveToEx(item.dc, width / 2, height / 2, null_mut());
+                                for i in 1..=100 {
+                                    let t = f64::from(i) * std::f64::consts::TAU / 100.0;
+                                    let x = width / 2 + (70.0 * t.sin()) as i32;
+                                    let y = height / 2 + (27.0 * (2.0 * t).sin()) as i32;
+                                    LineTo(item.dc, x, y);
+                                }
                             }
                         }
                         SelectObject(item.dc, old);

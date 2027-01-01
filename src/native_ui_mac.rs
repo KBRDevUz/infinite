@@ -102,7 +102,11 @@ unsafe extern "C" fn clicked(_: P, _: P, sender: P) {
                     let mut file = send!(url, "lastPathComponent", P);
                     if tag == 102 {
                         let path = send!(url, "fileSystemRepresentation", *const c_char);
-                        if path.is_null() || !super::play_local(std::path::Path::new(CStr::from_ptr(path).to_string_lossy().as_ref())) {
+                        if path.is_null()
+                            || !super::play_local(std::path::Path::new(
+                                CStr::from_ptr(path).to_string_lossy().as_ref(),
+                            ))
+                        {
                             file = string("Install ffplay to play local files");
                         }
                     }
@@ -527,8 +531,12 @@ impl Controls {
                         send!(color(form.palette.text), "setStroke", ());
                         let line = send!(objc_getClass(c"NSBezierPath".as_ptr()), "bezierPath", P);
                         send!(line,"setLineWidth:",(),3.0f64=>f64);
-                        for (start, x, y) in crate::ui_layout::strokes(&c.text).unwrap_or_default() {
-                            let pt = Point { x: 4. + x * 212., y: 109. - y * 106. };
+                        for (start, x, y) in crate::ui_layout::strokes(&c.text).unwrap_or_default()
+                        {
+                            let pt = Point {
+                                x: 4. + x * 212.,
+                                y: 109. - y * 106.,
+                            };
                             if start {
                                 send!(line,"moveToPoint:",(),pt=>Point);
                             } else {

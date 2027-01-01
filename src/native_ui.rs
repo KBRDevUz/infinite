@@ -25,8 +25,7 @@ fn play_local(path: &std::path::Path) -> bool {
         r"C:\Program Files\ffmpeg\bin\ffplay.exe",
     ]
     .iter()
-    .find(|p| std::path::Path::new(p).is_file() && cfg!(windows) == p.ends_with(".exe"))
-    else {
+    .find(|p| std::path::Path::new(p).is_file() && cfg!(windows) == p.ends_with(".exe")) else {
         return false;
     };
     let Ok(file) = std::fs::File::open(path) else {

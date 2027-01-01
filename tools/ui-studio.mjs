@@ -16,7 +16,7 @@ export function studioMarkup(id,catalog){
  const options=keys.map(k=>'<option value="'+k+'">'+k.replace(/[A-Z]/g,c=>' '+c.toLowerCase())+'</option>').join('');
  const anchors=keys.map(k=>'<span class="studio-anchor" id="studio-'+k+'"></span>').join('');
  return '<section class="ui-card" id="ui-studio" data-edited="'+edited+'">'+anchors+
- '<div class="ui-row"><h2>INFINITE Studio</h2><span class="ui-badge">0.3.0</span></div><p>'+note+'</p>'+
+ '<div class="ui-row"><h2>INFINITE Studio</h2><span class="ui-badge">0.4.0</span></div>'+
  '<div class="studio-controls"><label>'+sample+'<select id="studio-sample" data-ui-native><option value="">'+result+'</option>'+options+'</select></label>'+
  '<button type="button" id="studio-render" class="ui-primary">▶ Render</button><button type="button" id="studio-save">'+save+'</button><label class="studio-open">↑ .infinite / .infy<input id="studio-open" type="file" accept=".infy,.infinite,.conf" multiple></label></div>'+
  '<div class="studio-layout"><div><div class="ui-field"><label dir="ltr"><b id="studio-name">main.infinite</b><textarea id="studio-source" rows="15" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label></div>'+

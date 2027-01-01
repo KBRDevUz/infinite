@@ -356,6 +356,7 @@ export function bindStudio(base){
  function load(result){
   extension=result.config?'infinite':'infy';
   source.value=result.source;config.value=result.config||'';
+  for(const el of [source,config])el.dispatchEvent(new Event('highlight'));
   get('fields').hidden=!result.config;get('name').textContent='main.'+extension;
   render();
  }

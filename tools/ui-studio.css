@@ -43,3 +43,26 @@
  #studio-preview .pv-motion{animation:pv-slide 1.5s ease-in-out infinite alternate}
  @keyframes pv-slide{from{transform:translateX(-20%)}to{transform:translateX(20%)}}
 }
+
+.workspace-main{flex:1;min-width:0;max-width:1680px;margin:auto;padding:clamp(12px,2vw,32px)}
+.workspace-nav{margin-bottom:1.2rem}
+#convert-ui h2{margin:0 0 1rem}
+#convert-ui .ui-row,#studio-files{margin-top:1rem;gap:12px}
+#convert-output{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+#convert-output a{display:inline-flex;justify-self:start;position:static;margin-block:8px 0}
+#convert-output pre{margin:0;max-height:52vh;overflow:auto;padding:1rem;background:var(--ui-code-bg);color:var(--ui-text);border-radius:12px}
+.workspace-main .syntax{position:relative;display:block;margin-block:.6rem;width:100%;background:var(--ui-code-bg);border-radius:12px;overflow:hidden}
+.workspace-main :is(#ui-studio,#convert-ui) .syntax :is(pre,textarea){
+ display:block;box-sizing:border-box;width:100%;max-width:none;margin:0;padding:14px;white-space:pre;overflow:auto;word-break:normal;overflow-wrap:normal;tab-size:4;border:1px solid transparent;border-radius:12px;font:14px/22px ui-monospace,Consolas,monospace;font-variant-ligatures:none;letter-spacing:normal;text-align:left;direction:ltr;background:transparent}
+.workspace-main .syntax pre{position:absolute;inset:0;height:100%;pointer-events:none;color:var(--ui-text);scrollbar-width:none}
+.syntax pre::-webkit-scrollbar{display:none}
+.syntax pre span{font-weight:400;font-style:normal}
+.workspace-main :is(#ui-studio,#convert-ui) .syntax textarea{position:relative;border-color:var(--ui-line);color:transparent;caret-color:var(--ui-text);resize:vertical}
+.workspace-main .syntax textarea:focus{outline:2px solid var(--ui-accent);outline-offset:-2px}
+.workspace-main .syntax textarea::selection{background:#548ee855;color:transparent}
+#ui-studio .syntax #studio-source{height:clamp(24rem,53vh,48rem)}
+#convert-ui .syntax textarea{height:clamp(14rem,30vh,28rem)}
+#ui-studio .studio-open{position:relative;overflow:hidden;cursor:pointer;padding:.65rem .9rem;border:1px solid var(--ui-line);border-radius:10px}
+#studio-open{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.studio-open:focus-within{outline:2px solid var(--ui-accent)}
+@media(forced-colors:active){.syntax pre{display:none}.workspace-main .syntax textarea{color:CanvasText!important}}

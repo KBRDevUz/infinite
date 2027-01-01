@@ -78,7 +78,11 @@ pub fn strokes(name: &str) -> Option<Vec<(bool, f64, f64)>> {
             if x > 1000 || y > 1000 || points.len() >= 256 {
                 return None;
             }
-            points.push((points.len() == start, f64::from(x) / 1000., f64::from(y) / 1000.));
+            points.push((
+                points.len() == start,
+                f64::from(x) / 1000.,
+                f64::from(y) / 1000.,
+            ));
         }
         if points.len() - start < 2 {
             return None;
