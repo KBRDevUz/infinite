@@ -29,3 +29,8 @@ assert.match(invoke('event','action0','true'),/\"text\":\"1\"/);
 const buttons=convert('<button>x</button>'.repeat(64));
 assert.match(invoke('open',buttons.config,buttons.source),/"input":"action63:bool"/);
 assert.match(invoke('event','action63','true'),/"text":"x"/);
+const dashboard='use ui; fn view(n:int)->string {return "INFINITE-UI 1\\n"+ui.metric("Count",convert.int_string(n))+"\\n"+ui.gauge("Power",n)+"\\nbutton\\tadd";} fn add(n:int,b:bool)->int{return n+1;} fn main(){}';
+const cfg=invoke('config',dashboard);
+assert.match(cfg,/event\tadd\tadd\tbool\tadd/);
+assert.match(invoke('open',cfg.slice(1),dashboard),/"kind":"progress","text":"0"/);
+assert.match(invoke('event','add','true'),/"kind":"progress","text":"1"/);

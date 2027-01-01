@@ -170,13 +170,15 @@ fn text_height(text: &str, width: i32, glyph_width: i32, line_height: i32) -> i3
 
 fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
     let gap = form.palette.gap;
+    let body = form.palette.body_size;
+    let label_height = |s: &str, width| text_height(s, width, body / 2 + 1, body + 7);
     let control_h = form.palette.control_height.max(form.palette.body_size + 14);
     if matches!(
         node.kind,
         "row" | "grid" | "column" | "card" | "toolbar" | "navigation" | "list" | "panel"
     ) {
         let pad = if matches!(node.kind, "card" | "panel" | "toolbar" | "navigation") && w >= 80 {
-            form.palette.padding
+            form.palette.padding.min(((w - 112) / 2).max(0))
         } else {
             0
         };
@@ -340,7 +342,7 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
                     (Kind::Checkbox(index), 22)
                 };
                 let inset = size + gap;
-                let label_h = text_height(&node.text, w - inset, 8, 22);
+                let label_h = label_height(&node.text, w - inset);
                 control(form, kind, &node.value, x, y + 3, size, 24);
                 control(
                     form,
@@ -353,7 +355,7 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
                 );
                 return Ok(y + label_h.max(30));
             }
-            let label_h = text_height(&node.text, w, 8, 22);
+            let label_h = label_height(&node.text, w);
             control(form, Kind::Label, &node.text, x, y, w, label_h);
             let initial = if node.kind == "action" && input == "bool" {
                 "true"
@@ -391,7 +393,8 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
                 control(form, field, initial, x, y + label_h, width, field_h);
                 return Ok(y + label_h + field_h);
             }
-            if w < 220 || field_h > control_h {
+            let button_w = (body * 4 + 24).max(84);
+            if w < 220.max(button_w + gap + 100) || field_h > control_h {
                 control(form, field, initial, x, y + label_h, w, field_h);
                 control(
                     form,
@@ -404,7 +407,6 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
                 );
                 label_h + field_h + control_h + gap
             } else {
-                let button_w = 84;
                 control(
                     form,
                     field,

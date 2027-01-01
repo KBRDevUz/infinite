@@ -191,3 +191,24 @@ The host streams the selected file to the player on stdin. Guest code cannot
 supply a path. Playback opens a separate window. It requires an installed
 decoder and a streamable file. Formats requiring seeks or linked resources
 may fail. The bundled demo remains usable without this player.
+
+## Reusable native components
+
+Place `use ui;` above the first function. Each helper returns tree rows.
+Join fragments with a newline and add the header once. Labels and values
+are single-line fields. The gauge clamps its percentage to 0–100.
+
+~~~inf
+use ui;
+fn view(n: int) -> string {
+    return "INFINITE-UI 1\n" + ui.metric("Count", convert.int_string(n))
+        + "\n" + ui.gauge("Power", n) + "\nbutton\tadd";
+}
+fn add(n: int, b: bool) -> int { return n + 1; }
+fn main() {}
+~~~
+
+Other fragments include `ui.profile(name, description, status)`,
+`ui.timeline_entry(time, title, detail)`, `ui.loading(message)`,
+`ui.breadcrumb(parent, current)`, `ui.empty_state(title, reason)` and
+`ui.key_value(key, value)`. All arguments in this list are strings.

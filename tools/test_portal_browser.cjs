@@ -102,6 +102,11 @@ const server=http.createServer((req,res)=>{
     assert.equal(await preview.locator('h3').first().innerText(),'12');
     await page.click('#studio-stop');
     assert.equal(await preview.innerText(),'');
+    const dashboard='use ui; fn view(n:int)->string {return "INFINITE-UI 1\\n"+ui.gauge("Power",n)+"\\nbutton\\tadd";} fn add(n:int,b:bool)->int{return n+1;} fn main(){}';
+    await page.locator('#studio-open').setInputFiles([{name:'main.infinite',mimeType:'text/plain',buffer:Buffer.from(dashboard)}]);
+    await preview.locator('[data-event=add]').click({timeout:15000});
+    await page.waitForFunction(()=>document.querySelector('#studio-preview progress')?.value===1,null,{timeout:5000});
+    assert.match(await page.locator('#studio-config').inputValue(),/event\tadd\tadd\tbool/);
    }
    await page.goto(base+'uz/translator/');
    if(capture)await page.screenshot({path:'review/translator.png',fullPage:true});
