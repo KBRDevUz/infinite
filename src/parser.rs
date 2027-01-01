@@ -7,14 +7,27 @@ pub fn parse(source: &str) -> Result<Program> {
     let mut index = 0;
     while matches!(&tokens[index].token, Token::Ident(word) if word == "use") {
         let span = tokens[index].span;
-        let Some(Located { token: Token::Ident(name), .. }) = tokens.get(index + 1) else {
+        let Some(Located {
+            token: Token::Ident(name),
+            ..
+        }) = tokens.get(index + 1)
+        else {
             return Err(Diagnostic::new(span, "expected package name after use"));
         };
-        if !tokens.get(index + 2).is_some_and(|t| t.token == Token::Semi) {
-            return Err(Diagnostic::new(span, "expected semicolon after package name"));
+        if !tokens
+            .get(index + 2)
+            .is_some_and(|t| t.token == Token::Semi)
+        {
+            return Err(Diagnostic::new(
+                span,
+                "expected semicolon after package name",
+            ));
         }
         if !imports.insert(name.clone()) || crate::bundled::source(name).is_none() {
-            return Err(Diagnostic::new(span, format!("unknown or repeated package {name}")));
+            return Err(Diagnostic::new(
+                span,
+                format!("unknown or repeated package {name}"),
+            ));
         }
         index += 3;
     }

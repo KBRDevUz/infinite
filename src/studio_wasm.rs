@@ -16,6 +16,7 @@ mod primitives;
 mod stdlib;
 mod ui_config;
 mod ui_core;
+mod ui_infer;
 mod ui_layout;
 mod ui_session;
 #[path = "../uilibs/native-theme.rs"]
@@ -45,6 +46,10 @@ pub extern "C" fn input(size: usize) -> *mut u8 {
 fn run(message: &str) -> Result<String, String> {
     let (op, body) = message.split_once('\0').ok_or("Missing command")?;
     match op {
+        "config" => {
+            let module = ir::compile(body).map_err(|e| e.to_string())?;
+            ui_infer::infer(&module, None)
+        }
         "run" => {
             let module = ir::compile(body).map_err(|e| e.to_string())?;
             vm::execute(&module).map_err(|e| e.to_string())

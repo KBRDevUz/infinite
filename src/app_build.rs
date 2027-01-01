@@ -276,6 +276,8 @@ pub fn build(input: &Path, output: &Path, engine: Engine, ui: Ui, kind: &str) ->
                     crate::ir::compile(&web_build::read_bounded(&output.join("source.infy"))?)
                         .map_err(|e| e.to_string())?
                 };
+                let cfg = crate::ui_config::parse(config)?;
+                let module = crate::optimizer::for_app(module, Some(&cfg)).map_err(|e| e.to_string())?;
                 if engine == Engine::Rust {
                     native::build_ui(&module, config, &target)?;
                 } else {
@@ -411,16 +413,15 @@ pub fn build_executable(
             && fs::symlink_metadata(&native_path).is_ok()
             && !base.join("ui/index.html").exists());
     if native {
-        if !fs::symlink_metadata(base.join("ui"))
-            .map_err(|e| e.to_string())?
-            .is_dir()
-            || !fs::symlink_metadata(&native_path)
-                .map_err(|e| format!("native UI needs ui/native.conf: {e}"))?
-                .is_file()
-        {
-            return Err("native UI requires a real ui directory and regular native.conf".into());
-        }
-        let config = web_build::read_bounded(&native_path)?;
+        let config = match fs::symlink_metadata(&native_path) {
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound && ui == Ui::Native => {
+                crate::ui_infer::infer(&module, None)?
+            }
+            Ok(info) if info.is_file() && fs::symlink_metadata(base.join("ui")).is_ok_and(|m| m.is_dir()) => {
+                web_build::read_bounded(&native_path)?
+            }
+            _ => return Err("native UI requires a real ui directory and regular native.conf".into()),
+        };
         count(&mut total, config.len())?;
         let settings = crate::ui_config::parse(&config)?;
         let module = crate::optimizer::for_app(module, Some(&settings)).map_err(|e| e.to_string())?;

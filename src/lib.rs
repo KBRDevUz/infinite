@@ -37,6 +37,7 @@ pub mod stdlib;
 pub mod tooling;
 pub mod ui_config;
 pub mod ui_core;
+pub mod ui_infer;
 pub mod ui_layout;
 pub mod ui_session;
 #[path = "../uilibs/native-theme.rs"]
