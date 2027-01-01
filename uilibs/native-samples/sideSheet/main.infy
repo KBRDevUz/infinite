@@ -1,6 +1,6 @@
 // Side sheet — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
-    if state == "Open" { return "INFINITE-UI 1\nheading\tSide sheet\nbutton\ttoggle\tsecondary\nbutton\tcancel\toutline\nbutton\tconfirm\toutline"; } return "INFINITE-UI 1\nheading\tSide sheet\nbutton\ttoggle\tprimary\ntext\t" + state;
+    if state == "Open" { return "INFINITE-UI 1\nheading\tSide sheet\nbutton\ttoggle\tsecondary\nbutton\tcancel\toutline\nbutton\tconfirm\toutline"; } if state == "Closed" { return "INFINITE-UI 1\nheading\tSide sheet\nbutton\ttoggle\tprimary"; } if state == "Ready" { return "INFINITE-UI 1\nheading\tSide sheet\nbutton\ttoggle\tprimary"; } return "INFINITE-UI 1\nheading\tSide sheet\nbutton\ttoggle\tprimary\ntext\t" + state;
 }
 fn toggle(state: string, input: bool) -> string { if input { if state == "Open" { return "Closed"; } return "Open"; } return state; }
 fn cancel(state: string, input: bool) -> string { if input { return "Cancel"; } return state; }

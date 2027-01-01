@@ -1,6 +1,22 @@
-// Slider and progress — native INFINITE UI, standalone engine or optional Rust AOT.
-fn view(state: int) -> string {
-    let amount = convert.int_string(state); return "INFINITE-UI 1\nheading\tSliders\nslider\tvolume\t" + amount + "\nprogress\t" + amount + "\ntext\tRange: " + amount;
+// Sliders
+fn view(state: string) -> string { let values = fields(state);
+    return "INFINITE-UI 1\nheading\tSliders\nslider\tfield0\t" +
+        text.trim(text.slice(values, 0, 64)) + "\nprogress\t" + text.trim(text.slice(values, 0, 64)) +
+        "\nslider\tfield1\t" +
+        text.trim(text.slice(values, 64, 128)) +
+        "\nslider\tfield2\t" +
+        text.trim(text.slice(values, 128, 192)) +
+        "\nslider\tfield3\t" +
+        text.trim(text.slice(values, 192, 256)); }
+fn fields(state: string) -> string { if state == "Ready" { return "45                                                              20                                                              80                                                              50                                                              Ready"; } return state; }
+fn flag(input: bool) -> string { if input { return "true"; } return "false"; }
+fn store_field(state: string, start: int, value: string) -> string {
+    let values = fields(state);
+    if text.len(value) > 64 { return state; }
+    return text.slice(values, 0, start) + value + text.repeat(" ", 64 - text.len(value)) + text.slice(values, start + 64, text.len(values));
 }
-fn volume(state: int, input: int) -> int { return input; }
+fn field0(state: string, input: int) -> string { return store_field(state, 0, convert.int_string(input)); }
+fn field1(state: string, input: int) -> string { return store_field(state, 64, convert.int_string(input)); }
+fn field2(state: string, input: int) -> string { return store_field(state, 128, convert.int_string(input)); }
+fn field3(state: string, input: int) -> string { return store_field(state, 192, convert.int_string(input)); }
 fn main() {}

@@ -1,6 +1,6 @@
 // Navigation bar — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
-    return "INFINITE-UI 1\nheading\tNavigation bar\nnavigation\nbutton\thome\tprimary\nbutton\texplore\tghost\nbutton\tprofile\tghost\nend\ntext\t" + state;
+    if state == "Ready" { return "INFINITE-UI 1\nheading\tNavigation bar\nnavigation\nbutton\thome\tprimary\nbutton\texplore\tghost\nbutton\tprofile\tghost\nend"; } return "INFINITE-UI 1\nheading\tNavigation bar\nnavigation\nbutton\thome\tprimary\nbutton\texplore\tghost\nbutton\tprofile\tghost\nend\ntext\t" + state;
 }
 fn home(state: string, input: bool) -> string { if input { return "Home"; } return state; }
 fn explore(state: string, input: bool) -> string { if input { return "Explore"; } return state; }

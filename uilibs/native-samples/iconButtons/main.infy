@@ -1,6 +1,6 @@
 // Icon buttons — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
-    return "INFINITE-UI 1\nheading\tIcon buttons\nrow\nbutton\tfavorite\tghost\nbutton\tsearch\tghost\nbutton\tshare\tghost\nend\nrow\nbutton\talerts\tghost\nbutton\tremove\tdanger\nbutton\tclose_item\tghost\nend\ntext\t" + state;
+    if state == "Ready" { return "INFINITE-UI 1\nheading\tIcon buttons\nrow\nbutton\tfavorite\toutline\nbutton\tsearch\toutline\nbutton\tshare\toutline\nend\nrow\nbutton\talerts\tprimary\nbutton\tremove\tdanger\nbutton\tclose_item\tghost\nend"; } return "INFINITE-UI 1\nheading\tIcon buttons\nrow\nbutton\tfavorite\toutline\nbutton\tsearch\toutline\nbutton\tshare\toutline\nend\nrow\nbutton\talerts\tprimary\nbutton\tremove\tdanger\nbutton\tclose_item\tghost\nend\ntext\t" + state;
 }
 fn favorite(state: string, input: bool) -> string { if input { return "favorite"; } return state; }
 fn search(state: string, input: bool) -> string { if input { return "search"; } return state; }

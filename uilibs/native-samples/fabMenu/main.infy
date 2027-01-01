@@ -1,6 +1,6 @@
-// Action menu — native INFINITE UI, standalone engine or optional Rust AOT.
+// FAB menu — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
-    if state == "Open" { return "INFINITE-UI 1\nheading\tAction menu\nbutton\ttoggle\tsecondary\nbutton\tcreate\toutline\nbutton\tedit\toutline\nbutton\tshare\toutline"; } return "INFINITE-UI 1\nheading\tAction menu\nbutton\ttoggle\tprimary\ntext\t" + state;
+    if state == "Open" { return "INFINITE-UI 1\nheading\tFAB menu\nbutton\ttoggle\tsecondary\nbutton\tcreate\toutline\nbutton\tedit\toutline\nbutton\tshare\toutline"; } if state == "Closed" { return "INFINITE-UI 1\nheading\tFAB menu\nbutton\ttoggle\tprimary"; } if state == "Ready" { return "INFINITE-UI 1\nheading\tFAB menu\nbutton\ttoggle\tprimary"; } return "INFINITE-UI 1\nheading\tFAB menu\nbutton\ttoggle\tprimary\ntext\t" + state;
 }
 fn toggle(state: string, input: bool) -> string { if input { if state == "Open" { return "Closed"; } return "Open"; } return state; }
 fn create(state: string, input: bool) -> string { if input { return "Create"; } return state; }

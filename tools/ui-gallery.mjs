@@ -42,7 +42,7 @@ for(const [key,entry] of Object.entries(catalog)){
  report.push({key,support:entry.support,visualReview:'pending'});
 }
 fs.rmSync(out+'/probe.infinite');
-const conf=['INFINITE-NATIVE 1','state\tint\t1','view\tview','title\tUI Kit review 0.3.0','width\t800','theme\tdark','event\tprev\tprev\tbool\tPrevious','event\tnext\tnext\tbool\tNext'];
+const conf=['INFINITE-NATIVE 1','state\tint\t1','view\tview','title\tUI Kit review 0.4.0','width\t800','theme\tdark','event\tprev\tprev\tbool\tPrevious','event\tnext\tnext\tbool\tNext'];
 const code=['fn view(state: int) -> string {',...pages.slice(0,-1).map((p,i)=>'    if state == '+(i+1)+' { return '+JSON.stringify(p)+'; }'),'    return '+JSON.stringify(pages.at(-1))+';','}',
  'fn prev(state: int, input: bool) -> int { if state > 1 { return state - 1; } return '+pages.length+'; }',
  'fn next(state: int, input: bool) -> int { if state < '+pages.length+' { return state + 1; } return 1; }'];

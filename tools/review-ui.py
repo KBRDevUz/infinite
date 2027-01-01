@@ -69,7 +69,7 @@ for key in ['native','static','form','gallery']:
     if key == 'native':
         assert ' Save\nStyle' in check(app, '--event','action0','true')
 pages = (out/'gallery/review.tsv').read_text().splitlines()
-(out/'gallery/version.txt').write_text('UI Kit review 0.3.0\n'+os.environ.get('GITHUB_SHA', 'local')+'\n')
+(out/'gallery/version.txt').write_text('UI Kit review 0.4.0\n'+os.environ.get('GITHUB_SHA', 'local')+'\n')
 for i, row in enumerate(pages):
     key, support, _ = row.split('\t')
     desc = check(app, *(['--events']+['next','true']*i if i else ['--describe']))

@@ -1,6 +1,6 @@
 // Audio / video — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
-    if state == "Stop" { return "INFINITE-UI 1\nheading\tAudio / video\ncard\nheading\tAudio · WAV\nwidget\ttone\nend\ncard\nheading\tSilent demo\nwidget\tposter\nend\nrow\nbutton\tfirst\tprimary\nbutton\tsecond\toutline\nend"; } return "INFINITE-UI 1\nheading\tAudio / video\ncard\nheading\tAudio · WAV\nwidget\ttone\nend\ncard\nheading\tSilent demo\nwidget\tvideo\nend\nrow\nbutton\tfirst\toutline\nbutton\tsecond\tprimary\nend";
+    if state == "Stop" { return "INFINITE-UI 1\nheading\tAudio / video\nwidget\tmedia\ncard\nheading\tAudio · WAV\nwidget\ttone\nend\ncard\nheading\tSilent demo\nwidget\tposter\nend\nrow\nbutton\tfirst\tprimary\nbutton\tsecond\toutline\nend"; } return "INFINITE-UI 1\nheading\tAudio / video\nwidget\tmedia\ncard\nheading\tAudio · WAV\nwidget\ttone\nend\ncard\nheading\tSilent demo\nwidget\tvideo\nend\nrow\nbutton\tfirst\toutline\nbutton\tsecond\tprimary\nend";
 }
 fn first(state: string, input: bool) -> string { if input { return "Stop"; } return state; }
 fn second(state: string, input: bool) -> string { if input { return "Play"; } return state; }

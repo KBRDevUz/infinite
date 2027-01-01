@@ -8,7 +8,7 @@ fn view(state: string) -> string { let values = fields(state);
         text.trim(text.slice(values, 128, 192)) +
         "\nnumber\tfield3\t" +
         text.trim(text.slice(values, 192, 256)) +
-        "\nend\nselect\tfield4\t" +
+        "\nend\ncaption\tFile\nwidget\tfile\nselect\tfield4\t" +
         text.trim(text.slice(values, 256, 320)) +
         "\tBasic\tPro\ncheckbox\tfield5\t" +
         text.trim(text.slice(values, 320, 384)) +

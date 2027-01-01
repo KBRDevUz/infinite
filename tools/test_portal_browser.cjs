@@ -62,7 +62,9 @@ const server=http.createServer((req,res)=>{
      await preview.locator('[data-event=second]').click();
      assert.match(await preview.locator('time').innerText(),/^\d\d:\d\d:\d\d$/);
     }
+    if(key==='legacyGraphics'||key==='legacyEmbeds')assert.ok(await preview.locator('canvas').count());
     if(key==='media'){
+     assert.equal(await preview.locator('input[type=file]').count(),1);
      await preview.locator('[data-event=second]').click();
      await page.waitForFunction(()=>document.querySelector('#studio-preview video')?.readyState>=1,null,{timeout:8000});
     }
@@ -88,6 +90,15 @@ const server=http.createServer((req,res)=>{
    }
    await page.setViewportSize({width:1440,height:960});
    await page.goto(base+'uz/translator/');
+   if(capture)await page.screenshot({path:'review/translator.png',fullPage:true});
+   for(const width of [1182,1280,1440,1600,390]){
+    await page.setViewportSize({width,height:900});
+    assert.ok(await page.evaluate(()=>{
+     const links=[...document.querySelectorAll('.top-nav a')].filter(a=>a.offsetWidth);
+     return document.documentElement.scrollWidth<=innerWidth+1&&links.every(a=>Math.abs(a.getBoundingClientRect().top-links[0].getBoundingClientRect().top)<2);
+    }),'header width '+width);
+   }
+   await page.setViewportSize({width:1440,height:960});
    assert.ok(await page.locator('#convert-output a').first().evaluate(a=>a.nextElementSibling.getBoundingClientRect().top-a.getBoundingClientRect().bottom>=10));
    assert.ok(await page.locator('.syntax .tok-keyword').count());
    await page.fill('#convert-html','<h1>Transferred</h1>');

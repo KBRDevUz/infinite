@@ -1,6 +1,6 @@
 // Navigation drawer — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
-    if state == "Open" { return "INFINITE-UI 1\nheading\tNavigation drawer\nbutton\ttoggle\tsecondary\nbutton\thome\toutline\nbutton\texplore\toutline\nbutton\tprofile\toutline\nbutton\tsettings\toutline\nbutton\tcancel\toutline"; } return "INFINITE-UI 1\nheading\tNavigation drawer\nbutton\ttoggle\tprimary\ntext\t" + state;
+    if state == "Open" { return "INFINITE-UI 1\nheading\tNavigation drawer\nbutton\ttoggle\tsecondary\nbutton\thome\toutline\nbutton\texplore\toutline\nbutton\tprofile\toutline\nbutton\tsettings\toutline\nbutton\tcancel\toutline"; } if state == "Closed" { return "INFINITE-UI 1\nheading\tNavigation drawer\nbutton\ttoggle\tprimary"; } if state == "Ready" { return "INFINITE-UI 1\nheading\tNavigation drawer\nbutton\ttoggle\tprimary"; } return "INFINITE-UI 1\nheading\tNavigation drawer\nbutton\ttoggle\tprimary\ntext\t" + state;
 }
 fn toggle(state: string, input: bool) -> string { if input { if state == "Open" { return "Closed"; } return "Open"; } return state; }
 fn home(state: string, input: bool) -> string { if input { return "Home"; } return state; }

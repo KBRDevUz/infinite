@@ -1,6 +1,6 @@
 // Navigation patterns — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
-    return "INFINITE-UI 1\nheading\tNavigation patterns\ncaption\tINFINITE  /  UI Library  /  Navigation\nnavigation\nbutton\tcss\tprimary\nbutton\thtml\toutline\nbutton\tinf\toutline\nend\ncode\tcolor: var(--ui-text);\nrow\nbutton\tone\tsecondary\nbutton\ttwo\tghost\nbutton\tthree\tghost\nend\ntext\t" + state;
+    if state == "Ready" { return "INFINITE-UI 1\nheading\tNavigation patterns\ncaption\tINFINITE  /  UI Library  /  Navigation\nnavigation\nbutton\tcss\tprimary\nbutton\thtml\toutline\nbutton\tinf\toutline\nend\ncode\tcolor: var(--ui-text);\nrow\nbutton\tone\tsecondary\nbutton\ttwo\tghost\nbutton\tthree\tghost\nend"; } return "INFINITE-UI 1\nheading\tNavigation patterns\ncaption\tINFINITE  /  UI Library  /  Navigation\nnavigation\nbutton\tcss\tprimary\nbutton\thtml\toutline\nbutton\tinf\toutline\nend\ncode\tcolor: var(--ui-text);\nrow\nbutton\tone\tsecondary\nbutton\ttwo\tghost\nbutton\tthree\tghost\nend\ntext\t" + state;
 }
 fn css(state: string, input: bool) -> string { if input { return "CSS"; } return state; }
 fn html(state: string, input: bool) -> string { if input { return "HTML"; } return state; }

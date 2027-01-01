@@ -66,3 +66,7 @@
 #studio-open{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .studio-open:focus-within{outline:2px solid var(--ui-accent)}
 @media(forced-colors:active){.syntax pre{display:none}.workspace-main .syntax textarea{color:CanvasText!important}}
+#ui-studio .studio-open{width:auto}
+#studio-preview :is(canvas,video,audio){max-width:100%;height:auto}
+#studio-preview video{max-height:42vh}
+#studio-preview input[type=file]{width:100%;margin-block:.5rem}

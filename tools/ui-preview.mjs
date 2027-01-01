@@ -1,7 +1,7 @@
 // Bounded interpreter for the scalar UI subset. No generated JS or user HTML.
 export function previewProgram(source,config=''){
  const error=message=>{throw Error(message)};
- if(source.length>65536||config.length>16384)error('Source limit');
+ if(source.length>262144||config.length>16384)error('Source limit');
  const lex=/\s+|\/\/[^\n]*|"(?:[^"\\\n]|\\.)*"|[a-zA-Z_][\w.]*|\d+|->|==|!=|>=|<=|[{}();,:=+<>*-]/gy;
  const tokens=[];
  for(let i=0;i<source.length;){
@@ -186,7 +186,10 @@ export function previewProgram(source,config=''){
     if(['switch','checkbox'].includes(kind)&&!['true','false'].includes(rest[0]))error('bool · '+arg);
     node.label=event.label;
    }else if(!['heading','text','caption','list-item','code','badge','callout','divider','spacer','progress','widget'].includes(kind)||rest.length)error('Component · '+kind);
-   if(kind==='widget'&&!['file','clock','utc','vector','scroll','motion','tone','video','poster','still','fade','slide','scale','pulse','spin','bounce','flip','shimmer'].includes(arg))error('Widget · '+arg);
+   if(kind==='widget'&&arg?.startsWith('draw:')){
+    const paths=arg.slice(5).split('/').map(line=>line.split(' '));
+    if(arg.length>2048||paths.flat().length>256||paths.some(line=>line.length<2||line.some(pt=>!/^\d{1,4},\d{1,4}$/.test(pt)||pt.split(',').some(x=>+x>1000))))error('SVG coordinates');
+   }else if(kind==='widget'&&!['media','file','clock','utc','vector','scroll','motion','tone','video','poster','still','fade','slide','scale','pulse','spin','bounce','flip','shimmer'].includes(arg))error('Widget · '+arg);
    if(kind==='progress'&&(!/^\d+$/.test(arg)||Number(arg)>100))error('progress');
   }
   if(stack.length!==1||!count)error('Empty tree / missing end');
@@ -214,16 +217,16 @@ function paintOutput(area,output){
  const style=document.createElement('style');
  style.textContent='*{max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}div,form,section,article{gap:.6rem;flex-wrap:wrap}button,input,select{font:inherit;padding:.5rem;border-radius:8px;border:1px solid #888}button{background:#eeefe9;color:#111210}button+button{color:inherit}';
  shadow.append(style);
- function create(n){
+ function create(n,parents=[]){
   if(typeof n==='string')return document.createTextNode(n);
   const el=document.createElement(n.tag==='form'?'div':n.tag);
-  const props=computed(n,sheet);
+  const props=computed(n,sheet,parents);
   for(const [key,value] of Object.entries(props))el.style.setProperty(key,key==='width'?value+'px':value);
   if(n.tag==='input'&&['file','text','tel','email','url','password','checkbox','range','search','date','time','color','number'].includes(n.type))el.type=n.type;
   for(const key of ['min','max','value','placeholder','aria-label','checked','selected'])if(Object.hasOwn(n,key))el.setAttribute(key,n[key]);
-  el.append(...n.children.map(create));return el;
+  el.append(...n.children.map(c=>create(c,[...parents,n])));return el;
  }
- shadow.append(...root.children.map(create));area.append(host);
+ shadow.append(...root.children.map(c=>create(c)));area.append(host);
 }
 
 export function bindStudio(base){
@@ -238,6 +241,11 @@ export function bindStudio(base){
   if(cls)el.className=cls;
   if(text!=null)el.textContent=text;
   return el;
+ }
+ function releaseMedia(scope){
+  for(const player of scope.querySelectorAll('video[src^="blob:"],audio[src^="blob:"]')){
+   player.pause();URL.revokeObjectURL(player.src);player.removeAttribute('src');
+  }
  }
  function discard(){
   for(const url of links)URL.revokeObjectURL(url);
@@ -256,7 +264,7 @@ export function bindStudio(base){
  new ResizeObserver(resize).observe(area.parentNode);
  function render(){
   const rev=++version;
-  discard();area.replaceChildren();message('');
+  discard();releaseMedia(area);area.replaceChildren();message('');
   delete status.dataset.loaded;
   try{
    const program=previewProgram(source.value,!/\bfn\s+view\s*\(/.test(source.value)?'':config.value);
@@ -277,6 +285,29 @@ export function bindStudio(base){
     if(['still','fade','slide','scale','pulse','spin','bounce','flip','shimmer'].includes(name)){
      const stage=node('div',null,'ui-animation-stage'),shape=node('span','∞','ui-animation-shape');
      shape.dataset.motion=name;stage.append(shape);return stage;
+    }
+    if(name.startsWith('draw:')){
+     const canvas=node('canvas');canvas.width=220;canvas.height=112;
+     const ctx=canvas.getContext('2d');ctx.strokeStyle=getComputedStyle(area).color;ctx.lineWidth=3;
+     ctx.beginPath();
+     for(const line of name.slice(5).split('/'))line.split(' ').forEach((point,i)=>{
+      const [x,y]=point.split(',').map(Number);
+      ctx[i?'lineTo':'moveTo'](4+x*.212,3+y*.106);
+     });
+     ctx.stroke();return canvas;
+    }
+    if(name==='media'){
+     const box=node('div'),file=node('input');file.type='file';file.setAttribute('aria-label','Local media');
+     box.append(file);
+     file.onchange=()=>{
+      const item=file.files[0];if(!item)return;
+      const player=node(item.type.startsWith('audio/')?'audio':'video');
+      player.controls=true;player.preload='metadata';
+      player.onerror=()=>message('Unsupported media · '+item.name,true);
+      player.src=URL.createObjectURL(item);
+      releaseMedia(box);box.replaceChildren(file,player);
+     };
+     return box;
     }
     if(name==='file'){
      const file=node('input');file.type='file';file.setAttribute('aria-label','File');return file;
@@ -348,7 +379,7 @@ export function bindStudio(base){
    }
    function show(nodes){
     const container=node('div',null,'pv-stack');
-    container.append(...nodes.map(paint));area.replaceChildren(container);resize();
+    container.append(...nodes.map(paint));releaseMedia(area);area.replaceChildren(container);resize();
    }
    show(program.root);message(program.title+' · '+program.theme);
   }catch(e){message(e.message,true)}
@@ -383,7 +414,7 @@ export function bindStudio(base){
   try{
    const program=files.find(f=>/\.(infy|infinite)$/i.test(f.name));
    const conf=files.find(f=>f.name==='native.conf');
-   if(!program||files.length!==(conf?2:1)||files.some(f=>f.size>65536)||conf&&conf.size>16384)throw Error('main.infinite + native.conf / main.infy');
+   if(!program||files.length!==(conf?2:1)||files.some(f=>f.size>262144)||conf&&conf.size>16384)throw Error('main.infinite + native.conf / main.infy');
    const [code,settings]=await Promise.all([program.text(),conf?.text()]);
    if(rev!==version)return;
    if(/\bfn\s+view\s*\(/.test(code)&&!settings)throw Error('main.infinite + native.conf');
@@ -396,7 +427,7 @@ export function bindStudio(base){
   if(!get('fields').hidden&&config.value)save('ui/native.conf',config.value);
  };
  for(const el of [source,config]){
-  el.oninput=()=>{delete status.dataset.loaded;version++;discard();area.replaceChildren();message(studio.dataset.edited)};
+  el.oninput=()=>{delete status.dataset.loaded;version++;discard();releaseMedia(area);area.replaceChildren();message(studio.dataset.edited)};
   el.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();render()}};
  }
  return result=>{
