@@ -354,8 +354,10 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
             } else {
                 control_h
             };
-            if matches!(node.kind, "input" | "number" | "password" | "select" | "slider")
-                || (cfg!(target_os = "linux") && !matches!(node.kind, "action" | "timed-input"))
+            if matches!(
+                node.kind,
+                "input" | "number" | "password" | "select" | "slider"
+            ) || (cfg!(target_os = "linux") && !matches!(node.kind, "action" | "timed-input"))
                 || (cfg!(target_os = "windows") && node.kind == "color")
             {
                 let width = match field {
