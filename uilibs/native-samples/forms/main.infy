@@ -1,8 +1,31 @@
-// Form controls — native INFINITE UI, standalone engine or optional Rust AOT.
-fn view(state: string) -> string {
-    return "INFINITE-UI 1\nheading\tProfile\ninput\tname\t\nnumber\tquantity\t5\nselect\tplan\tBasic\tBasic\tPro\ntext\tLast submitted value:\ndivider\ntext\t" + state;
+// Forms
+fn view(state: string) -> string { let values = fields(state);
+    return "INFINITE-UI 1\nheading\tForms\ncolumn\nrow\ninput\tfield0\t" +
+        text.trim(text.slice(values, 0, 64)) +
+        "\ninput\tfield1\t" +
+        text.trim(text.slice(values, 64, 128)) +
+        "\nend\nrow\ninput\tfield2\t" +
+        text.trim(text.slice(values, 128, 192)) +
+        "\nnumber\tfield3\t" +
+        text.trim(text.slice(values, 192, 256)) +
+        "\nend\nselect\tfield4\t" +
+        text.trim(text.slice(values, 256, 320)) +
+        "\tBasic\tPro\ncheckbox\tfield5\t" +
+        text.trim(text.slice(values, 320, 384)) +
+        "\nbutton\taction6\tprimary\nend\ncaption\t" +
+        text.slice(values, 384, text.len(values)); }
+fn action6(state: string, input: bool) -> string { if input { return text.slice(fields(state), 0, 384) + "Submit"; } return state; }
+fn fields(state: string) -> string { if state == "Ready" { return "                                                                                                                                                                                                5                                                               Basic                                                           false                                                           Ready"; } return state; }
+fn flag(input: bool) -> string { if input { return "true"; } return "false"; }
+fn store_field(state: string, start: int, value: string) -> string {
+    let values = fields(state);
+    if text.len(value) > 64 { return state; }
+    return text.slice(values, 0, start) + value + text.repeat(" ", 64 - text.len(value)) + text.slice(values, start + 64, text.len(values));
 }
-fn name(state: string, input: string) -> string { return text.replace(text.replace(text.replace(input, "\n", " "), "\r", " "), "\t", " "); }
-fn quantity(state: string, input: int) -> string { return convert.int_string(input); }
-fn plan(state: string, input: string) -> string { return input; }
+fn field0(state: string, input: string) -> string { return store_field(state, 0, text.replace(text.replace(text.replace(input, "\n", " "), "\r", " "), "\t", " ")); }
+fn field1(state: string, input: string) -> string { return store_field(state, 64, text.replace(text.replace(text.replace(input, "\n", " "), "\r", " "), "\t", " ")); }
+fn field2(state: string, input: string) -> string { return store_field(state, 128, text.replace(text.replace(text.replace(input, "\n", " "), "\r", " "), "\t", " ")); }
+fn field3(state: string, input: int) -> string { return store_field(state, 192, convert.int_string(input)); }
+fn field4(state: string, input: string) -> string { return store_field(state, 256, text.replace(text.replace(text.replace(input, "\n", " "), "\r", " "), "\t", " ")); }
+fn field5(state: string, input: bool) -> string { return store_field(state, 320, flag(input)); }
 fn main() {}

@@ -27,7 +27,54 @@ const server=http.createServer((req,res)=>{
   const page=await context.newPage();const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   page.on('response',r=>{if(r.url().startsWith(base)&&r.status()>=400&&!r.url().endsWith('/favicon.ico'))errors.push(r.status()+' '+r.url());});
+  const testStudio=async capture=>{
+   await page.goto(base+'uz/uilibs/resources/#ui-studio');
+   const preview=page.locator('#studio-preview'),source=page.locator('#studio-source');
+   await preview.locator('[data-event="action0"]').click({timeout:5000});
+   assert.equal(await preview.locator('p').last().innerText(),'Save');
+   const text=await source.inputValue();
+   await source.fill(text.replace('heading\\tINFINITE','heading\\tStudio ABC'));
+   await page.click('#studio-render');
+   assert.equal(await preview.locator('h3').first().innerText(),'Studio ABC');
+   await page.click('#studio-save');
+   assert.equal(await page.locator('#studio-files a').count(),2);
+   await source.fill('fn main() { print(fetch("invalid")); }');
+   await page.click('#studio-render');
+   assert.equal(await page.locator('#studio-status').getAttribute('data-error'),'1');
+   assert.equal(await preview.locator('button').count(),0);
+   const {catalogCategories}=await import('./portal-catalog.mjs');
+   const options=await page.locator('#studio-sample option').evaluateAll(els=>els.map(x=>x.value).filter(Boolean));
+   assert.equal(options.length,41);
+   for(const key of options){
+    assert.ok(catalogCategories.some(c=>c.keys.includes(key)));
+    await page.selectOption('#studio-sample',key);
+    await page.waitForFunction(k=>document.querySelector('#studio-status').dataset.loaded===k,key,{timeout:5000});
+    assert.equal(await page.locator('#studio-status').getAttribute('data-error'),'0',key);
+    assert.ok(await preview.locator('.pv-stack').count(),key);
+    if(key==='checks'){
+     await preview.locator('[data-event=check]').click();
+     assert.ok(await preview.locator('[data-event=check]').isChecked());
+     assert.ok(!await preview.locator('[data-event=toggle]').isChecked());
+    }
+    if(key==='workflow'){
+     await preview.locator('[data-event=next]').click();
+     assert.match(await preview.innerText(),/2 \/ 4/);
+    }
+   }
+   await page.goto(base+'uz/uilibs/resources/#studio-checks');
+   await preview.locator('[data-event=toggle]').waitFor({timeout:5000});
+   for(const viewport of [1440,390]){
+    await page.setViewportSize({width:viewport,height:900});
+    await page.locator('#ui-studio').scrollIntoViewIfNeeded();
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'studio width '+viewport);
+    if(capture)await page.locator('#ui-studio').screenshot({path:'review/studio-'+viewport+'.png',animations:'disabled'});
+   }
+   await page.setViewportSize({width:1440,height:960});
+   await page.goto(base+'uz/uilibs/resources/');
+   await page.reload();
+  };
   if(process.env.UI_REVIEW==='1'){
+   await testStudio(true);
    const {catalogCategories}=await import('./portal-catalog.mjs');
    for(const {slug,keys} of catalogCategories){
     if(!keys.length)continue;
@@ -230,7 +277,7 @@ const server=http.createServer((req,res)=>{
   const htmlCode=sample.locator('.code').first();await htmlCode.locator('[data-copy]').click();assert.ok((await page.evaluate(()=>navigator.clipboard.readText())).startsWith('<!doctype html>'));
   assert.equal(await sample.locator('a[download][href$=".json"]').count(),1);
   const nativeSample=sampleCard.locator('.native-code-samples');await nativeSample.locator('summary').click();assert.equal(await nativeSample.locator('a[download][href$="main.infinite"]').count(),1);
-  await ui('resources');
+  await testStudio(false);
   const output=page.locator('#convert-output');
   await output.locator('[download="main.infinite"]').waitFor();
   assert.match(await output.innerText(),/INFINITE-UI 1/);

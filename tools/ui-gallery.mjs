@@ -1,6 +1,7 @@
 // A paged review application. Keep the original typed applications for event QA.
 // Native forms allow 32 event IDs, so remap preview controls to typed slots.
 import fs from 'node:fs';
+import {previewProgram} from './ui-preview.mjs';
 import {execFileSync} from 'node:child_process';
 const [cli,out]=process.argv.slice(2);
 if(!out)throw Error('node tools/ui-gallery.mjs path/to/inf output-directory');
@@ -18,7 +19,9 @@ for(const [key,entry] of Object.entries(catalog)){
   const events=config.filter(r=>r[0]==='event');
   const probe=source.replace(/^fn main[(][)] [{}][}]$/m,'fn main() { print(view('+(type==='string'?JSON.stringify(initial):initial)+')); }');
   fs.writeFileSync(out+'/probe.infinite',probe);
-  const tree=execFileSync(cli,['run',out+'/probe.infinite'],{encoding:'utf8'}).trimEnd().split(/\r?\n/);
+  const tree=execFileSync(cli,['run',out+'/probe.infinite'],{encoding:'utf8'}).replace(/\r?\n$/,'').split(/\r?\n/);
+  const browser=previewProgram(source,read(path+'ui/native.conf'));
+  if(browser.tree!==tree.join('\n'))throw Error('Browser and CLI trees differ: '+key);
   if(tree.shift()!=='INFINITE-UI 1')throw Error(key);
   const legend=[];
   for(const line of tree){
@@ -39,7 +42,7 @@ for(const [key,entry] of Object.entries(catalog)){
  report.push({key,support:entry.support,visualReview:'pending'});
 }
 fs.rmSync(out+'/probe.infinite');
-const conf=['INFINITE-NATIVE 1','state\tint\t1','view\tview','title\tUI Kit review 0.1.0','width\t800','theme\tdark','event\tprev\tprev\tbool\tPrevious','event\tnext\tnext\tbool\tNext'];
+const conf=['INFINITE-NATIVE 1','state\tint\t1','view\tview','title\tUI Kit review 0.2.0','width\t800','theme\tdark','event\tprev\tprev\tbool\tPrevious','event\tnext\tnext\tbool\tNext'];
 const code=['fn view(state: int) -> string {',...pages.slice(0,-1).map((p,i)=>'    if state == '+(i+1)+' { return '+JSON.stringify(p)+'; }'),'    return '+JSON.stringify(pages.at(-1))+';','}',
  'fn prev(state: int, input: bool) -> int { if state > 1 { return state - 1; } return '+pages.length+'; }',
  'fn next(state: int, input: bool) -> int { if state < '+pages.length+' { return state + 1; } return 1; }'];

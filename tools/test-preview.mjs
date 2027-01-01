@@ -1,0 +1,28 @@
+import {previewProgram} from './ui-preview.mjs';
+import {convert} from './ui-convert.mjs';
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const base='uilibs/native-samples/';
+const read=f=>fs.readFileSync(base+f,'utf8');
+let count=0;
+for(const [key,item] of Object.entries(JSON.parse(read('catalog.json')))){
+ if(!item.path)continue;
+ const program=previewProgram(read(key+'/main.infy'),read(key+'/ui/native.conf'));
+ assert.ok(program.root.length,key);count++;
+}
+const example=convert('<button>Run</button>');
+const p=previewProgram(example.source,example.config);
+assert.ok(p.dispatch('action0',true).tree.endsWith('Run'));
+assert.throws(()=>p.dispatch('action0','false'));
+assert.equal(previewProgram('fn main() { print(2 + 3 * 4); }').output,'14\n');
+assert.throws(()=>previewProgram('fn main() { print(fetch("x")); }'));
+assert.throws(()=>previewProgram('fn loop() -> int { return loop(); } fn main() { print(loop()); }'));
+assert.throws(()=>previewProgram(example.source.replace('button','script'),example.config));
+console.log(count,'native catalog previews');
+const form=convert('<form><input type="checkbox"><input role="switch" type="checkbox" checked><input name="User"><button>Save</button></form>');
+const native=previewProgram(form.source,form.config);
+native.dispatch('field0',true);
+native.dispatch('field2','O‘zbekcha 😀');
+const state=native.dispatch('action3',true).tree;
+assert.match(state,/checkbox\tfield0\ttrue\nswitch\tfield1\ttrue\ninput\tfield2\tO‘zbekcha 😀/);
+assert.ok(state.endsWith('Save'));

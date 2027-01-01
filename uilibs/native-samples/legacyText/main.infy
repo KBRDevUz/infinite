@@ -1,6 +1,6 @@
-// Text elements — native INFINITE UI, standalone engine or optional Rust AOT.
+// Text · HTML 1–4 — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
-    return "INFINITE-UI 1\nheading\tTitle\ntext\tParagraph\ncaption\tSmall text\ncode\tExample\ndivider\nbutton\tshow\toutline\ntext\t" + state;
+    return "INFINITE-UI 1\nheading\tText · HTML 1–4\ncaption\tCompatibility replacement\ncode\t<acronym> → <abbr>\ntext\tAPI · HTML\ndivider\ncode\t<big> → <strong>\nheading\tINFINITE\ndivider\ncode\t<tt> → <code>\ncode\tlet count = 1;\ndivider\ncode\t<strike> → <del>\ntext\tPrevious value";
 }
-fn show(state: string, input: bool) -> string { if input { return "Native text"; } return state; }
+fn refresh(state: string, input: bool) -> string { return state; }
 fn main() {}

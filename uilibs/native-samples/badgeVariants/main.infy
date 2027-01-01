@@ -1,6 +1,6 @@
 // Badges — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
-    return "INFINITE-UI 1\nheading\tBadges\nrow\nbadge\tNew\nbadge\tDone\nbadge\tError\nend\nrow\nbadge\t12\nbadge\t3\nend\nbutton\tdismiss\toutline\ntext\t" + state;
+    return "INFINITE-UI 1\nheading\tBadges\nrow\nbadge\tNew\nbadge\tDone\nbadge\tError\nbadge\t12\nend\nrow\nbadge\tNotifications · 3\nbadge\tProfile\nend";
 }
-fn dismiss(state: string, input: bool) -> string { if input { return "Acknowledged"; } return state; }
+fn refresh(state: string, input: bool) -> string { return state; }
 fn main() {}

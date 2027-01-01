@@ -33,3 +33,14 @@ assert.throws(()=>convert('<div>'.repeat(8)+'<hr>'+'</div>'.repeat(8)));
 assert.match(convert('<hr/>').source,/divider/);
 assert.throws(()=>convert('<p>Hi</p>','/*'+'🌱'.repeat(8500)+'*/'));
 assert.match(convert('<article><p>Hi</p></article>','article {color-scheme: light}').config,/theme\tlight/);
+const form=convert('<form><input type="checkbox" name="Enabled"><input type="checkbox" role="switch" name="Alerts" checked><input type="text" name="Name"><select name="Mode"><option>Low</option><option selected>High</option></select><input type="range" value="45"><button>Save</button></form>','form {width: 520px}');
+assert.match(form.config,/width\t520/);
+assert.throws(()=>convert('<input type="password" value="test">'));
+assert.throws(()=>convert('<input type="date" value="2025-02-31">'));
+assert.match(convert('<ul><li>One</li><li>Two</li></ul>').source,/list-item/);
+if(process.argv[2]){
+ const base=process.argv[2]+'/form';
+ fs.mkdirSync(base+'/ui',{recursive:true});
+ fs.writeFileSync(base+'/main.infinite',form.source);
+ fs.writeFileSync(base+'/ui/native.conf',form.config);
+}

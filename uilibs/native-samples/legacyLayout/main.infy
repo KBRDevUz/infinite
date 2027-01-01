@@ -1,6 +1,6 @@
-// Layout — native INFINITE UI, standalone engine or optional Rust AOT.
+// Historical layout — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
-    return "INFINITE-UI 1\nheading\tResponsive layout\ngrid\ncard\nheading\tFirst\ntext\tContent\nend\ncard\nheading\tSecond\ntext\tContent\nend\nend\nbutton\tshow\tprimary\ntext\t" + state;
+    return "INFINITE-UI 1\nheading\tHistorical layout\ncaption\tCompatibility replacement\ncode\t<spacer> <multicol> → <div> <section>\nspacer\ngrid\ncard\nheading\tColumn 1\ncaption\tINFINITE\nend\ncard\nheading\tColumn 2\ncaption\tUI Library\nend\nend\ndivider\ncode\t<center> → text-align\ncallout\tINFINITE UI";
 }
-fn show(state: string, input: bool) -> string { if input { return "Layout active"; } return state; }
+fn refresh(state: string, input: bool) -> string { return state; }
 fn main() {}

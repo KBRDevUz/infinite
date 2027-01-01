@@ -1,6 +1,6 @@
 // Search — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
-    let term = text.lower(text.replace(state, "*", "")); let mut found = ""; if text.contains("infinite", term) { found = found + "\nlist-item\tINFINITE"; } if text.contains("html", term) { found = found + "\nlist-item\tHTML"; } if text.contains("css", term) { found = found + "\nlist-item\tCSS"; } if text.contains("javascript", term) { found = found + "\nlist-item\tJavaScript"; } if text.contains("json", term) { found = found + "\nlist-item\tJSON"; } if found == "" { found = "\ncaption\tNo results"; } return "INFINITE-UI 1\nheading\tSearch\ninput\tquery\t" + state + found;
+    let term = text.lower(text.replace(state, "*", "")); let mut found = ""; if text.contains("infinite", term) { found = found + "\nlist-item\tINFINITE"; } if text.contains("html", term) { found = found + "\nlist-item\tHTML"; } if text.contains("css", term) { found = found + "\nlist-item\tCSS"; } if text.contains("javascript", term) { found = found + "\nlist-item\tJavaScript"; } if text.contains("json", term) { found = found + "\nlist-item\tJSON"; } if found == "" { found = "\ncaption\tNo results"; } return "INFINITE-UI 1\nheading\tSearch\ninput\tquery\t" + term + found;
 }
 fn query(state: string, input: string) -> string { return text.replace(text.replace(text.replace(input, "\n", " "), "\r", " "), "\t", " "); }
 fn main() {}

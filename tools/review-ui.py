@@ -58,12 +58,12 @@ def check(app, *args):
 run('node', 'tools/test-convert.mjs', out)
 run('node', 'tools/ui-gallery.mjs', cli, out/'gallery')
 assert '<article>' in run(cli, 'run', out/'web/main.infy')
-for key in ['native','static','gallery']:
+for key in ['native','static','form','gallery']:
     app = build(key, out/key/'main.infinite')
     if key == 'native':
         assert ' Save\nStyle' in check(app, '--event','action0','true')
 pages = (out/'gallery/review.tsv').read_text().splitlines()
-(out/'gallery/version.txt').write_text('UI Kit review 0.1.0\n'+os.environ.get('GITHUB_SHA', 'local')+'\n')
+(out/'gallery/version.txt').write_text('UI Kit review 0.2.0\n'+os.environ.get('GITHUB_SHA', 'local')+'\n')
 for i, row in enumerate(pages):
     key, support, _ = row.split('\t')
     desc = check(app, *(['--events']+['next','true']*i if i else ['--describe']))
