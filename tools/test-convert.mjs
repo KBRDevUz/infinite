@@ -69,3 +69,4 @@ assert.throws(()=>convert('','','infinite','const x=1; x++;'));
 assert.match(convert('','','infinite','let x=0;while(x<3){x++;}console.log(x);').source,/print/);
 assert.equal(convert('<button>x</button>'.repeat(64)).config.split('\nevent\t').length,65);
 assert.ok(convert('<p>x</p>'.repeat(200)).source);
+assert.ok(convert('<div>'.repeat(11)+'<hr>'+'</div>'.repeat(11)).source);

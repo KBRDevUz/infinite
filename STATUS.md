@@ -1,5 +1,9 @@
 # INFINITE development status
 
+## Studio VM and native styles (candidate)
+
+Hosted gates cover the isolated compiler, interactive calculator, import linking and native adapters. Desktop pixel parity and unrestricted browser access to OS services are outside these checks.
+
 ## Compact native UI and build follow-up (candidate)
 
 Retained AppKit, compact desktop host, checked macOS standalone image, geometry reconciliation, built-in/call indexes, stage progress and explicit external-compiler cancellation are implemented. Exact hosted test and packaging gates must pass before merge. No release authorized. Full CSS/HTML/browser-only parity, hardware thermal telemetry, independent application hang recovery and custom GTK/AppKit chrome remain incomplete.

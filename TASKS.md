@@ -1,5 +1,11 @@
 # INFINITE task tracker
 
+## Studio and standalone source
+
+- [x] Generate typed config, add source imports and prune the executable call graph.
+- [x] Run the compiler and VM in a browser worker and translate simple JavaScript.
+- [ ] Extend JavaScript beyond the documented grammar and compare high-DPI controls on physical Windows displays.
+
 ## Compact native UI and build follow-up
 
 - [x] Retain the AppKit window, inline button layout, palette, text and control updates.

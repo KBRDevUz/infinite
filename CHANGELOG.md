@@ -1,5 +1,12 @@
 # INFINITE changelog
 
+## Unreleased
+
+- Run interactive apps in Studio and generate native configuration via inf ui-config.
+- Import bundled source using use declarations. Add 30 packages, extend 28 packages and 22 standard namespaces. Drop unused functions at app link time.
+- Customize native palette, spacing, typography and shadows. Improve setup actions and desktop sizing.
+- Translate simple JS loops and click counters. Add the UI scripting guide and expand layout limits.
+
 ## 0.1.0-alpha.2.1.6
 
 - Separate Studio and translator routes, highlight code, transfer the output

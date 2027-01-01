@@ -1,5 +1,26 @@
 # INFINITE experimental language specification
 
+## Standalone source imports
+
+A standalone file may begin with zero or more declarations of the form
+`use IDENTIFIER;`. Each identifier names one bundled package or standard
+extension. Imports must precede functions. Unknown and duplicate names are
+errors. Calls use qualified names. Core intrinsics remain available. Projects
+continue to use inf.toml and the project lock file.
+
+~~~inf
+use ringx;
+use text;
+fn main() {
+    print(ringx.previous(0, 4));
+    print(text.is_blank(" "));
+}
+~~~
+
+App builds traverse calls from main, the configured view and handlers. This
+removes unused guest functions from executable IR. The shared engine and its
+built-in primitives remain in the host.
+
 **Source filenames:** use `.infy` (primary) or `.infinite` (equivalent). Both are case-sensitive. The old `.inf` suffix is rejected; manually rename files and update `inf.toml` entry paths. The `inf` CLI, manifest, lockfile and `.infapp` application format retain their names.
 
 ## Syntax

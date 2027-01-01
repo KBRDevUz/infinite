@@ -1,5 +1,9 @@
 # Architecture decisions
 
+## Studio isolation and source linking
+
+Use the same checked IR for desktop and browser applications. The browser worker holds a session between events and has no guest filesystem, networking or FFI imports. Termination cancels the entire instance. Keep the small Render interpreter for fast visual previews. Only link bundled source by explicit header name. Prune executable IR from main, view and declared handlers, preserving general library export semantics elsewhere.
+
 ## Compact runtime and responsive native adapters
 
 Keep a separate GUI binary template alongside the trusted installed compiler. The host exposes only the bounded GUI application data path, checks payload integrity, and does not include CLI commands. The template marker is a version check, not a publisher signature. On ARM64 macOS patch within a reserved signed Mach-O slot and verify ad-hoc signature. Windows/Linux use an appended verified payload. Do not embed the full CLI in native bundles. Preserve headless diagnostics and optional Rust AOT. Reuse native window/control identities with geometry updates; AppKit uses fixed selectors and a native target/delegate. No false pixel-exact claim for browser-only APIs. Use stage-based progress, not speculative time percentages. Only the compiler child launched by the build may be stopped after explicit consent; silence is not thermal or GPU measurement.

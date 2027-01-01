@@ -1,5 +1,25 @@
 # INFINITE native UI — experimental
 
+## Generate and style a window
+
+Run `inf ui-config main.infinite --state 0` alongside a source file with
+`fn view(n: int) -> string` and at least one handler such as
+`fn add(n: int, pressed: bool) -> int`. The command creates ui/native.conf
+without overwriting a file. It derives IDs from matching function names,
+including helpers of the same signature. Review these bindings for custom
+IDs. Defaults are 0, 0.0, false or Ready according to state type.
+A standalone executable build with explicit `--ui native` can infer missing
+configuration in memory.
+
+Add tab-separated rows to native.conf. Window colors use #RRGGBB for
+background, surface, foreground, muted, raised, border, accent and on-accent.
+Heights and spacing are integers in pixels. Height sets a minimum (100–2400).
+Padding, gap and radius accept 0–48, control-height 32–128, font-size 10–32,
+heading-size 12–48 and shadow 0–16. Use lowercase keys. Settings apply to
+the window palette, with platform-specific widget metrics. The layout
+accepts up to 256 nodes and eleven nested groups. See the portal UI guide
+for a complete example.
+
 The web library remains available unchanged: HTML/CSS/JS via `web-build`
 or local authenticated `ui-serve`. Native mode does not run HTML, arbitrary
 CSS or JavaScript. It shares the bounded INFINITE UI tree, transactional typed
@@ -59,7 +79,7 @@ close-label	×
 ```
 
 State types: int, float, bool, string. View signature: (state) -> string.
-Handler: (state, typed input) -> state. One to 32 unique events, view and
+Handler: (state, typed input) -> state. One to 64 unique events, view and
 handler names explicitly allowlisted. Width 360–1200; title height 32–80.
 Theme light/dark. System chrome is default; custom chrome is Windows-only.
 Custom title bar supports caption text, foreground/background, height,

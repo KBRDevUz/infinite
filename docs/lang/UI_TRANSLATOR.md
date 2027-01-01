@@ -1,5 +1,42 @@
 # HTML + CSS to INFINITE · preview 0.4.0
 
+## Studio Run and script translation
+
+Run executes checked INFINITE IR locally in a dedicated WebAssembly worker.
+Use Stop to discard the session. The worker has a 128 MiB memory ceiling and
+a 15 second timeout per operation. Host I/O, native extensions and desktop
+processes require the installed tools. Render is the smaller preview mode.
+Auto .conf uses the same inference as the CLI.
+
+Clear HTML and CSS for console translation. Use explicit semicolons,
+declarations with initializers, numeric arithmetic, comparisons, if/else,
+while blocks, standalone increments and console.log with one expression.
+INFINITE type and division semantics apply. JavaScript coercion, async,
+imports and general DOM manipulation are unsupported. Translation is a
+source transformation and Run checks the generated code.
+
+~~~js
+let n = 0;
+while (n < 6) { n++; }
+console.log(n * 7);
+~~~
+
+For a native counter use HTML `<output id="v">0</output><button id="up">+</button>`
+with the following JavaScript. Multiple buttons can increment or decrement
+the same integer. Use one output and no form inputs.
+
+~~~js
+let n = 0;
+document.getElementById("up").addEventListener("click", () => {
+  n++;
+  document.getElementById("v").textContent = n;
+});
+~~~
+
+Set root group background, color, border-color and accent-color in hex.
+Padding, gap, border-radius, font-size and height use whole pixel values.
+Dialog maps to a card, meter to progress and output to a callout.
+
 Open [Translator](https://kbrdevuz.github.io/infinite/en/translator/).
 Paste a fragment and a stylesheet into separate fields. Select a target and convert.
 Use the Studio arrow to transfer the result once in the current tab. This
@@ -105,7 +142,7 @@ Use a new output directory. The script builds the native conversion
 fixtures, runs the web fixture and checks bounds and intersections across
 every initial sample and review page. On Linux the review workflow also
 captures GTK windows under Xvfb. The generated gallery uses numbered controls
-with a legend because a single form supports 32 event IDs. Previous and Next
+with a legend because a single form supports 64 event IDs. Previous and Next
 navigate snapshots. Use the original standalone apps for interactive tests.
 All 52 entries include native source and configuration. A successful build does not
 confer visual approval. Record versioned approval only after comparison with
@@ -125,19 +162,19 @@ verified before enabling execution. No shared-host engine ships in this preview.
 Select the source and its matching native.conf together using the Studio file
 picker. For a print program, select only the source. File contents stay in
 the page. Opening a new sample replaces the editor contents. Save changes
-before switching samples. Studio limits code to 256 KiB and settings to 16 KiB
+before switching samples. Studio limits code to 1,000,000 bytes and settings to 32 KiB
 on import.
 
 The converter accepts a label wrapping a single input or select, a local
 file picker, an empty time element for the live clock, ruby with rt readings,
 and semantic elements including figure, figcaption and blockquote. Group
-selectors with commas or combine a tag, classes and an ID. Descendant and direct child selectors are supported. Scripts and external resources remain unsupported.
+selectors with commas or combine a tag, classes and an ID. Descendant and direct child selectors are supported. Inline script tags and external resources remain unsupported.
 
 ## Local documents and media
 
 The native translator accepts 128 KiB of combined input, up to 320 parsed
 elements per document, 512 selectors and 2,048 UTF-8 bytes per text leaf.
-The generated UI must fit 128 nodes, seven nested groups and 32 events.
+The generated UI must fit 256 nodes, eleven nested groups and 64 events.
 
 ~~~html
 <article>
