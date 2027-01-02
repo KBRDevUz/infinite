@@ -8,6 +8,7 @@ Add-Type -AssemblyName System.Drawing
 Add-Type @'
 using System;
 using System.Runtime.InteropServices;
+using System.Text;
 public static class InfiniteCapture {
     [StructLayout(LayoutKind.Sequential)]
     public struct RECT { public int Left, Top, Right, Bottom; }
@@ -16,6 +17,29 @@ public static class InfiniteCapture {
     [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr dc, uint flags);
     [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+    [DllImport("dwmapi.dll")] public static extern int DwmGetWindowAttribute(IntPtr h, uint attr, out RECT r, int bytes);
+    private delegate bool EnumProc(IntPtr h, IntPtr data);
+    [DllImport("user32.dll")] private static extern bool EnumChildWindows(IntPtr h, EnumProc proc, IntPtr data);
+    [DllImport("user32.dll", CharSet=CharSet.Unicode)] private static extern IntPtr SendMessageTimeoutW(IntPtr h, uint msg, IntPtr w, StringBuilder s, uint flags, uint timeout, out IntPtr result);
+    [DllImport("user32.dll", CharSet=CharSet.Unicode)] private static extern int GetClassNameW(IntPtr h, StringBuilder s, int n);
+    [DllImport("user32.dll")] public static extern bool PostMessageW(IntPtr h, uint msg, IntPtr w, IntPtr l);
+    public static IntPtr FindButton(IntPtr window, string label) {
+        IntPtr result = IntPtr.Zero;
+        EnumChildWindows(window, (child, data) => {
+            var text = new StringBuilder(256);
+            var cls = new StringBuilder(64);
+            GetClassNameW(child, cls, cls.Capacity);
+            if (cls.ToString() != "Button") return true;
+            IntPtr read;
+            SendMessageTimeoutW(child, 0x000D, new IntPtr(text.Capacity), text, 2, 1000, out read);
+            if (text.ToString() == label) {
+                result = child;
+                return false;
+            }
+            return true;
+        }, IntPtr.Zero);
+        return result;
+    }
 }
 '@
 [void][InfiniteCapture]::SetProcessDPIAware()
@@ -45,8 +69,27 @@ function Save-NativeWindow([System.Diagnostics.Process]$Process, [string]$Name) 
         # Prefer the visible window. On a noninteractive Windows runner this may fail.
         try {
             if ([InfiniteCapture]::GetForegroundWindow() -ne $handle) { throw "Window is not foreground" }
+            # DWM bounds exclude transparent resizing margins and the desktop behind them.
+            $visible = New-Object InfiniteCapture+RECT
+            if ([InfiniteCapture]::DwmGetWindowAttribute($handle, 9, [ref]$visible, 16) -eq 0 -and
+                $visible.Right -gt $visible.Left -and $visible.Bottom -gt $visible.Top) {
+                $graphics.Dispose()
+                $bitmap.Dispose()
+                $w = $visible.Right - $visible.Left
+                $h = $visible.Bottom - $visible.Top
+                $bitmap = New-Object System.Drawing.Bitmap($w, $h)
+                $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+                $rect = $visible
+            }
             $graphics.CopyFromScreen($rect.Left, $rect.Top, 0, 0, $bitmap.Size)
         } catch {
+            $graphics.Dispose()
+            $bitmap.Dispose()
+            if (-not [InfiniteCapture]::GetWindowRect($handle, [ref]$rect)) { throw "No fallback rectangle: $Name" }
+            $w = $rect.Right - $rect.Left
+            $h = $rect.Bottom - $rect.Top
+            $bitmap = New-Object System.Drawing.Bitmap($w, $h)
+            $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
             $dc = $graphics.GetHdc()
             try {
                 if (-not [InfiniteCapture]::PrintWindow($handle, $dc, 2)) { throw "Cannot capture HWND: $Name" }
@@ -106,3 +149,49 @@ try {
     $wizard.Dispose()
 }
 Write-Host "Captured six native setup stages"
+
+# Review the shipped shared launcher using actual native button messages.
+$demoSource = New-Item -ItemType Directory -Force (Join-Path $env:RUNNER_TEMP "native-demo-review")
+@'
+from pathlib import Path
+from tools.desktop_examples import suite_source
+import sys
+root = Path(sys.argv[1])
+source, config = suite_source()
+(root / "ui").mkdir(exist_ok=True)
+(root / "main.infy").write_text(source, encoding="utf-8")
+(root / "ui/native.conf").write_text(config, encoding="utf-8")
+'@ | python - $demoSource.FullName
+if ($LASTEXITCODE -ne 0) { throw "Cannot generate the shared launcher source" }
+$launcher = Join-Path $demoSource.FullName "inf-examples.exe"
+& $cliPath build (Join-Path $demoSource.FullName "main.infy") -o $launcher --engine infinite --ui native
+if ($LASTEXITCODE -ne 0) { throw "Cannot build shared launcher for visual review" }
+function Click-NativeButton([System.Diagnostics.Process]$Process, [string]$Label) {
+    for ($retry = 0; $retry -lt 100; $retry++) {
+        $Process.Refresh()
+        if ($Process.HasExited) { throw "Launcher exited before finding $Label" }
+        $child = [InfiniteCapture]::FindButton($Process.MainWindowHandle, $Label)
+        if ($child -ne [IntPtr]::Zero) {
+            if (-not [InfiniteCapture]::PostMessageW($child, 0x00F5, [IntPtr]::Zero, [IntPtr]::Zero)) { throw "Cannot click $Label" }
+            return
+        }
+        Start-Sleep -Milliseconds 100
+    }
+    throw "Missing native button: $Label"
+}
+$demo = Start-Process -FilePath $launcher -PassThru
+try {
+    Save-NativeWindow $demo "examples-menu"
+    foreach ($label in @("Calculator", "Block Shift", "Typing Practice")) {
+        Click-NativeButton $demo $label
+        Start-Sleep -Milliseconds 600
+        Save-NativeWindow $demo ("examples-" + $label.ToLowerInvariant().Replace(" ", "-"))
+        Click-NativeButton $demo "Back to examples"
+        Start-Sleep -Milliseconds 600
+    }
+} finally {
+    if (-not $demo.HasExited) { Stop-Process -Id $demo.Id -Force }
+    [void]$demo.WaitForExit(10000)
+    $demo.Dispose()
+}
+Write-Host "Captured four shared launcher windows"

@@ -6,7 +6,8 @@
 - [x] Add themed native checkbox, select and scrollbar.
 - [x] Compare 52 Windows screenshot pairs on the previous candidate.
 - [x] Add intrinsic-width inline layout and themed color swatches.
-- [x] Add six-stage installer screenshot capture to Windows gallery.
+- [x] Add and inspect six-stage installer screenshots on Windows (d37d95f).
+- [ ] Verify the new shared launcher screenshot capture and compare the three demos.
 - [ ] Verify hosted Windows geometry, control dispatch and installer stages on the latest candidate.
 - [ ] Review OS calendar/time fields and text-widget scrollbars; pixel parity remains incomplete.
 

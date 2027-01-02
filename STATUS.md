@@ -2,7 +2,7 @@
 
 ## Windows UI correction candidate
 
-Removed duplicate surface outlines, replaced the system select field, checkbox and outer scrollbar with themed Win32 drawing, and removed demo-only palette overrides. The previous candidate e8c5c1d passed both hosted 52-sample capture jobs. Individual review exposed width differences, a stock color button, and remaining OS date/time and inner-scrollbar chrome. Added shared inline wrapping and a themed Windows color swatch. Added a debug-only screenshot handshake for the six real installer transitions; smoke mode does not write installation files. Recheck the latest revision before acceptance.
+Removed duplicate surface outlines, replaced the system select field, checkbox and outer scrollbar with themed Win32 drawing, and removed demo-only palette overrides. The previous candidate e8c5c1d passed both hosted 52-sample capture jobs. Individual review exposed width differences, a stock color button, and remaining OS date/time and inner-scrollbar chrome. Added shared inline wrapping and a themed Windows color swatch. Added a debug-only screenshot handshake for the six real installer transitions; smoke mode does not write installation files. The Windows installer smoke/gallery at d37d95f (run 53263064652) captured selection, review, back, confirm, progress and finish; the reviewed images show themed select and checkbox controls and unclipped confirmation. Added shared-launcher screenshot coverage. Recheck the latest revision before acceptance.
 
 ## 2.1.7 release candidate
 
