@@ -1,0 +1,13 @@
+// vec2x v1.1.0
+fn dot(ax:float, ay:float, bx:float, by:float)->float { return ax*bx+ay*by; }
+fn cross(ax:float, ay:float, bx:float, by:float)->float { return ax*by-ay*bx; }
+fn distance(ax:float, ay:float, bx:float, by:float)->float { return math.hypot(ax-bx, ay-by); }
+fn rotate_x(x:float, y:float, angle:float)->float { return x*math.cos(angle)-y*math.sin(angle); }
+fn rotate_y(x:float, y:float, angle:float)->float { return x*math.sin(angle)+y*math.cos(angle); }
+fn perpendicular_x(y: float) -> float {
+    return 0.0-y;
+}
+
+fn perpendicular_y(x: float) -> float {
+    return x;
+}

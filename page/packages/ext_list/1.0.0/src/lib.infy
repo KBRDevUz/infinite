@@ -1,0 +1,8 @@
+// ext_list v1.0.0
+fn span(values: floats) -> float {
+    return list.max(values)-list.min(values);
+}
+
+fn squared_length(values: floats) -> float {
+    return list.dot(values, values);
+}

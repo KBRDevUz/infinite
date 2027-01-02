@@ -1,0 +1,8 @@
+// ext_decimal v1.0.0
+fn square(value: decimal) -> decimal {
+    return decimal.mul(value,value);
+}
+
+fn cube(value: decimal) -> decimal {
+    return decimal.mul(decimal.mul(value, value), value);
+}

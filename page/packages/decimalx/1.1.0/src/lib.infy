@@ -1,0 +1,19 @@
+// decimalx v1.1.0
+fn ratio_percent(part: decimal, whole: decimal, scale: int) -> decimal {
+    return decimal.div(part * decimal.from_int(100), whole, scale);
+}
+fn percent_of(value: decimal, percent: decimal, scale: int) -> decimal {
+    return decimal.div(value * percent, decimal.from_int(100), scale);
+}
+fn average(a: decimal, b: decimal, scale: int) -> decimal {
+    return decimal.div(a + b, decimal.from_int(2), scale);
+}
+fn minor_units(value: decimal, scale: int) -> decimal { return decimal.round(value, scale); }
+fn basis_points(value: float) -> float {
+    return value/10000.0;
+}
+
+fn relative_change(previous: float, current: float) -> float {
+    if previous == 0.0 { throw { "zero starting value" }; }
+    return (current - previous) / previous * 100.0;
+}

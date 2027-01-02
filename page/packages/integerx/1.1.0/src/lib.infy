@@ -1,0 +1,33 @@
+// integerx v1.1.0
+fn gcd(a: int, b: int) -> int {
+    if a < 0 || b < 0 { throw { "gcd expects nonnegative integers" }; }
+    let mut x = a;
+    let mut y = b;
+    while y != 0 {
+        let r = x % y;
+        x = y;
+        y = r;
+    }
+    return x;
+}
+fn lcm(a: int, b: int) -> int {
+    if a < 0 || b < 0 { throw { "lcm expects nonnegative integers" }; }
+    if a == 0 || b == 0 { return 0; }
+    return (a / gcd(a, b)) * b;
+}
+fn is_even(a: int) -> bool { return a % 2 == 0; }
+fn clamp(x: int, low: int, high: int) -> int {
+    if low > high { throw { "inverted bounds" }; }
+    if x < low { return low; }
+    if x > high { return high; }
+    return x;
+}
+fn is_multiple(a: int, b: int) -> bool {
+    return b!=0 && a%b==0;
+}
+
+fn ceil_div(n: int, size: int) -> int {
+    if n < 0 || size < 1 { throw { "invalid division" }; }
+    if n == 0 { return 0; }
+    return 1 + (n - 1) / size;
+}

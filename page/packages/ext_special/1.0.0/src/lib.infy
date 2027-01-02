@@ -1,0 +1,8 @@
+// ext_special v1.0.0
+fn logistic_derivative(x: float) -> float {
+    return special.expit(x)*(1.0-special.expit(x));
+}
+
+fn softsign(value: float) -> float {
+    return value / (1.0 + math.abs(value));
+}

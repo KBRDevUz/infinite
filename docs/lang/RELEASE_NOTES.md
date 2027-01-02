@@ -5,6 +5,7 @@
 - Themed Windows date and time selection, text scrolling, semantic badges and animation tiles.
 - Compare all 52 catalog entries with real native and web screenshots, plus installer and shared launcher review.
 - Studio and standalone builds share compact inline layout and UILibs theme tokens.
+- Standalone uilab.exe, compiled by INFINITE with all 52 native UI Kit component groups and interactive sample handlers.
 
 ## Try the standalone desktop apps
 

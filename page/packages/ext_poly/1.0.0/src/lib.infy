@@ -1,0 +1,8 @@
+// ext_poly v1.0.0
+fn at_zero(coefficients: floats) -> float {
+    return poly.eval(coefficients,0.0);
+}
+
+fn at_one(coefficients: floats) -> float {
+    return poly.eval(coefficients, 1.0);
+}

@@ -1,0 +1,8 @@
+// ext_matrix v1.0.0
+fn is_square(value: matrix) -> bool {
+    return matrix.rows(value)==matrix.cols(value);
+}
+
+fn element_count(value: matrix) -> int {
+    return matrix.rows(value) * matrix.cols(value);
+}

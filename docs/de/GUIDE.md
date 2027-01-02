@@ -11,6 +11,7 @@ INFINITE ist eine experimentelle Rust-basierte Programmiersprache und Werkzeugke
 - Thematische Windows-Datums- und Zeitauswahl, Textscrolling, semantische Badges und Animationen.
 - Vergleich aller 52 Beispiele mit echten nativen und Web-Screenshots sowie Installer- und Launcher-Prüfung.
 - Studio und Standalone-Builds teilen kompaktes Inline-Layout und UILibs-Thementokens.
+- Eigenständige uilab.exe, mit INFINITE kompiliert, mit allen 52 nativen UI-Kit-Komponentengruppen und interaktiven Beispielen.
 
 ## Bestehende Systeme
 
