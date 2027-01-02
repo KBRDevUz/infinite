@@ -18,7 +18,10 @@ fn alias(name: &str) -> &str {
 fn catalog(name: &str) -> Result<RegistryEntry, String> {
     let mut rows = PACKAGES.lines().chain(EXTENSIONS.lines());
     let line = rows
-        .find(|line| line.split_once('\t').is_some_and(|(id, _)| alias(id) == name))
+        .find(|line| {
+            line.split_once('\t')
+                .is_some_and(|(id, _)| alias(id) == name)
+        })
         .ok_or_else(|| format!("Unknown library {name}. Run inf lib list"))?;
     parse_row(line, name)
 }
@@ -264,9 +267,7 @@ pub fn command(args: &[String]) -> Result<String, String> {
             let lib = Library::read(name, &location(name)?)?;
             Ok(format!("{name}\t{}\tverified\n", lib.pin.version))
         }
-        [cmd, name] if cmd == "install" || cmd == "update" => {
-            transfer(name, cmd == "update", None)
-        }
+        [cmd, name] if cmd == "install" || cmd == "update" => transfer(name, cmd == "update", None),
         [cmd, name, v, sha] if cmd == "update" => transfer(name, true, Some((v, sha))),
         _ => Err(concat!(
             "usage: inf lib list | deps FILE | sync FILE | install NAME | ",

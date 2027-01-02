@@ -547,7 +547,11 @@ unsafe fn backdrop(parent: H, child: H, paint: Paint) -> H {
         SURFACES.with(|list| {
             for s in list.borrow().iter().rev() {
                 if pt.x >= s.x && pt.x < s.x + s.w && pt.y >= s.y && pt.y < s.y + s.h {
-                    return if s.raised { paint.raised } else { paint.surface };
+                    return if s.raised {
+                        paint.raised
+                    } else {
+                        paint.surface
+                    };
                 }
             }
             paint.bg

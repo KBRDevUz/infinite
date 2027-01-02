@@ -260,11 +260,7 @@ fn layout_node(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i
             for (col, child) in row.iter().enumerate() {
                 // Distribute integer remainders so a row ends exactly at the inset.
                 let col = col as i32;
-                let extra = if icons {
-                    0
-                } else {
-                    (w + gap) % cols as i32
-                };
+                let extra = if icons { 0 } else { (w + gap) % cols as i32 };
                 let left = x + pad + col * (cell + gap) + col.min(extra);
                 let width = cell + i32::from(col < extra);
                 bottom = bottom.max(layout(form, child, left, top, width)?);
@@ -425,7 +421,8 @@ fn layout_node(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i
                 node.kind,
                 "input" | "number" | "password" | "select" | "slider"
             ) || (cfg!(target_os = "linux") && !matches!(node.kind, "action" | "timed-input"))
-                || (cfg!(any(target_os = "windows", target_arch = "wasm32")) && node.kind == "color")
+                || (cfg!(any(target_os = "windows", target_arch = "wasm32"))
+                    && node.kind == "color")
             {
                 let width = match field {
                     Kind::Color(_) => w.min(128),
