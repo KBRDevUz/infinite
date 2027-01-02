@@ -10,6 +10,9 @@ on:
       - 'src/native_ui_gtk.rs'
       - 'src/native_ui_win.rs'
       - 'src/native_ui.rs'
+      - 'src/ui_layout.rs'
+      - 'src/bin/installer/**'
+      - 'src/bin/installer.rs'
       - 'tools/capture-windows-ui.ps1'
       - 'tools/native-samples.mjs'
       - 'uilibs/native-samples/**'
@@ -53,8 +56,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - run: cargo build --locked --bin inf --bin inf-app-host
-      - name: Capture the actual native Windows catalog
+      - run: cargo build --locked --bin inf --bin inf-app-host --bin inf-setup
+      - name: Capture the actual native Windows catalog and installer
         shell: pwsh
         run: ./tools/capture-windows-ui.ps1
       - uses: actions/upload-artifact@v4

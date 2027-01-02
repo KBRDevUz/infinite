@@ -1630,6 +1630,11 @@ pub fn present_live(
             let mut poll = false;
             loop {
                 RESPONSE.with(|r| r.set(-1));
+                // Debug-only installer screenshot handshake; never runs in a release binary.
+                #[cfg(debug_assertions)]
+                if smoke && host {
+                    smoke_capture(window, smoke_steps)?;
+                }
                 let smoke_tick = smoke && script.get(smoke_steps) == Some(&"@tick");
                 let index = if smoke && !smoke_tick {
                     if react.is_none() {
@@ -1810,6 +1815,33 @@ pub fn present_live(
         }
         result
     }
+}
+
+#[cfg(debug_assertions)]
+unsafe fn smoke_capture(window: H, step: usize) -> Result<()> {
+    let Some(dir) = std::env::var_os("INFINITE_NATIVE_SMOKE_CAPTURE") else {
+        return Ok(());
+    };
+    let dir = std::path::PathBuf::from(dir);
+    let ready = dir.join(format!("step-{step}.ready"));
+    let captured = dir.join(format!("step-{step}.captured"));
+    unsafe {
+        RedrawWindow(
+            window,
+            std::ptr::null(),
+            null_mut(),
+            0x0001 | 0x0004 | 0x0080 | 0x0100,
+        );
+    }
+    std::fs::write(ready, b"ready").map_err(|e| e.to_string())?;
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(20);
+    while !captured.is_file() {
+        if std::time::Instant::now() >= deadline {
+            return Err("Installer screenshot handshake timed out".into());
+        }
+        std::thread::sleep(std::time::Duration::from_millis(40));
+    }
+    Ok(())
 }
 
 unsafe fn smoke_geometry(c: Chrome) -> Result<()> {

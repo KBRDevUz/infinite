@@ -79,3 +79,30 @@ foreach ($entry in $catalog.PSObject.Properties) {
     }
 }
 Write-Host "Captured $($catalog.PSObject.Properties.Count) actual native windows"
+
+# Capture the real setup wizard, including review/back and progress/finish.
+# The debug native-smoke path never writes to the installation directory.
+$setup = (Resolve-Path "target/debug/inf-setup.exe").Path
+$handshake = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP "installer-capture") -Force
+$env:INFINITE_NATIVE_SMOKE_CAPTURE = $handshake.FullName
+$wizard = Start-Process -FilePath $setup -ArgumentList @("--gui", "--native-smoke", "--lang", "uz") -PassThru
+try {
+    $names = @("setup-01-selection", "setup-02-review", "setup-03-back", "setup-04-confirm", "setup-05-progress", "setup-06-finish")
+    for ($step = 0; $step -lt $names.Count; $step++) {
+        $ready = Join-Path $handshake.FullName "step-$step.ready"
+        $deadline = [DateTime]::UtcNow.AddSeconds(60)
+        while (-not (Test-Path $ready)) {
+            $wizard.Refresh()
+            if ($wizard.HasExited -or [DateTime]::UtcNow -gt $deadline) { throw "Setup did not present stage $step" }
+            Start-Sleep -Milliseconds 100
+        }
+        Save-NativeWindow $wizard $names[$step]
+        [System.IO.File]::WriteAllText((Join-Path $handshake.FullName "step-$step.captured"), "captured")
+    }
+    if (-not $wizard.WaitForExit(30000) -or $wizard.ExitCode -ne 0) { throw "Native setup smoke failed" }
+} finally {
+    Remove-Item Env:INFINITE_NATIVE_SMOKE_CAPTURE
+    if (-not $wizard.HasExited) { Stop-Process -Id $wizard.Id -Force }
+    $wizard.Dispose()
+}
+Write-Host "Captured six native setup stages"
