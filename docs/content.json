@@ -669,7 +669,8 @@
       "new": [
         "Themed Windows date and time selection, text scrolling, semantic badges and animation tiles.",
         "Compare all 52 catalog entries with real native and web screenshots, plus installer and shared launcher review.",
-        "Studio and standalone builds share compact inline layout and UILibs theme tokens."
+        "Studio and standalone builds share compact inline layout and UILibs theme tokens.",
+        "Standalone uilab.exe, compiled by INFINITE with all 52 native UI Kit component groups and interactive sample handlers."
       ],
       "existing": [
         "Static language checking, checked arithmetic, explicit generics, value semantics and move-flow checks.",
@@ -719,7 +720,8 @@
       "new": [
         "Windows uchun tematik sana-vaqt tanlagichi, matn yurgichi, semantik badge va animatsiya kataklari.",
         "52 ta katalog namunasini haqiqiy native va veb skrinshotlar bilan solishtirish, setup va umumiy launcher tekshiruvi.",
-        "Studio va mustaqil build uchun umumiy ixcham inline layout hamda UILibs mavzu tokenlari."
+        "Studio va mustaqil build uchun umumiy ixcham inline layout hamda UILibs mavzu tokenlari.",
+        "INFINITE orqali kompilyatsiya qilinadigan alohida uilab.exe: 52 ta native UI Kit komponent guruhi va ishlaydigan namuna hodisalari."
       ],
       "existing": [
         "Statik tekshiruv, nazoratli arifmetika, oshkor generiklar, value semantics va move-flow.",
@@ -769,7 +771,8 @@
       "new": [
         "Тематические поля даты и времени Windows, прокрутка текста, семантические бейджи и анимации.",
         "Сравнение 52 примеров каталога на реальных native и web снимках, проверка установщика и общего launcher.",
-        "Studio и автономные сборки используют общий компактный inline layout и токены UILibs."
+        "Studio и автономные сборки используют общий компактный inline layout и токены UILibs.",
+        "Отдельный uilab.exe, скомпилированный INFINITE: все 52 группы нативных компонентов UI Kit и интерактивные обработчики примеров."
       ],
       "existing": [
         "Статическая проверка, проверяемая арифметика, явные дженерики, семантика значений и move-flow.",
@@ -819,7 +822,8 @@
       "new": [
         "Selección de fecha y hora de Windows, desplazamiento de texto, insignias semánticas y animaciones con tema.",
         "Comparación de 52 ejemplos mediante capturas nativas y web, revisión del instalador y lanzador compartido.",
-        "Studio y las compilaciones independientes comparten el diseño inline compacto y los temas UILibs."
+        "Studio y las compilaciones independientes comparten el diseño inline compacto y los temas UILibs.",
+        "uilab.exe independiente compilado por INFINITE, con los 52 grupos de componentes nativos del UI Kit y ejemplos interactivos."
       ],
       "existing": [
         "Comprobación estática, aritmética comprobada, genéricos explícitos y move-flow.",
@@ -869,7 +873,8 @@
       "new": [
         "Sélection de date et heure Windows, défilement du texte, badges sémantiques et animations thématiques.",
         "Comparaison des 52 exemples avec captures natives et web, vérification de l’installateur et du lanceur commun.",
-        "Studio et les builds autonomes partagent la disposition inline compacte et les jetons UILibs."
+        "Studio et les builds autonomes partagent la disposition inline compacte et les jetons UILibs.",
+        "uilab.exe autonome compilé par INFINITE, avec les 52 groupes de composants natifs du UI Kit et des exemples interactifs."
       ],
       "existing": [
         "Vérification statique, arithmétique vérifiée, génériques explicites, sémantique de valeur et move-flow.",
@@ -919,7 +924,8 @@
       "new": [
         "Thematische Windows-Datums- und Zeitauswahl, Textscrolling, semantische Badges und Animationen.",
         "Vergleich aller 52 Beispiele mit echten nativen und Web-Screenshots sowie Installer- und Launcher-Prüfung.",
-        "Studio und Standalone-Builds teilen kompaktes Inline-Layout und UILibs-Thementokens."
+        "Studio und Standalone-Builds teilen kompaktes Inline-Layout und UILibs-Thementokens.",
+        "Eigenständige uilab.exe, mit INFINITE kompiliert, mit allen 52 nativen UI-Kit-Komponentengruppen und interaktiven Beispielen."
       ],
       "existing": [
         "Statische Prüfung, geprüfte Arithmetik, explizite Generics, Wertsemantik und move-flow.",
@@ -969,7 +975,8 @@
       "new": [
         "Seleção de data e hora do Windows, rolagem de texto, badges semânticos e animações com tema.",
         "Comparação dos 52 exemplos por capturas nativas e web, revisão do instalador e lançador compartilhado.",
-        "Studio e builds autônomos compartilham o layout inline compacto e tokens UILibs."
+        "Studio e builds autônomos compartilham o layout inline compacto e tokens UILibs.",
+        "uilab.exe independente compilado pelo INFINITE, com os 52 grupos de componentes nativos do UI Kit e exemplos interativos."
       ],
       "existing": [
         "Verificação estática, aritmética verificada, genéricos explícitos, semântica de valor e move-flow.",
@@ -1019,7 +1026,8 @@
       "new": [
         "Windows 日期时间选择、文本滚动、语义徽章和动画卡片使用统一主题。",
         "通过真实原生和网页截图比较全部 52 个示例，并检查安装程序和共享启动器。",
-        "Studio 与独立构建共享紧凑的 inline 布局和 UILibs 主题令牌。"
+        "Studio 与独立构建共享紧凑的 inline 布局和 UILibs 主题令牌。",
+        "由 INFINITE 编译的独立 uilab.exe，包含全部 52 组原生 UI Kit 组件及交互式示例事件处理。"
       ],
       "existing": [
         "静态检查、检查算术、显式泛型、值语义及 move-flow。",
@@ -1069,7 +1077,8 @@
       "new": [
         "Windows के लिए थीमयुक्त तारीख और समय चयन, टेक्स्ट स्क्रॉलिंग, सेमांटिक बैज और एनिमेशन।",
         "52 कैटलॉग उदाहरणों के वास्तविक नेटिव और वेब स्क्रीनशॉट तथा इंस्टॉलर और साझा लॉन्चर की जाँच।",
-        "Studio और स्टैंडअलोन बिल्ड समान कॉम्पैक्ट inline लेआउट और UILibs थीम टोकन इस्तेमाल करते हैं।"
+        "Studio और स्टैंडअलोन बिल्ड समान कॉम्पैक्ट inline लेआउट और UILibs थीम टोकन इस्तेमाल करते हैं।",
+        "INFINITE से संकलित स्वतंत्र uilab.exe, जिसमें सभी 52 नेटिव UI Kit घटक समूह और इंटरैक्टिव उदाहरण हैं।"
       ],
       "existing": [
         "स्थैतिक जाँच, जाँची हुई गणना, स्पष्ट generics, value semantics और move-flow।",
@@ -1119,7 +1128,8 @@
       "new": [
         "اختيار التاريخ والوقت في Windows وتمرير النص والشارات الدلالية والحركات بمظهر موحد.",
         "مقارنة 52 مثالًا من الكتالوج بلقطات أصلية وويب وفحص المثبت والمشغل المشترك.",
-        "يشترك Studio والبناء المستقل في تخطيط inline مضغوط ورموز مظهر UILibs."
+        "يشترك Studio والبناء المستقل في تخطيط inline مضغوط ورموز مظهر UILibs.",
+        "تطبيق uilab.exe مستقل مترجم بواسطة INFINITE، يضم مجموعات مكونات UI Kit الأصلية الـ52 وأمثلة تفاعلية."
       ],
       "existing": [
         "فحص ساكن وحساب مفحوص وتعميم صريح ودلالات القيم وmove-flow.",
