@@ -770,8 +770,8 @@ unsafe fn draw_token(item: &DrawItem, p: Paint) {
 
 fn mix_color(from: u32, to: u32, opacity: f64) -> u32 {
     let channel = |shift| {
-        let a = f64::from((from >> shift) & 255);
-        let b = f64::from((to >> shift) & 255);
+        let a = f64::from((from >> shift) & 255_u32);
+        let b = f64::from((to >> shift) & 255_u32);
         (a + (b - a) * opacity.clamp(0.0, 1.0)).round() as u32
     };
     channel(0) | (channel(8) << 8) | (channel(16) << 16)
