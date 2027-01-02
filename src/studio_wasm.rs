@@ -10,6 +10,7 @@ mod lexer;
 mod libraries;
 mod monomorphize;
 mod namespace;
+mod native_ui;
 mod numeric;
 mod optimizer;
 mod parser;
@@ -48,6 +49,9 @@ fn run(message: &str) -> Result<String, String> {
     let (op, body) = message.split_once('\0').ok_or("Missing command")?;
     match op {
         "config" => {
+            if let Some(config) = ui_infer::embedded(body)? {
+                return Ok(config);
+            }
             let module = ir::compile(body).map_err(|e| e.to_string())?;
             ui_infer::infer(&module, None)
         }
@@ -62,6 +66,17 @@ fn run(message: &str) -> Result<String, String> {
             let tree = app.text().to_owned();
             APP.set(Some(app));
             Ok(tree)
+        }
+        "layout" => {
+            let (width, settings) = body.split_once('\0').ok_or("Missing settings")?;
+            let mut window = ui_config::parse(settings)?.window;
+            window.width = width.parse().map_err(|_| "Invalid preview width")?;
+            APP.with_borrow(|slot| {
+                let app = slot.as_ref().ok_or("No active app")?;
+                let form = native_ui::Form::with_window(app, &window, "")?;
+                // Integer arrays only. Text and event data stay in the checked tree.
+                Ok(format!("[{},{:?}]", form.height, form.boxes))
+            })
         }
         "event" => {
             let (id, value) = body.split_once('\0').ok_or("Missing value")?;

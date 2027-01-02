@@ -1,3 +1,4 @@
+import {splitPortable} from './ui-preview.mjs';
 // Offline tests for generation, links and rolling New history.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -170,7 +171,7 @@ function checkPortal(dir) {
   const nativeKey=sampleAliases[key]||key;
   const source=path.join(dir,'uilibs/native-samples',nativeKey,'main.infy');
   if(fs.existsSync(source)){
-   assert.equal(asset('infinite'),fs.readFileSync(source,'utf8'));
+   assert.deepEqual(splitPortable(asset('infinite')),{source:fs.readFileSync(source,'utf8'),config:fs.readFileSync(path.join(path.dirname(source),'ui/native.conf'),'utf8')});
    assert.ok(asset('infinite').includes('fn view('));
   }else assert.ok(!fs.existsSync(path.join(page,'assets/uilibs/samples',key+'.infinite')));
   assert.ok(!fs.existsSync(path.join(page,'assets/uilibs/samples',key+'.inf')));assert.equal(asset('css'),sample.css);
@@ -187,7 +188,9 @@ function checkPortal(dir) {
   const categoryPage=fs.readFileSync(path.join(page,'uz/uilibs',category.slug,'index.html'),'utf8');
   if(record.path){
    assert.ok(categoryPage.includes(url+'main.infy')&&categoryPage.includes(url+'ui/native.conf'),key);
-   for(const f of ['main.infy','main.infinite','ui/native.conf'])assert.equal(fs.readFileSync(path.join(page,url,f),'utf8'),fs.readFileSync(path.join(dir,'uilibs/native-samples',key,f==='main.infinite'?'main.infy':f),'utf8'));
+   const nativeFile=f=>fs.readFileSync(path.join(dir,'uilibs/native-samples',key,f),'utf8');
+   assert.deepEqual(splitPortable(fs.readFileSync(path.join(page,url,'main.infinite'),'utf8')),{source:nativeFile('main.infy'),config:nativeFile('ui/native.conf')});
+   for(const f of ['main.infy','ui/native.conf'])assert.equal(fs.readFileSync(path.join(page,url,f),'utf8'),fs.readFileSync(path.join(dir,'uilibs/native-samples',key,f==='main.infinite'?'main.infy':f),'utf8'));
   }else assert.equal(record.support,'web');
  }
  const nativePage=fs.readFileSync(path.join(page,'uz/uilibs/resources/index.html'),'utf8');

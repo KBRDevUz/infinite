@@ -134,7 +134,13 @@ function declarations(source){
  const result={};
  for(const part of source.split(';')){
   if(!part.trim())continue;
-  const m=/^\s*([a-z-]+)\s*:\s*([a-z0-9#-]+)\s*$/i.exec(part);
+  const rgb=/^\s*([a-z-]+)\s*:\s*rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)\s*$/i.exec(part);
+  if(rgb&&rgb.slice(2).some(n=>Number(n)>255))fail('CSS · RGB');
+  const normalized=rgb?rgb[1]+':#'+rgb.slice(2).map(n=>Number(n).toString(16).padStart(2,'0')).join(''):part
+   .replace(/#([a-f0-9]{3})\s*$/i,(_,v)=>'#'+[...v].map(c=>c+c).join(''))
+   .replace(/(:\s*)(\d*\.?\d+)rem\s*$/i,(_,prefix,n)=>prefix+Math.round(Number(n)*16)+'px');
+  const m=/^\s*([a-z-]+)\s*:\s*([a-z0-9#-]+)\s*$/i.exec(normalized);
+  if(m)m[1]=m[1].toLowerCase();
   const options={display:['block','flex','grid','none'],'flex-direction':['row','column'],'font-weight':['normal','bold','700'],'color-scheme':['dark','light'],background:['#111210','#eeefe9','#191b18','#22241f'],color:['#ff9ba8']};
   if(m&&m[1]==='width'&&/^\d{3,4}px$/.test(m[2])){
    const px=parseInt(m[2],10);if(px<360||px>1200)fail('width · 360–1200px');
@@ -145,7 +151,7 @@ function declarations(source){
   }
   if(m&&m[1]==='font-weight'&&/^[1-9]00$/.test(m[2]))m[2]=+m[2]>=600?'bold':'normal';
   if(m&&m[1]==='background-color')m[1]='background';
-  const ranges={height:[100,2400],padding:[0,48],'border-radius':[0,48],'font-size':[10,32]};
+  const ranges={height:[32,2400],padding:[0,48],'border-radius':[0,48],'font-size':[10,32]};
   if(m&&Object.hasOwn(ranges,m[1])&&/^(?:0|\d+px)$/.test(m[2])){
    const px=parseInt(m[2]),[lo,hi]=ranges[m[1]];
    if(px<lo||px>hi)fail('CSS · '+part);
@@ -275,7 +281,7 @@ function formBuilder(events,handlers,lines){
 
 // Translate a token stream. User input is never installed as a script.
 function scriptTokens(source){
- const tokens=[],lex=/\s+|\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|[A-Za-z_]\w*|\d+(?:\.\d+)?|===|!==|==|!=|<=|>=|&&|\|\||=>|\+\+|--|[+*/-]=|[-+*/%<>=!(){};,.]/gy;
+ const tokens=[],lex=/\s+|\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|[A-Za-z_]\w*|\d+(?:\.\d+)?|===|!==|==|!=|<=|>=|&&|\|\||=>|\+\+|--|[+*/%-]=|[-+*/%<>=!(){};,.]/gy;
  for(let i=0;i<source.length;){
   lex.lastIndex=i;
   const word=lex.exec(source)?.[0];
@@ -283,8 +289,8 @@ function scriptTokens(source){
   i+=word.length;
   if(/^(?:\s|\/\/|\/\*)/.test(word))continue;
   if(word.startsWith("'")){
-   if(word.includes('\\'))fail('Use double quotes for escapes');
-   tokens.push(quote(word.slice(1,-1)));
+   const body=word.slice(1,-1).replace(/\\.|"/g,t=>t==="\\'"?"'":t==='"'?'\\"':t);
+   tokens.push(quote(JSON.parse('"'+body+'"')));
   }else tokens.push(word);
  }
  return tokens;
@@ -317,11 +323,28 @@ function consoleScript(tokens){
     }
     need('(');const args=[];
     if(peek()!==')')do{args.push(exp(scope,depth+1))}while(eat(','));
-    need(')');words.push(call+'('+args.join(', ')+')');
+    need(')');
+    if(call==='int.max'||call==='int.min'){
+     if(!args.length||args.length>32)fail('JavaScript · expected 1–32 numbers');
+     words.push(args.reduce((a,b)=>call+'('+a+', '+b+')'));
+    }else words.push(call+'('+args.join(', ')+')');
    }else if(t.startsWith('"'))words.push(quote(JSON.parse(t)));
    else if(t==='==='||t==='!==')words.push(t.slice(0,2));
    else if(scope.has(t)||['true','false'].includes(t)||/^\d/.test(t)||/^(?:[-+*/%<>!]|==|!=|<=|>=|&&|\|\|)$/.test(t))words.push(t);
    else fail('JavaScript · unsupported expression '+t);
+   if(t.startsWith('"')||scope.has(t)||t==='('||names.has(t)){
+    const methods={trim:['trim',0],toUpperCase:['upper',0],toLowerCase:['lower',0],includes:['contains',1],startsWith:['starts_with',1],endsWith:['ends_with',1],repeat:['repeat',1],replaceAll:['replace',2]};
+    let chain=0;
+    while(eat('.')){
+     if(++chain>32)fail('JavaScript · method depth');
+     const method=name(),receiver=words.pop();
+     if(method==='length'){words.push('text.len('+receiver+')');continue}
+     if(!Object.hasOwn(methods,method))fail('JavaScript · unsupported method '+method);
+     const [fn,count]=methods[method],args=[receiver];need('(');
+     for(let k=0;k<count;k++){if(k)need(',');args.push(exp(scope,depth+1))}
+     need(')');words.push('text.'+fn+'('+args.join(', ')+')');
+    }
+   }
   }
   if(!words.length)fail('JavaScript · missing expression');
   return words.join(' ');
@@ -337,7 +360,7 @@ function consoleScript(tokens){
   const id=name(),op=prefix||tokens[i++];
   if(!scope.get(id))fail('JavaScript · expected mutable '+id);
   if(op==='++'||op==='--')return id+' = '+id+' '+op[0]+' 1;';
-  if(!['=','+=','-=','*=','/='].includes(op))fail('JavaScript · assignment');
+  if(!['=','+=','-=','*=','/=','%='].includes(op))fail('JavaScript · assignment');
   const value=exp(scope);
   return id+' = '+(op==='='?value:id+' '+op[0]+' ('+value+')')+';';
  }
@@ -349,17 +372,25 @@ function consoleScript(tokens){
   const out=[];
   while(i<tokens.length&&peek()!=='}'){
    if(eat(';'))continue;
-   if(eat('function')){
+   const arrow=peek()==='const'&&tokens[i+2]==='='&&(
+    tokens[i+4]==='=>'||tokens[i+3]==='('&&tokens[tokens.indexOf(')',i+4)+1]==='=>');
+   if(arrow||eat('function')){
+    if(arrow)i++;
     if(depth)fail('JavaScript · nested function');
     const id=name(),params=new Map();
     if(names.has(id)||scope.has(id))fail('JavaScript · duplicate '+id);
-    names.add(id);need('(');
+    names.add(id);
+    if(arrow)need('=');
+    const parens=eat('(');
+    if(!parens&&!arrow)fail('Expected (');
     if(peek()!==')')do{
      const p=name();if(params.has(p)||names.has(p))fail('JavaScript · parameter '+p);
      params.set(p,false);
     }while(eat(','));
-    need(')');
-    defs.push('fn '+id+'('+[...params.keys()].map(k=>k+': int').join(', ')+') -> int {\n'+block(params,depth,true)+'\n}');
+    if(parens)need(')');
+    if(arrow)need('=>');
+    const body=arrow&&peek()!=='{'?'return '+exp(params)+';':block(params,depth,true);
+    defs.push('fn '+id+'('+[...params.keys()].map(k=>k+': int').join(', ')+') -> int {\n'+body+'\n}');
     continue;
    }
    if(eat('for')){
@@ -372,10 +403,14 @@ function consoleScript(tokens){
     out.push('if true {\n'+init+'\nwhile '+test+' {\n'+body+'\n'+step+'\n}\n}');continue;
    }
    if(['if','while'].includes(peek())){
+    function branch(level){
+    if(level>32)fail('JavaScript · branch depth');
     const kind=tokens[i++];need('(');const cond=exp(scope);need(')');
-    let line=kind+' '+cond+' {\n'+block(scope,depth,func)+'\n}';
-    if(kind==='if'&&eat('else'))line+=' else {\n'+block(scope,depth,func)+'\n}';
-    out.push(line);continue;
+    let line=kind+' '+cond+' {\n'+block(scope,level,func)+'\n}';
+    if(kind==='if'&&eat('else'))line+=' else {\n'+(peek()==='if'?branch(level+1):block(scope,level,func))+'\n}';
+    return line;
+    }
+    out.push(branch(depth));continue;
    }
    if(eat('console')){
     need('.');need('log');need('(');out.push('print('+exp(scope)+');');need(')');
@@ -399,26 +434,38 @@ function consoleScript(tokens){
 function counterScript(tokens){
  let i=0;
  const take=t=>{if(tokens[i++]!==t)fail('Expected '+t)};
- const element=()=>{
+ const refs=new Map();
+ const element=(definition=false)=>{
+  if(!definition&&refs.has(tokens[i])){const id=refs.get(tokens[i++]);take('.');return id}
   take('document');take('.');
   const query=tokens[i]==='querySelector';take(query?'querySelector':'getElementById');take('(');
   let id=JSON.parse(tokens[i++]);
-  if(query){if(typeof id!=='string'||!id.startsWith('#'))fail('Expected #id');id=id.slice(1)}take(')');take('.');
+  if(query){if(typeof id!=='string'||!id.startsWith('#'))fail('Expected #id');id=id.slice(1)}take(')');if(!definition)take('.');
   if(typeof id!=='string'||!id)fail('Expected id');
   return id;
  };
  const semi=()=>{if(tokens[i]===';')i++};
- if(!['let','var'].includes(tokens[i++]))fail('Expected let or var');const name=tokens[i++];take('=');const initial=tokens[i++];semi();
- if(!/^[a-zA-Z_]\w*$/.test(name)||!/^\d{1,9}$/.test(initial))fail('Expected integer counter');
+ function ref(){
+  take('const');const key=tokens[i++];
+  if(!/^[A-Za-z_]\w*$/.test(key)||refs.has(key)||key==='document')fail('Expected unique DOM alias');
+  take('=');refs.set(key,element(true));semi();
+ }
+ while(tokens[i]==='const')ref();
+ if(!['let','var'].includes(tokens[i++]))fail('Expected let or var');const name=tokens[i++];take('=');const initial=(tokens[i]==='-'?(i++,'-'):'')+tokens[i++];semi();
+ if(!/^[a-zA-Z_]\w*$/.test(name)||refs.has(name)||!/^-?\d{1,9}$/.test(initial))fail('Expected integer counter');
  const actions=new Map();let output;
  while(i<tokens.length){
+  if(tokens[i]==='const'){ref();if(refs.has(name))fail('Duplicate counter alias');continue}
   const button=element();
   const direct=tokens[i]==='onclick';
   if(direct){take('onclick');take('=')}
   else for(const t of ['addEventListener','(','"click"',','])take(t);
   const classic=tokens[i]==='function';if(classic)i++;
-  take('(');take(')');if(!classic)take('=>');take('{');take(name);
-  const op=tokens[i++];
+  take('(');take(')');if(!classic)take('=>');take('{');
+  const prefix=['++','--'].includes(tokens[i])?tokens[i++]:null;
+  take(name);
+  let op=prefix||tokens[i++];
+  if(op==='='&&tokens[i]===name&&['+','-','*'].includes(tokens[i+1])){i++;op=tokens[i++]+'='}
   if(!['++','--','+=','-=','*=','='].includes(op)||actions.has(button))fail('Expected counter update');
   const amount=['++','--'].includes(op)?'1':tokens[i++];
   if(!/^\d{1,9}$/.test(amount))fail('Expected integer');
@@ -440,6 +487,10 @@ export function convert(html,css='',target='infinite',script=''){
  if(tokens.length&&target!=='infinite')fail('Use .infinite for UI events');
  const counter=tokens.length?counterScript(tokens):null;
  const styles=new Map();
+ function uniform(k,v){
+  if(styles.has(k)&&styles.get(k)!==v)fail('Native theme · conflicting '+k);
+  styles.set(k,v);
+ }
 
  if(new TextEncoder().encode(html+css).length>131072||/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(html+css))fail('Input: 128 KiB / control characters');
  const root=parse(html,target==='infinite'),sheet=rules(css);
@@ -511,10 +562,21 @@ export function convert(html,css='',target='infinite',script=''){
    if(k==='width'&&depth===0&&group)width=style.width;
    else if(k==='color-scheme'&&depth===0)theme=style[k];
    else if(group&&depth===0&&['height','font-size','border-radius','background','color','padding','accent-color','border-color','gap'].includes(k)){
+    if(k==='height'&&style[k]<100)fail('height · 100–2400');
     if(k==='gap'&&style[k]>48)fail('gap · 0–48');
     styles.set(({'border-radius':'radius',color:'foreground','border-color':'border','accent-color':'accent'})[k]||k,style[k]);
    }
    else if(group&&(k==='gap'||k==='display'||k==='flex-direction'&&style.display==='flex'))continue;
+   else if(['button','input','select'].includes(tag)&&k==='height'){
+    if(style[k]>128)fail('control-height · 32–128');
+    uniform('control-height',style[k]);
+   }
+   else if(/^h[1-6]$/.test(tag)&&k==='font-size'){
+    if(style[k]<12)fail('heading-size · 12–48');
+    uniform('heading-size',style[k]);
+   }
+   else if(tag==='button'&&k==='background'&&!['#111210','#eeefe9','#191b18','#22241f'].includes(style[k]))uniform('accent',style[k]);
+   else if(tag==='button'&&k==='color'&&style[k]!=='#ff9ba8')uniform('on-accent',style[k]);
    else if(tag==='button'&&['color','background'].includes(k))continue;
    else if(!group&&k==='font-weight'&&['p','span'].includes(tag))continue;
    else fail(tag+' / '+k);
@@ -580,7 +642,8 @@ export function convert(html,css='',target='infinite',script=''){
     const op=counter.actions.get(n.id);if(!op)fail('Missing click listener');
     counter.actions.delete(n.id);
     handlers.push('fn '+id+'(state: int, input: bool) -> int { if input { return '+op+'; } return state; }');
-   }else handlers.push('fn '+id+'(state: string, input: bool) -> string { if input { return '+quote(label)+'; } return state; }');
+   }else if(n.type==='reset')handlers.push('fn '+id+'(state: string, input: bool) -> string { return "Ready"; }');
+   else handlers.push('fn '+id+'(state: string, input: bool) -> string { if input { return '+quote(label)+'; } return state; }');
    lines.push('button\t'+id+'\t'+role);
   }else{
    const kind=tag==='li'?'list-item':tag==='pre'?'code':['legend','summary','dt','th'].includes(tag)?'heading':/^h\d$/.test(tag)||['strong','b'].includes(tag)||['bold','700'].includes(style['font-weight'])?'heading':['small','figcaption'].includes(tag)?'caption':['code','kbd','samp'].includes(tag)?'code':['output','blockquote','mark'].includes(tag)?'callout':classes.includes('ui-badge')?'badge':'text';

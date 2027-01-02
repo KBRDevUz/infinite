@@ -31,6 +31,7 @@ const server=http.createServer((req,res)=>{
    await page.goto(base+'uz/studio/');
    const preview=page.locator('#studio-preview'),source=page.locator('#studio-source');
    await preview.locator('[data-event="action0"]').click({timeout:5000});
+   await page.waitForFunction(()=>document.querySelector('#studio-status').textContent.endsWith(' · action0'),null,{timeout:5000});
    assert.equal(await preview.locator('p').last().innerText(),'Save');
    const text=await source.inputValue();
    await source.fill(text.replace('heading\\tINFINITE','heading\\tStudio ABC'));
@@ -46,6 +47,7 @@ const server=http.createServer((req,res)=>{
    await page.waitForFunction(()=>document.querySelector('#studio-preview h3')?.textContent==='Imported',null,{timeout:5000});
    await source.fill('fn main() { print(fetch("invalid")); }');
    await page.click('#studio-render');
+   await page.locator('#studio-status[data-error="1"]').waitFor({timeout:5000});
    assert.equal(await page.locator('#studio-status').getAttribute('data-error'),'1');
    assert.equal(await preview.locator('button').count(),0);
    const {catalogCategories}=await import('./portal-catalog.mjs');
@@ -57,9 +59,15 @@ const server=http.createServer((req,res)=>{
     await page.waitForFunction(k=>document.querySelector('#studio-status').dataset.loaded===k,key,{timeout:5000});
     assert.equal(await page.locator('#studio-status').getAttribute('data-error'),'0',key);
     assert.ok(await preview.locator('.pv-stack').count(),key);
+    assert.equal(await preview.getAttribute('data-layout'),'native',key);
+    assert.ok(await preview.evaluate(el=>Array.from(el.querySelectorAll('.pv-box')).every(box=>{
+     const r=box.getBoundingClientRect(),frame=el.getBoundingClientRect();
+     return r.left>=frame.left-1&&r.right<=frame.right+1&&r.top>=frame.top-1&&r.bottom<=frame.bottom+1;
+    })),key+' native preview bounds');
     if(key==='animations')assert.equal(await preview.locator('.ui-animation-shape').count(),8);
     if(key==='clock'){
      await preview.locator('[data-event=second]').click();
+     await page.waitForFunction(()=>document.querySelector('#studio-status').textContent.endsWith(' · second'),null,{timeout:5000});
      assert.match(await preview.locator('time').innerText(),/^\d\d:\d\d:\d\d$/);
     }
     if(key==='legacyGraphics'||key==='legacyEmbeds')assert.ok(await preview.locator('canvas').count());
@@ -71,15 +79,18 @@ const server=http.createServer((req,res)=>{
     if(key==='scroll')assert.ok(await preview.locator('.ui-scroll-demo').evaluate(el=>el.scrollHeight>el.clientHeight));
     if(key==='checks'){
      await preview.locator('[data-event=check]').click();
+     await page.waitForFunction(()=>document.querySelector('#studio-status').textContent.endsWith(' · check'),null,{timeout:5000});
      assert.ok(await preview.locator('[data-event=check]').isChecked());
      assert.ok(!await preview.locator('[data-event=toggle]').isChecked());
      await preview.locator('[data-event=field5]').click();
+     await page.waitForFunction(()=>document.querySelector('#studio-status').textContent.endsWith(' · field5'),null,{timeout:5000});
      assert.equal(await preview.locator('[data-event=field5]').getAttribute('class'),'ui-primary');
      assert.equal(await preview.locator('[data-event=field4]').getAttribute('class'),'ui-outline');
      assert.ok(await preview.locator('[data-event=check]').isChecked());
     }
     if(key==='workflow'){
      await preview.locator('[data-event=next]').click();
+     await page.waitForFunction(()=>document.querySelector('#studio-status').textContent.endsWith(' · next'),null,{timeout:5000});
      assert.match(await preview.innerText(),/2 \/ 4/);
     }
    }
@@ -147,6 +158,7 @@ const server=http.createServer((req,res)=>{
     await page.click('#js-counter');
     await page.click('#send-studio');
     await preview.locator('[data-event=action0]').click();
+    await page.waitForFunction(()=>document.querySelector('#studio-status').textContent.endsWith(' · action0'),null,{timeout:5000});
     assert.equal(await preview.locator('.ui-callout').innerText(),'1');
    }
   };

@@ -1,5 +1,12 @@
 # Architecture decisions
 
+## Portable UI and image layout
+
+Keep manifest syntax identical across sidecars and source comments. Let the
+desktop Form algorithm emit preorder rectangles for Studio. OS drawing stays
+outside the browser. Use a length-bounded optional packed GUI payload with
+a distinct marker and keep the original representation when smaller.
+
 ## Optional sources and desktop examples
 
 Only exact catalog pins ship with the desktop CLI. Explicit sync resolves standalone

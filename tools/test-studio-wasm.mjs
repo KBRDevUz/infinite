@@ -36,3 +36,26 @@ assert.match(invoke('open',cfg.slice(1),dashboard),/"kind":"progress","text":"0"
 assert.match(invoke('event','add','true'),/"kind":"progress","text":"1"/);
 const loops='function twice(n){return n*2;} let total=0; for(let i=1;i<=6;++i){total+=twice(i);} console.log(Math.max(1,total));';
 assert.equal(invoke('run',convert('','','infinite',loops).source),'+42\n');
+import {portableSource} from './ui-preview.mjs';
+const entries=JSON.parse(read('uilibs/native-samples/catalog.json'));
+assert.equal(Object.keys(entries).length,52);
+for(const [key,{path}] of Object.entries(entries)){
+ const root='uilibs/native-samples/'+path+'/';
+ const settings=read(root+'ui/native.conf');
+ const source=portableSource(read(root+'main.infy'),settings);
+ assert.equal(invoke('config',source),'+'+settings,key);
+ const result=invoke('open',settings,source);
+ assert.equal(result[0],'+',key+': '+result);
+ const tree=JSON.parse(result.slice(1));
+ const count=n=>1+n.children.reduce((total,c)=>total+count(c),0);
+ for(const w of [360,Number(settings.match(/width\t(\d+)/)[1]),1200]){
+  const response=invoke('layout',String(w),settings);
+  assert.equal(response[0],'+',key+': '+response);
+  const [h,boxes]=JSON.parse(response.slice(1));
+  assert.equal(boxes.length,count(tree),key);
+  for(const [x,y,width,height] of boxes){
+   assert.ok(x>=0&&y>=0&&width>0&&height>=0&&x+width<=w&&y+height<=h,key+' bounds at '+w);
+  }
+ }
+}
+assert.equal(invoke('run',convert('','','infinite','const twice=x=>x*2; console.log(twice(21));').source),'+42\n');

@@ -1,3 +1,4 @@
+import {portableSource} from './ui-preview.mjs';
 import {studioMarkup} from './ui-studio.mjs';
 import {hostingNote,workbench,mount} from './ui-workbench.mjs';
 import fs from 'node:fs';
@@ -107,6 +108,7 @@ export function renderPortal({root,data,ids,repo,website,canonical,assets,editor
  // Publish an immutable, content-addressed copy of every UI runtime and download.
  // Stable legacy URLs remain available, but HTML must never mix a new document
  // with a cached previous CSS/JS revision during a GitHub Pages rollout.
+ const portable=dir=>portableSource(read(dir+'main.infy'),read(dir+'ui/native.conf'));
  const uiAssets=new Map();
  const add=(file,content)=>uiAssets.set(file,content.trimEnd()+'\n');
  for(const f of ['infinite.css','tokens.json','components.json','example.html','controls.js','README.md','native-theme.rs','native-tokens.rs','native-components.json'])add('assets/uilibs/'+f,read('uilibs/'+f));
@@ -118,7 +120,7 @@ export function renderPortal({root,data,ids,repo,website,canonical,assets,editor
  add('assets/uilibs/native-samples/catalog.json',read('uilibs/native-samples/catalog.json'));
  for(const [key,entry] of Object.entries(nativeCatalog))if(entry.path){
   const base='uilibs/native-samples/'+key+'/';
-  for(const f of ['main.infy','main.infinite','ui/native.conf'])add('assets/'+base+f,read(base+(f==='main.infinite'?'main.infy':f)));
+  for(const f of ['main.infy','main.infinite','ui/native.conf'])add('assets/'+base+f,f==='main.infinite'?portable(base):read(base+f));
  }
  add('assets/uilibs/native/main.infy',read('examples/native_counter/main.infy'));
  add('assets/uilibs/native/main.infinite',read('examples/native_counter/main.infy'));
@@ -140,7 +142,7 @@ export function renderPortal({root,data,ids,repo,website,canonical,assets,editor
   for(const ext of ['infy','css','html'])add(base+'.'+ext,sample[ext==='infy'?'inf':ext]);
   add(base+'.json',JSON.stringify({html:sample.html,css:sample.css},null,2));
   const native=nativeCatalog[sampleAliases[key]||key];
-  if(native?.path)add(base+'.infinite',read('uilibs/native-samples/'+native.path+'/main.infy'));
+  if(native?.path)add(base+'.infinite',portable('uilibs/native-samples/'+native.path+'/'));
  }
  add('assets/uilibs/LICENSE.txt',read('LICENSE'));
  add('assets/uilibs/catalog.json',JSON.stringify({version:components.version,categories:catalogCategories.map(c=>({...c,labels:Object.fromEntries(ids.map(id=>[id,catalogLocale(id).categories[c.slug]]))})),aliases:sampleAliases,keywords:catalogKeywords},null,2));
@@ -212,8 +214,8 @@ export function renderPortal({root,data,ids,repo,website,canonical,assets,editor
    const sample=(key,show=false)=>{
     const s=samples[key],base=asset('assets/uilibs/samples/'+key);
     const native=nativeCatalog[key],nbase='assets/uilibs/native-samples/'+key+'/';
-    const labels=id==='uz'?{native:'Native INFINITE namunasi',partial:'Native INFINITE · qisman mos',web:'Hozircha faqat web',save:'main.infy va native.conf fayllarini saqlang. native.conf fayli ui/ ichida bo‘lsin.'}:{native:'Native INFINITE example',partial:'Native INFINITE · partial parity',web:'Web only for now',save:'Save main.infy and ui/native.conf in the indicated paths.'};
-    const nativeBlock='<details class="ui-code-samples native-code-samples"><summary>'+E(labels[native.support])+'</summary>'+(native.note?'<p>'+E(id==='uz'?native.noteUz:native.note)+'</p>':'')+(native.path?btn(url('studio')+'#studio-'+key,'▶ Render','applications','ui-primary')+'<p>'+E(labels.save)+'</p>'+code(['inf',read('uilibs/native-samples/'+key+'/main.infy')],'main.infy')+code(['text',read('uilibs/native-samples/'+key+'/ui/native.conf')],'ui/native.conf')+code(['sh','inf build main.infy -o app.infapp --engine infinite --ui native\ninf app-run app.infapp --no-open\ninf build main.infy -o app.exe --engine infinite --ui native\n# Linux: use -o app\n# Optional Rust AOT:\ninf emit-ui-rust main.infy ui/native.conf > app.rs'])+'<div class="ui-code-actions">'+btn(asset(nbase+'main.infy'),'Native .infy','downloads','ui-primary','download')+btn(asset(nbase+'main.infinite'),'Native .infinite','downloads','ui-secondary','download')+btn(asset(nbase+'ui/native.conf'),'ui/native.conf','downloads','ui-secondary','download')+'</div>':'')+'</details>';
+    const labels=id==='uz'?{native:'Native INFINITE namunasi',partial:'Native INFINITE · qisman mos',web:'Hozircha faqat web',save:'Bitta .infinite fayli yetarli. Sozlamalarni ui/native.conf orqali almashtirish mumkin.'}:{native:'Native INFINITE example',partial:'Native INFINITE · partial parity',web:'Web only for now',save:'Save the self-contained .infinite file or use main.infy with ui/native.conf.'};
+    const nativeBlock='<details class="ui-code-samples native-code-samples"><summary>'+E(labels[native.support])+'</summary>'+(native.note?'<p>'+E(id==='uz'?native.noteUz:native.note)+'</p>':'')+(native.path?btn(url('studio')+'#studio-'+key,'▶ Render','applications','ui-primary')+'<p>'+E(labels.save)+'</p>'+code(['inf',portable('uilibs/native-samples/'+key+'/')],'main.infy')+code(['text',read('uilibs/native-samples/'+key+'/ui/native.conf')],'ui/native.conf')+code(['sh','inf build main.infy -o app.infapp --engine infinite --ui native\ninf app-run app.infapp --no-open\ninf build main.infy -o app.exe --engine infinite --ui native\n# Linux: use -o app\n# Optional Rust AOT:\ninf emit-ui-rust main.infy ui/native.conf > app.rs'])+'<div class="ui-code-actions">'+btn(asset(nbase+'main.infy'),'Native .infy','downloads','ui-primary','download')+btn(asset(nbase+'main.infinite'),'Native .infinite','downloads','ui-secondary','download')+btn(asset(nbase+'ui/native.conf'),'ui/native.conf','downloads','ui-secondary','download')+'</div>':'')+'</details>';
     return '<details class="ui-code-samples web-code-samples"'+(show?' open':'')+'><summary>'+E(sampleLabel)+' · HTML / CSS / INFINITE</summary>'+
      code(['html',s.html],s.title+' · HTML')+code(['css',s.css],s.title+' · CSS')+code(['inf',s.inf],s.title+' · INFINITE .infy')+
      '<div class="ui-code-actions">'+btn(base+'.css','CSS','downloads','ui-secondary','download')+btn(base+'.infy','INFINITE .infy','downloads','ui-secondary','download')+btn(base+'.json','JSON · .infy','downloads','ui-secondary','download')+btn(base+'.html','HTML','downloads','ui-secondary','download')+'</div></details>'+nativeBlock;

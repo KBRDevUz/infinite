@@ -6,13 +6,15 @@ use crate::{
     ui_config::Window,
     ui_theme::{Palette, Variant},
 };
-#[cfg(not(target_os = "windows"))]
+#[cfg(not(any(target_os = "windows", target_arch = "wasm32")))]
 const PREVIEW: &[u8] = include_bytes!("ui_assets/preview.gif");
+#[cfg(not(target_arch = "wasm32"))]
 const TONE: &[u8] = include_bytes!("../page/assets/media/test-tone.wav");
 const SCROLL_ITEMS: &str = "INFINITE 1\n\nINFINITE 2\n\nINFINITE 3\n\nINFINITE 4\n\nINFINITE 5\n\nINFINITE 6\n\nINFINITE 7";
 
 // Only a local picker can supply this path. Use an installed media decoder,
 // never the file association or a shell. Do not allow nested file/network URLs.
+#[cfg(not(target_arch = "wasm32"))]
 fn play_local(path: &std::path::Path) -> bool {
     if !path.is_absolute() || !path.is_file() {
         return false;
@@ -106,6 +108,9 @@ pub struct Form {
     pub surfaces: Vec<Surface>,
     pub window: Window,
     pub palette: Palette,
+    // Studio consumes the same preorder boxes as desktop, without OS widgets.
+    #[cfg(target_arch = "wasm32")]
+    pub boxes: Vec<[i32; 4]>,
 }
 
 // Shared transform for the eight catalog effects. Index zero is stopped.
@@ -169,6 +174,20 @@ fn text_height(text: &str, width: i32, glyph_width: i32, line_height: i32) -> i3
 }
 
 fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
+    #[cfg(target_arch = "wasm32")]
+    let index = {
+        form.boxes.push([x, y, w, 0]);
+        form.boxes.len() - 1
+    };
+    let bottom = layout_node(form, node, x, y, w)?;
+    #[cfg(target_arch = "wasm32")]
+    {
+        form.boxes[index][3] = bottom - y;
+    }
+    Ok(bottom)
+}
+
+fn layout_node(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
     let gap = form.palette.gap;
     let body = form.palette.body_size;
     let label_height = |s: &str, width| text_height(s, width, body / 2 + 1, body + 7);
@@ -239,13 +258,16 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
         for row in node.children.chunks(cols) {
             let mut bottom = top;
             for (col, child) in row.iter().enumerate() {
-                bottom = bottom.max(layout(
-                    form,
-                    child,
-                    x + pad + (col as i32) * (cell + gap),
-                    top,
-                    cell,
-                )?);
+                // Distribute integer remainders so a row ends exactly at the inset.
+                let col = col as i32;
+                let extra = if icons {
+                    0
+                } else {
+                    (w + gap) % cols as i32
+                };
+                let left = x + pad + col * (cell + gap) + col.min(extra);
+                let width = cell + i32::from(col < extra);
+                bottom = bottom.max(layout(form, child, left, top, width)?);
             }
             top = bottom + gap;
         }
@@ -270,7 +292,15 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
             } else {
                 (form.palette.body_size / 2 + 2, form.palette.body_size + 9)
             };
-            let h = text_height(&node.text, w, glyph, line);
+            let inset = if matches!(node.kind, "code" | "badge" | "callout") {
+                16
+            } else {
+                0
+            };
+            let mut h = text_height(&node.text, w - inset, glyph, line);
+            if node.kind == "badge" && node.text.chars().count() <= 3 {
+                h = h.max(control_h);
+            }
             let kind = match node.kind {
                 "heading" => Kind::Heading,
                 "badge" => Kind::Badge,
@@ -330,7 +360,7 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
             if node.kind == "button" {
                 let h = text_height(
                     &node.text,
-                    w,
+                    (w - 16).max(1),
                     form.palette.body_size / 2 + 3,
                     form.palette.body_size + 9,
                 )
@@ -395,7 +425,7 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
                 node.kind,
                 "input" | "number" | "password" | "select" | "slider"
             ) || (cfg!(target_os = "linux") && !matches!(node.kind, "action" | "timed-input"))
-                || (cfg!(target_os = "windows") && node.kind == "color")
+                || (cfg!(any(target_os = "windows", target_arch = "wasm32")) && node.kind == "color")
             {
                 let width = match field {
                     Kind::Color(_) => w.min(128),
@@ -472,6 +502,8 @@ impl Form {
             surfaces: Vec::new(),
             window: window.clone(),
             palette: window.palette()?,
+            #[cfg(target_arch = "wasm32")]
+            boxes: Vec::new(),
         };
         let padding = form.palette.padding;
         let mut bottom = layout(&mut form, node, padding, padding, width - 2 * padding)?;

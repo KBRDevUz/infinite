@@ -1,4 +1,4 @@
-import {previewProgram} from './ui-preview.mjs';
+import {previewProgram,portableSource,splitPortable} from './ui-preview.mjs';
 import {convert} from './ui-convert.mjs';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
@@ -8,6 +8,9 @@ let count=0;
 for(const [key,item] of Object.entries(JSON.parse(read('catalog.json')))){
  if(!item.path)continue;
  const program=previewProgram(read(key+'/main.infy'),read(key+'/ui/native.conf'));
+ const single=portableSource(read(key+'/main.infy'),read(key+'/ui/native.conf'));
+ assert.equal(previewProgram(single).tree,program.tree,key);
+ assert.equal(portableSource(single,splitPortable(single).config),single,key);
  assert.ok(program.root.length,key);count++;
 }
 const example=convert('<button>Run</button>');
@@ -43,3 +46,11 @@ assert.match(grouped.dispatch('prev',true).tree,/button\titem2\tprimary/);
 assert.match(grouped.dispatch('next',true).tree,/button\titem0\tprimary/);
 const nav=previewProgram(read('navigationBar/main.infy'),read('navigationBar/ui/native.conf'));
 assert.match(nav.dispatch('explore',true).tree,/button\texplore\tprimary/);
+const carousel=previewProgram(read('carousel/main.infy'),read('carousel/ui/native.conf'));
+assert.match(carousel.dispatch('slide4',true).tree,/5 \/ 5/);
+assert.match(carousel.dispatch('next',true).tree,/1 \/ 5/);
+const list=previewProgram(read('lists/main.infy'),read('lists/ui/native.conf'));
+assert.match(list.dispatch('explore',true).tree,/button\texplore\tprimary/);
+const reset=previewProgram(read('forms/main.infy'),read('forms/ui/native.conf'));
+reset.dispatch('field0','edited');
+assert.equal(reset.dispatch('action7',true).tree,reset.tree);

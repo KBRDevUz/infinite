@@ -1,5 +1,25 @@
 # INFINITE native UI — experimental
 
+## Portable examples and Studio
+
+In 0.1.0-alpha.2.1.7 the UI Kit .infinite downloads include a contiguous
+header of `// @ui ` comments. Each comment contains one exact manifest line,
+including its tabs. This preserves labels, handler bindings, initial state,
+window dimensions and theme when moving the source alone. A sidecar
+`ui/native.conf` overrides a valid header. For manifest projects continue
+to use the sidecar. Auto configuration by signature is a fallback for
+standalone native executables without either source of settings.
+
+Studio uses the desktop Form layout at the selected width. It measures the
+active tree again after a resize or event. Browser fonts, date pickers,
+file dialogs, media backends and OS window decorations still vary. Compare
+the same theme, width and settings before reporting a layout difference.
+The GTK date control reserves room for a full calendar.
+
+Windows and Linux standalone GUI payloads use a compact representation
+when repeated byte sequences save space. The host also reads older raw
+payloads. The macOS host has a fixed reserved payload slot.
+
 ## Generate and style a window
 
 Run `inf ui-config main.infinite --state 0` alongside a source file with

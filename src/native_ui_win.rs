@@ -273,6 +273,7 @@ thread_local! {
     static SCROLL: Cell<(i32,i32)> = const { Cell::new((0,0)) };
     static SHADOW: Cell<i32> = const { Cell::new(0) };
     static COLOR_IDS: Cell<[bool;64]> = const {Cell::new([false;64])};
+    static EDIT_FRAMES: RefCell<Vec<Rect>> = const { RefCell::new(Vec::new()) };
     static SURFACES: RefCell<Vec<Surface>> = const { RefCell::new(Vec::new()) };
     static BUTTON_STYLES: Cell<[Variant;64]> = const { Cell::new([Variant::Primary;64]) };
     static THEME: Cell<Option<Palette>> = const { Cell::new(None) };
@@ -458,6 +459,21 @@ unsafe fn paint_background(hwnd: H, dc: H, bounds: &Rect, p: Paint) {
                             SelectObject(dc, old);
                         }
                     });
+                    EDIT_FRAMES.with(|frames| {
+                        let old = SelectObject(dc, p.surface);
+                        for rect in frames.borrow().iter() {
+                            RoundRect(
+                                dc,
+                                rect.left,
+                                rect.top - offset,
+                                rect.right,
+                                rect.bottom - offset,
+                                theme.radius * 2,
+                                theme.radius * 2,
+                            );
+                        }
+                        SelectObject(dc, old);
+                    });
                     SelectObject(dc, old_pen);
                     DeleteObject(pen);
                 }
@@ -512,6 +528,88 @@ unsafe fn paint_window(hwnd: H, p: Paint) {
 
 // A continuous track avoids common-controls themes that ignore PBS_SMOOTH.
 // Read the same percentage string that is exposed to accessibility clients.
+// WM_DRAWITEM supplies a child-local DC. Reconstruct the underlying card
+// color before painting rounded corners, including after vertical scrolling.
+unsafe fn backdrop(parent: H, child: H, paint: Paint) -> H {
+    unsafe {
+        let mut r = std::mem::zeroed::<Rect>();
+        if GetWindowRect(child, &mut r) == 0 {
+            return paint.bg;
+        }
+        let mut pt = Point {
+            x: r.left,
+            y: r.top,
+        };
+        if ScreenToClient(parent, &mut pt) == 0 {
+            return paint.bg;
+        }
+        pt.y += SCROLL.with(Cell::get).0;
+        SURFACES.with(|list| {
+            for s in list.borrow().iter().rev() {
+                if pt.x >= s.x && pt.x < s.x + s.w && pt.y >= s.y && pt.y < s.y + s.h {
+                    return if s.raised { paint.raised } else { paint.surface };
+                }
+            }
+            paint.bg
+        })
+    }
+}
+
+unsafe fn draw_token(item: &DrawItem, p: Paint) {
+    unsafe {
+        let Some(theme) = THEME.with(Cell::get) else {
+            return;
+        };
+        let mut bounds = item.rect;
+        if item.id == 5504 {
+            bounds.top = bounds.bottom / 2;
+            bounds.bottom = bounds.top + 1;
+            let line = CreateSolidBrush(rgb(theme.line));
+            if !line.is_null() {
+                FillRect(item.dc, &bounds, line);
+                DeleteObject(line);
+            }
+            return;
+        }
+        let badge = item.id == 5502;
+        let bg = if item.id == 5501 {
+            rgb(theme.code_bg)
+        } else {
+            p.raised_color
+        };
+        let brush = CreateSolidBrush(bg);
+        if !brush.is_null() {
+            let old = SelectObject(item.dc, brush);
+            let pen = SelectObject(item.dc, GetStockObject(8));
+            let radius = if badge { bounds.bottom } else { p.radius * 2 };
+            RoundRect(item.dc, 0, 0, bounds.right, bounds.bottom, radius, radius);
+            SelectObject(item.dc, pen);
+            SelectObject(item.dc, old);
+            DeleteObject(brush);
+        }
+        let font = SendMessageW(item.hwnd, 0x0031, 0, 0) as H;
+        let old = if font.is_null() {
+            null_mut()
+        } else {
+            SelectObject(item.dc, font)
+        };
+        SetBkMode(item.dc, 1);
+        SetTextColor(item.dc, p.text);
+        let mut text = [0u16; 2049];
+        let n = GetWindowTextW(item.hwnd, text.as_mut_ptr(), 2049);
+        bounds.left += 8;
+        bounds.right -= 8;
+        let flags = 0x0810 | u32::from(badge);
+        let mut measured = bounds;
+        let height = DrawTextW(item.dc, text.as_ptr(), n, &mut measured, flags | 0x0400);
+        bounds.top = ((bounds.bottom - height) / 2).max(0);
+        DrawTextW(item.dc, text.as_ptr(), n, &mut bounds, flags);
+        if !old.is_null() {
+            SelectObject(item.dc, old);
+        }
+    }
+}
+
 unsafe fn draw_progress(item: &DrawItem, paint: Paint) {
     unsafe {
         let mut text = [0u16; 8];
@@ -653,10 +751,10 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
                         SetBkColor(w as H, p.surface_color);
                         return p.surface as isize;
                     }
-                    if title || id == 4002 {
+                    if title {
                         SetBkMode(w as H, 2);
-                        SetBkColor(w as H, if title { p.title_color } else { p.raised_color });
-                        return if title { p.title } else { p.raised } as isize;
+                        SetBkColor(w as H, p.title_color);
+                        return p.title as isize;
                     }
                     if matches!(id, 4003..=4006) {
                         SetBkMode(w as H, 2);
@@ -674,7 +772,7 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
                             p.raised
                         } as isize;
                     }
-                    return p.bg as isize;
+                    return backdrop(hwnd, l as H, p) as isize;
                 }
             }
             unsafe { DefWindowProcW(hwnd, msg, w, l) }
@@ -684,7 +782,16 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
                 unsafe {
                     let item = &mut *(l as *mut DrawItem);
                     let chrome = (3001..=3003).contains(&item.id);
-                    FillRect(item.dc, &item.rect, if chrome { p.title } else { p.bg });
+                    let base = if chrome {
+                        p.title
+                    } else {
+                        backdrop(hwnd, item.hwnd, p)
+                    };
+                    FillRect(item.dc, &item.rect, base);
+                    if (5501..=5504).contains(&item.id) {
+                        draw_token(item, p);
+                        return 1;
+                    }
                     if item.id == 5500 {
                         draw_progress(item, p);
                         return 1;
@@ -874,8 +981,14 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
                     }
                     SetBkMode(item.dc, 1);
                     SetTextColor(item.dc, foreground);
-                    let mut label = [0u16; 256];
-                    let n = GetWindowTextW(item.hwnd, label.as_mut_ptr(), 256);
+                    let font = SendMessageW(item.hwnd, 0x0031, 0, 0) as H;
+                    let old_font = if font.is_null() {
+                        null_mut()
+                    } else {
+                        SelectObject(item.dc, font)
+                    };
+                    let mut label = [0u16; 2049];
+                    let n = GetWindowTextW(item.hwnd, label.as_mut_ptr(), 2049);
                     let mut bounds = item.rect;
                     bounds.left += 5;
                     bounds.right -= 5;
@@ -883,6 +996,9 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
                     let height = DrawTextW(item.dc, label.as_ptr(), n, &mut measured, 0x0c11);
                     bounds.top += ((bounds.bottom - bounds.top - height) / 2).max(0);
                     DrawTextW(item.dc, label.as_ptr(), n, &mut bounds, 0x0811);
+                    if !old_font.is_null() {
+                        SelectObject(item.dc, old_font);
+                    }
                     if item.state & 0x10 != 0 {
                         DrawFocusRect(item.dc, &item.rect);
                     }
@@ -1108,6 +1224,7 @@ pub fn present_live(
             PAINT.with(|p| p.set(None));
             THEME.with(|t| t.set(None));
             SURFACES.with(|s| s.borrow_mut().clear());
+            EDIT_FRAMES.with(|f| f.borrow_mut().clear());
             return Err("cannot create INFINITE native window".into());
         }
         let fonts = Fonts::new(form.palette);
@@ -1190,9 +1307,7 @@ pub fn present_live(
                 }
             }
             CHROME.with(|c| c.set(Some(chrome)));
-            if host {
-                fit_host(chrome, form.width, style);
-            }
+            fit_host(chrome, form.width, style);
             resize_chrome(chrome);
             let mut controls = Controls::create(&form, content, instance, &fonts)?;
             ShowWindow(window, 5);
@@ -1340,9 +1455,11 @@ pub fn present_live(
                         redraw(content);
                         controls = rebuilt?;
                     }
-                    if host && form.height != next.height {
+                    if form.height != next.height {
                         fit_host(chrome, next.width, style);
-                        scroll_to(chrome, 0);
+                        if host {
+                            scroll_to(chrome, 0);
+                        }
                     }
                     if form.window.title != next.window.title {
                         let title = wide(&next.window.title);
@@ -1376,6 +1493,7 @@ pub fn present_live(
         PAINT.with(|p| p.set(None));
         THEME.with(|t| t.set(None));
         SURFACES.with(|s| s.borrow_mut().clear());
+        EDIT_FRAMES.with(|f| f.borrow_mut().clear());
         for brush in [paint.bg, paint.surface, paint.title, paint.raised] {
             DeleteObject(brush);
         }
@@ -1409,6 +1527,30 @@ unsafe fn smoke_geometry(c: Chrome) -> Result<()> {
         }
         Ok(())
     }
+}
+
+fn edit_field(kind: Kind) -> bool {
+    matches!(kind, Kind::Input(_) | Kind::Password(_) | Kind::Number(_))
+}
+
+fn placement(c: &Control, hwnd: H, body_size: i32) -> Placement {
+    let mut rect = Placement {
+        hwnd,
+        x: c.x,
+        y: c.y,
+        w: c.w,
+        h: c.h,
+    };
+    if edit_field(c.kind) {
+        let inset = 10.min(c.w / 4);
+        rect.h = (body_size + 6).min(c.h);
+        rect.y += (c.h - rect.h) / 2;
+        rect.x += inset;
+        rect.w -= inset * 2;
+    } else if matches!(c.kind, Kind::Select(_)) {
+        rect.h = 160;
+    }
+    rect
 }
 
 fn configure_controls(form: &Form) {
@@ -1460,17 +1602,18 @@ impl Controls {
                             ("STATIC", 0x000d, 0, id.map_or(5108, |i| 5200 + i))
                         }
                     },
-                    Kind::Code => ("STATIC", 0x0080, 0, 4002),
+                    Kind::Code => ("STATIC", 0x000d, 0, 5501),
                     Kind::Caption => ("STATIC", 0x0080, 0, 4001),
-                    Kind::Callout | Kind::Badge => ("STATIC", 0x0080, 0, 4002),
-                    Kind::Divider => ("STATIC", 0x0010, 0, 0),
+                    Kind::Badge => ("STATIC", 0x000d, 0, 5502),
+                    Kind::Callout => ("STATIC", 0x000d, 0, 5503),
+                    Kind::Divider => ("STATIC", 0x000d, 0, 5504),
                     Kind::Progress(_) => ("STATIC", 0x000d, 0, 5500),
-                    Kind::Input(index) => ("EDIT", 0x00010080, 0x200, 2000 + index),
+                    Kind::Input(index) => ("EDIT", 0x00010080, 0, 2000 + index),
                     Kind::Date(index) => ("SysDateTimePick32", 0x00010000, 0, 2000 + index),
                     Kind::Time(index) => ("SysDateTimePick32", 0x00010009, 0, 2000 + index),
                     Kind::Color(index) => ("BUTTON", 0x00010000, 0, 2000 + index),
-                    Kind::Password(index) => ("EDIT", 0x000100a0, 0x200, 2000 + index),
-                    Kind::Number(index) => ("EDIT", 0x00012080, 0x200, 2000 + index),
+                    Kind::Password(index) => ("EDIT", 0x000100a0, 0, 2000 + index),
+                    Kind::Number(index) => ("EDIT", 0x00012080, 0, 2000 + index),
                     Kind::Checkbox(index) => ("BUTTON", 0x00010003, 0, 1000 + index),
                     Kind::Switch(index) => ("BUTTON", 0x0001000b, 0, 5300 + index),
                     Kind::Select(index) => ("COMBOBOX", 0x00210003, 0, 5400 + index),
@@ -1510,19 +1653,16 @@ impl Controls {
                 } else {
                     &c.text
                 });
+                let pos = placement(c, null_mut(), form.palette.body_size);
                 let child = CreateWindowExW(
                     ex,
                     class_name.as_ptr(),
                     label.as_ptr(),
                     style | 0x50000000 | 0x04000000,
-                    c.x,
-                    c.y - offset,
-                    c.w,
-                    if matches!(c.kind, Kind::Select(_)) {
-                        160
-                    } else {
-                        c.h
-                    },
+                    pos.x,
+                    pos.y - offset,
+                    pos.w,
+                    pos.h,
                     content,
                     id as H,
                     instance,
@@ -1707,22 +1847,25 @@ impl Controls {
 }
 
 fn record_placements(form: &Form, widgets: &[H]) {
+    EDIT_FRAMES.with(|frames| {
+        *frames.borrow_mut() = form
+            .controls
+            .iter()
+            .filter(|c| edit_field(c.kind))
+            .map(|c| Rect {
+                left: c.x,
+                top: c.y,
+                right: c.x + c.w,
+                bottom: c.y + c.h,
+            })
+            .collect();
+    });
     PLACEMENTS.with(|p| {
         *p.borrow_mut() = form
             .controls
             .iter()
             .zip(widgets)
-            .map(|(c, &hwnd)| Placement {
-                hwnd,
-                x: c.x,
-                y: c.y,
-                w: c.w,
-                h: if matches!(c.kind, Kind::Select(_)) {
-                    160
-                } else {
-                    c.h
-                },
-            })
+            .map(|(c, &hwnd)| placement(c, hwnd, form.palette.body_size))
             .collect();
     });
 }

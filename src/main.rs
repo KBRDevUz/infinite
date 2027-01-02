@@ -599,14 +599,22 @@ fn cli(args: &[String]) -> Result<String, String> {
         }
         Some("ui-config") if args.len()==3 || (args.len()==5 && args[3]=="--state") => {
             let path = Path::new(&args[2]);
+            let mut embedded = None;
             let (module,root) = if project_target(path) {
                 let project=Project::load(path)?;
                 (project.ir()?,project.root().to_path_buf())
             } else {
-                (infinite::ir::compile(&read_source(path)?).map_err(|e|e.to_string())?,
+                let source = read_source(path)?;
+                if args.len() == 3 {
+                    embedded = infinite::ui_infer::embedded(&source)?;
+                }
+                (infinite::ir::compile(&source).map_err(|e|e.to_string())?,
                  path.canonicalize().map_err(|e|e.to_string())?.parent().ok_or("missing directory")?.to_path_buf())
             };
-            let config=infinite::ui_infer::infer(&module,args.get(4).map(String::as_str))?;
+            let config = match embedded {
+                Some(config) => config,
+                None => infinite::ui_infer::infer(&module,args.get(4).map(String::as_str))?,
+            };
             let dir=root.join("ui");
             match std::fs::create_dir(&dir) {
                 Ok(()) => {}

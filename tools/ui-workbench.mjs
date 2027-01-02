@@ -1,6 +1,6 @@
 const words={
- en:['Convert','Native widgets and typed events. Save the second file in ui/.','Print HTML and CSS or export the source pair as JSON.','Planned for restricted hosting. Run prebuilt code per request with time, memory and file limits, without root or a resident process.'],
- uz:['Tarjima qilish','Native elementlar va tiplashtirilgan hodisalar. native.conf faylini ui/ ichiga saqlang. Maydonlar 64 ta belgigacha qiymatni saqlaydi.','HTML va CSS chiqaradi. Ikkalasini JSON sifatida ham saqlash mumkin.','Cheklangan hosting uchun reja. Oldindan yig‘ilgan kod har bir so‘rovda vaqt, xotira va fayl cheklovlari bilan ishlaydi. Root huquqi yoki doimiy jarayon talab qilinmaydi.'],
+ en:['Convert','The .infinite file includes layout and events. An optional ui/native.conf overrides the header.','Print HTML and CSS or export the source pair as JSON.','Planned for restricted hosting. Run prebuilt code per request with time, memory and file limits, without root or a resident process.'],
+ uz:['Tarjima qilish','Ko‘rinish va hodisalar .infinite faylida saqlanadi. Alohida ui/native.conf bo‘lsa, uning sozlamalari ishlatiladi.','HTML va CSS chiqaradi. Ikkalasini JSON sifatida ham saqlash mumkin.','Cheklangan hosting uchun reja. Oldindan yig‘ilgan kod har bir so‘rovda vaqt, xotira va fayl cheklovlari bilan ishlaydi. Root huquqi yoki doimiy jarayon talab qilinmaydi.'],
  ru:['Преобразовать','Нативные элементы и события. Второй файл сохраните в ui/.','Вывод HTML и CSS или экспорт в JSON.','В планах запуск на обычном хостинге по запросу с ограничениями памяти, времени и файлов, без root и фонового процесса.'],
  zh:['转换','原生控件与事件。请将第二个文件保存到 ui/。','输出 HTML 和 CSS 或导出 JSON。','计划支持共享主机。在时间、内存及文件限制下按请求运行，无需 root 或常驻进程。'],
  es:['Convertir','Controles nativos y eventos. Guarda el segundo archivo en ui/.','Imprime HTML y CSS o exporta JSON.','En proyecto para alojamiento compartido con límites de tiempo, memoria y archivos por petición, sin root ni procesos permanentes.'],
@@ -95,7 +95,7 @@ export function mount(convert,toStudio){
    const target=root.querySelector('input[name=target]:checked').value;
    const result=convert(root.querySelector('#convert-html').value,root.querySelector('#convert-css').value,target,root.querySelector('#convert-js').value);
    current=result;send.disabled=false;
-   file('main.'+target,result.source);
+   file('main.'+target,result.config?portableSource(result.source,result.config):result.source);
    if(result.config)file('ui/native.conf',result.config);
    if(result.json)file('source.json',result.json);
    status.dir='ltr';

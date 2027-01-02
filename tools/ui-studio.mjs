@@ -16,13 +16,13 @@ export function studioMarkup(id,catalog){
  const options=keys.map(k=>'<option value="'+k+'">'+k.replace(/[A-Z]/g,c=>' '+c.toLowerCase())+'</option>').join('');
  const anchors=keys.map(k=>'<span class="studio-anchor" id="studio-'+k+'"></span>').join('');
  return '<section class="ui-card" id="ui-studio" data-edited="'+edited+'">'+anchors+
- '<div class="ui-row"><h2>INFINITE Studio</h2><span class="ui-badge">0.6.0</span></div>'+
+ '<div class="ui-row"><h2>INFINITE Studio</h2><span class="ui-badge">0.7.0</span></div>'+
  '<div class="studio-controls"><label>'+sample+'<select id="studio-sample" data-ui-native><option value="">'+result+'</option>'+options+'</select></label>'+
  '<select id="studio-target" aria-label="Run mode" data-ui-native><option value="auto">Auto</option><option value="console">Console</option><option value="ui">Native UI</option></select><button title="Ctrl + Enter" id="studio-run" class="ui-primary">▶ Run</button><button id="studio-stop" disabled>Stop</button><button id="studio-infer">Auto .conf</button><select id="studio-app" aria-label="Apps" data-ui-native><option value="">Apps…</option><option value="calculator">Calculator</option><option value="block-shift">Block Shift</option><option value="typing-practice">Typing Practice</option></select><button type="button" id="studio-render">Render</button><button id="studio-expand" aria-pressed="false">⛶ '+(id==='uz'?'Kengaytirish':'Expand')+'</button><button type="button" id="studio-save">'+save+'</button><label class="studio-open">↑ .infinite / .infy<input id="studio-open" type="file" accept=".infy,.infinite,.conf" multiple></label></div>'+
  '<div class="studio-layout"><div><div class="ui-field"><label dir="ltr"><b id="studio-name">main.infinite</b><textarea id="studio-source" rows="15" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label></div>'+
  '<details id="studio-fields" dir="ltr"><summary>ui/native.conf</summary><textarea aria-label="ui/native.conf" id="studio-config" rows="8" spellcheck="false"></textarea></details>'+
  '<div class="ui-row" id="studio-files"></div></div>'+
- '<div><div class="studio-controls"><b>'+preview+'</b><label>'+width+' <input type="range" id="studio-width" min="320" max="1200" value="720" step="10"></label><output id="studio-pixels"></output></div>'+
+ '<div><div class="studio-controls"><b>'+preview+'</b><label>'+width+' <input type="range" id="studio-width" min="360" max="1200" value="640" step="1"></label><output id="studio-pixels"></output></div>'+
  '<div class="studio-stage"><div dir="ltr" id="studio-preview"></div></div></div></div>'+
  '<p id="studio-status" role="status" aria-live="polite"></p></section>';
 }

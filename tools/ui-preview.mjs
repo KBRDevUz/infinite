@@ -1,5 +1,19 @@
+// A line-prefixed manifest survives copying the source without its sidecar.
+export function splitPortable(source){
+ const match=/^\s*((?:\/\/ @ui [^\r\n]*(?:\r?\n|$))+)/.exec(source);
+ if(!match)return {source,config:''};
+ const config=match[1].replace(/^\/\/ @ui /gm,'').replaceAll('\r\n','\n');
+ return {source:source.slice(match[0].length),config};
+}
+export function portableSource(source,config){
+ if(!config.trim())return source;
+ if(new TextEncoder().encode(config).length>32768)throw Error('native.conf · 32 KiB');
+ const text=config.replaceAll('\r\n','\n').replace(/\n+$/,'');
+ return text.split('\n').map(line=>'// @ui '+line+'\n').join('')+splitPortable(source).source;
+}
 // Bounded interpreter for the scalar UI subset. No generated JS or user HTML.
 export function previewProgram(source,config=''){
+ if(!config.trim())config=splitPortable(source).config;
  const error=message=>{throw Error(message)};
  if(source.length>262144||config.length>32768)error('Source limit');
  const lex=/\s+|\/\/[^\n]*|"(?:[^"\\\n]|\\.)*"|[a-zA-Z_][\w.]*|\d+|->|==|!=|>=|<=|[{}();,:=+<>*-]/gy;
@@ -147,7 +161,7 @@ export function previewProgram(source,config=''){
  }
  const lines=config.trim().split(/\r?\n/),events=new Map();
  if(lines.shift()!=='INFINITE-NATIVE 1')error('ui/native.conf · INFINITE-NATIVE 1');
- let initial,stateType,view,theme='dark',width=720,title='INFINITE';
+ let initial,stateType,view,theme='light',width=640,title='INFINITE';
  for(const line of lines){
   const [k,a,b,c,d]=line.split('\t');
   if(k==='state'){stateType=a;initial=a==='string'?b:JSON.parse(b);check(initial,a)}
@@ -221,7 +235,7 @@ function paintOutput(area,output){
   if(typeof n==='string')return document.createTextNode(n);
   const el=document.createElement(n.tag==='form'?'div':n.tag);
   const props=computed(n,sheet,parents);
-  for(const [key,value] of Object.entries(props))el.style.setProperty(key,['width','gap'].includes(key)?value+'px':value);
+  for(const [key,value] of Object.entries(props))el.style.setProperty(key,typeof value==='number'?value+'px':value);
   if(n.tag==='input'&&['file','text','tel','email','url','password','checkbox','range','search','date','time','color','number'].includes(n.type))el.type=n.type;
   for(const key of ['min','max','value','placeholder','aria-label','checked','selected'])if(Object.hasOwn(n,key))el.setAttribute(key,n[key]);
   el.append(...n.children.map(c=>create(c,[...parents,n])));return el;
@@ -260,7 +274,8 @@ export function bindStudio(base){
   area.style.width=width.value+'px';
   get('pixels').textContent=Math.round(area.getBoundingClientRect().width)+' px';
  }
- width.oninput=()=>{area.style.maxWidth='none';resize()};
+ let reflow;
+ width.oninput=()=>{area.style.maxWidth='none';resize();reflow?.()};
  new ResizeObserver(resize).observe(area.parentNode);
  function workerMain(){
   let wasm;
@@ -284,7 +299,7 @@ export function bindStudio(base){
  }
  let worker,pending;
  function stop(reason='Stopped'){
-  worker?.terminate();worker=null;
+  reflow=null;worker?.terminate();worker=null;
   pending?.(Error(reason));pending=null;get('stop').disabled=true;
  }
  function invoke(...parts){
@@ -322,8 +337,8 @@ export function bindStudio(base){
   if(n.children.length||['row','column','card','list','navigation','toolbar','panel','grid'].includes(n.kind))return {kind:n.kind,children:n.children.map(adapt)};
   if(!n.input)return {kind:n.kind,arg:n.text,rest:[]};
   const [arg,type]=n.input.split(':');
-  const kind=n.kind==='action'?(type==='bool'?'button':'input'):n.kind;
-  return {kind,arg,label:n.text,rest:kind==='button'?[n.variant]:[n.value,...n.options]};
+  const kind=n.kind;
+  return {kind,arg,label:n.text,rest:kind==='button'?[n.variant]:[kind==='action'&&type==='bool'?'true':n.value,...n.options]};
  }
  function setConfig(text){
   config.value=text;config.dispatchEvent(new Event('highlight'));get('fields').hidden=false;
@@ -353,7 +368,8 @@ export function bindStudio(base){
   if(!conf.trim()){conf=await invoke('config',code);setConfig(conf)}
   const opts=settings(conf);
   const tree=reply=>({root:[adapt(JSON.parse(reply))]});
-  return {...tree(await invoke('open',conf,code)),width:Number(opts.get('width')||720),theme:opts.get('theme')||'dark',title:opts.get('title')||'INFINITE',
+  return {...tree(await invoke('open',conf,code)),width:Number(opts.get('width')||640),theme:opts.get('theme')||'light',title:opts.get('title')||'INFINITE',
+   measure:async w=>JSON.parse(await invoke('layout',String(w),conf)),
    dispatch:async(id,value)=>tree(await invoke('event',id,String(value)))};
  }
  get('run').onclick=()=>render('run');
@@ -368,31 +384,56 @@ export function bindStudio(base){
   stop();
 
   const rev=++version;
-  discard();releaseMedia(area);area.replaceChildren();message('');
+  discard();releaseMedia(area);area.replaceChildren();delete area.dataset.layout;message('');
   delete status.dataset.loaded;
   try{
-   const vm=mode==='run';
+   const pair=splitPortable(source.value);
+   if(pair.config){
+    source.value=pair.source;source.dispatchEvent(new Event('highlight'));setConfig(pair.config);
+   }
    get('fields').hidden=!isUI(source.value,config.value);
-   if(vm)message('Running…');
-   const program=vm?await fullRun(source.value,config.value):previewProgram(source.value,!/\bfn\s+view\s*\(/.test(source.value)?'':config.value);
+   message('Running…');
+   const program=await fullRun(source.value,config.value);
    if(rev!==version)return;
    let started;
    restyle('output' in program?'':config.value);
    if('output' in program){
-    area.style.maxWidth='100%';area.removeAttribute('data-theme');if(vm){area.append(node('pre',program.output));stop();message('Done')}else paintOutput(area,program.output);resize();return;
+    area.style.maxWidth='100%';area.removeAttribute('data-theme');
+    if(mode==='run')area.append(node('pre',program.output));
+    else paintOutput(area,program.output);
+    stop();message('Done');resize();return;
    }
    area.style.maxWidth='100%';width.value=program.width;area.dataset.theme=program.theme;
-   let queue=Promise.resolve();
+   let queue=Promise.resolve(),boxes=[],layoutVersion=0;
+   async function measure(){
+    if(rev!==version)return;
+    const w=Number(width.value),seq=++layoutVersion;
+    const [height,rects]=await program.measure(w);
+    if(rev!==version||seq!==layoutVersion||w!==Number(width.value))return;
+    if(rects.length!==boxes.length)throw Error('Native layout tree mismatch');
+    area.style.maxWidth='none';
+    area.firstElementChild.style.height=height+'px';
+    boxes.forEach(({el,parent},i)=>{
+     const [x,y,width,height]=rects[i];
+     const [px,py]=parent<0?[0,0]:rects[parent];
+     Object.assign(el.style,{left:(x-px)+'px',top:(y-py)+'px',width:width+'px',height:height+'px'});
+    });
+    area.dataset.layout='native';
+    resize();
+   }
+   reflow=()=>{
+    const current=++layoutVersion;
+    queue=queue.then(()=>{if(current===layoutVersion)return measure()}).catch(e=>{if(rev===version)message(e.message,true)});
+   };
    function dispatch(id,value){
-    if(vm){queue=queue.then(()=>applyEvent(id,value));return queue}
-    return applyEvent(id,value);
+    queue=queue.then(()=>applyEvent(id,value));return queue;
    }
    async function applyEvent(id,value){
     if(version!==rev)return;
     try{
-     const result=vm?await program.dispatch(id,value):program.dispatch(id,value);
+     const result=await program.dispatch(id,value);
      if(version!==rev)return;
-     show(result.root);
+     show(result.root);await measure();if(version!==rev)return;
      message(program.title+' · '+id);
      area.querySelectorAll('[data-event]').forEach(el=>{if(el.dataset.event===id)el.focus({preventScroll:true})});
     }catch(e){if(version===rev)message(e.message,true)}
@@ -455,13 +496,7 @@ export function bindStudio(base){
     if(!audio){media.playsInline=true;media.muted=true;media.loop=media.autoplay=name==='video'}
     return media;
    }
-   function paint({kind,arg,rest,children,label}){
-    if(children){
-     const group=node('div',null,['toolbar','navigation','row'].includes(kind)?'pv-row':kind==='grid'?'pv-grid':kind==='list'?'pv-list':['panel','card'].includes(kind)?'pv-card':'pv-stack');
-     if(['row','toolbar'].includes(kind)&&children.every(x=>x.kind==='button'&&/^[^\p{L}\p{N}]$/u.test(x.label)))group.classList.add('pv-icons');
-     if(kind==='row'&&children.length===4&&children.every(x=>x.kind==='badge'))group.classList.add('pv-tiles');
-     group.append(...children.map(paint));return group;
-    }
+   function paint({kind,arg,rest,label}){
     if(kind==='widget')return widget(arg);
     if(kind==='spacer')return node('div',null,'pv-spacer');
     if(kind==='progress'){const el=node('progress');el.max=100;el.value=Number(arg);return el}
@@ -470,7 +505,7 @@ export function bindStudio(base){
      const el=node('button',label,'ui-'+role);el.type='button';el.title=label;el.dataset.event=arg;el.onclick=()=>dispatch(arg,true);return el;
     }
     if(label!==undefined){
-     const timed=kind==='timed-input';if(timed)kind='input';
+     const timed=kind==='timed-input',action=kind==='action';if(timed||action)kind='input';
      const toggle=kind==='checkbox'||kind==='switch';
      const wrap=node('label',null,toggle?'pv-check':'pv-field');
      const el=node(kind==='select'?'select':'input');
@@ -484,10 +519,16 @@ export function bindStudio(base){
       el.value=rest[0]||'';wrap.append(node('span',label),el);
      }
      const submit=()=>{
-      if(!el.checkValidity()||!el.isConnected)return;
+      if(!el.reportValidity()||!el.isConnected)return;
+      if(kind==='number'&&!Number.isInteger(el.valueAsNumber)){message('Expected integer',true);return}
       dispatch(arg,timed?String(Math.min(99999999,Math.max(1,Math.round(performance.now()-started)))).padStart(8,'0')+el.value:toggle?el.checked:['number','slider'].includes(kind)?el.valueAsNumber:el.value);
      };
-     if(['input','password','time'].includes(kind)){
+     if(timed||action||['time','date'].includes(kind)){
+      const fid='studio-input-'+arg;el.id=fid;wrap.htmlFor=fid;
+      const apply=node('button','Apply','ui-primary');apply.type='button';apply.onclick=e=>{e.preventDefault();submit()};
+      wrap.classList.add('pv-submit');wrap.append(apply);
+     }
+     if(['input','password','time','date'].includes(kind)){
       el.placeholder='↵ Enter';
       el.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();submit()}};
      }else el.onchange=submit;
@@ -499,18 +540,31 @@ export function bindStudio(base){
    function show(nodes){
     started=performance.now();
     const container=node('div',null,'pv-stack');
-    container.append(...nodes.map(paint));releaseMedia(area);area.replaceChildren(container);resize();
+    boxes=[];
+    function place(n,parent){
+     const index=boxes.length,el=node('div',null,'pv-box');
+     boxes.push({el,parent});el.dataset.kind=n.kind;
+     if(n.children){
+      el.append(...n.children.map(child=>place(child,index)));
+     }else el.append(paint(n));
+     return el;
+    }
+    container.classList.add('pv-native');
+    container.append(...nodes.map(n=>place(n,-1)));
+    releaseMedia(area);area.replaceChildren(container);resize();
    }
-   show(program.root);message(program.title+' · '+program.theme);
+   show(program.root);queue=measure();await queue;
+   if(rev===version)message(program.title+' · '+program.theme);
   }catch(e){if(version===rev){stop();message(e.message,true)}}
  }
  function load(result,mode){
   get('target').value='auto';
   extension=result.config?'infinite':'infy';
-  source.value=result.source;config.value=result.config||'';
+  const pair=splitPortable(result.source);
+  source.value=pair.source;config.value=result.config||pair.config;
   for(const el of [source,config])el.dispatchEvent(new Event('highlight'));
-  get('fields').hidden=!result.config;get('name').textContent='main.'+extension;
-  render(result.script?"run":mode);
+  get('fields').hidden=!config.value;get('name').textContent='main.'+extension;
+  return render(result.script?'run':mode);
  }
  get('app').onchange=async e=>{
   const key=e.target.value;if(!key)return;
@@ -531,20 +585,20 @@ export function bindStudio(base){
     const res=await fetch(new URL('uilibs/native-samples/'+key+'/'+name,base));
     if(!res.ok)throw Error(key+' · '+res.status);return res.text();
    }));
-   if(rev===version){select.value=key;load({source:code,config:conf});status.dataset.loaded=key}
+   if(rev===version){select.value=key;const loading=load({source:code,config:conf});const current=version;await loading;if(current===version)status.dataset.loaded=key}
   }catch(e){if(rev===version)message(e.message,true)}
  }
  const fromHash=()=>{if(location.hash.startsWith('#studio-'))sample(location.hash.slice(8))};
  window.addEventListener('hashchange',fromHash);
  select.onchange=()=>sample(select.value);
- get('render').onclick=render;
+ get('render').onclick=()=>render('preview');
  get('open').onchange=async e=>{
   const files=[...e.target.files];e.target.value='';
   if(!files.length)return;
   const rev=++version;stop();
   try{
    const program=files.find(f=>/\.(infy|infinite)$/i.test(f.name));
-   const conf=files.find(f=>f.name==='native.conf');
+   const conf=files.find(f=>f.name.toLowerCase()==='native.conf');
    if(!program||files.length!==(conf?2:1)||files.some(f=>f.size>1000000)||conf&&conf.size>32768)throw Error('main.infinite + native.conf / main.infy');
    const [code,settings]=await Promise.all([program.text(),conf?.text()]);
    if(rev!==version)return;
@@ -554,12 +608,19 @@ export function bindStudio(base){
   }catch(error){if(rev===version)message(error.message,true)}
  };
  get('save').onclick=()=>{
-  discard();save('main.'+extension,source.value);
-  if(isUI(source.value,config.value)&&config.value)save('ui/native.conf',config.value);
+  const conf=isUI(source.value,config.value)?config.value:'';
+  discard();
+  try{
+   const code=portableSource(source.value,conf);
+   if(new TextEncoder().encode(code).length>1000000)throw Error('Source · 1 MB');
+   save('main.'+extension,code);
+   if(conf)save('ui/native.conf',conf);
+  }catch(e){message(e.message,true)}
  };
  for(const el of [source,config]){
   el.oninput=()=>{stop();delete status.dataset.loaded;version++;discard();releaseMedia(area);area.replaceChildren();message(studio.dataset.edited)};
   el.onkeydown=e=>{
+   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();get('save').click();return}
    if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();render('run')}
    if(e.key==='Tab'&&!e.shiftKey&&!e.ctrlKey&&!e.altKey&&!e.metaKey){
     e.preventDefault();el.setRangeText(el===config?'\t':'    ',el.selectionStart,el.selectionEnd,'end');

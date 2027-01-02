@@ -89,3 +89,24 @@ body.studio-expanded{overflow:hidden}
 #studio-preview .pv-icons button{width:var(--pv-control-height,44px);height:var(--pv-control-height,44px);padding:0;font-size:1.15rem}
 #studio-preview .pv-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 #studio-preview .pv-tiles .ui-badge{display:flex;align-items:center;justify-content:center}
+/* Content geometry comes from native_ui::Form, including nested cards. */
+#studio-preview[data-layout=native]{position:relative;box-sizing:border-box;padding:0;border:0;box-shadow:0 0 0 1px var(--ui-line);font-size:var(--pv-font-size,15px);line-height:1.35}
+#studio-preview .pv-native{display:block;position:relative;width:100%}
+#studio-preview .pv-box{position:absolute;box-sizing:border-box;overflow-wrap:anywhere;text-align:start}
+#studio-preview .pv-box:is([data-kind=card],[data-kind=panel],[data-kind=navigation],[data-kind=toolbar]){border-radius:var(--pv-radius,12px);background:var(--ui-surface);box-shadow:inset 0 0 0 1px var(--ui-line),0 2px var(--pv-shadow,0) rgb(0 0 0 / .25)}
+#studio-preview .pv-box:is([data-kind=navigation],[data-kind=toolbar]){background:var(--ui-raised)}
+#studio-preview .pv-box>:is(h3,p,small,hr,pre,.ui-callout,.ui-badge,button,.pv-field,.pv-check){box-sizing:border-box;margin:0;width:100%;max-height:100%;min-height:0;overflow:auto}
+#studio-preview .pv-box>:is(button,.pv-check,.ui-badge){display:flex;align-items:center;height:100%}
+#studio-preview .pv-box>:is(button,.ui-badge){justify-content:center;padding:0 6px}
+#studio-preview .pv-box>h3{font-size:var(--pv-heading-size,20px);line-height:1.25}
+#studio-preview .pv-box>small{display:block;font-size:13px;color:var(--ui-muted)}
+#studio-preview .pv-box>:is(h3,p,small){padding-top:3px}
+#studio-preview .pv-box .pv-field{height:100%;grid-template-rows:1fr var(--pv-control-height,44px);gap:0 var(--pv-gap,8px)}
+#studio-preview .pv-box .pv-field>:is(input,select,button){box-sizing:border-box;height:100%;min-height:0;margin:0;width:100%}
+#studio-preview .pv-box .pv-field>span{grid-column:1/-1;align-self:center}
+#studio-preview .pv-box .pv-submit{grid-template-columns:1fr 84px}
+#studio-preview .pv-box input[type=color]{max-width:128px}
+#studio-preview .pv-box>pre{padding:4px 8px}
+#studio-preview .pv-box>:is(canvas,video){max-height:100%;object-fit:contain}
+#studio-preview .pv-box>.pv-check{gap:var(--pv-gap,8px)}
+#studio-preview .pv-box>.pv-check input{flex:none;margin:0}

@@ -1,5 +1,11 @@
 # INFINITE development status
 
+## 2.1.7 Studio and native layout review
+
+All 52 source examples passed the JS preview and portable-source checks.
+The WASM frame path, Windows drawing and packed image decoder are pending
+a permitted build. Visual equivalence and binary size remain unmeasured.
+
 ## 2.1.7 source review
 
 The detached library catalog has 58 packages, 22 standard extensions and uilibx.

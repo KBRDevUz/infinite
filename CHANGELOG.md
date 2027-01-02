@@ -1,5 +1,12 @@
 # INFINITE changelog
 
+## 2.1.7 Studio and native rendering
+
+- Preserve UI Kit settings in portable source and share the desktop layout calculation with Studio.
+- Add carousel selectors, list actions, form reset, Windows input frames and themed badges.
+- Translate integer arrow functions, chained text methods, DOM aliases and additional CSS units.
+- Store repeated GUI image data compactly when the encoding is smaller.
+
 ## 2.1.7 desktop changes under review
 
 - Separate source libraries from setup. Inspect, sync, verify and update imports with inf lib.

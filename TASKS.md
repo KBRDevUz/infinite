@@ -1,5 +1,11 @@
 # INFINITE task tracker
 
+## Shared layout checks
+
+- [x] Check 52 source examples against portable headers and exercise actions in JS.
+- [ ] Run the new WASM geometry checks at 360, declared and 1200 pixel widths.
+- [ ] Compare physical screenshots on supported platforms and measure packed versus raw overlays.
+
 ## 2.1.7 desktop validation
 
 - [x] Separate optional source downloads and add offline store regression cases.
