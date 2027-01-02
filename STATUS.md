@@ -1,5 +1,9 @@
 # INFINITE development status
 
+## Windows UI correction candidate
+
+Removed duplicate surface outlines, replaced the system select field, checkbox and outer scrollbar with themed Win32 drawing, and removed demo-only palette overrides. Windows hosted smoke and visual verification are pending.
+
 ## 2.1.7 release candidate
 
 The remaining 48 samples have explicit kit metrics. Source and action checks cover 52 samples, with native geometry and GTK captures tested separately in CI. Browser overlays, media, fonts and OS controls still have platform differences.

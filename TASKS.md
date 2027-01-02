@@ -1,5 +1,11 @@
 # INFINITE task tracker
 
+## Windows UI correction
+
+- [x] Fix doubled shadow borders and focus painting.
+- [x] Add themed native checkbox, select and scrollbar.
+- [ ] Verify hosted Windows geometry, control dispatch and installer stages.
+
 ## 2.1.7 catalog pass
 
 - [x] Compare the remaining 48 native sample sources with the catalog.

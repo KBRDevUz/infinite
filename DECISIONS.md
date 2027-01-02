@@ -1,5 +1,9 @@
 # Architecture decisions
 
+## Win32 UI painting
+
+Use an owner-drawn native popup menu for select options, rounded checkbox controls, an inset focus outline, and a proportional scrollbar outside the content viewport. Preserve keyboard activation and the existing checked action dispatch.
+
 ## Kit samples and JavaScript loops
 
 Use explicit sample metrics and independent selection state. Expand only bounded literal arrays for JavaScript for-of so evaluation order cannot change through element side effects. Keep the scalar preview interpreter in tooling only.

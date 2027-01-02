@@ -72,8 +72,7 @@ def suite_source():
     """
     config = ["INFINITE-NATIVE 1", "state\tstring\t0", "view\tview",
               "title\tINFINITE Examples", "width\t600", "theme\tdark",
-              "gap\t6", "padding\t12", "radius\t12", "shadow\t4",
-              "accent\t#a0ebcf", "on-accent\t#10201e", "heading-size\t22",
+              "gap\t8", "padding\t12", "heading-size\t22",
               "control-height\t42", "event\thome\thome\tbool\tBack to examples"]
     code = ['fn home(s:string,p:bool)->string { return "0"; }']
     menu = ['INFINITE-UI 1', 'heading\tINFINITE Examples',

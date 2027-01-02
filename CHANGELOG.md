@@ -1,5 +1,11 @@
 # INFINITE changelog
 
+## Upcoming Windows UI correction
+
+- Draw card shadows without duplicate borders.
+- Theme checkbox, select dropdown, focus indicator and outer scroll track.
+- Inherit the UILibs palette in standalone and combined desktop examples.
+
 ## 2.1.7 catalog and build
 
 - Add independent segmented choices, navigation code tabs, split actions, share panels and snackbar undo.
