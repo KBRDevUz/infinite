@@ -1,5 +1,11 @@
 # INFINITE task tracker
 
+## 2.1.7 catalog pass
+
+- [x] Compare the remaining 48 native sample sources with the catalog.
+- [x] Exercise independent groups, panel dismissal and tab changes.
+- [ ] Validate platform-specific visual differences on physical Windows and macOS displays.
+
 ## Shared layout checks
 
 - [x] Check 52 source examples against portable headers and exercise actions in JS.

@@ -94,7 +94,7 @@ for i, row in enumerate(pages):
             assert ' CSS' in results and ' HTML' not in results
             assert 'No results' in check(sample,'--event','query','absent')
         if key == 'workflow':
-            stages = re.findall(r'^Trigger.*? \d+ (\d+) \d+ \d+ (?:Plan|Build|Test|Review)$',check(sample,'--describe'),re.M)
+            stages = re.findall(r'^Trigger.*? \d+ (\d+) \d+ \d+ (?:1 Plan|2 Build|3 Test|4 Review)$',check(sample,'--describe'),re.M)
             assert len(stages) == 4 and len(set(stages)) == 1, stages
             assert '4 / 4' in check(sample,'--event','review','true')
             assert '1 / 4' in check(sample,'--events','next','true','reset','true')

@@ -1,5 +1,10 @@
 # INFINITE development status
 
+## 2.1.7 release candidate
+
+The remaining 48 samples have explicit kit metrics. Source and action checks cover 52 samples, with native geometry and GTK captures tested separately in CI. Browser overlays, media, fonts and OS controls still have platform differences.
+
+
 ## 2.1.7 Studio and native layout review
 
 All 52 source examples passed the JS preview and portable-source checks.

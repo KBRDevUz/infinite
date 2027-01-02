@@ -1,5 +1,11 @@
 # INFINITE changelog
 
+## 2.1.7 catalog and build
+
+- Add independent segmented choices, navigation code tabs, split actions, share panels and snackbar undo.
+- Fit Studio to its preview pane and translate for-of over up to 64 literal elements within a bounded expansion budget.
+- Optimize the desktop and WASM release profiles for size and omit the test interpreter from the browser script.
+
 ## 2.1.7 Studio and native rendering
 
 - Preserve UI Kit settings in portable source and share the desktop layout calculation with Studio.

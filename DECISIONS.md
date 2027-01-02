@@ -1,5 +1,9 @@
 # Architecture decisions
 
+## Kit samples and JavaScript loops
+
+Use explicit sample metrics and independent selection state. Expand only bounded literal arrays for JavaScript for-of so evaluation order cannot change through element side effects. Keep the scalar preview interpreter in tooling only.
+
 ## Portable UI and image layout
 
 Keep manifest syntax identical across sidecars and source comments. Let the

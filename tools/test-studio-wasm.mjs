@@ -59,3 +59,5 @@ for(const [key,{path}] of Object.entries(entries)){
  }
 }
 assert.equal(invoke('run',convert('','','infinite','const twice=x=>x*2; console.log(twice(21));').source),'+42\n');
+const iterable='let sum=0; for(const n of [10,12,20]){sum+=n;} console.log(sum);';
+assert.equal(invoke('run',convert('','','infinite',iterable).source),'+42\n');
