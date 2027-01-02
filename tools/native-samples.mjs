@@ -16,7 +16,7 @@ const plain=(id,label)=>event(id,label,'return text.replace(text.replace(text.re
 const catalog={};
 const files=new Map();
 const sampleWidth=key=>({
- iconButtons:400,fabs:380,buttonGroup:440,
+ chips:590,badgeVariants:380,iconButtons:400,fabs:380,buttonGroup:440,
  fileStatus:640,legacyRuby:660,animations:580,workflow:800,buttonVariants:800,segmentedButtons:620,checks:420,datetime:420,
  select:420,forms:640,advancedForms:480,searchBox:460,color:400,sliders:480,
  navigationRail:520,navigationBar:480,appBars:650,toolbars:580,chat:480,
@@ -55,10 +55,10 @@ function dual(key,title,tabs,options,content){
  const states=tabs.flatMap((_,i)=>options.map((_,j)=>[i,j]));
  const value=(i,j)=>q(i+'-'+j);
  const group=(items,start,active)=>row(...items.map((_,k)=>button('item'+(start+k),k===active?'primary':'outline')));
- const render=(i,j)=>tree('heading\t'+title,...group(tabs,0,i),...content(i,j),...group(options,tabs.length,j));
+ const render=(i,j)=>tree('heading\t'+title,...(key==='navigation'?['caption\tINFINITE  /  UI Library  /  Navigation']:[]),...group(tabs,0,i),...content(i,j),...group(options,tabs.length,j));
  const body=states.slice(1).map(([i,j])=>'if state == '+value(i,j)+' { return '+render(i,j)+'; }').join(' ')+' return '+render(0,0)+';';
  const events=[...tabs,...options].map((label,k)=>event('item'+k,label,states.map(([i,j])=>'if state == '+value(i,j)+' { return '+(k<tabs.length?value(k,j):value(i,k-tabs.length))+'; }').join(' ')+' return state;'));
- add(key,title,body,events,{initial:'0-0',...partial('Independent selections with native button borders.')});
+ add(key,title,body,events,{initial:key==='segmentedButtons'?'0-1':'0-0',...partial('Independent selections with native button borders.')});
 }
 dual('segmentedButtons','Segmented buttons',['Home','Explore','Profile'],['S','M','L','XL'],()=>[]);
 const icons=[['favorite','♡','secondary'],['search','⌕','outline'],['share','↗','ghost'],['alerts','◉','primary'],['remove','⌫','danger'],['close_item','×','ghost']];
@@ -66,16 +66,18 @@ add('iconButtons','Icon buttons',view('heading\tIcon buttons',...row(...icons.ma
 add('fabs','Floating actions',view('heading\tFAB / extended FAB',...row(button('plus'),button('edit'),button('share')),button('create')),[b('plus','+','Create'),b('edit','✎','Edit'),b('share','↑','Share'),b('create','+ Create')],partial('Native actions, not floating/absolute positioning.'));
 function toggleMenu(key,title,label,options,note){
  const split=key==='splitButtons';
- const base=['heading\t'+title,...(split?row(button('primary_save'),button('toggle','secondary')):[button('toggle')])];
+ const base=['heading\t'+title,...(key==='menus'?row(button('toggle','secondary'),button('settings','secondary')):key==='fabMenu'?row(button('toggle')):split?row(button('primary_save'),button('toggle','secondary')):[button('toggle')])];
  const section=({navigationDrawer:'Navigation',bottomSheet:'Share',sideSheet:'Settings',dialogs:'Selected · INFINITE'})[key];
- const panel=['panel',...(section?['heading\t'+section]:[]),...options.map(([id])=>button(id,id==='delete_item'?'danger':id==='confirm'?'primary':'ghost')),'end'];
- const body='if state == "Expanded" { return '+tree(...base,...panel)+'; } '+view(...base);
+ const panel=['panel',...(section?['heading\t'+section]:[]),...options.filter(([id])=>key!=='menus'||id!=='settings').map(([id])=>button(id,id==='delete_item'?'danger':id==='confirm'?'primary':'ghost')),'end'];
+ const body=(key==='menus'?'if state == "Settings" { return '+tree(...base,'panel',button('profile','ghost'),button('favorites','ghost'),button('search','ghost'),'end')+'; } ':'')+'if state == "Expanded" { return '+tree(...base,...panel)+'; } '+view(...base);
  add(key,title,body,[event('toggle',split?'▾':label,'if state == "Expanded" { return "Ready"; } return "Expanded";'),...(split?[b('primary_save','Save')]:[]),...options.map(([id,label])=>b(id,label,id==='cancel'?'Ready':label))],partial(note));
 }
 toggleMenu('fabMenu','FAB menu','＋',[['create','Create'],['edit','Edit'],['share','Share']],'Expandable inline action panel, not a floating speed dial.');
 
 toggleMenu('splitButtons','Split buttons','Save  ▾',[['save','Save'],['share','Share'],['edit','Edit']],'Expandable inline menu; no attached split popup.');
-add('chips','Chips',view('heading\tChips',...row(button('create','chip'),button('favorites','chip'),button('recent')),...row(button('css'),button('html','chip'),button('infinite','chip'))),['Create','Favorites','Recent','CSS','HTML','INFINITE'].map(label=>b(label.toLowerCase(),label)),partial('Single selection without chip removal.'));
+const chipView=(active,removed)=>tree('heading\tChips',...row(button('create','chip'),button('favorites','chip'),button('recent'),...(removed?[]:[button('remove','outline')])),...row(...['css','html','infinite'].map((id,i)=>button(id,i===active?'primary':'chip'))));
+const chipEvents=['Create','Favorites','Recent','CSS','HTML','INFINITE','INFINITE ×'].map((label,i)=>event(i===6?'remove':label.toLowerCase(),label,i===6?'if state < 3 { return state + 3; } return state;':i<3?'if state >= 3 { return state - 3; } return state;':'if state >= 3 { return '+i+'; } return '+(i-3)+';'));
+add('chips','Chips',Array.from({length:6},(_,i)=>'if state == '+i+' { return '+chipView(i%3,i>=3)+'; }').join(' ')+' return '+chipView(0,false)+';',chipEvents,{type:'int',initial:'0',...partial('Selectable tags and a removable chip. Create restores it.')});
 add('select','Select', 'return '+tree('heading\tSelect / option','select\tchoose\t')+' + state + '+q('\tFirst\tSecond\tThird\ntext\tSelected: ')+' + state;', [pick('choose','Choose')],{initial:'First',...partial('Single select; multiple options and optgroups remain web-only.')});
 // Encode both independent controls in the scalar state used by the host.
 formSample('checks','Checks and switches','<h2>Checkbox / radio / switch</h2><input type="checkbox" name="Unchecked"><input type="checkbox" name="Checked" checked><input type="checkbox" role="switch" name="Switch · Unchecked"><input type="checkbox" role="switch" name="Switch · Checked" checked><div class="ui-row"><input type="radio" name="choice" value="A" checked><input type="radio" name="choice" value="B"></div>','Separate checked and unchecked examples. Radio groups use exclusive native buttons.');
@@ -92,6 +94,8 @@ function formSample(key,title,markup,note){
 }
 formSample('forms','Forms','<h2>Form controls</h2><form><div class="ui-row"><input name="Text · Enter"><input type="tel" name="Telephone · Enter"></div><div class="ui-row"><input name="URL" type="url"><input type="number" value="5" name="Number"></div><input type="file" aria-label="File"><select name="Plan"><option>Basic</option><option>Pro</option></select><input type="checkbox" name="Required"><div class="ui-row"><button>Submit</button><button type="reset" class="ui-outline">Reset</button></div></form>','Independent values and a local file picker. Browser validation differs.');
 formSample('advancedForms','Advanced fields','<h2>Advanced fields</h2><input type="search" value="INFINITE" name="Search"><input type="password" name="Password"><input name="Note"><input name="Email" type="email" placeholder="name@example.com">','Single-line fields. Passwords are masked and excluded from view state.');
+const advanced=dest+'/advancedForms/main.infy';
+files.set(advanced,files.get(advanced).replace('"\\ninput\\tfield3\\t"', '"\\ncaption\\t" + convert.int_string(text.len(text.trim(text.slice(values, 64, 128)))) + " / 64\\ninput\\tfield3\\t"').replace(' +\n        "\\ncaption\\t" +\n        text.slice(values, 192, text.len(values))',''));
 const searchItems=['INFINITE','HTML','CSS','JavaScript','JSON'];
 const searchBody='let term = text.lower(text.replace(state, "*", "")); let mut found = ""; '+
  searchItems.map(name=>'if text.contains('+q(name.toLowerCase())+', term) { found = found + '+q('\nlist-item\t'+name)+'; }').join(' ')+
@@ -112,8 +116,8 @@ add('navigationRail','Navigation rail',rail+' return '+tree('heading\tNavigation
 toggleMenu('navigationDrawer','Navigation drawer','Open',[['home','Home'],['explore','Explore'],['profile','Profile'],['settings','Settings'],['cancel','Cancel'],['confirm','Done']],'Inline drawer with navigation and settings.');
 add('appBars','App bars',view('heading\tApp bars','toolbar',button('menu','ghost'),'heading\tINFINITE',button('search','ghost'),button('more','ghost'),'end','panel',...row(button('back','ghost'),button('share','ghost')),'heading\tExplore','end'),[b('menu','☰'),b('search','⌕','Search'),b('more','•••'),b('back','‹','Back'),b('share','↗','Share')],{initial:'Ready',...partial('Portable system window with two native app bars.')});
 add('toolbars','Toolbars',view('heading\tToolbars','toolbar',button('edit','ghost'),button('favorite','ghost'),button('share','ghost'),button('remove','danger'),'end'),[b('edit','✎','Edit'),b('favorite','♡','Favorite'),b('share','↗','Share'),b('remove','⌫','Delete')],partial('Native text and symbols, without a floating overflow panel.'));
-dual('navigation','Navigation',['CSS','HTML','INFINITE'],['1','2','3'],i=>['caption\tINFINITE  /  UI Library  /  Navigation','code\t'+['color: var(--ui-text);','<button>Open</button>','fn main() {}'][i]]);
-toggleMenu('menus','Menu','Open menu',[['settings','Settings'],['profile','Profile'],['favorites','Favorites'],['search','Search'],['create','Create'],['edit','Edit'],['share','Share'],['delete_item','Delete']],'Native inline menu; popup anchoring and keyboard submenu support are not implemented.');
+dual('navigation','Navigation',['CSS','HTML','INFINITE'],['1','2','3'],i=>['code\t'+['color: var(--ui-text);','<button>Open</button>','fn main() {}'][i]]);
+toggleMenu('menus','Menus / dropdown','Open',[['settings','Settings'],['profile','Profile'],['favorites','Favorites'],['search','Search'],['create','Create'],['edit','Edit'],['share','Share'],['delete_item','Delete']],'Native inline menu; popup anchoring and keyboard submenu support are not implemented.');
 add('cards','Cards',view('heading\tCards',...card('∞','heading\tINFINITE','caption\tUI Library',button('open_a','outline')),...card('CSS / HTML','badge\tRecent',button('open_b','ghost'))),[b('open_a','Open'),b('open_b','Edit')]);
 const slides=['INFINITE','CSS','HTML','INFINITE .infy','JSON'];
 const slide=i=>tree('heading\tCarousel',...card('0'+(i+1),'heading\t'+slides[i]),...row(button('prev','outline'),button('next','outline')),...row(...slides.map((_,j)=>button('slide'+j,i===j?'primary':'ghost'))),'caption\t'+(i+1)+' / 5');
@@ -130,13 +134,13 @@ add('loadingStyles','Loading progress','return '+tree('heading\tLoading · 5 var
 function reading(key,title,lines,note){
  add(key,title,'return '+tree(...lines)+';',[event('refresh','Refresh','return state;')],partial(note));
 }
-reading('table','Table',['heading\tTable','card',...row('heading\tName','heading\tValue'),'divider',...row('text\tradius','text\t5.0'),'divider',...row('text\tcount','text\t42'),'end'],'Native columns with separators.');
-reading('typography','Typography',['heading\tTypography / keyboard','heading\tINFINITE','code\tEsc   Tab   Ctrl   Shift   Enter','heading\tHeading 2','heading\tHeading 3','text\tHeading 4','text\tHeading 5','caption\tHeading 6','text\tStrong · Emphasis · Mark · Small','code\tlet count = 1;','callout\tINFINITE UI',...row('badge\tEsc','badge\tTab'),...row('badge\tCtrl','badge\tShift'),...row('badge\tAlt','badge\tSpace','badge\tEnter')],'Native heading, body and caption levels with code and keyboard tokens.');
-reading('badgeVariants','Badges',['heading\tBadges',...row('badge\tNew','badge\tDone','badge\tError','badge\t12'),...row('badge\tNotifications · 3','badge\tProfile')],'Native badges share a palette.');
+reading('table','Tables',['heading\tTables','card','caption\tHTML table',...row('text\tName','text\tType','text\tValue'),'divider',...row('text\tradius','code\tfloat','text\t5.0'),'divider',...row('text\tcount','code\tint','text\t42'),'divider',...row('text\tenabled','code\tbool','text\ttrue'),'end','caption\tINFINITE'],'Native columns with separators.');
+reading('typography','Typography',['heading\tTypography','heading\tHeading 2','heading\tHeading 3','text\tHeading 4','text\tHeading 5','caption\tHeading 6','text\tStrong · Emphasis · Mark · Small','code\tlet count = 1;','callout\tINFINITE UI',...row('badge\tEsc','badge\tTab','badge\tCtrl','badge\tShift'),...row('badge\tAlt','badge\tSpace','badge\tEnter')],'Native heading, body and caption levels with code and keyboard tokens.');
+reading('badgeVariants','Badges',['heading\tBadges',...row('badge\tNew','badge\tDone','badge\tError','badge\t12'),...row('badge\t◉ 3','badge\t♙')],'Native badges share a palette.');
 const listItems=['Home','Explore','Profile'];
 const listView=selected=>tree('heading\tLists / dividers','card','list',...listItems.flatMap((name,i)=>[...(i?['divider']:[]),button(name.toLowerCase(),i===selected?'primary':'ghost')]),'end','end','list','list-item\t•  HTML','list-item\t•  CSS','list-item\t•  JSON','end','divider','caption\t1.  Step 1','caption\t2.  Step 2','callout\tINFINITE .infy','badge\tSuccess','badge\tWarning','badge\tError');
 add('lists','Lists / dividers',listItems.map((_,i)=>i===2?'return '+listView(i)+';':'if state == '+i+' { return '+listView(i)+'; }').join(' '),listItems.map((name,i)=>event(name.toLowerCase(),name,'return '+i+';')),{type:'int',initial:'0',...partial('Grouped list and status examples with platform typography.')});
-add('chat','Chatbox','return '+tree('heading\tChatbox','caption\tINFINITE · Local echo','panel','caption\tEnter to send','callout\t')+' + state + '+q('\nend\ninput\tsend\t')+';',[plain('send','Message · Enter to send')],{initial:'INFINITE',...partial('Local echo of the last message. No network, microphone or attachments.')});
+add('chat','Chatbox','return '+tree('heading\tChatbox','caption\tLocal echo only · no AI or network','panel','caption\tINFINITE · Example','callout\t')+' + state + '+q('\nend\ninput\tsend\t')+';',[plain('send','Message · Enter to send')],{initial:'INFINITE',...partial('Local echo of the last message. No network, microphone or attachments.')});
 reading('legacyText','Text · HTML 1–4',['heading\tText · HTML 1–4','caption\tCompatibility replacement','code\t<acronym> → <abbr>','text\tAPI · HTML','divider','code\t<big> → <strong>','heading\tINFINITE','divider','code\t<tt> → <code>','code\tlet count = 1;','divider','code\t<strike> → <del>','text\tPrevious value'],'Examples use native text levels.');
 reading('legacyPre','Preformatted text',['heading\tPreformatted text','caption\tCompatibility replacement','code\t<listing> <xmp> <plaintext> → <pre> <code>','panel','code\t<listing>fn main() {}</listing>','code\t<xmp><p>INFINITE</p></xmp>','code\t<plaintext> safely escaped','end'],'Code lines are displayed as text.');
 reading('legacyLayout','Historical layout',['heading\tHistorical layout','caption\tCompatibility replacement','code\t<spacer> <multicol> → <div> <section>','spacer','grid',...card('Column 1','caption\tINFINITE'),...card('Column 2','caption\tUI Library'),'end','divider','code\t<center> → text-align','callout\tINFINITE UI'],'Responsive native groups with a fixed column threshold.');
@@ -159,7 +163,7 @@ pair('clock','Clock','Local','UTC',['heading\tNotification',widget('clock')],['h
 const fx=['fade','slide','scale','pulse','spin','bounce','flip','shimmer'];
 const motionGrid=run=>[0,4].flatMap(i=>row(...fx.slice(i,i+4).flatMap(effect=>['column',widget(run?effect:'still'),'caption\t'+effect,'end'])));
 pair('animations','Animations','Replay','Pause',motionGrid(true),motionGrid(false),'Eight native motion examples. Timing and easing depend on the platform.');
-reading('frames','Frame / canvas',['heading\tFrame / canvas','caption\tCanvas',...card('Canvas',widget('vector')),...card('Frame','heading\t∞','caption\tINFINITE · Frame')],'Local drawing and framed content. External documents are not loaded.');
+reading('frames','Frame / canvas',['heading\tFrame / canvas','heading\t∞','caption\tINFINITE SVG',...card('Canvas',widget('vector')),...card('Frame','heading\t∞','caption\tINFINITE · Frame')],'Local drawing and framed content. External documents are not loaded.');
 for(const legacy of [false,true]){
  const clip=playing=>[...(legacy?['caption\tNo autoplay']:[]),widget('media'),...card('Original test tone',widget('tone')),...card('Silent demo',widget(playing?'video':'poster')),...legacy?['caption\tblink · marquee','panel',playing?widget('motion'):'text\tMARQUEE · BLINK','end']:[]];
  pair(legacy?'legacyMedia':'media',legacy?'Media · motion':'Audio / video','Stop','Play',clip(false),clip(true),'Choose a local file for ffplay, or use the built-in sample. Playback depends on installed decoders.');
@@ -185,7 +189,7 @@ const uzNotes={
  fabMenu:'Ochilib-yopiladigan ichki panel; suzuvchi menyu emas.',
  segmentedButtons:'Tanlov holati o‘zgaradi; chegara shakli platformaga bog‘liq.',
  splitButtons:'Ichki kengayuvchi menyu; biriktirilgan popup emas.',
- chips:'Bosiladigan chip; o‘chirish va ko‘p tanlash hali yo‘q.',
+ chips:'Chipni olib tashlash va Create orqali tiklash mumkin.',
  select:'Bitta tanlov; multiple va optgroup faqat web.',
  checks:'Checkbox va switch mustaqil ishlaydi. Radio guruhi bitta faol tugmani saqlaydi.',
  forms:'Matn, raqam va bitta tanlov; barcha brauzer input turlari hali moslanmagan.',
@@ -233,7 +237,8 @@ for(const key of Object.keys(catalog)){
  if(['select','forms','carousel','lists'].includes(key))continue;
  const path=dest+'/'+key+'/ui/native.conf';
  const conf=files.get(path).trimEnd().split('\n');
- const metrics={padding:12,gap:8,radius:8,'font-size':15,'heading-size':20,'control-height':key==='fabs'?56:44};
+ const grouped=['segmentedButtons','buttonGroup','splitButtons'].includes(key);
+ const metrics={padding:12,gap:grouped?2:8,radius:8,'font-size':15,'heading-size':20,'control-height':['fabs','fabMenu'].includes(key)?56:key==='badgeVariants'?32:44};
  for(const [name,value] of Object.entries(metrics)){
   const index=conf.findIndex(line=>line.startsWith(name+'\t'));
   conf[index<0?conf.length:index]=name+'\t'+value;

@@ -65,3 +65,8 @@ for(const [key,label] of [['bottomSheet','share'],['sideSheet','profile'],['dial
  assert.ok(panel.dispatch('toggle',true).tree.includes('button\t'+label),key);
  assert.ok(!panel.dispatch('cancel',true).tree.includes('button\t'+label),key);
 }
+const chipDemo=demo('chips');
+assert.ok(!chipDemo.dispatch('remove',true).tree.includes('button\tremove'));
+assert.ok(chipDemo.dispatch('create',true).tree.includes('button\tremove'));
+assert.match(demo('advancedForms').dispatch('field2','Hello').tree,/5 \/ 64/);
+assert.match(demo('table').tree,/enabled.*\\?\ncode\tbool/);

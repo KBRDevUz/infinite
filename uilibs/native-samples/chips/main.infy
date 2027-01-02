@@ -1,11 +1,12 @@
 // Chips — native INFINITE UI, standalone engine or optional Rust AOT.
-fn view(state: string) -> string {
-    if state == "Ready" { return "INFINITE-UI 1\nheading\tChips\nrow\nbutton\tcreate\tchip\nbutton\tfavorites\tchip\nbutton\trecent\tprimary\nend\nrow\nbutton\tcss\tprimary\nbutton\thtml\tchip\nbutton\tinfinite\tchip\nend"; } return "INFINITE-UI 1\nheading\tChips\nrow\nbutton\tcreate\tchip\nbutton\tfavorites\tchip\nbutton\trecent\tprimary\nend\nrow\nbutton\tcss\tprimary\nbutton\thtml\tchip\nbutton\tinfinite\tchip\nend\ntext\t" + state;
+fn view(state: int) -> string {
+    if state == 0 { return "INFINITE-UI 1\nheading\tChips\nrow\nbutton\tcreate\tchip\nbutton\tfavorites\tchip\nbutton\trecent\tprimary\nbutton\tremove\toutline\nend\nrow\nbutton\tcss\tprimary\nbutton\thtml\tchip\nbutton\tinfinite\tchip\nend"; } if state == 1 { return "INFINITE-UI 1\nheading\tChips\nrow\nbutton\tcreate\tchip\nbutton\tfavorites\tchip\nbutton\trecent\tprimary\nbutton\tremove\toutline\nend\nrow\nbutton\tcss\tchip\nbutton\thtml\tprimary\nbutton\tinfinite\tchip\nend"; } if state == 2 { return "INFINITE-UI 1\nheading\tChips\nrow\nbutton\tcreate\tchip\nbutton\tfavorites\tchip\nbutton\trecent\tprimary\nbutton\tremove\toutline\nend\nrow\nbutton\tcss\tchip\nbutton\thtml\tchip\nbutton\tinfinite\tprimary\nend"; } if state == 3 { return "INFINITE-UI 1\nheading\tChips\nrow\nbutton\tcreate\tchip\nbutton\tfavorites\tchip\nbutton\trecent\tprimary\nend\nrow\nbutton\tcss\tprimary\nbutton\thtml\tchip\nbutton\tinfinite\tchip\nend"; } if state == 4 { return "INFINITE-UI 1\nheading\tChips\nrow\nbutton\tcreate\tchip\nbutton\tfavorites\tchip\nbutton\trecent\tprimary\nend\nrow\nbutton\tcss\tchip\nbutton\thtml\tprimary\nbutton\tinfinite\tchip\nend"; } if state == 5 { return "INFINITE-UI 1\nheading\tChips\nrow\nbutton\tcreate\tchip\nbutton\tfavorites\tchip\nbutton\trecent\tprimary\nend\nrow\nbutton\tcss\tchip\nbutton\thtml\tchip\nbutton\tinfinite\tprimary\nend"; } return "INFINITE-UI 1\nheading\tChips\nrow\nbutton\tcreate\tchip\nbutton\tfavorites\tchip\nbutton\trecent\tprimary\nbutton\tremove\toutline\nend\nrow\nbutton\tcss\tprimary\nbutton\thtml\tchip\nbutton\tinfinite\tchip\nend";
 }
-fn create(state: string, input: bool) -> string { if input { return "Create"; } return state; }
-fn favorites(state: string, input: bool) -> string { if input { return "Favorites"; } return state; }
-fn recent(state: string, input: bool) -> string { if input { return "Recent"; } return state; }
-fn css(state: string, input: bool) -> string { if input { return "CSS"; } return state; }
-fn html(state: string, input: bool) -> string { if input { return "HTML"; } return state; }
-fn infinite(state: string, input: bool) -> string { if input { return "INFINITE"; } return state; }
+fn create(state: int, input: bool) -> int { if state >= 3 { return state - 3; } return state; }
+fn favorites(state: int, input: bool) -> int { if state >= 3 { return state - 3; } return state; }
+fn recent(state: int, input: bool) -> int { if state >= 3 { return state - 3; } return state; }
+fn css(state: int, input: bool) -> int { if state >= 3 { return 3; } return 0; }
+fn html(state: int, input: bool) -> int { if state >= 3 { return 4; } return 1; }
+fn infinite(state: int, input: bool) -> int { if state >= 3 { return 5; } return 2; }
+fn remove(state: int, input: bool) -> int { if state < 3 { return state + 3; } return state; }
 fn main() {}

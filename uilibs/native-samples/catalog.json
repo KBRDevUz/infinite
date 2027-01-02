@@ -43,9 +43,9 @@
   },
   "chips": {
     "support": "partial",
-    "note": "Single selection without chip removal.",
+    "note": "Selectable tags and a removable chip. Create restores it.",
     "path": "chips",
-    "noteUz": "Bosiladigan chip; o‘chirish va ko‘p tanlash hali yo‘q."
+    "noteUz": "Chipni olib tashlash va Create orqali tiklash mumkin."
   },
   "select": {
     "support": "partial",

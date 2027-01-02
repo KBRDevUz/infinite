@@ -235,7 +235,7 @@ fn layout_node(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i
             let tiles = node
                 .children
                 .iter()
-                .all(|n| n.kind == "badge" && n.text.chars().count() <= 3);
+                .all(|n| n.kind == "badge" && n.text.chars().count() <= 6);
             let minimum = if tiles {
                 56
             } else if compact {
