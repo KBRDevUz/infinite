@@ -305,7 +305,12 @@ unsafe extern "system" {
 #[link(name = "comctl32")]
 unsafe extern "system" {
     fn InitCommonControlsEx(c: *const Common) -> i32;
-    fn SetWindowSubclass(hwnd: H, proc: unsafe extern "system" fn(H, u32, usize, isize, usize, usize) -> isize, id: usize, data: usize) -> i32;
+    fn SetWindowSubclass(
+        hwnd: H,
+        proc: unsafe extern "system" fn(H, u32, usize, isize, usize, usize) -> isize,
+        id: usize,
+        data: usize,
+    ) -> i32;
     fn DefSubclassProc(hwnd: H, msg: u32, w: usize, l: isize) -> isize;
 }
 thread_local! {
@@ -722,7 +727,11 @@ unsafe fn draw_token(item: &DrawItem, p: Paint) {
             let old = SelectObject(item.dc, brush);
             let border = CreatePen(0, 1, rgb(badge_style.border));
             let pen = SelectObject(item.dc, if badge { border } else { GetStockObject(8) });
-            let radius = if badge { badge_style.radius * 2 } else { p.radius * 2 };
+            let radius = if badge {
+                badge_style.radius * 2
+            } else {
+                p.radius * 2
+            };
             RoundRect(item.dc, 0, 0, bounds.right, bounds.bottom, radius, radius);
             SelectObject(item.dc, pen);
             SelectObject(item.dc, old);
@@ -736,7 +745,14 @@ unsafe fn draw_token(item: &DrawItem, p: Paint) {
             SelectObject(item.dc, font)
         };
         SetBkMode(item.dc, 1);
-        SetTextColor(item.dc, if badge { rgb(badge_style.foreground) } else { p.text });
+        SetTextColor(
+            item.dc,
+            if badge {
+                rgb(badge_style.foreground)
+            } else {
+                p.text
+            },
+        );
         let mut text = [0u16; 2049];
         let n = GetWindowTextW(item.hwnd, text.as_mut_ptr(), 2049);
         bounds.left += 8;
@@ -763,7 +779,9 @@ fn mix_color(from: u32, to: u32, opacity: f64) -> u32 {
 
 unsafe fn draw_motion(item: &DrawItem, p: Paint) {
     unsafe {
-        let Some(theme) = THEME.with(Cell::get) else { return };
+        let Some(theme) = THEME.with(Cell::get) else {
+            return;
+        };
         let dc = item.dc;
         let stage = CreateSolidBrush(rgb(theme.bg));
         let pen = CreatePen(0, 1, rgb(theme.line));
@@ -781,7 +799,9 @@ unsafe fn draw_motion(item: &DrawItem, p: Paint) {
         let tile = mix_color(stage_bg, p.accent, opacity);
         let ink = mix_color(stage_bg, p.on_accent, opacity);
         let saved = SaveDC(dc);
-        if saved == 0 { return }
+        if saved == 0 {
+            return;
+        }
         SetGraphicsMode(dc, 2);
         let transform = Transform {
             m11: (angle.cos() * sx) as f32,
@@ -802,7 +822,12 @@ unsafe fn draw_motion(item: &DrawItem, p: Paint) {
             if index == 8 {
                 let progress = (seconds / 1.8).fract();
                 let left = (-24.0 + 44.0 * progress) as i32;
-                let stripe = Rect { left: left.max(-17), top: -15, right: (left + 12).min(17), bottom: 15 };
+                let stripe = Rect {
+                    left: left.max(-17),
+                    top: -15,
+                    right: (left + 12).min(17),
+                    bottom: 15,
+                };
                 if stripe.right > stripe.left {
                     let brush = CreateSolidBrush(mix_color(tile, p.raised_color, 0.5));
                     FillRect(dc, &stripe, brush);
@@ -911,7 +936,12 @@ unsafe fn scroll_edit_at(hwnd: H, y: i32) {
 }
 
 unsafe extern "system" fn scroll_edit_proc(
-    hwnd: H, msg: u32, w: usize, l: isize, _: usize, _: usize,
+    hwnd: H,
+    msg: u32,
+    w: usize,
+    l: isize,
+    _: usize,
+    _: usize,
 ) -> isize {
     unsafe {
         if msg == 0x020a {
@@ -952,7 +982,12 @@ unsafe extern "system" fn scroll_edit_proc(
                 let (r, visible, total, first) = scroll_edit_metrics(hwnd);
                 let dc = GetDC(hwnd);
                 if !dc.is_null() {
-                    let track = Rect { left: r.right - 14, top: 0, right: r.right, bottom: r.bottom };
+                    let track = Rect {
+                        left: r.right - 14,
+                        top: 0,
+                        right: r.right,
+                        bottom: r.bottom,
+                    };
                     FillRect(dc, &track, p.surface);
                     let height = r.bottom.max(1);
                     if total > visible {
@@ -989,9 +1024,19 @@ unsafe fn picker_menu(owner: H, field: H, options: &[String]) -> Option<usize> {
         for (i, label) in labels.iter().enumerate() {
             AppendMenuW(menu, 0x0100, i + 1, label.as_ptr());
         }
-        let result = TrackPopupMenu(menu, 0x0102, rect.left, rect.bottom, 0, owner, std::ptr::null());
+        let result = TrackPopupMenu(
+            menu,
+            0x0102,
+            rect.left,
+            rect.bottom,
+            0,
+            owner,
+            std::ptr::null(),
+        );
         DestroyMenu(menu);
-        (result > 0).then_some((result - 1) as usize).filter(|i| *i < options.len())
+        (result > 0)
+            .then_some((result - 1) as usize)
+            .filter(|i| *i < options.len())
     }
 }
 
@@ -1001,7 +1046,9 @@ unsafe fn temporal_picker(owner: H, field: H, date: bool) {
         let n = GetWindowTextW(field, raw.as_mut_ptr(), 32).max(0) as usize;
         let old = String::from_utf16_lossy(&raw[..n]);
         let numbers = |first: u16, last: u16| {
-            (first..=last).map(|v| format!("{v:02}")).collect::<Vec<_>>()
+            (first..=last)
+                .map(|v| format!("{v:02}"))
+                .collect::<Vec<_>>()
         };
         let mut now = SystemTime::default();
         GetLocalTime(&mut now);
@@ -1009,26 +1056,47 @@ unsafe fn temporal_picker(owner: H, field: H, date: bool) {
             let Some((mut y, mut m, mut d)) = crate::ui_layout::date_parts(&old) else {
                 return;
             };
-            let choices = vec![format!("Year · {y}"), format!("Month · {m:02}"), format!("Day · {d:02}"), "Today".into()];
+            let choices = vec![
+                format!("Year · {y}"),
+                format!("Month · {m:02}"),
+                format!("Day · {d:02}"),
+                "Today".into(),
+            ];
             match picker_menu(owner, field, &choices) {
                 Some(0) => {
                     let centuries: Vec<_> = (16..=99).map(|v| format!("{}00–{}99", v, v)).collect();
-                    let Some(c) = picker_menu(owner, field, &centuries) else { return };
+                    let Some(c) = picker_menu(owner, field, &centuries) else {
+                        return;
+                    };
                     let start = (c as u16 + 16) * 100;
-                    let decades: Vec<_> = (0..10).map(|v| format!("{}–{}", start + v * 10, start + v * 10 + 9)).collect();
-                    let Some(k) = picker_menu(owner, field, &decades) else { return };
+                    let decades: Vec<_> = (0..10)
+                        .map(|v| format!("{}–{}", start + v * 10, start + v * 10 + 9))
+                        .collect();
+                    let Some(k) = picker_menu(owner, field, &decades) else {
+                        return;
+                    };
                     let begin = start + k as u16 * 10;
                     let first = begin.max(1601);
-                    let Some(v) = picker_menu(owner, field, &numbers(first, begin + 9)) else { return };
+                    let Some(v) = picker_menu(owner, field, &numbers(first, begin + 9)) else {
+                        return;
+                    };
                     y = first + v as u16;
                 }
                 Some(1) => {
-                    let Some(v) = picker_menu(owner, field, &numbers(1, 12)) else { return };
+                    let Some(v) = picker_menu(owner, field, &numbers(1, 12)) else {
+                        return;
+                    };
                     m = v as u16 + 1;
                 }
                 Some(2) => {
-                    let days = (1..=31).filter(|v| crate::ui_layout::date_parts(&format!("{y:04}-{m:02}-{v:02}")).is_some()).count() as u16;
-                    let Some(v) = picker_menu(owner, field, &numbers(1, days)) else { return };
+                    let days = (1..=31)
+                        .filter(|v| {
+                            crate::ui_layout::date_parts(&format!("{y:04}-{m:02}-{v:02}")).is_some()
+                        })
+                        .count() as u16;
+                    let Some(v) = picker_menu(owner, field, &numbers(1, days)) else {
+                        return;
+                    };
                     d = v as u16 + 1;
                 }
                 Some(3) => {
@@ -1038,20 +1106,31 @@ unsafe fn temporal_picker(owner: H, field: H, date: bool) {
                 }
                 _ => return,
             }
-            while d > 1 && crate::ui_layout::date_parts(&format!("{y:04}-{m:02}-{d:02}")).is_none() {
+            while d > 1 && crate::ui_layout::date_parts(&format!("{y:04}-{m:02}-{d:02}")).is_none()
+            {
                 d -= 1;
             }
             format!("{y:04}-{m:02}-{d:02}")
         } else {
-            let Some((mut h, mut m)) = crate::ui_layout::time_parts(&old) else { return };
-            let choices = vec![format!("Hour · {h:02}"), format!("Minute · {m:02}"), "Now".into()];
+            let Some((mut h, mut m)) = crate::ui_layout::time_parts(&old) else {
+                return;
+            };
+            let choices = vec![
+                format!("Hour · {h:02}"),
+                format!("Minute · {m:02}"),
+                "Now".into(),
+            ];
             match picker_menu(owner, field, &choices) {
                 Some(0) => {
-                    let Some(v) = picker_menu(owner, field, &numbers(0, 23)) else { return };
+                    let Some(v) = picker_menu(owner, field, &numbers(0, 23)) else {
+                        return;
+                    };
                     h = v as u16;
                 }
                 Some(1) => {
-                    let Some(v) = picker_menu(owner, field, &numbers(0, 59)) else { return };
+                    let Some(v) = picker_menu(owner, field, &numbers(0, 59)) else {
+                        return;
+                    };
                     m = v as u16;
                 }
                 Some(2) => {
@@ -1381,7 +1460,10 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
                     }
                     let color_picker = (2000..2064).contains(&item.id)
                         && COLOR_IDS.with(Cell::get)[(item.id - 2000) as usize];
-                    if color_picker || (5400..5464).contains(&item.id) || (5700..5828).contains(&item.id) {
+                    if color_picker
+                        || (5400..5464).contains(&item.id)
+                        || (5700..5828).contains(&item.id)
+                    {
                         let border = THEME
                             .with(Cell::get)
                             .map_or(p.muted, |theme| rgb(theme.line));
@@ -1889,7 +1971,10 @@ pub fn present_live(
                     }
                 }
                 for (i, action) in form.actions.iter().enumerate() {
-                    if matches!(action.input.as_str(), "select" | "checkbox" | "date" | "time") {
+                    if matches!(
+                        action.input.as_str(),
+                        "select" | "checkbox" | "date" | "time"
+                    ) {
                         let initial = controls.read(&form, i)?;
                         if initial != action.initial {
                             return Err("themed control lost its initial value".into());
@@ -2237,13 +2322,18 @@ impl Controls {
                     },
                     Kind::Code => ("STATIC", 0x000d, 0, 5501),
                     Kind::Caption => ("STATIC", 0x0080, 0, 4001),
-                    Kind::Badge => ("STATIC", 0x000d, 0, match c.variant {
-                        Variant::Secondary => 5510,
-                        Variant::Danger => 5511,
-                        Variant::Outline => 5512,
-                        Variant::Chip => 5513,
-                        _ => 5502,
-                    }),
+                    Kind::Badge => (
+                        "STATIC",
+                        0x000d,
+                        0,
+                        match c.variant {
+                            Variant::Secondary => 5510,
+                            Variant::Danger => 5511,
+                            Variant::Outline => 5512,
+                            Variant::Chip => 5513,
+                            _ => 5502,
+                        },
+                    ),
                     Kind::Callout => ("STATIC", 0x000d, 0, 5503),
                     Kind::Divider => ("STATIC", 0x000d, 0, 5504),
                     Kind::Progress(_) => ("STATIC", 0x000d, 0, 5500),

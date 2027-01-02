@@ -6,11 +6,11 @@ INFINITE 是基于 Rust 的实验性编程语言和工具链，面向学习、�
 
 [English](https://github.com/KBRDevUz/infinite/tree/main/docs/en) · [O‘zbekcha](https://github.com/KBRDevUz/infinite/tree/main/docs/uz) · [Русский](https://github.com/KBRDevUz/infinite/tree/main/docs/ru) · [简体中文](https://github.com/KBRDevUz/infinite/tree/main/docs/zh) · [Español](https://github.com/KBRDevUz/infinite/tree/main/docs/es) · [हिन्दी](https://github.com/KBRDevUz/infinite/tree/main/docs/hi) · [العربية](https://github.com/KBRDevUz/infinite/tree/main/docs/ar) · [Français](https://github.com/KBRDevUz/infinite/tree/main/docs/fr) · [Português](https://github.com/KBRDevUz/infinite/tree/main/docs/pt) · [Deutsch](https://github.com/KBRDevUz/infinite/tree/main/docs/de)
 
-## New — 新功能 — v0.1.0-alpha.2.1.7
+## New — 新功能 — v0.1.0-alpha.2.1.8
 
-- Studio Run 在本地虚拟机运行控制台和交互应用。支持转换 JavaScript 的 for 循环和整数函数。
-- inf ui-config 推断事件。原生界面支持 64 个操作、256 个元素、自定义颜色和阴影。
-- 使用 use 导入库。增加 30 个包并在构建应用时移除未使用的函数。
+- Windows 日期时间选择、文本滚动、语义徽章和动画卡片使用统一主题。
+- 通过真实原生和网页截图比较全部 52 个示例，并检查安装程序和共享启动器。
+- Studio 与独立构建共享紧凑的 inline 布局和 UILibs 主题令牌。
 
 ## 现有系统
 
@@ -80,6 +80,12 @@ INFINITE 是基于 Rust 的实验性编程语言和工具链，面向学习、�
 - Studio 和转换器现有独立页面，支持语法高亮和代码传递。转换器支持 128 KiB 输入及后代选择器。
 - 原生示例绘制 SVG 轮廓、显示 MathML 表达式和本地面板。播放所选文件需要安装 ffplay。
 
+### v0.1.0-alpha.2.1.7
+
+- Studio Run 在本地虚拟机运行控制台和交互应用。支持转换 JavaScript 的 for 循环和整数函数。
+- inf ui-config 推断事件。原生界面支持 64 个操作、256 个元素、自定义颜色和阴影。
+- 使用 use 导入库。增加 30 个包并在构建应用时移除未使用的函数。
+
 ## 快速开始
 
 ~~~sh
@@ -97,9 +103,9 @@ inf shell
 
 | OS | 下载 | 校验和 |
 |---|---|---|
-| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.7/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.7/infinite-windows-x64-setup.exe.sha256) |
-| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.7/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.7/infinite-linux-x64.run.sha256) |
-| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.7/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.7/infinite-macos-arm64.command.sha256) |
+| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.8/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.8/infinite-windows-x64-setup.exe.sha256) |
+| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.8/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.8/infinite-linux-x64.run.sha256) |
+| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.8/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.8/infinite-macos-arm64.command.sha256) |
 
 ### Windows x64
 
@@ -256,7 +262,7 @@ inf diagnostics prune
 
 ## 版本历史
 
-- [v0.1.0-alpha.2.1.7](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.7)
+- [v0.1.0-alpha.2.1.8](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.8)
 - [v0.1.0-alpha.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2)
 - [v0.1.0-alpha.2.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1)
 - [v0.1.0-alpha.2.1.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.1)
@@ -265,6 +271,7 @@ inf diagnostics prune
 - [v0.1.0-alpha.2.1.4](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.4)
 - [v0.1.0-alpha.2.1.5](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.5)
 - [v0.1.0-alpha.2.1.6](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.6)
+- [v0.1.0-alpha.2.1.7](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.7)
 
 ## 完整技术参考
 

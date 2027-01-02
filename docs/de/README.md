@@ -4,17 +4,17 @@
 
 INFINITE ist eine experimentelle Rust-basierte Programmiersprache und Werkzeugkette für Lernen, wissenschaftliche Berechnungen und kleine lokale Anwendungen. Statische Prüfung, mehrere Ausführungs-Engines und Wissenschaftsbibliothek. Alpha-Versionen können sich ändern; nur vertrauenswürdigen lokalen Code ausführen. Inkompatible Änderung der Dateiendungen: .infy ist primär, .infinite gleichwertig; .inf wird abgelehnt. Dateien umbenennen und entry in inf.toml ändern. Die veröffentlichte Alpha 2.1.1 nutzt das alte Format.
 
-**v0.1.0-alpha.2.1.7 · Keine stabile Version**
+**v0.1.0-alpha.2.1.8 · Keine stabile Version**
 
-[![ Herunterladen Windows x64 ](https://img.shields.io/badge/Windows%20x64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.7/infinite-windows-x64-setup.exe)
-[![ Herunterladen Linux x64 ](https://img.shields.io/badge/Linux%20x64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.7/infinite-linux-x64.run)
-[![ Herunterladen macOS ARM64 ](https://img.shields.io/badge/macOS%20ARM64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.7/infinite-macos-arm64.command)
+[![ Herunterladen Windows x64 ](https://img.shields.io/badge/Windows%20x64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.8/infinite-windows-x64-setup.exe)
+[![ Herunterladen Linux x64 ](https://img.shields.io/badge/Linux%20x64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.8/infinite-linux-x64.run)
+[![ Herunterladen macOS ARM64 ](https://img.shields.io/badge/macOS%20ARM64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.8/infinite-macos-arm64.command)
 
 | OS | Herunterladen | Prüfsummen |
 |---|---|---|
-| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.7/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.7/infinite-windows-x64-setup.exe.sha256) |
-| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.7/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.7/infinite-linux-x64.run.sha256) |
-| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.7/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.7/infinite-macos-arm64.command.sha256) |
+| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.8/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.8/infinite-windows-x64-setup.exe.sha256) |
+| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.8/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.8/infinite-linux-x64.run.sha256) |
+| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.8/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.8/infinite-macos-arm64.command.sha256) |
 
 | Extension | Herunterladen | SHA-256 |
 |---|---|---|
@@ -31,11 +31,11 @@ INFINITE ist eine experimentelle Rust-basierte Programmiersprache und Werkzeugke
 
 [English](https://github.com/KBRDevUz/infinite/tree/main/docs/en) · [O‘zbekcha](https://github.com/KBRDevUz/infinite/tree/main/docs/uz) · [Русский](https://github.com/KBRDevUz/infinite/tree/main/docs/ru) · [简体中文](https://github.com/KBRDevUz/infinite/tree/main/docs/zh) · [Español](https://github.com/KBRDevUz/infinite/tree/main/docs/es) · [हिन्दी](https://github.com/KBRDevUz/infinite/tree/main/docs/hi) · [العربية](https://github.com/KBRDevUz/infinite/tree/main/docs/ar) · [Français](https://github.com/KBRDevUz/infinite/tree/main/docs/fr) · [Português](https://github.com/KBRDevUz/infinite/tree/main/docs/pt) · [Deutsch](https://github.com/KBRDevUz/infinite/tree/main/docs/de)
 
-## New — Neuigkeiten — v0.1.0-alpha.2.1.7
+## New — Neuigkeiten — v0.1.0-alpha.2.1.8
 
-- Studio Run führt Konsolenprogramme und interaktive Apps in einer lokalen VM aus. JavaScript-Übersetzung für for-Schleifen und Ganzzahlfunktionen.
-- inf ui-config erkennt Ereignisse. Die Oberfläche unterstützt 64 Aktionen, 256 Elemente, Farben und Schatten.
-- Import mit use, 30 neue Pakete und Entfernung ungenutzter Funktionen beim App-Build.
+- Thematische Windows-Datums- und Zeitauswahl, Textscrolling, semantische Badges und Animationen.
+- Vergleich aller 52 Beispiele mit echten nativen und Web-Screenshots sowie Installer- und Launcher-Prüfung.
+- Studio und Standalone-Builds teilen kompaktes Inline-Layout und UILibs-Thementokens.
 
 ## Bestehende Systeme
 
@@ -104,6 +104,12 @@ INFINITE ist eine experimentelle Rust-basierte Programmiersprache und Werkzeugke
 
 - Studio und Übersetzer haben eigene Seiten mit Syntaxfarben und Codeübertragung. Der Übersetzer unterstützt 128 KiB und Nachfahrenselektoren.
 - Native Beispiele zeigen SVG-Konturen, MathML-Ausdrücke und lokale Bereiche. Ausgewählte Dateien benötigen ffplay.
+
+### v0.1.0-alpha.2.1.7
+
+- Studio Run führt Konsolenprogramme und interaktive Apps in einer lokalen VM aus. JavaScript-Übersetzung für for-Schleifen und Ganzzahlfunktionen.
+- inf ui-config erkennt Ereignisse. Die Oberfläche unterstützt 64 Aktionen, 256 Elemente, Farben und Schatten.
+- Import mit use, 30 neue Pakete und Entfernung ungenutzter Funktionen beim App-Build.
 
 ## Schnellstart
 

@@ -68,4 +68,10 @@
 - Studio y el traductor tienen páginas separadas, resaltado de sintaxis y transferencia de código. Se admiten 128 KiB y selectores descendientes.
 - Los ejemplos nativos muestran contornos SVG, expresiones MathML y paneles locales. Los archivos seleccionados requieren ffplay.
 
+### v0.1.0-alpha.2.1.7
+
+- Studio Run ejecuta aplicaciones interactivas y de consola en una máquina virtual local. Traduce ciclos for y funciones enteras de JavaScript.
+- inf ui-config detecta eventos. La interfaz admite 64 acciones, 256 elementos, colores y sombras.
+- Importa con use. Se añaden 30 paquetes y se eliminan las funciones sin uso al compilar aplicaciones.
+
 [New — Novedades](NEW.md) · [Documentación](GUIDE.md)

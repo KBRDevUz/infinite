@@ -191,7 +191,10 @@ fn semantic_badges_and_motion_use_shared_styles() {
     assert!(infinite::ui_layout::parse("INFINITE-UI 1\nbadge\tbad\tText", &[]).is_err());
     for dark in [false, true] {
         let palette = Palette::load(dark).unwrap();
-        assert_eq!(palette.badge(Variant::Secondary).foreground, palette.success);
+        assert_eq!(
+            palette.badge(Variant::Secondary).foreground,
+            palette.success
+        );
         assert_eq!(palette.badge(Variant::Danger).border, palette.danger);
         assert_eq!(palette.badge(Variant::Outline).border, palette.line);
     }

@@ -1,9 +1,9 @@
 # INFINITE
 
-## New — Novidades — v0.1.0-alpha.2.1.7
+## New — Novidades — v0.1.0-alpha.2.1.8
 
-- Studio Run executa aplicativos interativos e de console em uma VM local. Traduza laços for e funções inteiras de JavaScript.
-- inf ui-config identifica eventos. A interface oferece 64 ações, 256 elementos, cores e sombras.
-- Importe com use. São 30 novos pacotes e a compilação remove funções sem uso.
+- Seleção de data e hora do Windows, rolagem de texto, badges semânticos e animações com tema.
+- Comparação dos 52 exemplos por capturas nativas e web, revisão do instalador e lançador compartilhado.
+- Studio e builds autônomos compartilham o layout inline compacto e tokens UILibs.
 
 [Sistemas existentes](SYSTEMS.md) · [Histórico de versões](https://github.com/KBRDevUz/infinite/releases)

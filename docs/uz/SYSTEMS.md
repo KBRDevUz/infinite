@@ -68,4 +68,10 @@
 - Studio va tarjimon alohida sahifalarda ochiladi. Kod rangli ko‘rinadi, tarjimani Studio’ga o‘tkazish mumkin. Tarjimon 128 KiB matn va ichma-ich CSS selektorlarini qabul qiladi.
 - Native namunalar SVG konturlari, MathML ifodalari va mahalliy panellarni chiqaradi. Tanlangan media faylini ijro etish uchun ffplay kerak.
 
+### v0.1.0-alpha.2.1.7
+
+- Studio Run konsol va interaktiv ilovalarni mahalliy VM orqali bajaradi. JavaScript tarjimoni for sikllari va butun sonli funksiyalarni taniydi.
+- inf ui-config hodisalarni aniqlaydi. Native UI 64 ta amal, 256 ta element, sozlanadigan ranglar va soyalarni qo‘llaydi.
+- use orqali kutubxona ulang. 30 ta yangi paket qo‘shildi va build ishlatilmagan funksiyalarni olib tashlaydi.
+
 [New — Yangiliklar](NEW.md) · [Hujjatlar](GUIDE.md)

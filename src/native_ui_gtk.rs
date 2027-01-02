@@ -836,7 +836,10 @@ impl Controls {
                                     Variant::Chip => c"inf-badge-warning",
                                     _ => c"inf-badge-default",
                                 };
-                                (a.gtk_style_context_add_class)((a.gtk_widget_get_style_context)(w), role.as_ptr());
+                                (a.gtk_style_context_add_class)(
+                                    (a.gtk_widget_get_style_context)(w),
+                                    role.as_ptr(),
+                                );
                             }
                             (a.gtk_label_set_xalign)(w, if center { 0.5 } else { 0.0 });
                             let class = match c.kind {

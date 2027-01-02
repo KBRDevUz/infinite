@@ -51,7 +51,12 @@ impl Palette {
             Variant::Outline => (self.bg, self.text, self.line),
             _ => (self.raised, self.text, self.raised),
         };
-        ButtonStyle { background, foreground, border, radius: 7 }
+        ButtonStyle {
+            background,
+            foreground,
+            border,
+            radius: 7,
+        }
     }
     pub fn button(self, variant: Variant, pressed: bool) -> ButtonStyle {
         let (background, foreground, border, radius) = match variant {
