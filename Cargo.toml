@@ -20,6 +20,7 @@ path = "src/bin/app_host.rs"
 
 [profile.release]
 strip = "symbols"
+opt-level = "s"
 lto = "thin"
 codegen-units = 1
 
