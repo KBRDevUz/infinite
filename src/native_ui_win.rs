@@ -206,7 +206,15 @@ unsafe extern "system" {
     fn CreatePopupMenu() -> H;
     fn DestroyMenu(menu: H) -> i32;
     fn AppendMenuW(menu: H, flags: u32, id: usize, text: *const u16) -> i32;
-    fn TrackPopupMenu(menu: H, flags: u32, x: i32, y: i32, reserved: i32, owner: H, rect: *const Rect) -> i32;
+    fn TrackPopupMenu(
+        menu: H,
+        flags: u32,
+        x: i32,
+        y: i32,
+        reserved: i32,
+        owner: H,
+        rect: *const Rect,
+    ) -> i32;
     fn RegisterClassW(c: *const WndClass) -> u16;
     fn CreateWindowExW(
         ex: u32,
@@ -440,22 +448,41 @@ fn scrollbar_thumb(height: i32, body: i32, offset: i32) -> (i32, i32) {
     let max = (body - height).max(0);
     let thumb = ((i64::from(height) * i64::from(height) / i64::from(body.max(height))) as i32)
         .clamp(24.min(height), height);
-    let top = if max == 0 { 0 } else { ((i64::from(height - thumb) * i64::from(offset.clamp(0, max))) / i64::from(max)) as i32 };
+    let top = if max == 0 {
+        0
+    } else {
+        ((i64::from(height - thumb) * i64::from(offset.clamp(0, max))) / i64::from(max)) as i32
+    };
     (top, thumb)
 }
 
 unsafe fn draw_scrollbar(dc: H, bounds: &Rect, c: Chrome, p: Paint) {
     unsafe {
         let height = (bounds.bottom - c.height).max(1);
-        if c.body_height <= height { return; }
+        if c.body_height <= height {
+            return;
+        }
         let (offset, _) = SCROLL.with(Cell::get);
         let (top, size) = scrollbar_thumb(height, c.body_height, offset);
-        let track = Rect { left: bounds.right - 12, top: c.height, right: bounds.right, bottom: bounds.bottom };
+        let track = Rect {
+            left: bounds.right - 12,
+            top: c.height,
+            right: bounds.right,
+            bottom: bounds.bottom,
+        };
         FillRect(dc, &track, p.bg);
         let brush = CreateSolidBrush(p.muted);
         let old = SelectObject(dc, brush);
         let pen = SelectObject(dc, GetStockObject(8));
-        RoundRect(dc, track.left + 3, c.height + top, track.right - 3, c.height + top + size, 6, 6);
+        RoundRect(
+            dc,
+            track.left + 3,
+            c.height + top,
+            track.right - 3,
+            c.height + top + size,
+            6,
+            6,
+        );
         SelectObject(dc, pen);
         SelectObject(dc, old);
         DeleteObject(brush);
@@ -466,6 +493,11 @@ unsafe fn paint_background(hwnd: H, dc: H, bounds: &Rect, p: Paint) {
     unsafe {
         FillRect(dc, bounds, p.bg);
         if let Some(c) = CHROME.with(Cell::get).filter(|c| c.parent == hwnd) {
+            if c.height > 0 {
+                let mut title = *bounds;
+                title.bottom = c.height;
+                FillRect(dc, &title, p.title);
+            }
             draw_scrollbar(dc, bounds, c, p);
         }
         if CHROME.with(Cell::get).is_some_and(|c| c.content == hwnd) {
@@ -617,7 +649,15 @@ unsafe fn draw_focus(item: &DrawItem, p: Paint) {
         let old = SelectObject(item.dc, pen);
         let brush = SelectObject(item.dc, GetStockObject(5));
         let r = item.rect;
-        RoundRect(item.dc, r.left + 3, r.top + 3, r.right - 3, r.bottom - 3, p.radius * 2, p.radius * 2);
+        RoundRect(
+            item.dc,
+            r.left + 3,
+            r.top + 3,
+            r.right - 3,
+            r.bottom - 3,
+            p.radius * 2,
+            p.radius * 2,
+        );
         SelectObject(item.dc, brush);
         SelectObject(item.dc, old);
         DeleteObject(pen);
@@ -861,7 +901,11 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
                     let item = &mut *(l as *mut DrawItem);
                     if item.control_type == 1 {
                         let selected = item.state & 1 != 0;
-                        FillRect(item.dc, &item.rect, if selected { p.raised } else { p.surface });
+                        FillRect(
+                            item.dc,
+                            &item.rect,
+                            if selected { p.raised } else { p.surface },
+                        );
                         SetBkMode(item.dc, 1);
                         SetTextColor(item.dc, p.text);
                         let mut bounds = item.rect;
@@ -1056,11 +1100,21 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
                         return 1;
                     }
                     if (5400..5464).contains(&item.id) {
-                        let border = THEME.with(Cell::get).map_or(p.muted, |theme| rgb(theme.line));
+                        let border = THEME
+                            .with(Cell::get)
+                            .map_or(p.muted, |theme| rgb(theme.line));
                         let pen = CreatePen(0, 1, border);
                         let old = SelectObject(item.dc, pen);
                         let brush = SelectObject(item.dc, p.surface);
-                        RoundRect(item.dc, 0, 0, item.rect.right, item.rect.bottom, p.radius * 2, p.radius * 2);
+                        RoundRect(
+                            item.dc,
+                            0,
+                            0,
+                            item.rect.right,
+                            item.rect.bottom,
+                            p.radius * 2,
+                            p.radius * 2,
+                        );
                         SelectObject(item.dc, brush);
                         SelectObject(item.dc, old);
                         DeleteObject(pen);
@@ -1215,7 +1269,9 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
         0x0111 if (5400..5464).contains(&w) && l != 0 => {
             unsafe {
                 let index = w - 5400;
-                let options = SELECT_OPTIONS.with(|all| all.borrow().get(index).cloned()).unwrap_or_default();
+                let options = SELECT_OPTIONS
+                    .with(|all| all.borrow().get(index).cloned())
+                    .unwrap_or_default();
                 let menu = CreatePopupMenu();
                 if !menu.is_null() {
                     let labels: Vec<_> = options.iter().map(|s| wide(s)).collect();
@@ -1225,7 +1281,8 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
                     for (i, label) in labels.iter().enumerate() {
                         AppendMenuW(menu, 0x0100, i + 1, label.as_ptr());
                     }
-                    let choice = TrackPopupMenu(menu, 0x0102, r.left, r.bottom, 0, hwnd, std::ptr::null());
+                    let choice =
+                        TrackPopupMenu(menu, 0x0102, r.left, r.bottom, 0, hwnd, std::ptr::null());
                     DestroyMenu(menu);
                     if choice > 0 {
                         if let Some(label) = labels.get(choice as usize - 1) {
@@ -1269,7 +1326,10 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
                         let (_, thumb) = scrollbar_thumb(height, c.body_height, 0);
                         let travel = (height - thumb).max(1);
                         let position = (y - c.height - thumb / 2).clamp(0, travel);
-                        scroll_to(c, (i64::from(position) * i64::from(max) / i64::from(travel)) as i32);
+                        scroll_to(
+                            c,
+                            (i64::from(position) * i64::from(max) / i64::from(travel)) as i32,
+                        );
                     }
                 }
             }
@@ -1278,7 +1338,9 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
         0x0202 | 0x0215 if DRAG_SCROLL.with(Cell::get) => {
             DRAG_SCROLL.with(|drag| drag.set(false));
             if msg == 0x0202 {
-                unsafe { ReleaseCapture(); }
+                unsafe {
+                    ReleaseCapture();
+                }
             }
             0
         }
@@ -1519,7 +1581,9 @@ pub fn present_live(
                         if action.input == "checkbox" {
                             let entry = controls.entries[i];
                             SendMessageW(entry, 0x00f5, 0, 0);
-                            if controls.read(&form, i)? == initial || RESPONSE.with(Cell::get) != i as i32 {
+                            if controls.read(&form, i)? == initial
+                                || RESPONSE.with(Cell::get) != i as i32
+                            {
                                 return Err("themed checkbox does not dispatch".into());
                             }
                             SendMessageW(entry, 0x00f5, 0, 0);
@@ -1527,7 +1591,6 @@ pub fn present_live(
                         }
                     }
                 }
-
             }
             if host {
                 // Preserve the selected language without painting a blue
@@ -1596,6 +1659,13 @@ pub fn present_live(
                                 })
                             {
                                 RESPONSE.with(|r| r.set(id - 2000));
+                                continue;
+                            }
+                        }
+                        if msg.message == 0x0100 && matches!(msg.wparam, 0x26 | 0x28) {
+                            let id = GetDlgCtrlID(msg.hwnd);
+                            if (5400..5464).contains(&id) {
+                                SendMessageW(msg.hwnd, 0x00f5, 0, 0);
                                 continue;
                             }
                         }
@@ -1860,10 +1930,7 @@ impl Controls {
                         5107 => &scroll_items,
                         _ => "",
                     }
-                } else if matches!(
-                    c.kind,
-                    Kind::Slider(_)
-                ) {
+                } else if matches!(c.kind, Kind::Slider(_)) {
                     ""
                 } else {
                     &c.text
@@ -2109,7 +2176,7 @@ unsafe fn update_value(widget: H, c: &Control, _form: &Form) -> Result<()> {
 }
 
 struct Fonts {
-    fonts: [H; 4],
+    fonts: [H; 5],
     fallback: H,
 }
 impl Fonts {
@@ -2139,6 +2206,7 @@ impl Fonts {
                     make(palette.heading_size, 650, "Segoe UI"),
                     make(palette.caption_size, 400, "Segoe UI"),
                     make(palette.body_size, 400, "Consolas"),
+                    make(palette.body_size, 620, "Segoe UI"),
                 ],
                 fallback: GetStockObject(17),
             }
@@ -2159,6 +2227,7 @@ impl Fonts {
             Kind::Heading => self.get(1),
             Kind::Caption => self.get(2),
             Kind::Code => self.get(3),
+            Kind::Button(_) | Kind::Trigger(_) => self.get(4),
             _ => self.body(),
         }
     }
