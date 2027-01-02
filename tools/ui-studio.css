@@ -105,7 +105,7 @@ body.studio-expanded{overflow:hidden}
 #studio-preview .pv-box .pv-field>:is(input,select,button){box-sizing:border-box;height:100%;min-height:0;margin:0;width:100%}
 #studio-preview .pv-box .pv-field>span{grid-column:1/-1;align-self:center}
 #studio-preview .pv-box .pv-submit{grid-template-columns:1fr 84px}
-#studio-preview .pv-box input[type=color]{max-width:128px}
+#studio-preview .pv-box input[type=color]{max-width:100%}
 #studio-preview .pv-box>pre{padding:4px 8px}
 #studio-preview .pv-box>:is(canvas,video){max-height:100%;object-fit:contain}
 #studio-preview .pv-box>.pv-check{gap:var(--pv-gap,8px)}
