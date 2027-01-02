@@ -68,6 +68,10 @@ unsafe extern "system" {
     fn GetSystemTime(time: *mut SystemTime);
     fn GetTickCount64() -> u64;
 }
+#[link(name = "dwmapi")]
+unsafe extern "system" {
+    fn DwmSetWindowAttribute(hwnd: H, attribute: u32, value: *const c_void, size: u32) -> i32;
+}
 #[link(name = "comdlg32")]
 unsafe extern "system" {
     fn GetOpenFileNameW(config: *mut OpenFile) -> i32;
@@ -1485,6 +1489,12 @@ pub fn present_live(
             SURFACES.with(|s| s.borrow_mut().clear());
             EDIT_FRAMES.with(|f| f.borrow_mut().clear());
             return Err("cannot create INFINITE native window".into());
+        }
+        // Keep system title-bar accessibility while matching the app theme.
+        let dark = i32::from(layout.dark);
+        let value = (&dark as *const i32).cast();
+        if DwmSetWindowAttribute(window, 20, value, 4) != 0 {
+            DwmSetWindowAttribute(window, 19, value, 4);
         }
         let fonts = Fonts::new(form.palette);
         let result = (|| {
