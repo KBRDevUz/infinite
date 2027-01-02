@@ -74,8 +74,8 @@ foreach ($entry in $catalog.PSObject.Properties) {
     try { Save-NativeWindow $process $key }
     finally {
         if (-not $process.HasExited) { Stop-Process -Id $process.Id -Force }
+        if (-not $process.WaitForExit(10000)) { throw "Native review app did not exit: $key" }
         $process.Dispose()
-        Remove-Item -LiteralPath $app -Force
     }
 }
 Write-Host "Captured $($catalog.PSObject.Properties.Count) actual native windows"
