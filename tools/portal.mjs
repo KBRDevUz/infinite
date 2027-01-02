@@ -129,7 +129,7 @@ export function renderPortal({root,data,ids,repo,website,canonical,assets,editor
 
 
  const convertJS=read('tools/ui-convert.mjs').replace('export function convert','function convert');
- const previewJS=read('tools/ui-preview.mjs').replaceAll('export function ','function ');
+ const previewJS=read('tools/ui-preview.mjs').replace(/\/\/ Bounded interpreter[^]*?(?=\/\/ Only the converter)/,'').replaceAll('export function ','function ');
  add('assets/ui-convert.js','(()=>{\n'+convertJS+'\n'+previewJS+'\n('+mount.toString()+')(convert,bindStudio(document.currentScript.src));\n})();');
  const palettes=['light','dark'].map(mode=>{
   const token=mode==='dark'?':root[data-theme="dark"]':':root';

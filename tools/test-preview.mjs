@@ -54,3 +54,14 @@ assert.match(list.dispatch('explore',true).tree,/button\texplore\tprimary/);
 const reset=previewProgram(read('forms/main.infy'),read('forms/ui/native.conf'));
 reset.dispatch('field0','edited');
 assert.equal(reset.dispatch('action7',true).tree,reset.tree);
+const demo=key=>previewProgram(read(key+'/main.infy'),read(key+'/ui/native.conf'));
+const segments=demo('segmentedButtons');
+segments.dispatch('item2',true);
+const selected=segments.dispatch('item5',true).tree;
+for(const n of [2,5])assert.ok(selected.includes('button\titem'+n+'\tprimary'));
+assert.match(demo('navigation').dispatch('item1',true).tree,/<button>Open/);
+for(const [key,label] of [['bottomSheet','share'],['sideSheet','profile'],['dialogs','delete_item'],['navigationDrawer','confirm']]){
+ const panel=demo(key);
+ assert.ok(panel.dispatch('toggle',true).tree.includes('button\t'+label),key);
+ assert.ok(!panel.dispatch('cancel',true).tree.includes('button\t'+label),key);
+}

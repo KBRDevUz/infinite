@@ -3,8 +3,12 @@ fn view(state: string) -> string { let values = fields(state);
     return "INFINITE-UI 1\nheading\tDate and time\ndate\tfield0\t" +
         text.trim(text.slice(values, 0, 64)) +
         "\ntime\tfield1\t" +
-        text.trim(text.slice(values, 64, 128)); }
-fn fields(state: string) -> string { if state == "Ready" { return "2026-12-31                                                      12:30                                                           Ready"; } return state; }
+        text.trim(text.slice(values, 64, 128)) +
+        "\ninput\tfield2\t" +
+        text.trim(text.slice(values, 128, 192)) +
+        "\ninput\tfield3\t" +
+        text.trim(text.slice(values, 192, 256)); }
+fn fields(state: string) -> string { if state == "Ready" { return "2026-12-31                                                      12:30                                                           2026-12                                                         2026-W53                                                        Ready"; } return state; }
 fn flag(input: bool) -> string { if input { return "true"; } return "false"; }
 fn store_field(state: string, start: int, value: string) -> string {
     let values = fields(state);
@@ -13,4 +17,6 @@ fn store_field(state: string, start: int, value: string) -> string {
 }
 fn field0(state: string, input: string) -> string { return store_field(state, 0, text.replace(text.replace(text.replace(input, "\n", " "), "\r", " "), "\t", " ")); }
 fn field1(state: string, input: string) -> string { return store_field(state, 64, text.replace(text.replace(text.replace(input, "\n", " "), "\r", " "), "\t", " ")); }
+fn field2(state: string, input: string) -> string { return store_field(state, 128, text.replace(text.replace(text.replace(input, "\n", " "), "\r", " "), "\t", " ")); }
+fn field3(state: string, input: string) -> string { return store_field(state, 192, text.replace(text.replace(text.replace(input, "\n", " "), "\r", " "), "\t", " ")); }
 fn main() {}

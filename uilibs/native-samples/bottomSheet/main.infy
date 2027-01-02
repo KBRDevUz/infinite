@@ -1,8 +1,11 @@
 // Bottom sheet — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
-    if state == "Open" { return "INFINITE-UI 1\nheading\tBottom sheet\nbutton\ttoggle\tsecondary\nbutton\tcancel\toutline\nbutton\tconfirm\toutline"; } if state == "Closed" { return "INFINITE-UI 1\nheading\tBottom sheet\nbutton\ttoggle\tprimary"; } if state == "Ready" { return "INFINITE-UI 1\nheading\tBottom sheet\nbutton\ttoggle\tprimary"; } return "INFINITE-UI 1\nheading\tBottom sheet\nbutton\ttoggle\tprimary\ntext\t" + state;
+    if state == "Expanded" { return "INFINITE-UI 1\nheading\tBottom sheet\nbutton\ttoggle\tprimary\npanel\nheading\tShare\nbutton\tcreate\tghost\nbutton\tedit\tghost\nbutton\tshare\tghost\nbutton\tcancel\tghost\nbutton\tconfirm\tprimary\nend"; } if state == "Ready" { return "INFINITE-UI 1\nheading\tBottom sheet\nbutton\ttoggle\tprimary"; } return "INFINITE-UI 1\nheading\tBottom sheet\nbutton\ttoggle\tprimary\ntext\t" + state;
 }
-fn toggle(state: string, input: bool) -> string { if input { if state == "Open" { return "Closed"; } return "Open"; } return state; }
-fn cancel(state: string, input: bool) -> string { if input { return "Cancel"; } return state; }
+fn toggle(state: string, input: bool) -> string { if state == "Expanded" { return "Ready"; } return "Expanded"; }
+fn create(state: string, input: bool) -> string { if input { return "Create"; } return state; }
+fn edit(state: string, input: bool) -> string { if input { return "Edit"; } return state; }
+fn share(state: string, input: bool) -> string { if input { return "Share"; } return state; }
+fn cancel(state: string, input: bool) -> string { if input { return "Ready"; } return state; }
 fn confirm(state: string, input: bool) -> string { if input { return "Done"; } return state; }
 fn main() {}

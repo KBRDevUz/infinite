@@ -8,7 +8,7 @@ fn view(state: string) -> string { let values = fields(state);
         text.trim(text.slice(values, 128, 192)) +
         "\nslider\tfield3\t" +
         text.trim(text.slice(values, 192, 256)); }
-fn fields(state: string) -> string { if state == "Ready" { return "45                                                              20                                                              80                                                              50                                                              Ready"; } return state; }
+fn fields(state: string) -> string { if state == "Ready" { return "45                                                              10                                                              80                                                              50                                                              Ready"; } return state; }
 fn flag(input: bool) -> string { if input { return "true"; } return "false"; }
 fn store_field(state: string, start: int, value: string) -> string {
     let values = fields(state);

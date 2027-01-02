@@ -1,8 +1,12 @@
 // Menu — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
-    if state == "Open" { return "INFINITE-UI 1\nheading\tMenu\nbutton\ttoggle\tsecondary\nbutton\tcreate\toutline\nbutton\tedit\toutline\nbutton\tshare\toutline\nbutton\tdelete_item\toutline"; } if state == "Closed" { return "INFINITE-UI 1\nheading\tMenu\nbutton\ttoggle\tprimary"; } if state == "Ready" { return "INFINITE-UI 1\nheading\tMenu\nbutton\ttoggle\tprimary"; } return "INFINITE-UI 1\nheading\tMenu\nbutton\ttoggle\tprimary\ntext\t" + state;
+    if state == "Expanded" { return "INFINITE-UI 1\nheading\tMenu\nbutton\ttoggle\tprimary\npanel\nbutton\tsettings\tghost\nbutton\tprofile\tghost\nbutton\tfavorites\tghost\nbutton\tsearch\tghost\nbutton\tcreate\tghost\nbutton\tedit\tghost\nbutton\tshare\tghost\nbutton\tdelete_item\tdanger\nend"; } if state == "Ready" { return "INFINITE-UI 1\nheading\tMenu\nbutton\ttoggle\tprimary"; } return "INFINITE-UI 1\nheading\tMenu\nbutton\ttoggle\tprimary\ntext\t" + state;
 }
-fn toggle(state: string, input: bool) -> string { if input { if state == "Open" { return "Closed"; } return "Open"; } return state; }
+fn toggle(state: string, input: bool) -> string { if state == "Expanded" { return "Ready"; } return "Expanded"; }
+fn settings(state: string, input: bool) -> string { if input { return "Settings"; } return state; }
+fn profile(state: string, input: bool) -> string { if input { return "Profile"; } return state; }
+fn favorites(state: string, input: bool) -> string { if input { return "Favorites"; } return state; }
+fn search(state: string, input: bool) -> string { if input { return "Search"; } return state; }
 fn create(state: string, input: bool) -> string { if input { return "Create"; } return state; }
 fn edit(state: string, input: bool) -> string { if input { return "Edit"; } return state; }
 fn share(state: string, input: bool) -> string { if input { return "Share"; } return state; }

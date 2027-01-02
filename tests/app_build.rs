@@ -113,10 +113,10 @@ fn rejects_games_large_projects_and_over_budget_assets() {
     }
     fs::create_dir(root.join("ui")).unwrap();
     fs::write(root.join("ui/index.html"), "<h1>App</h1>").unwrap();
-    fs::write(root.join("ui/over.js"), vec![b'x'; 5_000_001]).unwrap();
+    fs::write(root.join("ui/over.js"), vec![b'x'; 16_000_001]).unwrap();
     let result = cli(&["build", root_str, "-o", dest, "--engine", "auto"]);
     assert!(!result.status.success());
-    assert!(String::from_utf8_lossy(&result.stderr).contains("5 MB"));
+    assert!(String::from_utf8_lossy(&result.stderr).contains("16 MB"));
     assert!(!out.exists());
 }
 

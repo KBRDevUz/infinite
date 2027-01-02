@@ -22,7 +22,7 @@ export function studioMarkup(id,catalog){
  '<div class="studio-layout"><div><div class="ui-field"><label dir="ltr"><b id="studio-name">main.infinite</b><textarea id="studio-source" rows="15" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label></div>'+
  '<details id="studio-fields" dir="ltr"><summary>ui/native.conf</summary><textarea aria-label="ui/native.conf" id="studio-config" rows="8" spellcheck="false"></textarea></details>'+
  '<div class="ui-row" id="studio-files"></div></div>'+
- '<div><div class="studio-controls"><b>'+preview+'</b><label>'+width+' <input type="range" id="studio-width" min="360" max="1200" value="640" step="1"></label><output id="studio-pixels"></output></div>'+
+ '<div><div class="studio-controls"><b>'+preview+'</b><label>'+width+' <input type="range" id="studio-width" min="360" max="1200" value="640" step="1"></label><output id="studio-pixels"></output><button type="button" id="studio-fit" class="ui-button ui-secondary">↔ '+width+'</button></div>'+
  '<div class="studio-stage"><div dir="ltr" id="studio-preview"></div></div></div></div>'+
  '<p id="studio-status" role="status" aria-live="polite"></p></section>';
 }

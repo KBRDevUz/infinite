@@ -95,3 +95,9 @@ assert.match(dom.config,/state\tint\t-1/);
 assert.match(dom.source,/return state \+ 2/);
 const cssUI=convert('<section><h2>Test</h2><button>Save</button></section>','section{background:#abc;gap:.5rem}h2{font-size:1.5rem}button{background:rgb(17, 34, 51);height:3rem}');
 for(const field of ['accent\t#112233','heading-size\t24','gap\t8','background\t#aabbcc','control-height\t48'])assert.ok(cssUI.config.includes(field),field);
+const loop=convert('','','infinite','let sum=0; for(const n of [1,-2,4]){sum+=n;} console.log(sum);');
+assert.equal(loop.source.match(/let n =/g).length,3);
+assert.match(loop.source,/let n = -2;/);
+for(const invalid of ['for(const n of [foo()]){}','for(const n of [1]){n++;}', 'for(let n of ['+'1,'.repeat(65)+']){}']){
+ assert.throws(()=>convert('','','infinite',invalid));
+}

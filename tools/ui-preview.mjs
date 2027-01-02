@@ -276,7 +276,18 @@ export function bindStudio(base){
  }
  let reflow;
  width.oninput=()=>{area.style.maxWidth='none';resize();reflow?.()};
- new ResizeObserver(resize).observe(area.parentNode);
+ let fitting=false;
+ function fit(){
+  const parent=area.parentNode,style=getComputedStyle(parent);
+  const available=parent.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);
+  const previous=width.value;
+  width.value=Math.floor(available);
+  resize();
+  if(previous!==width.value)reflow?.();
+ }
+ get('fit').onclick=()=>{fitting=true;fit()};
+ width.addEventListener('input',()=>{fitting=false});
+ new ResizeObserver(()=>fitting?fit():resize()).observe(area.parentNode);
  function workerMain(){
   let wasm;
   self.onmessage=async({data:{url,parts}})=>{
@@ -403,7 +414,7 @@ export function bindStudio(base){
     else paintOutput(area,program.output);
     stop();message('Done');resize();return;
    }
-   area.style.maxWidth='100%';width.value=program.width;area.dataset.theme=program.theme;
+   area.style.maxWidth='100%';width.value=program.width;if(fitting)fit();area.dataset.theme=program.theme;
    let queue=Promise.resolve(),boxes=[],layoutVersion=0;
    async function measure(){
     if(rev!==version)return;

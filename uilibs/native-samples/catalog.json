@@ -31,7 +31,7 @@
   },
   "segmentedButtons": {
     "support": "partial",
-    "note": "Native selection highlights one option at a time.",
+    "note": "Independent selections with native button borders.",
     "path": "segmentedButtons",
     "noteUz": "Tanlov holati o‘zgaradi; chegara shakli platformaga bog‘liq."
   },
@@ -84,9 +84,9 @@
   },
   "datetime": {
     "support": "partial",
-    "note": "Independent date and time fields. Month and week controls remain web-only.",
+    "note": "Month and week are editable text fields.",
     "path": "datetime",
-    "noteUz": "Sana va vaqt tekshiriladi; GTK vaqti matn orqali; oy/hafta/birlashtirilgan picker hali yo‘q."
+    "noteUz": "Sana va vaqt tekshiriladi; GTK vaqti matn orqali; oy va hafta matn orqali."
   },
   "color": {
     "support": "native",
@@ -107,7 +107,7 @@
   },
   "navigationRail": {
     "support": "partial",
-    "note": "The rail occupies a grid column and follows the content.",
+    "note": "The rail stacks in narrow windows.",
     "path": "navigationRail",
     "noteUz": "Vertikal navigatsiya; doimiy rail emas."
   },
@@ -131,7 +131,7 @@
   },
   "navigation": {
     "support": "partial",
-    "note": "Local tabs and pagination with no browser routing.",
+    "note": "Independent selections with native button borders.",
     "path": "navigation",
     "noteUz": "Mahalliy sahifa holati o‘zgaradi; brauzer routing yo‘q."
   },
@@ -160,19 +160,19 @@
   },
   "dialogs": {
     "support": "partial",
-    "note": "Inline confirmation panel; not a separate modal, sliding sheet or overlay.",
+    "note": "Inline confirmation panel.",
     "path": "dialogs",
     "noteUz": "Ichki tasdiqlash paneli; mustaqil modal emas."
   },
   "bottomSheet": {
     "support": "partial",
-    "note": "Inline confirmation panel; not a separate modal, sliding sheet or overlay.",
+    "note": "Inline share actions.",
     "path": "bottomSheet",
     "noteUz": "Ichki tasdiqlash paneli; pastdan siljib chiqmaydi."
   },
   "sideSheet": {
     "support": "partial",
-    "note": "Inline confirmation panel; not a separate modal, sliding sheet or overlay.",
+    "note": "Inline settings panel.",
     "path": "sideSheet",
     "noteUz": "Ichki tasdiqlash paneli; yondan siljib chiqmaydi."
   },
@@ -184,7 +184,7 @@
   },
   "snackbar": {
     "support": "partial",
-    "note": "Persistent status message; timed snackbar overlay is web-only.",
+    "note": "Persistent inline status until Undo.",
     "path": "snackbar",
     "noteUz": "Doimiy status xabari; vaqtli overlay faqat web."
   },
@@ -238,7 +238,7 @@
   },
   "table": {
     "support": "partial",
-    "note": "Native columns with separators. Sorting and interactive headers remain unavailable.",
+    "note": "Native columns with separators.",
     "path": "table",
     "noteUz": "Grid kataklari; jadval sortlash va tanlash hali yo‘q."
   },
@@ -286,7 +286,7 @@
   },
   "legacyActions": {
     "support": "partial",
-    "note": "Typed buttons instead of HTML links and form submission.",
+    "note": "Local command selections.",
     "path": "legacyActions",
     "noteUz": "Typed tugmalar; HTML havola/form submit emas."
   },

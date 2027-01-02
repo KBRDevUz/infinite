@@ -281,7 +281,7 @@ function formBuilder(events,handlers,lines){
 
 // Translate a token stream. User input is never installed as a script.
 function scriptTokens(source){
- const tokens=[],lex=/\s+|\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|[A-Za-z_]\w*|\d+(?:\.\d+)?|===|!==|==|!=|<=|>=|&&|\|\||=>|\+\+|--|[+*/%-]=|[-+*/%<>=!(){};,.]/gy;
+ const tokens=[],lex=/\s+|\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|[A-Za-z_]\w*|\d+(?:\.\d+)?|===|!==|==|!=|<=|>=|&&|\|\||=>|\+\+|--|[+*/%-]=|[-+*/%<>=!(){};,.\[\]]/gy;
  for(let i=0;i<source.length;){
   lex.lastIndex=i;
   const word=lex.exec(source)?.[0];
@@ -299,6 +299,7 @@ function scriptTokens(source){
 // into a qualified host call. The INFINITE type checker checks the emitted body.
 function consoleScript(tokens){
  let i=0;
+ let expanded=0;
  const names=new Set(),defs=[],ident=/^[a-zA-Z_]\w*$/;
  const peek=()=>tokens[i],eat=t=>peek()===t&&Boolean(++i);
  function need(t){if(!eat(t))fail('JavaScript · expected '+t+' at token '+(i+1))}
@@ -310,7 +311,7 @@ function consoleScript(tokens){
  function exp(scope,depth=0){
   if(depth>48)fail('JavaScript · expression depth');
   const words=[];
-  while(i<tokens.length&&![';',',',')','}'].includes(peek())){
+  while(i<tokens.length&&![';',',',')','}',']'].includes(peek())){
    const t=tokens[i++];
    if(t==='('){
     words.push('('+exp(scope,depth+1)+')');need(')');
@@ -395,6 +396,28 @@ function consoleScript(tokens){
    }
    if(eat('for')){
     need('(');
+    if(['const','let'].includes(peek())&&tokens[i+2]==='of'){
+     const mutable=tokens[i++]==='let',id=name();
+     if(names.has(id)||scope.has(id))fail('JavaScript · duplicate '+id);
+     need('of');need('[');
+     // Only literal elements can be expanded without changing evaluation order.
+     const items=[];
+     while(peek()!==']'){
+      const minus=eat('-'),value=tokens[i++];
+      if(!value||items.length>=64||(!/^\d+$/.test(value)&&(minus||!/^("|true$|false$)/.test(value))))fail('JavaScript · expected up to 64 literal values');
+      items.push((minus?'-':'')+(value.startsWith('"')?quote(JSON.parse(value)):value));
+      if(!eat(','))break;
+     }
+     need(']');need(')');
+     const local=new Map(scope);local.set(id,mutable);
+     const body=block(local,depth,func);
+     for(const value of items){
+      expanded+=body.length+id.length+value.length+32;
+      if(expanded>128000)fail('JavaScript · loop expansion limit');
+      out.push('if true {\nlet '+(mutable?'mut ':'')+id+' = '+value+';\n'+body+'\n}');
+     }
+     continue;
+    }
     if(!['let','var'].includes(peek()))fail('JavaScript · for requires let counter');
     const local=new Map(scope),init=assignment(local);need(';');
     const test=exp(local);need(';');const step=assignment(local);need(')');
