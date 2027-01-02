@@ -1,0 +1,144 @@
+// Search — native INFINITE UI, standalone engine or optional Rust AOT.
+fn p14_view(state: string) -> string {
+    let term = text.lower(text.replace(state, "*", "")); let mut found = ""; if text.contains("infinite", term) { found = found + "\nlist-item\tINFINITE"; } if text.contains("html", term) { found = found + "\nlist-item\tHTML"; } if text.contains("css", term) { found = found + "\nlist-item\tCSS"; } if text.contains("javascript", term) { found = found + "\nlist-item\tJavaScript"; } if text.contains("json", term) { found = found + "\nlist-item\tJSON"; } if found == "" { found = "\ncaption\tNo results"; } return "INFINITE-UI 1\nheading\tSearch\ninput\tp14_query\t" + term + found;
+}
+fn p14_query(state: string, input: string) -> string { return text.replace(text.replace(text.replace(input, "\n", " "), "\r", " "), "\t", " "); }
+
+// Date and time
+fn p15_view(state: string) -> string { let values = p15_fields(state);
+    return "INFINITE-UI 1\nheading\tDate and time\ndate\tp15_field0\t" +
+        text.trim(text.slice(values, 0, 64)) +
+        "\ntime\tp15_field1\t" +
+        text.trim(text.slice(values, 64, 128)) +
+        "\ninput\tp15_field2\t" +
+        text.trim(text.slice(values, 128, 192)) +
+        "\ninput\tp15_field3\t" +
+        text.trim(text.slice(values, 192, 256)); }
+fn p15_fields(state: string) -> string { if state == "Ready" { return "2026-12-31                                                      12:30                                                           2026-12                                                         2026-W53                                                        Ready"; } return state; }
+fn p15_flag(input: bool) -> string { if input { return "true"; } return "false"; }
+fn p15_store_field(state: string, start: int, value: string) -> string {
+    let values = p15_fields(state);
+    if text.len(value) > 64 { return state; }
+    return text.slice(values, 0, start) + value + text.repeat(" ", 64 - text.len(value)) + text.slice(values, start + 64, text.len(values));
+}
+fn p15_field0(state: string, input: string) -> string { return p15_store_field(state, 0, text.replace(text.replace(text.replace(input, "\n", " "), "\r", " "), "\t", " ")); }
+fn p15_field1(state: string, input: string) -> string { return p15_store_field(state, 64, text.replace(text.replace(text.replace(input, "\n", " "), "\r", " "), "\t", " ")); }
+fn p15_field2(state: string, input: string) -> string { return p15_store_field(state, 128, text.replace(text.replace(text.replace(input, "\n", " "), "\r", " "), "\t", " ")); }
+fn p15_field3(state: string, input: string) -> string { return p15_store_field(state, 192, text.replace(text.replace(text.replace(input, "\n", " "), "\r", " "), "\t", " ")); }
+
+// Color picker — native INFINITE UI, standalone engine or optional Rust AOT.
+fn p16_view(state: string) -> string {
+    return "INFINITE-UI 1\nheading\tColor picker\ncolor\tp16_choose\t" + state + "\ntext\tSelected: " + state;
+}
+fn p16_choose(state: string, input: string) -> string { return input; }
+
+// Sliders
+fn p17_view(state: string) -> string { let values = p17_fields(state);
+    return "INFINITE-UI 1\nheading\tSliders\nslider\tp17_field0\t" +
+        text.trim(text.slice(values, 0, 64)) + "\nprogress\t" + text.trim(text.slice(values, 0, 64)) +
+        "\nslider\tp17_field1\t" +
+        text.trim(text.slice(values, 64, 128)) +
+        "\nslider\tp17_field2\t" +
+        text.trim(text.slice(values, 128, 192)) +
+        "\nslider\tp17_field3\t" +
+        text.trim(text.slice(values, 192, 256)); }
+fn p17_fields(state: string) -> string { if state == "Ready" { return "45                                                              10                                                              80                                                              50                                                              Ready"; } return state; }
+fn p17_flag(input: bool) -> string { if input { return "true"; } return "false"; }
+fn p17_store_field(state: string, start: int, value: string) -> string {
+    let values = p17_fields(state);
+    if text.len(value) > 64 { return state; }
+    return text.slice(values, 0, start) + value + text.repeat(" ", 64 - text.len(value)) + text.slice(values, start + 64, text.len(values));
+}
+fn p17_field0(state: string, input: int) -> string { return p17_store_field(state, 0, convert.int_string(input)); }
+fn p17_field1(state: string, input: int) -> string { return p17_store_field(state, 64, convert.int_string(input)); }
+fn p17_field2(state: string, input: int) -> string { return p17_store_field(state, 128, convert.int_string(input)); }
+fn p17_field3(state: string, input: int) -> string { return p17_store_field(state, 192, convert.int_string(input)); }
+
+// Navigation bar — native INFINITE UI, standalone engine or optional Rust AOT.
+fn p18_view(state: string) -> string {
+    if state == "Home" { return "INFINITE-UI 1\nheading\tNavigation bar\nnavigation\nbutton\tp18_home\tprimary\nbutton\tp18_explore\tghost\nbutton\tp18_profile\tghost\nend"; } if state == "Explore" { return "INFINITE-UI 1\nheading\tNavigation bar\nnavigation\nbutton\tp18_home\tghost\nbutton\tp18_explore\tprimary\nbutton\tp18_profile\tghost\nend"; } if state == "Profile" { return "INFINITE-UI 1\nheading\tNavigation bar\nnavigation\nbutton\tp18_home\tghost\nbutton\tp18_explore\tghost\nbutton\tp18_profile\tprimary\nend"; } return "INFINITE-UI 1\nheading\tNavigation bar";
+}
+fn p18_home(state: string, input: bool) -> string { if input { return "Home"; } return state; }
+fn p18_explore(state: string, input: bool) -> string { if input { return "Explore"; } return state; }
+fn p18_profile(state: string, input: bool) -> string { if input { return "Profile"; } return state; }
+
+// Navigation rail — native INFINITE UI, standalone engine or optional Rust AOT.
+fn p19_view(state: string) -> string {
+    if state == "Home" { return "INFINITE-UI 1\nheading\tNavigation rail\ngrid\npanel\nbutton\tp19_create\tprimary\nbutton\tp19_home\tprimary\nbutton\tp19_explore\tghost\nbutton\tp19_profile\tghost\nend\ncolumn\nheading\tINFINITE\ncaption\tHome\nend\nend"; } if state == "Explore" { return "INFINITE-UI 1\nheading\tNavigation rail\ngrid\npanel\nbutton\tp19_create\tprimary\nbutton\tp19_home\tghost\nbutton\tp19_explore\tprimary\nbutton\tp19_profile\tghost\nend\ncolumn\nheading\tINFINITE\ncaption\tExplore\nend\nend"; } if state == "Profile" { return "INFINITE-UI 1\nheading\tNavigation rail\ngrid\npanel\nbutton\tp19_create\tprimary\nbutton\tp19_home\tghost\nbutton\tp19_explore\tghost\nbutton\tp19_profile\tprimary\nend\ncolumn\nheading\tINFINITE\ncaption\tProfile\nend\nend"; } return "INFINITE-UI 1\nheading\tNavigation rail\nbutton\tp19_home\tprimary";
+}
+fn p19_create(state: string, input: bool) -> string { if input { return "Home"; } return state; }
+fn p19_home(state: string, input: bool) -> string { if input { return "Home"; } return state; }
+fn p19_explore(state: string, input: bool) -> string { if input { return "Explore"; } return state; }
+fn p19_profile(state: string, input: bool) -> string { if input { return "Profile"; } return state; }
+
+// Navigation drawer — native INFINITE UI, standalone engine or optional Rust AOT.
+fn p20_view(state: string) -> string {
+    if state == "Expanded" { return "INFINITE-UI 1\nheading\tNavigation drawer\nbutton\tp20_toggle\tprimary\npanel\nheading\tNavigation\nbutton\tp20_home\tghost\nbutton\tp20_explore\tghost\nbutton\tp20_profile\tghost\nbutton\tp20_settings\tghost\nbutton\tp20_cancel\tghost\nbutton\tp20_confirm\tprimary\nend"; } if state == "Ready" { return "INFINITE-UI 1\nheading\tNavigation drawer\nbutton\tp20_toggle\tprimary"; } return "INFINITE-UI 1\nheading\tNavigation drawer\nbutton\tp20_toggle\tprimary\ntext\t" + state;
+}
+fn p20_toggle(state: string, input: bool) -> string { if state == "Expanded" { return "Ready"; } return "Expanded"; }
+fn p20_home(state: string, input: bool) -> string { if input { return "Home"; } return state; }
+fn p20_explore(state: string, input: bool) -> string { if input { return "Explore"; } return state; }
+fn p20_profile(state: string, input: bool) -> string { if input { return "Profile"; } return state; }
+fn p20_settings(state: string, input: bool) -> string { if input { return "Settings"; } return state; }
+fn p20_cancel(state: string, input: bool) -> string { if input { return "Ready"; } return state; }
+fn p20_confirm(state: string, input: bool) -> string { if input { return "Done"; } return state; }
+
+// App bars — native INFINITE UI, standalone engine or optional Rust AOT.
+fn p21_view(state: string) -> string {
+    if state == "Ready" { return "INFINITE-UI 1\nheading\tApp bars\ntoolbar\nbutton\tp21_menu\tghost\nheading\tINFINITE\nbutton\tp21_search\tghost\nbutton\tp21_more\tghost\nend\npanel\nrow\nbutton\tp21_back\tghost\nbutton\tp21_share\tghost\nend\nheading\tExplore\nend"; } return "INFINITE-UI 1\nheading\tApp bars\ntoolbar\nbutton\tp21_menu\tghost\nheading\tINFINITE\nbutton\tp21_search\tghost\nbutton\tp21_more\tghost\nend\npanel\nrow\nbutton\tp21_back\tghost\nbutton\tp21_share\tghost\nend\nheading\tExplore\nend\ntext\t" + state;
+}
+fn p21_menu(state: string, input: bool) -> string { if input { return "☰"; } return state; }
+fn p21_search(state: string, input: bool) -> string { if input { return "Search"; } return state; }
+fn p21_more(state: string, input: bool) -> string { if input { return "•••"; } return state; }
+fn p21_back(state: string, input: bool) -> string { if input { return "Back"; } return state; }
+fn p21_share(state: string, input: bool) -> string { if input { return "Share"; } return state; }
+
+// Toolbars — native INFINITE UI, standalone engine or optional Rust AOT.
+fn p22_view(state: string) -> string {
+    if state == "Ready" { return "INFINITE-UI 1\nheading\tToolbars\ntoolbar\nbutton\tp22_edit\tghost\nbutton\tp22_favorite\tghost\nbutton\tp22_share\tghost\nbutton\tp22_remove\tdanger\nend"; } return "INFINITE-UI 1\nheading\tToolbars\ntoolbar\nbutton\tp22_edit\tghost\nbutton\tp22_favorite\tghost\nbutton\tp22_share\tghost\nbutton\tp22_remove\tdanger\nend\ntext\t" + state;
+}
+fn p22_edit(state: string, input: bool) -> string { if input { return "Edit"; } return state; }
+fn p22_favorite(state: string, input: bool) -> string { if input { return "Favorite"; } return state; }
+fn p22_share(state: string, input: bool) -> string { if input { return "Share"; } return state; }
+fn p22_remove(state: string, input: bool) -> string { if input { return "Delete"; } return state; }
+
+// Navigation — native INFINITE UI, standalone engine or optional Rust AOT.
+fn p23_view(state: string) -> string {
+    if state == "0-1" { return "INFINITE-UI 1\nheading\tNavigation\ncaption\tINFINITE  /  UI Library  /  Navigation\nrow\nbutton\tp23_item0\tprimary\nbutton\tp23_item1\toutline\nbutton\tp23_item2\toutline\nend\ncode\tcolor: var(--ui-text);\nrow\nbutton\tp23_item3\toutline\nbutton\tp23_item4\tprimary\nbutton\tp23_item5\toutline\nend"; } if state == "0-2" { return "INFINITE-UI 1\nheading\tNavigation\ncaption\tINFINITE  /  UI Library  /  Navigation\nrow\nbutton\tp23_item0\tprimary\nbutton\tp23_item1\toutline\nbutton\tp23_item2\toutline\nend\ncode\tcolor: var(--ui-text);\nrow\nbutton\tp23_item3\toutline\nbutton\tp23_item4\toutline\nbutton\tp23_item5\tprimary\nend"; } if state == "1-0" { return "INFINITE-UI 1\nheading\tNavigation\ncaption\tINFINITE  /  UI Library  /  Navigation\nrow\nbutton\tp23_item0\toutline\nbutton\tp23_item1\tprimary\nbutton\tp23_item2\toutline\nend\ncode\t<button>Open</button>\nrow\nbutton\tp23_item3\tprimary\nbutton\tp23_item4\toutline\nbutton\tp23_item5\toutline\nend"; } if state == "1-1" { return "INFINITE-UI 1\nheading\tNavigation\ncaption\tINFINITE  /  UI Library  /  Navigation\nrow\nbutton\tp23_item0\toutline\nbutton\tp23_item1\tprimary\nbutton\tp23_item2\toutline\nend\ncode\t<button>Open</button>\nrow\nbutton\tp23_item3\toutline\nbutton\tp23_item4\tprimary\nbutton\tp23_item5\toutline\nend"; } if state == "1-2" { return "INFINITE-UI 1\nheading\tNavigation\ncaption\tINFINITE  /  UI Library  /  Navigation\nrow\nbutton\tp23_item0\toutline\nbutton\tp23_item1\tprimary\nbutton\tp23_item2\toutline\nend\ncode\t<button>Open</button>\nrow\nbutton\tp23_item3\toutline\nbutton\tp23_item4\toutline\nbutton\tp23_item5\tprimary\nend"; } if state == "2-0" { return "INFINITE-UI 1\nheading\tNavigation\ncaption\tINFINITE  /  UI Library  /  Navigation\nrow\nbutton\tp23_item0\toutline\nbutton\tp23_item1\toutline\nbutton\tp23_item2\tprimary\nend\ncode\tfn main() {}\nrow\nbutton\tp23_item3\tprimary\nbutton\tp23_item4\toutline\nbutton\tp23_item5\toutline\nend"; } if state == "2-1" { return "INFINITE-UI 1\nheading\tNavigation\ncaption\tINFINITE  /  UI Library  /  Navigation\nrow\nbutton\tp23_item0\toutline\nbutton\tp23_item1\toutline\nbutton\tp23_item2\tprimary\nend\ncode\tfn main() {}\nrow\nbutton\tp23_item3\toutline\nbutton\tp23_item4\tprimary\nbutton\tp23_item5\toutline\nend"; } if state == "2-2" { return "INFINITE-UI 1\nheading\tNavigation\ncaption\tINFINITE  /  UI Library  /  Navigation\nrow\nbutton\tp23_item0\toutline\nbutton\tp23_item1\toutline\nbutton\tp23_item2\tprimary\nend\ncode\tfn main() {}\nrow\nbutton\tp23_item3\toutline\nbutton\tp23_item4\toutline\nbutton\tp23_item5\tprimary\nend"; } return "INFINITE-UI 1\nheading\tNavigation\ncaption\tINFINITE  /  UI Library  /  Navigation\nrow\nbutton\tp23_item0\tprimary\nbutton\tp23_item1\toutline\nbutton\tp23_item2\toutline\nend\ncode\tcolor: var(--ui-text);\nrow\nbutton\tp23_item3\tprimary\nbutton\tp23_item4\toutline\nbutton\tp23_item5\toutline\nend";
+}
+fn p23_item0(state: string, input: bool) -> string { if state == "0-0" { return "0-0"; } if state == "0-1" { return "0-1"; } if state == "0-2" { return "0-2"; } if state == "1-0" { return "0-0"; } if state == "1-1" { return "0-1"; } if state == "1-2" { return "0-2"; } if state == "2-0" { return "0-0"; } if state == "2-1" { return "0-1"; } if state == "2-2" { return "0-2"; } return state; }
+fn p23_item1(state: string, input: bool) -> string { if state == "0-0" { return "1-0"; } if state == "0-1" { return "1-1"; } if state == "0-2" { return "1-2"; } if state == "1-0" { return "1-0"; } if state == "1-1" { return "1-1"; } if state == "1-2" { return "1-2"; } if state == "2-0" { return "1-0"; } if state == "2-1" { return "1-1"; } if state == "2-2" { return "1-2"; } return state; }
+fn p23_item2(state: string, input: bool) -> string { if state == "0-0" { return "2-0"; } if state == "0-1" { return "2-1"; } if state == "0-2" { return "2-2"; } if state == "1-0" { return "2-0"; } if state == "1-1" { return "2-1"; } if state == "1-2" { return "2-2"; } if state == "2-0" { return "2-0"; } if state == "2-1" { return "2-1"; } if state == "2-2" { return "2-2"; } return state; }
+fn p23_item3(state: string, input: bool) -> string { if state == "0-0" { return "0-0"; } if state == "0-1" { return "0-0"; } if state == "0-2" { return "0-0"; } if state == "1-0" { return "1-0"; } if state == "1-1" { return "1-0"; } if state == "1-2" { return "1-0"; } if state == "2-0" { return "2-0"; } if state == "2-1" { return "2-0"; } if state == "2-2" { return "2-0"; } return state; }
+fn p23_item4(state: string, input: bool) -> string { if state == "0-0" { return "0-1"; } if state == "0-1" { return "0-1"; } if state == "0-2" { return "0-1"; } if state == "1-0" { return "1-1"; } if state == "1-1" { return "1-1"; } if state == "1-2" { return "1-1"; } if state == "2-0" { return "2-1"; } if state == "2-1" { return "2-1"; } if state == "2-2" { return "2-1"; } return state; }
+fn p23_item5(state: string, input: bool) -> string { if state == "0-0" { return "0-2"; } if state == "0-1" { return "0-2"; } if state == "0-2" { return "0-2"; } if state == "1-0" { return "1-2"; } if state == "1-1" { return "1-2"; } if state == "1-2" { return "1-2"; } if state == "2-0" { return "2-2"; } if state == "2-1" { return "2-2"; } if state == "2-2" { return "2-2"; } return state; }
+
+// Project tree — native INFINITE UI, standalone engine or optional Rust AOT.
+fn p24_view(state: string) -> string {
+    if state == "Ready" { return "INFINITE-UI 1\nheading\tProject tree\ncard\nheading\tINFINITE\ncaption\t▾  src\nbutton\tp24_src\tsecondary\nbutton\tp24_math_file\tghost\ncaption\t▾  ui\nbutton\tp24_ui\tghost\ndivider\nbutton\tp24_manifest\tghost\nend"; } return "INFINITE-UI 1\nheading\tProject tree\ncard\nheading\tINFINITE\ncaption\t▾  src\nbutton\tp24_src\tsecondary\nbutton\tp24_math_file\tghost\ncaption\t▾  ui\nbutton\tp24_ui\tghost\ndivider\nbutton\tp24_manifest\tghost\nend\ntext\t" + state;
+}
+fn p24_src(state: string, input: bool) -> string { if input { return "src/main.infy"; } return state; }
+fn p24_math_file(state: string, input: bool) -> string { if input { return "src/math.infy"; } return state; }
+fn p24_ui(state: string, input: bool) -> string { if input { return "ui/native.conf"; } return state; }
+fn p24_manifest(state: string, input: bool) -> string { if input { return "inf.toml"; } return state; }
+
+// Menus / dropdown — native INFINITE UI, standalone engine or optional Rust AOT.
+fn p25_view(state: string) -> string {
+    if state == "Settings" { return "INFINITE-UI 1\nheading\tMenus / dropdown\ninline\nbutton\tp25_toggle\tsecondary\nbutton\tp25_settings\tsecondary\nend\npanel\nbutton\tp25_profile\tghost\nbutton\tp25_favorites\tghost\nbutton\tp25_search\tghost\nend"; } if state == "Expanded" { return "INFINITE-UI 1\nheading\tMenus / dropdown\ninline\nbutton\tp25_toggle\tsecondary\nbutton\tp25_settings\tsecondary\nend\npanel\nbutton\tp25_profile\tghost\nbutton\tp25_favorites\tghost\nbutton\tp25_search\tghost\nbutton\tp25_create\tghost\nbutton\tp25_edit\tghost\nbutton\tp25_share\tghost\nbutton\tp25_delete_item\tdanger\nend"; } if state == "Ready" { return "INFINITE-UI 1\nheading\tMenus / dropdown\ninline\nbutton\tp25_toggle\tsecondary\nbutton\tp25_settings\tsecondary\nend"; } return "INFINITE-UI 1\nheading\tMenus / dropdown\ninline\nbutton\tp25_toggle\tsecondary\nbutton\tp25_settings\tsecondary\nend\ntext\t" + state;
+}
+fn p25_toggle(state: string, input: bool) -> string { if state == "Expanded" { return "Ready"; } return "Expanded"; }
+fn p25_settings(state: string, input: bool) -> string { if input { return "Settings"; } return state; }
+fn p25_profile(state: string, input: bool) -> string { if input { return "Profile"; } return state; }
+fn p25_favorites(state: string, input: bool) -> string { if input { return "Favorites"; } return state; }
+fn p25_search(state: string, input: bool) -> string { if input { return "Search"; } return state; }
+fn p25_create(state: string, input: bool) -> string { if input { return "Create"; } return state; }
+fn p25_edit(state: string, input: bool) -> string { if input { return "Edit"; } return state; }
+fn p25_share(state: string, input: bool) -> string { if input { return "Share"; } return state; }
+fn p25_delete_item(state: string, input: bool) -> string { if input { return "Delete"; } return state; }
+
+// Cards — native INFINITE UI, standalone engine or optional Rust AOT.
+fn p26_view(state: string) -> string {
+    if state == "Ready" { return "INFINITE-UI 1\nheading\tCards\ncard\nheading\t∞\nheading\tINFINITE\ncaption\tUI Library\nbutton\tp26_open_a\toutline\nend\ncard\nheading\tCSS / HTML\nbadge\tRecent\nbutton\tp26_open_b\tghost\nend"; } return "INFINITE-UI 1\nheading\tCards\ncard\nheading\t∞\nheading\tINFINITE\ncaption\tUI Library\nbutton\tp26_open_a\toutline\nend\ncard\nheading\tCSS / HTML\nbadge\tRecent\nbutton\tp26_open_b\tghost\nend\ntext\t" + state;
+}
+fn p26_open_a(state: string, input: bool) -> string { if input { return "Open"; } return state; }
+fn p26_open_b(state: string, input: bool) -> string { if input { return "Edit"; } return state; }

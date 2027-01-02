@@ -1,0 +1,11 @@
+// searchx v1.1.0
+fn matches(value: string, query: string) -> bool {
+    return text.contains(text.lower(value),text.lower(text.trim(query)));
+}
+fn starts(value: string, query: string) -> bool {
+    return text.starts_with(text.lower(value),text.lower(query));
+}
+
+fn ends(value: string, query: string) -> bool {
+    return text.ends_with(text.lower(value), text.lower(text.trim(query)));
+}

@@ -1,0 +1,27 @@
+// timex v1.1.0
+fn total_seconds(hours: int, minutes: int, seconds: int) -> int {
+    if hours < 0 || minutes < 0 || minutes > 59 || seconds < 0 || seconds > 59 { throw { "invalid time" }; }
+    return hours * 3600 + minutes * 60 + seconds;
+}
+fn hour_of_day(seconds: int) -> int {
+    if seconds < 0 { throw { "negative time" }; } return (seconds / 3600) % 24;
+}
+fn minute_of_hour(seconds: int) -> int {
+    if seconds < 0 { throw { "negative time" }; } return (seconds / 60) % 60;
+}
+fn is_leap_year(year: int) -> bool {
+    if year < 1 || year > 9999 { throw { "calendar year limit" }; }
+    return year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+}
+fn days_in_month(year: int, month: int) -> int {
+    if year < 1 || year > 9999 || month < 1 || month > 12 { throw { "invalid date" }; }
+    if month == 2 { if is_leap_year(year) { return 29; } return 28; }
+    if month == 4 || month == 6 || month == 9 || month == 11 { return 30; } return 31;
+}
+fn seconds_of_day(seconds: int) -> int {
+    return int.rem_euclid(seconds,86400);
+}
+
+fn second_of_minute(seconds: int) -> int {
+    return int.rem_euclid(seconds, 60);
+}

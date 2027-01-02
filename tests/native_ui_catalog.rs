@@ -138,3 +138,69 @@ fn typed_widget_domains_are_enforced() {
         .iter()
         .any(|c| matches!(c.kind, Kind::Color(_))));
 }
+
+#[test]
+fn inline_controls_wrap_without_stretching() {
+    let source = r#"fn view(state: string) -> string {
+        return "INFINITE-UI 1\ninline\nbutton\tfirst\nbutton\tsecond\nbutton\tthird\nend\nrow\nbutton\tfirst\nbutton\tsecond\nend";
+    }
+    fn choose(state: string, input: bool) -> string { return state; }
+    fn main() {}"#;
+    let events = [
+        ("first", "Save"),
+        ("second", "Edit"),
+        ("third", "A very long action label that needs its own row"),
+    ]
+    .into_iter()
+    .map(|(id, label)| infinite::ui_core::Event {
+        id: id.into(),
+        handler: "choose".into(),
+        input: Type::Bool,
+        label: label.into(),
+    })
+    .collect();
+    let session = Session::with_layout(
+        source,
+        infinite::value::Value::String("Ready".into()),
+        "view",
+        events,
+        true,
+    )
+    .unwrap();
+    let form = Form::from_session(&session, 360, "").unwrap();
+    let controls = &form.controls;
+    assert_eq!(controls.len(), 5);
+    assert_eq!(controls[0].y, controls[1].y);
+    assert!(controls[0].w < controls[3].w);
+    assert!(controls[2].y > controls[1].y);
+    assert_eq!(controls[3].y, controls[4].y);
+    assert!(controls.iter().all(|c| c.x + c.w <= form.width));
+}
+
+#[test]
+fn semantic_badges_and_motion_use_shared_styles() {
+    use infinite::ui_theme::{Palette, Variant};
+    let parsed = infinite::ui_layout::parse(
+        "INFINITE-UI 1\nbadge\tsuccess\tSaved\nbadge\tdanger\tFailed\nbadge\toutline\t12",
+        &[],
+    )
+    .unwrap();
+    assert_eq!(parsed.children[0].variant, "success");
+    assert_eq!(parsed.children[0].text, "Saved");
+    assert_eq!(parsed.children[1].variant, "danger");
+    assert!(infinite::ui_layout::parse("INFINITE-UI 1\nbadge\tbad\tText", &[]).is_err());
+    for dark in [false, true] {
+        let palette = Palette::load(dark).unwrap();
+        assert_eq!(
+            palette.badge(Variant::Secondary).foreground,
+            palette.success
+        );
+        assert_eq!(palette.badge(Variant::Danger).border, palette.danger);
+        assert_eq!(palette.badge(Variant::Outline).border, palette.line);
+    }
+    let still = infinite::native_ui::motion(0, 0.9);
+    assert_eq!(still, [0., 0., 1., 1., 0., 1.]);
+    assert!((infinite::native_ui::motion(1, 0.)[5] - 0.22).abs() < 1e-8);
+    assert!((infinite::native_ui::motion(2, 0.)[0] + 24.).abs() < 1e-8);
+    assert!((infinite::native_ui::motion(3, 0.9)[2] - 1.18).abs() < 1e-8);
+}

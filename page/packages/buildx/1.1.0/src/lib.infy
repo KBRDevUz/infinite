@@ -1,0 +1,27 @@
+// buildx v1.1.0
+// Build planning and progress arithmetic; pure INFINITE.
+fn percent(done: int, total: int) -> int {
+    if total <= 0 || total > 1000000000 || done < 0 || done > total { throw { "invalid build progress" }; }
+    return done * 100 / total;
+}
+fn needs_rebuild(source_equal: bool, toolchain_equal: bool, output_equal: bool) -> bool {
+    return !(source_equal && toolchain_equal && output_equal);
+}
+fn compare_version(major_a: int, minor_a: int, patch_a: int, major_b: int, minor_b: int, patch_b: int) -> int {
+    if major_a < 0 || minor_a < 0 || patch_a < 0 || major_b < 0 || minor_b < 0 || patch_b < 0 { throw { "negative version" }; }
+    if major_a < major_b { return -1; } if major_a > major_b { return 1; }
+    if minor_a < minor_b { return -1; } if minor_a > minor_b { return 1; }
+    if patch_a < patch_b { return -1; } if patch_a > patch_b { return 1; } return 0;
+}
+fn batches(items: int, capacity: int) -> int {
+    if items < 0 || capacity <= 0 { throw { "invalid batch size" }; }
+    if items == 0 { return 0; } return 1 + (items - 1) / capacity;
+}
+fn cache_hit(source: string, cached: string) -> bool {
+    return source!="" && source==cached;
+}
+
+fn parallel_jobs(cores: int, jobs: int, limit: int) -> int {
+    if cores < 1 || jobs < 0 || limit < 1 { throw { "invalid worker limits" }; }
+    return int.min(jobs, int.min(cores, limit));
+}

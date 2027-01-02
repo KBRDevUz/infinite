@@ -1,0 +1,13 @@
+// clockx v1.1.0
+fn minute_angle(minute: float) -> float {
+    return minute*6.0;
+}
+fn hour_angle(hour: float, minute: float) -> float {
+    return hour*30.0+minute*0.5;
+}
+
+fn hour_minute_angle(hour: float, minute: float) -> float {
+    let delta = math.abs(hour_angle(hour, minute) - minute_angle(minute));
+    let arc = delta - math.floor(delta / 360.0) * 360.0;
+    return math.min(arc, 360.0 - arc);
+}

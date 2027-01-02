@@ -141,7 +141,7 @@ function declarations(source){
    .replace(/(:\s*)(\d*\.?\d+)rem\s*$/i,(_,prefix,n)=>prefix+Math.round(Number(n)*16)+'px');
   const m=/^\s*([a-z-]+)\s*:\s*([a-z0-9#-]+)\s*$/i.exec(normalized);
   if(m)m[1]=m[1].toLowerCase();
-  const options={display:['block','flex','grid','none'],'flex-direction':['row','column'],'font-weight':['normal','bold','700'],'color-scheme':['dark','light'],background:['#111210','#eeefe9','#191b18','#22241f'],color:['#ff9ba8']};
+  const options={display:['block','flex','inline-flex','grid','none'],'flex-direction':['row','column'],'font-weight':['normal','bold','700'],'color-scheme':['dark','light'],background:['#111210','#eeefe9','#191b18','#22241f'],color:['#ff9ba8']};
   if(m&&m[1]==='width'&&/^\d{3,4}px$/.test(m[2])){
    const px=parseInt(m[2],10);if(px<360||px>1200)fail('width · 360–1200px');
    result.width=px;continue;
@@ -589,7 +589,7 @@ export function convert(html,css='',target='infinite',script=''){
     if(k==='gap'&&style[k]>48)fail('gap · 0–48');
     styles.set(({'border-radius':'radius',color:'foreground','border-color':'border','accent-color':'accent'})[k]||k,style[k]);
    }
-   else if(group&&(k==='gap'||k==='display'||k==='flex-direction'&&style.display==='flex'))continue;
+   else if(group&&(k==='gap'||k==='display'||k==='flex-direction'&&['flex','inline-flex'].includes(style.display)))continue;
    else if(['button','input','select'].includes(tag)&&k==='height'){
     if(style[k]>128)fail('control-height · 32–128');
     uniform('control-height',style[k]);
@@ -606,7 +606,7 @@ export function convert(html,css='',target='infinite',script=''){
   }
   if(group){
    if(depth>=11)fail('Native group depth > 11');
-   const kind=tag==='tr'||classes.includes('ui-row')?'row':['ul','ol'].includes(tag)?'list':tag==='table'?'card':style.display==='grid'?'grid':style.display==='flex'?(style['flex-direction']||'row'):['dialog','fieldset','article','details'].includes(tag)||classes.includes('ui-card')?'card':tag==='nav'?'navigation':'column';
+   const kind=tag==='tr'||classes.includes('ui-row')?'row':['ul','ol'].includes(tag)?'list':tag==='table'?'card':style.display==='grid'?'grid':style.display==='inline-flex'?(style['flex-direction']==='column'?'column':'inline'):style.display==='flex'?(style['flex-direction']||'row'):['dialog','fieldset','article','details'].includes(tag)||classes.includes('ui-card')?'card':tag==='nav'?'navigation':'column';
    lines.push(kind);
    const start=lines.length;
    for(const child of children){

@@ -68,6 +68,10 @@ unsafe extern "system" {
     fn GetSystemTime(time: *mut SystemTime);
     fn GetTickCount64() -> u64;
 }
+#[link(name = "dwmapi")]
+unsafe extern "system" {
+    fn DwmSetWindowAttribute(hwnd: H, attribute: u32, value: *const c_void, size: u32) -> i32;
+}
 #[link(name = "comdlg32")]
 unsafe extern "system" {
     fn GetOpenFileNameW(config: *mut OpenFile) -> i32;
@@ -80,6 +84,15 @@ struct Rect {
     top: i32,
     right: i32,
     bottom: i32,
+}
+#[repr(C)]
+struct Transform {
+    m11: f32,
+    m12: f32,
+    m21: f32,
+    m22: f32,
+    dx: f32,
+    dy: f32,
 }
 #[repr(C)]
 struct MonitorInfo {
@@ -96,6 +109,15 @@ struct PaintStruct {
     restore: i32,
     update: i32,
     reserved: [u8; 32],
+}
+#[repr(C)]
+struct MeasureItem {
+    control_type: u32,
+    id: u32,
+    item: u32,
+    width: u32,
+    height: u32,
+    data: usize,
 }
 #[repr(C)]
 struct DrawItem {
@@ -177,8 +199,11 @@ unsafe extern "system" {
     fn MonitorFromWindow(hwnd: H, flags: u32) -> H;
     fn GetMonitorInfoW(monitor: H, info: *mut MonitorInfo) -> i32;
     fn AdjustWindowRectEx(rect: *mut Rect, style: u32, menu: i32, ex: u32) -> i32;
-    fn GetSystemMetrics(index: i32) -> i32;
+    fn SetCapture(hwnd: H) -> H;
+    fn ReleaseCapture() -> i32;
     fn GetClientRect(hwnd: H, rect: *mut Rect) -> i32;
+    fn GetDC(hwnd: H) -> H;
+    fn ReleaseDC(hwnd: H, dc: H) -> i32;
     fn GetWindowRect(hwnd: H, rect: *mut Rect) -> i32;
     fn ClientToScreen(hwnd: H, point: *mut Point) -> i32;
     fn BeginPaint(hwnd: H, paint: *mut PaintStruct) -> H;
@@ -192,8 +217,19 @@ unsafe extern "system" {
     fn GetDlgCtrlID(hwnd: H) -> i32;
     fn FillRect(dc: H, rect: *const Rect, brush: H) -> i32;
     fn DrawTextW(dc: H, text: *const u16, count: i32, rect: *mut Rect, format: u32) -> i32;
-    fn DrawFocusRect(dc: H, rect: *const Rect) -> i32;
     fn IsZoomed(hwnd: H) -> i32;
+    fn CreatePopupMenu() -> H;
+    fn DestroyMenu(menu: H) -> i32;
+    fn AppendMenuW(menu: H, flags: u32, id: usize, text: *const u16) -> i32;
+    fn TrackPopupMenu(
+        menu: H,
+        flags: u32,
+        x: i32,
+        y: i32,
+        reserved: i32,
+        owner: H,
+        rect: *const Rect,
+    ) -> i32;
     fn RegisterClassW(c: *const WndClass) -> u16;
     fn CreateWindowExW(
         ex: u32,
@@ -223,8 +259,6 @@ unsafe extern "system" {
     fn GetWindowTextW(hwnd: H, buf: *mut u16, n: i32) -> i32;
     fn SendMessageW(hwnd: H, msg: u32, w: usize, l: isize) -> isize;
     fn SetFocus(hwnd: H) -> H;
-    fn SetScrollRange(hwnd: H, bar: i32, min: i32, max: i32, redraw: i32) -> i32;
-    fn SetScrollPos(hwnd: H, bar: i32, pos: i32, redraw: i32) -> i32;
 }
 #[link(name = "kernel32")]
 unsafe extern "system" {
@@ -250,6 +284,10 @@ unsafe extern "system" {
         face: *const u16,
     ) -> H;
     fn CreatePen(style: i32, width: i32, color: u32) -> H;
+    fn SaveDC(dc: H) -> i32;
+    fn RestoreDC(dc: H, saved: i32) -> i32;
+    fn SetGraphicsMode(dc: H, mode: i32) -> i32;
+    fn SetWorldTransform(dc: H, transform: *const Transform) -> i32;
     fn DeleteObject(object: H) -> i32;
     fn SelectObject(dc: H, object: H) -> H;
     fn SetTextColor(dc: H, color: u32) -> u32;
@@ -267,11 +305,22 @@ unsafe extern "system" {
 #[link(name = "comctl32")]
 unsafe extern "system" {
     fn InitCommonControlsEx(c: *const Common) -> i32;
+    fn SetWindowSubclass(
+        hwnd: H,
+        proc: unsafe extern "system" fn(H, u32, usize, isize, usize, usize) -> isize,
+        id: usize,
+        data: usize,
+    ) -> i32;
+    fn DefSubclassProc(hwnd: H, msg: u32, w: usize, l: isize) -> isize;
 }
 thread_local! {
     static RESPONSE: Cell<i32> = const { Cell::new(-1) };
     static SCROLL: Cell<(i32,i32)> = const { Cell::new((0,0)) };
+    static DRAG_SCROLL: Cell<bool> = const { Cell::new(false) };
+    static EDIT_DRAG: Cell<H> = const { Cell::new(null_mut()) };
     static SHADOW: Cell<i32> = const { Cell::new(0) };
+    static SELECT_OPTIONS: RefCell<Vec<Vec<String>>> = const { RefCell::new(Vec::new()) };
+    static MENU_WIDTH: Cell<u32> = const { Cell::new(240) };
     static COLOR_IDS: Cell<[bool;64]> = const {Cell::new([false;64])};
     static EDIT_FRAMES: RefCell<Vec<Rect>> = const { RefCell::new(Vec::new()) };
     static SURFACES: RefCell<Vec<Surface>> = const { RefCell::new(Vec::new()) };
@@ -336,8 +385,7 @@ unsafe fn scroll_to(c: Chrome, requested: i32) {
         let next = requested.clamp(0, max);
         let old = SCROLL.with(Cell::get).0;
         SCROLL.with(|s| s.set((next, max)));
-        SetScrollRange(c.parent, 1, 0, max, 1);
-        SetScrollPos(c.parent, 1, next, 1);
+        InvalidateRect(c.parent, std::ptr::null(), 0);
         if next != old {
             position_widgets(next);
             redraw(c.content);
@@ -366,7 +414,7 @@ unsafe fn fit_host(c: Chrome, width: i32, style: u32) {
         let work = info.work;
         let desired = c.body_height + c.height + frame.bottom - frame.top;
         let h = desired.min((work.bottom - work.top - 24).max(1));
-        let scroll = if desired > h { GetSystemMetrics(2) } else { 0 };
+        let scroll = if desired > h { 12 } else { 0 };
         let w = width + frame.right - frame.left + scroll;
         let x = outer.left.clamp(work.left, (work.right - w).max(work.left));
         let y = outer.top.clamp(work.top, (work.bottom - h).max(work.top));
@@ -380,6 +428,7 @@ unsafe fn resize_chrome(c: Chrome) {
         GetClientRect(c.parent, &mut r);
         let width = r.right.max(1);
         let height = (r.bottom - c.height).max(1);
+        let content_width = (width - if c.body_height > height { 12 } else { 0 }).max(1);
         let mut right = width;
         for hwnd in c.controls.iter().rev().filter(|h| !h.is_null()) {
             right -= 56;
@@ -411,7 +460,7 @@ unsafe fn resize_chrome(c: Chrome) {
                 hwnd: c.content,
                 x: 0,
                 y: c.height,
-                w: width,
+                w: content_width,
                 h: height,
             },
             0,
@@ -421,9 +470,63 @@ unsafe fn resize_chrome(c: Chrome) {
     }
 }
 
+fn scrollbar_thumb(height: i32, body: i32, offset: i32) -> (i32, i32) {
+    let height = height.max(1);
+    let max = (body - height).max(0);
+    let thumb = ((i64::from(height) * i64::from(height) / i64::from(body.max(height))) as i32)
+        .clamp(24.min(height), height);
+    let top = if max == 0 {
+        0
+    } else {
+        ((i64::from(height - thumb) * i64::from(offset.clamp(0, max))) / i64::from(max)) as i32
+    };
+    (top, thumb)
+}
+
+unsafe fn draw_scrollbar(dc: H, bounds: &Rect, c: Chrome, p: Paint) {
+    unsafe {
+        let height = (bounds.bottom - c.height).max(1);
+        if c.body_height <= height {
+            return;
+        }
+        let (offset, _) = SCROLL.with(Cell::get);
+        let (top, size) = scrollbar_thumb(height, c.body_height, offset);
+        let track = Rect {
+            left: bounds.right - 12,
+            top: c.height,
+            right: bounds.right,
+            bottom: bounds.bottom,
+        };
+        FillRect(dc, &track, p.bg);
+        let brush = CreateSolidBrush(p.muted);
+        let old = SelectObject(dc, brush);
+        let pen = SelectObject(dc, GetStockObject(8));
+        RoundRect(
+            dc,
+            track.left + 3,
+            c.height + top,
+            track.right - 3,
+            c.height + top + size,
+            6,
+            6,
+        );
+        SelectObject(dc, pen);
+        SelectObject(dc, old);
+        DeleteObject(brush);
+    }
+}
+
 unsafe fn paint_background(hwnd: H, dc: H, bounds: &Rect, p: Paint) {
     unsafe {
         FillRect(dc, bounds, p.bg);
+        if let Some(c) = CHROME.with(Cell::get).filter(|c| c.parent == hwnd) {
+            if c.height > 0 {
+                let mut title = *bounds;
+                title.bottom = c.height;
+                FillRect(dc, &title, p.title);
+            }
+            draw_scrollbar(dc, bounds, c, p);
+        }
         if CHROME.with(Cell::get).is_some_and(|c| c.content == hwnd) {
             if let Some(theme) = THEME.with(Cell::get) {
                 let pen = CreatePen(0, 1, rgb(theme.line));
@@ -434,7 +537,10 @@ unsafe fn paint_background(hwnd: H, dc: H, bounds: &Rect, p: Paint) {
                         for s in surfaces.borrow().iter() {
                             let depth = SHADOW.with(Cell::get);
                             if depth > 0 {
-                                let old = SelectObject(dc, p.raised);
+                                let color = rgb(theme.bg);
+                                let shadow = CreateSolidBrush((color & 0x00fefefe) >> 1);
+                                let old = SelectObject(dc, shadow);
+                                let shadow_pen = SelectObject(dc, GetStockObject(8));
                                 RoundRect(
                                     dc,
                                     s.x + depth,
@@ -444,7 +550,9 @@ unsafe fn paint_background(hwnd: H, dc: H, bounds: &Rect, p: Paint) {
                                     theme.radius_md * 2,
                                     theme.radius_md * 2,
                                 );
+                                SelectObject(dc, shadow_pen);
                                 SelectObject(dc, old);
+                                DeleteObject(shadow);
                             }
                             let old = SelectObject(dc, if s.raised { p.raised } else { p.surface });
                             RoundRect(
@@ -559,6 +667,30 @@ unsafe fn backdrop(parent: H, child: H, paint: Paint) -> H {
     }
 }
 
+unsafe fn draw_focus(item: &DrawItem, p: Paint) {
+    unsafe {
+        if item.state & 0x0200 != 0 {
+            return;
+        }
+        let pen = CreatePen(0, 1, p.muted);
+        let old = SelectObject(item.dc, pen);
+        let brush = SelectObject(item.dc, GetStockObject(5));
+        let r = item.rect;
+        RoundRect(
+            item.dc,
+            r.left + 3,
+            r.top + 3,
+            r.right - 3,
+            r.bottom - 3,
+            p.radius * 2,
+            p.radius * 2,
+        );
+        SelectObject(item.dc, brush);
+        SelectObject(item.dc, old);
+        DeleteObject(pen);
+    }
+}
+
 unsafe fn draw_token(item: &DrawItem, p: Paint) {
     unsafe {
         let Some(theme) = THEME.with(Cell::get) else {
@@ -575,8 +707,17 @@ unsafe fn draw_token(item: &DrawItem, p: Paint) {
             }
             return;
         }
-        let badge = item.id == 5502;
-        let bg = if item.id == 5501 {
+        let badge = matches!(item.id, 5502 | 5510..=5513);
+        let badge_style = theme.badge(match item.id {
+            5510 => Variant::Secondary,
+            5511 => Variant::Danger,
+            5512 => Variant::Outline,
+            5513 => Variant::Chip,
+            _ => Variant::Primary,
+        });
+        let bg = if badge {
+            rgb(badge_style.background)
+        } else if item.id == 5501 {
             rgb(theme.code_bg)
         } else {
             p.raised_color
@@ -584,12 +725,18 @@ unsafe fn draw_token(item: &DrawItem, p: Paint) {
         let brush = CreateSolidBrush(bg);
         if !brush.is_null() {
             let old = SelectObject(item.dc, brush);
-            let pen = SelectObject(item.dc, GetStockObject(8));
-            let radius = if badge { bounds.bottom } else { p.radius * 2 };
+            let border = CreatePen(0, 1, rgb(badge_style.border));
+            let pen = SelectObject(item.dc, if badge { border } else { GetStockObject(8) });
+            let radius = if badge {
+                badge_style.radius * 2
+            } else {
+                p.radius * 2
+            };
             RoundRect(item.dc, 0, 0, bounds.right, bounds.bottom, radius, radius);
             SelectObject(item.dc, pen);
             SelectObject(item.dc, old);
             DeleteObject(brush);
+            DeleteObject(border);
         }
         let font = SendMessageW(item.hwnd, 0x0031, 0, 0) as H;
         let old = if font.is_null() {
@@ -598,7 +745,14 @@ unsafe fn draw_token(item: &DrawItem, p: Paint) {
             SelectObject(item.dc, font)
         };
         SetBkMode(item.dc, 1);
-        SetTextColor(item.dc, p.text);
+        SetTextColor(
+            item.dc,
+            if badge {
+                rgb(badge_style.foreground)
+            } else {
+                p.text
+            },
+        );
         let mut text = [0u16; 2049];
         let n = GetWindowTextW(item.hwnd, text.as_mut_ptr(), 2049);
         bounds.left += 8;
@@ -611,6 +765,86 @@ unsafe fn draw_token(item: &DrawItem, p: Paint) {
         if !old.is_null() {
             SelectObject(item.dc, old);
         }
+    }
+}
+
+fn mix_color(from: u32, to: u32, opacity: f64) -> u32 {
+    let channel = |shift| {
+        let a = f64::from((from >> shift) & 255_u32);
+        let b = f64::from((to >> shift) & 255_u32);
+        (a + (b - a) * opacity.clamp(0.0, 1.0)).round() as u32
+    };
+    channel(0) | (channel(8) << 8) | (channel(16) << 16)
+}
+
+unsafe fn draw_motion(item: &DrawItem, p: Paint) {
+    unsafe {
+        let Some(theme) = THEME.with(Cell::get) else {
+            return;
+        };
+        let dc = item.dc;
+        let stage = CreateSolidBrush(rgb(theme.bg));
+        let pen = CreatePen(0, 1, rgb(theme.line));
+        let previous_brush = SelectObject(dc, stage);
+        let previous_pen = SelectObject(dc, pen);
+        RoundRect(dc, 0, 0, item.rect.right, item.rect.bottom, 24, 24);
+        SelectObject(dc, previous_brush);
+        SelectObject(dc, previous_pen);
+        DeleteObject(stage);
+        DeleteObject(pen);
+        let index = (item.id - 5200) as usize;
+        let seconds = GetTickCount64() as f64 / 1000.0;
+        let [x, y, sx, sy, angle, opacity] = super::motion(index, seconds);
+        let stage_bg = rgb(theme.bg);
+        let tile = mix_color(stage_bg, p.accent, opacity);
+        let ink = mix_color(stage_bg, p.on_accent, opacity);
+        let saved = SaveDC(dc);
+        if saved == 0 {
+            return;
+        }
+        SetGraphicsMode(dc, 2);
+        let transform = Transform {
+            m11: (angle.cos() * sx) as f32,
+            m12: (angle.sin() * sx) as f32,
+            m21: (-angle.sin() * sy) as f32,
+            m22: (angle.cos() * sy) as f32,
+            dx: item.rect.right as f32 / 2.0 + x as f32,
+            dy: item.rect.bottom as f32 / 2.0 + y as f32,
+        };
+        if SetWorldTransform(dc, &transform) != 0 {
+            let brush = CreateSolidBrush(tile);
+            let old = SelectObject(dc, brush);
+            let previous_pen = SelectObject(dc, GetStockObject(8));
+            RoundRect(dc, -22, -22, 22, 22, 24, 24);
+            SelectObject(dc, previous_pen);
+            SelectObject(dc, old);
+            DeleteObject(brush);
+            if index == 8 {
+                let progress = (seconds / 1.8).fract();
+                let left = (-24.0 + 44.0 * progress) as i32;
+                let stripe = Rect {
+                    left: left.max(-17),
+                    top: -15,
+                    right: (left + 12).min(17),
+                    bottom: 15,
+                };
+                if stripe.right > stripe.left {
+                    let brush = CreateSolidBrush(mix_color(tile, p.raised_color, 0.5));
+                    FillRect(dc, &stripe, brush);
+                    DeleteObject(brush);
+                }
+            }
+            let pen = CreatePen(0, 3, ink);
+            let old = SelectObject(dc, pen);
+            MoveToEx(dc, 0, 0, null_mut());
+            for i in 1..=80 {
+                let t = f64::from(i) * std::f64::consts::TAU / 80.0;
+                LineTo(dc, (11.0 * t.sin()) as i32, (5.0 * (2.0 * t).sin()) as i32);
+            }
+            SelectObject(dc, old);
+            DeleteObject(pen);
+        }
+        RestoreDC(dc, saved);
     }
 }
 
@@ -660,6 +894,255 @@ unsafe extern "system" fn refresh_widget(child: H, _: u32, _: usize, _: u32) {
             }
             _ => {}
         }
+    }
+}
+
+// Keep the standard multiline edit's selection, keyboard navigation and
+// clipboard behavior, but own its scroll gutter and track drawing.
+unsafe fn scroll_edit_metrics(hwnd: H) -> (Rect, i32, i32, i32) {
+    unsafe {
+        let mut r = std::mem::zeroed::<Rect>();
+        GetClientRect(hwnd, &mut r);
+        let line = THEME.with(Cell::get).map_or(21, |p| p.body_size + 5);
+        let visible = ((r.bottom - 8) / line).max(1);
+        let total = (SendMessageW(hwnd, 0x00ba, 0, 0) as i32).max(1);
+        let first = SendMessageW(hwnd, 0x00ce, 0, 0) as i32;
+        (r, visible, total, first)
+    }
+}
+
+unsafe fn scroll_edit_inset(hwnd: H) {
+    unsafe {
+        let (mut r, _, _, _) = scroll_edit_metrics(hwnd);
+        r.left += 8;
+        r.right = (r.right - 18).max(r.left + 1);
+        r.top += 4;
+        r.bottom = (r.bottom - 4).max(r.top + 1);
+        SendMessageW(hwnd, 0x00b3, 0, &r as *const Rect as isize);
+    }
+}
+
+unsafe fn scroll_edit_at(hwnd: H, y: i32) {
+    unsafe {
+        let (r, visible, total, first) = scroll_edit_metrics(hwnd);
+        let max = (total - visible).max(0);
+        let height = r.bottom.max(1);
+        let (_, thumb) = scrollbar_thumb(height, total * height / visible, 0);
+        let travel = (height - thumb).max(1);
+        let next = ((y - thumb / 2).clamp(0, travel) * max / travel).clamp(0, max);
+        SendMessageW(hwnd, 0x00b6, 0, (next - first) as isize);
+        InvalidateRect(hwnd, std::ptr::null(), 0);
+    }
+}
+
+unsafe extern "system" fn scroll_edit_proc(
+    hwnd: H,
+    msg: u32,
+    w: usize,
+    l: isize,
+    _: usize,
+    _: usize,
+) -> isize {
+    unsafe {
+        if msg == 0x020a {
+            let delta = ((w >> 16) as i16 as i32) / 120;
+            SendMessageW(hwnd, 0x00b6, 0, (-delta * 3) as isize);
+            InvalidateRect(hwnd, std::ptr::null(), 0);
+            return 0;
+        }
+        if msg == 0x0202 && EDIT_DRAG.with(Cell::get) == hwnd {
+            EDIT_DRAG.with(|drag| drag.set(null_mut()));
+            ReleaseCapture();
+            return 0;
+        }
+        if msg == 0x0215 && EDIT_DRAG.with(Cell::get) == hwnd {
+            EDIT_DRAG.with(|drag| drag.set(null_mut()));
+        }
+        if msg == 0x0201 || msg == 0x0200 && EDIT_DRAG.with(Cell::get) == hwnd {
+            let (r, _, _, _) = scroll_edit_metrics(hwnd);
+            let x = l as i16 as i32;
+            if x >= r.right - 14 || EDIT_DRAG.with(Cell::get) == hwnd {
+                if msg == 0x0201 {
+                    EDIT_DRAG.with(|drag| drag.set(hwnd));
+                    SetCapture(hwnd);
+                }
+                scroll_edit_at(hwnd, (l >> 16) as i16 as i32);
+                return 0;
+            }
+        }
+        let result = DefSubclassProc(hwnd, msg, w, l);
+        if msg == 0x0005 {
+            scroll_edit_inset(hwnd);
+        }
+        if matches!(msg, 0x0100 | 0x0101 | 0x0202 | 0x0115 | 0x00b6) {
+            InvalidateRect(hwnd, std::ptr::null(), 0);
+        }
+        if msg == 0x000f {
+            if let Some(p) = PAINT.with(Cell::get) {
+                let (r, visible, total, first) = scroll_edit_metrics(hwnd);
+                let dc = GetDC(hwnd);
+                if !dc.is_null() {
+                    let track = Rect {
+                        left: r.right - 14,
+                        top: 0,
+                        right: r.right,
+                        bottom: r.bottom,
+                    };
+                    FillRect(dc, &track, p.surface);
+                    let height = r.bottom.max(1);
+                    if total > visible {
+                        let body = total * height / visible;
+                        let (top, thumb) = scrollbar_thumb(height, body, first * height / visible);
+                        let brush = CreateSolidBrush(p.muted);
+                        let prev = SelectObject(dc, brush);
+                        let pen = SelectObject(dc, GetStockObject(8));
+                        RoundRect(dc, track.left + 4, top, track.right - 3, top + thumb, 7, 7);
+                        SelectObject(dc, pen);
+                        SelectObject(dc, prev);
+                        DeleteObject(brush);
+                    }
+                    ReleaseDC(hwnd, dc);
+                }
+            }
+        }
+        result
+    }
+}
+
+// Native, themed component picker. The user can alter each date/time part
+// independently without invalid dates or a browser/calendar dependency.
+unsafe fn picker_menu(owner: H, field: H, options: &[String]) -> Option<usize> {
+    unsafe {
+        let menu = CreatePopupMenu();
+        if menu.is_null() {
+            return None;
+        }
+        let labels: Vec<_> = options.iter().map(|s| wide(s)).collect();
+        let mut rect = std::mem::zeroed::<Rect>();
+        GetWindowRect(field, &mut rect);
+        MENU_WIDTH.with(|width| width.set((rect.right - rect.left).max(180) as u32));
+        for (i, label) in labels.iter().enumerate() {
+            AppendMenuW(menu, 0x0100, i + 1, label.as_ptr());
+        }
+        let result = TrackPopupMenu(
+            menu,
+            0x0102,
+            rect.left,
+            rect.bottom,
+            0,
+            owner,
+            std::ptr::null(),
+        );
+        DestroyMenu(menu);
+        (result > 0)
+            .then_some((result - 1) as usize)
+            .filter(|i| *i < options.len())
+    }
+}
+
+unsafe fn temporal_picker(owner: H, field: H, date: bool) {
+    unsafe {
+        let mut raw = [0u16; 32];
+        let n = GetWindowTextW(field, raw.as_mut_ptr(), 32).max(0) as usize;
+        let old = String::from_utf16_lossy(&raw[..n]);
+        let numbers = |first: u16, last: u16| {
+            (first..=last)
+                .map(|v| format!("{v:02}"))
+                .collect::<Vec<_>>()
+        };
+        let mut now = SystemTime::default();
+        GetLocalTime(&mut now);
+        let new = if date {
+            let Some((mut y, mut m, mut d)) = crate::ui_layout::date_parts(&old) else {
+                return;
+            };
+            let choices = vec![
+                format!("Year · {y}"),
+                format!("Month · {m:02}"),
+                format!("Day · {d:02}"),
+                "Today".into(),
+            ];
+            match picker_menu(owner, field, &choices) {
+                Some(0) => {
+                    let centuries: Vec<_> = (16..=99).map(|v| format!("{}00–{}99", v, v)).collect();
+                    let Some(c) = picker_menu(owner, field, &centuries) else {
+                        return;
+                    };
+                    let start = (c as u16 + 16) * 100;
+                    let decades: Vec<_> = (0..10)
+                        .map(|v| format!("{}–{}", start + v * 10, start + v * 10 + 9))
+                        .collect();
+                    let Some(k) = picker_menu(owner, field, &decades) else {
+                        return;
+                    };
+                    let begin = start + k as u16 * 10;
+                    let first = begin.max(1601);
+                    let Some(v) = picker_menu(owner, field, &numbers(first, begin + 9)) else {
+                        return;
+                    };
+                    y = first + v as u16;
+                }
+                Some(1) => {
+                    let Some(v) = picker_menu(owner, field, &numbers(1, 12)) else {
+                        return;
+                    };
+                    m = v as u16 + 1;
+                }
+                Some(2) => {
+                    let days = (1..=31)
+                        .filter(|v| {
+                            crate::ui_layout::date_parts(&format!("{y:04}-{m:02}-{v:02}")).is_some()
+                        })
+                        .count() as u16;
+                    let Some(v) = picker_menu(owner, field, &numbers(1, days)) else {
+                        return;
+                    };
+                    d = v as u16 + 1;
+                }
+                Some(3) => {
+                    y = now.year;
+                    m = now.month;
+                    d = now.day;
+                }
+                _ => return,
+            }
+            while d > 1 && crate::ui_layout::date_parts(&format!("{y:04}-{m:02}-{d:02}")).is_none()
+            {
+                d -= 1;
+            }
+            format!("{y:04}-{m:02}-{d:02}")
+        } else {
+            let Some((mut h, mut m)) = crate::ui_layout::time_parts(&old) else {
+                return;
+            };
+            let choices = vec![
+                format!("Hour · {h:02}"),
+                format!("Minute · {m:02}"),
+                "Now".into(),
+            ];
+            match picker_menu(owner, field, &choices) {
+                Some(0) => {
+                    let Some(v) = picker_menu(owner, field, &numbers(0, 23)) else {
+                        return;
+                    };
+                    h = v as u16;
+                }
+                Some(1) => {
+                    let Some(v) = picker_menu(owner, field, &numbers(0, 59)) else {
+                        return;
+                    };
+                    m = v as u16;
+                }
+                Some(2) => {
+                    h = now.hour;
+                    m = now.minute;
+                }
+                _ => return,
+            }
+            format!("{h:02}:{m:02}")
+        };
+        SetWindowTextW(field, wide(&new).as_ptr());
+        InvalidateRect(field, std::ptr::null(), 0);
     }
 }
 
@@ -781,10 +1264,36 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
             }
             unsafe { DefWindowProcW(hwnd, msg, w, l) }
         }
+        0x002c if l != 0 => {
+            let item = unsafe { &mut *(l as *mut MeasureItem) };
+            if item.control_type == 1 {
+                item.width = MENU_WIDTH.with(Cell::get);
+                item.height = 34;
+                return 1;
+            }
+            0
+        }
         0x002b if l != 0 => {
             if let Some(p) = PAINT.with(Cell::get) {
                 unsafe {
                     let item = &mut *(l as *mut DrawItem);
+                    if item.control_type == 1 {
+                        let selected = item.state & 1 != 0;
+                        FillRect(
+                            item.dc,
+                            &item.rect,
+                            if selected { p.raised } else { p.surface },
+                        );
+                        SetBkMode(item.dc, 1);
+                        SetTextColor(item.dc, p.text);
+                        let mut bounds = item.rect;
+                        bounds.left += 12;
+                        bounds.right -= 12;
+                        if item.data != 0 {
+                            DrawTextW(item.dc, item.data as *const u16, -1, &mut bounds, 0x0824);
+                        }
+                        return 1;
+                    }
                     let chrome = (3001..=3003).contains(&item.id);
                     let base = if chrome {
                         p.title
@@ -792,12 +1301,38 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
                         backdrop(hwnd, item.hwnd, p)
                     };
                     FillRect(item.dc, &item.rect, base);
-                    if (5501..=5504).contains(&item.id) {
+                    if matches!(item.id, 5501..=5504 | 5510..=5513) {
                         draw_token(item, p);
                         return 1;
                     }
                     if item.id == 5500 {
                         draw_progress(item, p);
+                        return 1;
+                    }
+                    if (5600..5664).contains(&item.id) {
+                        let checked = GetWindowTextLengthW(item.hwnd) == 4;
+                        let fill = if checked { p.accent } else { p.surface_color };
+                        let brush = CreateSolidBrush(fill);
+                        let pen = CreatePen(0, 1, if checked { p.accent } else { p.muted });
+                        let old_brush = SelectObject(item.dc, brush);
+                        let old_pen = SelectObject(item.dc, pen);
+                        RoundRect(item.dc, 1, 2, 21, 22, 8, 8);
+                        SelectObject(item.dc, old_brush);
+                        SelectObject(item.dc, old_pen);
+                        DeleteObject(brush);
+                        DeleteObject(pen);
+                        if checked {
+                            let check = CreatePen(0, 2, p.on_accent);
+                            let old = SelectObject(item.dc, check);
+                            MoveToEx(item.dc, 5, 11, null_mut());
+                            LineTo(item.dc, 9, 15);
+                            LineTo(item.dc, 17, 7);
+                            SelectObject(item.dc, old);
+                            DeleteObject(check);
+                        }
+                        if item.state & 0x10 != 0 {
+                            draw_focus(item, p);
+                        }
                         return 1;
                     }
                     if (5300..5364).contains(&item.id) {
@@ -821,31 +1356,12 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
                             DeleteObject(pen);
                         }
                         if item.state & 0x10 != 0 {
-                            DrawFocusRect(item.dc, &item.rect);
+                            draw_focus(item, p);
                         }
                         return 1;
                     }
                     if (5200..=5208).contains(&item.id) {
-                        let seconds = GetTickCount64() as f64 / 1000.0;
-                        let [x, y, sx, sy, angle, alpha] =
-                            super::motion((item.id - 5200) as usize, seconds);
-                        let gray = if p.text & 255 > 127 { 235.0 } else { 28.0 };
-                        let color = (gray * alpha + (255.0 - gray) * (1.0 - alpha)) as u32;
-                        let pen = CreatePen(0, 4, color * 0x010101);
-                        let old = SelectObject(item.dc, pen);
-                        let cx = item.rect.right / 2 + x as i32;
-                        let cy = item.rect.bottom / 2 + y as i32;
-                        MoveToEx(item.dc, cx, cy, null_mut());
-                        for i in 1..=80 {
-                            let t = f64::from(i) * std::f64::consts::TAU / 80.0;
-                            let u = 20.0 * t.sin() * sx;
-                            let v = 9.0 * (2.0 * t).sin() * sy;
-                            let dx = u * angle.cos() - v * angle.sin();
-                            let dy = u * angle.sin() + v * angle.cos();
-                            LineTo(item.dc, cx + dx as i32, cy + dy as i32);
-                        }
-                        SelectObject(item.dc, old);
-                        DeleteObject(pen);
+                        draw_motion(item, p);
                         return 1;
                     }
                     if matches!(item.id, 5104..=5106 | 5108) {
@@ -938,7 +1454,65 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
                             DeleteObject(pen);
                         }
                         if item.state & 0x10 != 0 {
-                            DrawFocusRect(item.dc, &item.rect);
+                            draw_focus(item, p);
+                        }
+                        return 1;
+                    }
+                    let color_picker = (2000..2064).contains(&item.id)
+                        && COLOR_IDS.with(Cell::get)[(item.id - 2000) as usize];
+                    if color_picker
+                        || (5400..5464).contains(&item.id)
+                        || (5700..5828).contains(&item.id)
+                    {
+                        let border = THEME
+                            .with(Cell::get)
+                            .map_or(p.muted, |theme| rgb(theme.line));
+                        let pen = CreatePen(0, 1, border);
+                        let old = SelectObject(item.dc, pen);
+                        let brush = SelectObject(item.dc, p.surface);
+                        RoundRect(
+                            item.dc,
+                            0,
+                            0,
+                            item.rect.right,
+                            item.rect.bottom,
+                            p.radius * 2,
+                            p.radius * 2,
+                        );
+                        SelectObject(item.dc, brush);
+                        SelectObject(item.dc, old);
+                        DeleteObject(pen);
+                        SetBkMode(item.dc, 1);
+                        SetTextColor(item.dc, p.text);
+                        let font = SendMessageW(item.hwnd, 0x0031, 0, 0) as H;
+                        let old = SelectObject(item.dc, font);
+                        let mut label = [0u16; 2049];
+                        let n = GetWindowTextW(item.hwnd, label.as_mut_ptr(), 2049);
+                        let mut bounds = item.rect;
+                        bounds.left += 12;
+                        bounds.right -= 30;
+                        if color_picker {
+                            let value = String::from_utf16_lossy(&label[..n.max(0) as usize]);
+                            if let Ok(color) = Color::parse(&value) {
+                                let swatch = Rect {
+                                    left: bounds.left,
+                                    top: (bounds.bottom - 20) / 2,
+                                    right: bounds.left + 24,
+                                    bottom: (bounds.bottom + 20) / 2,
+                                };
+                                let brush = CreateSolidBrush(rgb(color));
+                                FillRect(item.dc, &swatch, brush);
+                                DeleteObject(brush);
+                                bounds.left += 32;
+                            }
+                        }
+                        DrawTextW(item.dc, label.as_ptr(), n, &mut bounds, 0x8824);
+                        bounds.left = bounds.right;
+                        bounds.right = item.rect.right - 5;
+                        DrawTextW(item.dc, wide("⌄").as_ptr(), -1, &mut bounds, 0x0825);
+                        SelectObject(item.dc, old);
+                        if item.state & 0x10 != 0 {
+                            draw_focus(item, p);
                         }
                         return 1;
                     }
@@ -1004,7 +1578,7 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
                         SelectObject(item.dc, old_font);
                     }
                     if item.state & 0x10 != 0 {
-                        DrawFocusRect(item.dc, &item.rect);
+                        draw_focus(item, p);
                     }
                     return 1;
                 }
@@ -1062,17 +1636,45 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
             }
             0
         }
-        0x0111 if (5300..5364).contains(&w) && l != 0 => {
+        0x0111 if ((5300..5364).contains(&w) || (5600..5664).contains(&w)) && l != 0 => {
             unsafe {
                 let on = GetWindowTextLengthW(l as H) == 4;
                 SetWindowTextW(l as H, wide(if on { "false" } else { "true" }).as_ptr());
                 redraw(l as H);
             }
-            RESPONSE.with(|r| r.set(w as i32 - 5300));
+            RESPONSE.with(|r| r.set(w as i32 - if w >= 5600 { 5600 } else { 5300 }));
             0
         }
-        0x0111 if (5400..5464).contains(&(w & 0xffff)) && w >> 16 == 1 => {
-            RESPONSE.with(|r| r.set((w & 0xffff) as i32 - 5400));
+        0x0111 if (5700..5828).contains(&w) && l != 0 => {
+            unsafe { temporal_picker(hwnd, l as H, w < 5764) };
+            0
+        }
+        0x0111 if (5400..5464).contains(&w) && l != 0 => {
+            unsafe {
+                let index = w - 5400;
+                let options = SELECT_OPTIONS
+                    .with(|all| all.borrow().get(index).cloned())
+                    .unwrap_or_default();
+                let menu = CreatePopupMenu();
+                if !menu.is_null() {
+                    let labels: Vec<_> = options.iter().map(|s| wide(s)).collect();
+                    let mut r = std::mem::zeroed::<Rect>();
+                    GetWindowRect(l as H, &mut r);
+                    MENU_WIDTH.with(|width| width.set((r.right - r.left).max(160) as u32));
+                    for (i, label) in labels.iter().enumerate() {
+                        AppendMenuW(menu, 0x0100, i + 1, label.as_ptr());
+                    }
+                    let choice =
+                        TrackPopupMenu(menu, 0x0102, r.left, r.bottom, 0, hwnd, std::ptr::null());
+                    DestroyMenu(menu);
+                    if choice > 0 {
+                        if let Some(label) = labels.get(choice as usize - 1) {
+                            SetWindowTextW(l as H, label.as_ptr());
+                            RESPONSE.with(|r| r.set(index as i32));
+                        }
+                    }
+                }
+            }
             0
         }
         0x0114 if l != 0 && w & 0xffff == 8 => {
@@ -1088,6 +1690,41 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
         }
         0x0010 => {
             RESPONSE.with(|r| r.set(-2));
+            0
+        }
+        0x0201 | 0x0200 if CHROME.with(Cell::get).is_some_and(|c| c.parent == hwnd) => {
+            if let Some(c) = CHROME.with(Cell::get) {
+                unsafe {
+                    let mut r = std::mem::zeroed::<Rect>();
+                    GetClientRect(hwnd, &mut r);
+                    let x = l as i16 as i32;
+                    let y = (l >> 16) as i16 as i32;
+                    let height = (r.bottom - c.height).max(1);
+                    let max = (c.body_height - height).max(0);
+                    if msg == 0x0201 && max > 0 && x >= r.right - 12 && y >= c.height {
+                        DRAG_SCROLL.with(|drag| drag.set(true));
+                        SetCapture(hwnd);
+                    }
+                    if DRAG_SCROLL.with(Cell::get) {
+                        let (_, thumb) = scrollbar_thumb(height, c.body_height, 0);
+                        let travel = (height - thumb).max(1);
+                        let position = (y - c.height - thumb / 2).clamp(0, travel);
+                        scroll_to(
+                            c,
+                            (i64::from(position) * i64::from(max) / i64::from(travel)) as i32,
+                        );
+                    }
+                }
+            }
+            0
+        }
+        0x0202 | 0x0215 if DRAG_SCROLL.with(Cell::get) => {
+            DRAG_SCROLL.with(|drag| drag.set(false));
+            if msg == 0x0202 {
+                unsafe {
+                    ReleaseCapture();
+                }
+            }
             0
         }
         0x0115 | 0x020a => {
@@ -1170,6 +1807,7 @@ pub fn present_live(
         let viewport = form.height.clamp(240, work_height);
         let max_scroll = (form.height - viewport).max(0);
         SCROLL.with(|s| s.set((0, max_scroll)));
+        DRAG_SCROLL.with(|drag| drag.set(false));
         // Caption, system menu and vertical scrolling. Desktop
         // layout is sized by the caller; no unimplemented resize promise.
         let title = wide(&form.window.title);
@@ -1211,7 +1849,7 @@ pub fn present_live(
             0,
             class.as_ptr(),
             title.as_ptr(),
-            style | 0x00200000 | 0x02000000,
+            style | 0x02000000,
             0x80000000u32 as i32,
             0x80000000u32 as i32,
             form.width + 40,
@@ -1231,9 +1869,14 @@ pub fn present_live(
             EDIT_FRAMES.with(|f| f.borrow_mut().clear());
             return Err("cannot create INFINITE native window".into());
         }
+        // Keep system title-bar accessibility while matching the app theme.
+        let dark = i32::from(layout.dark);
+        let value = (&dark as *const i32).cast();
+        if DwmSetWindowAttribute(window, 20, value, 4) != 0 {
+            DwmSetWindowAttribute(window, 19, value, 4);
+        }
         let fonts = Fonts::new(form.palette);
         let result = (|| {
-            SetScrollRange(window, 1, 0, max_scroll, 1);
             let font = fonts.body();
             let content = CreateWindowExW(
                 0x10000,
@@ -1318,6 +1961,37 @@ pub fn present_live(
             UpdateWindow(window);
             if smoke {
                 smoke_geometry(chrome)?;
+                for &widget in &controls.widgets {
+                    if GetDlgCtrlID(widget) == 5107 {
+                        SendMessageW(widget, 0x020a, ((-120i16 as u16) as usize) << 16, 0);
+                        if SendMessageW(widget, 0x00ce, 0, 0) <= 0 {
+                            return Err("themed text scrollbar did not scroll".into());
+                        }
+                        SendMessageW(widget, 0x020a, 120usize << 16, 0);
+                    }
+                }
+                for (i, action) in form.actions.iter().enumerate() {
+                    if matches!(
+                        action.input.as_str(),
+                        "select" | "checkbox" | "date" | "time"
+                    ) {
+                        let initial = controls.read(&form, i)?;
+                        if initial != action.initial {
+                            return Err("themed control lost its initial value".into());
+                        }
+                        if action.input == "checkbox" {
+                            let entry = controls.entries[i];
+                            SendMessageW(entry, 0x00f5, 0, 0);
+                            if controls.read(&form, i)? == initial
+                                || RESPONSE.with(Cell::get) != i as i32
+                            {
+                                return Err("themed checkbox does not dispatch".into());
+                            }
+                            SendMessageW(entry, 0x00f5, 0, 0);
+                            RESPONSE.with(|r| r.set(-1));
+                        }
+                    }
+                }
             }
             if host {
                 // Preserve the selected language without painting a blue
@@ -1330,6 +2004,11 @@ pub fn present_live(
             let mut poll = false;
             loop {
                 RESPONSE.with(|r| r.set(-1));
+                // Debug-only installer screenshot handshake; never runs in a release binary.
+                #[cfg(debug_assertions)]
+                if smoke && host {
+                    smoke_capture(window, smoke_steps)?;
+                }
                 let smoke_tick = smoke && script.get(smoke_steps) == Some(&"@tick");
                 let index = if smoke && !smoke_tick {
                     if react.is_none() {
@@ -1386,6 +2065,13 @@ pub fn present_live(
                                 })
                             {
                                 RESPONSE.with(|r| r.set(id - 2000));
+                                continue;
+                            }
+                        }
+                        if msg.message == 0x0100 && matches!(msg.wparam, 0x26 | 0x28) {
+                            let id = GetDlgCtrlID(msg.hwnd);
+                            if (5400..5464).contains(&id) {
+                                SendMessageW(msg.hwnd, 0x00f5, 0, 0);
                                 continue;
                             }
                         }
@@ -1451,8 +2137,8 @@ pub fn present_live(
                         controls.destroy();
                         chrome.body_height = next.height;
                         CHROME.with(|c| c.set(Some(chrome)));
-                        resize_chrome(chrome);
                         configure_controls(&next);
+                        resize_chrome(chrome);
                         let rebuilt = Controls::create(&next, content, instance, &fonts);
                         SendMessageW(content, 0x000b, 1, 0);
                         ShowWindow(content, 5);
@@ -1505,6 +2191,33 @@ pub fn present_live(
     }
 }
 
+#[cfg(debug_assertions)]
+unsafe fn smoke_capture(window: H, step: usize) -> Result<()> {
+    let Some(dir) = std::env::var_os("INFINITE_NATIVE_SMOKE_CAPTURE") else {
+        return Ok(());
+    };
+    let dir = std::path::PathBuf::from(dir);
+    let ready = dir.join(format!("step-{step}.ready"));
+    let captured = dir.join(format!("step-{step}.captured"));
+    unsafe {
+        RedrawWindow(
+            window,
+            std::ptr::null(),
+            null_mut(),
+            0x0001 | 0x0004 | 0x0080 | 0x0100,
+        );
+    }
+    std::fs::write(ready, b"ready").map_err(|e| e.to_string())?;
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(20);
+    while !captured.is_file() {
+        if std::time::Instant::now() >= deadline {
+            return Err("Installer screenshot handshake timed out".into());
+        }
+        std::thread::sleep(std::time::Duration::from_millis(40));
+    }
+    Ok(())
+}
+
 unsafe fn smoke_geometry(c: Chrome) -> Result<()> {
     unsafe {
         let old = SCROLL.with(Cell::get).0;
@@ -1551,13 +2264,14 @@ fn placement(c: &Control, hwnd: H, body_size: i32) -> Placement {
         rect.y += (c.h - rect.h) / 2;
         rect.x += inset;
         rect.w -= inset * 2;
-    } else if matches!(c.kind, Kind::Select(_)) {
-        rect.h = 160;
     }
     rect
 }
 
 fn configure_controls(form: &Form) {
+    SELECT_OPTIONS.with(|options| {
+        *options.borrow_mut() = form.actions.iter().map(|a| a.options.clone()).collect();
+    });
     SHADOW.with(|value| value.set(form.window.shadow));
     SURFACES.with(|s| *s.borrow_mut() = form.surfaces.clone());
     let mut button_styles = [Variant::Primary; 64];
@@ -1592,15 +2306,15 @@ impl Controls {
                 let (class_name, style, ex, mut id) = match c.kind {
                     Kind::Heading | Kind::Label | Kind::ListItem => ("STATIC", 0x0080, 0, 0),
                     Kind::Widget => match c.text.as_str() {
-                        "media" => ("BUTTON", 0x00010000, 0, 5109),
-                        "file" => ("BUTTON", 0x00010000, 0, 5100),
-                        "tone" => ("BUTTON", 0x00010000, 0, 5101),
+                        "media" => ("BUTTON", 0x0001000b, 0, 5109),
+                        "file" => ("BUTTON", 0x0001000b, 0, 5100),
+                        "tone" => ("BUTTON", 0x0001000b, 0, 5101),
                         "clock" => ("STATIC", 0x0081, 0, 5102),
                         "utc" => ("STATIC", 0x0081, 0, 5103),
                         "motion" => ("STATIC", 0x000d, 0, 5104),
                         "video" => ("STATIC", 0x000d, 0, 5105),
                         "poster" => ("STATIC", 0x000d, 0, 5106),
-                        "scroll" => ("EDIT", 0x00210844, 0x200, 5107),
+                        "scroll" => ("EDIT", 0x00010844, 0, 5107),
                         fx => {
                             let id = crate::ui_layout::EFFECTS.iter().position(|v| *v == fx);
                             ("STATIC", 0x000d, 0, id.map_or(5108, |i| 5200 + i))
@@ -1608,19 +2322,30 @@ impl Controls {
                     },
                     Kind::Code => ("STATIC", 0x000d, 0, 5501),
                     Kind::Caption => ("STATIC", 0x0080, 0, 4001),
-                    Kind::Badge => ("STATIC", 0x000d, 0, 5502),
+                    Kind::Badge => (
+                        "STATIC",
+                        0x000d,
+                        0,
+                        match c.variant {
+                            Variant::Secondary => 5510,
+                            Variant::Danger => 5511,
+                            Variant::Outline => 5512,
+                            Variant::Chip => 5513,
+                            _ => 5502,
+                        },
+                    ),
                     Kind::Callout => ("STATIC", 0x000d, 0, 5503),
                     Kind::Divider => ("STATIC", 0x000d, 0, 5504),
                     Kind::Progress(_) => ("STATIC", 0x000d, 0, 5500),
                     Kind::Input(index) => ("EDIT", 0x00010080, 0, 2000 + index),
-                    Kind::Date(index) => ("SysDateTimePick32", 0x00010000, 0, 2000 + index),
-                    Kind::Time(index) => ("SysDateTimePick32", 0x00010009, 0, 2000 + index),
-                    Kind::Color(index) => ("BUTTON", 0x00010000, 0, 2000 + index),
+                    Kind::Date(index) => ("BUTTON", 0x0001000b, 0, 5700 + index),
+                    Kind::Time(index) => ("BUTTON", 0x0001000b, 0, 5764 + index),
+                    Kind::Color(index) => ("BUTTON", 0x0001000b, 0, 2000 + index),
                     Kind::Password(index) => ("EDIT", 0x000100a0, 0, 2000 + index),
                     Kind::Number(index) => ("EDIT", 0x00012080, 0, 2000 + index),
-                    Kind::Checkbox(index) => ("BUTTON", 0x00010003, 0, 1000 + index),
+                    Kind::Checkbox(index) => ("BUTTON", 0x0001000b, 0, 5600 + index),
                     Kind::Switch(index) => ("BUTTON", 0x0001000b, 0, 5300 + index),
-                    Kind::Select(index) => ("COMBOBOX", 0x00210003, 0, 5400 + index),
+                    Kind::Select(index) => ("BUTTON", 0x0001000b, 0, 5400 + index),
                     Kind::Slider(index) => ("msctls_trackbar32", 0x00010005, 0, 2000 + index),
                     Kind::Button(index) | Kind::Trigger(index) => {
                         ("BUTTON", 0x0001000b, 0, 1000 + index)
@@ -1649,10 +2374,7 @@ impl Controls {
                         5107 => &scroll_items,
                         _ => "",
                     }
-                } else if matches!(
-                    c.kind,
-                    Kind::Checkbox(_) | Kind::Select(_) | Kind::Slider(_)
-                ) {
+                } else if matches!(c.kind, Kind::Slider(_)) {
                     ""
                 } else {
                     &c.text
@@ -1682,32 +2404,14 @@ impl Controls {
                 }
                 widgets.push(child);
                 SendMessageW(child, 0x0030, fonts.for_kind(c.kind) as usize, 1);
+                if id == 5107 {
+                    if SetWindowSubclass(child, scroll_edit_proc, 1, 0) == 0 {
+                        return Err("cannot install themed scroll control".into());
+                    }
+                    scroll_edit_inset(child);
+                }
                 match c.kind {
                     Kind::Date(index) | Kind::Time(index) => {
-                        let mut value = SystemTime {
-                            year: 2026,
-                            month: 1,
-                            day: 1,
-                            ..SystemTime::default()
-                        };
-                        if matches!(c.kind, Kind::Date(_)) {
-                            let (y, m, d) =
-                                crate::ui_layout::date_parts(&c.text).ok_or("invalid date")?;
-                            value.year = y;
-                            value.month = m;
-                            value.day = d;
-                            SendMessageW(child, 0x1032, 0, wide("yyyy-MM-dd").as_ptr() as isize);
-                        } else {
-                            let (h, m) =
-                                crate::ui_layout::time_parts(&c.text).ok_or("invalid time")?;
-                            value.hour = h;
-                            value.minute = m;
-                            SendMessageW(child, 0x1032, 0, wide("HH:mm").as_ptr() as isize);
-                        }
-                        if SendMessageW(child, 0x1002, 0, &value as *const SystemTime as isize) == 0
-                        {
-                            return Err("cannot initialize native picker".into());
-                        }
                         entries[index] = child;
                     }
                     Kind::Color(index) => {
@@ -1717,26 +2421,7 @@ impl Controls {
                         SendMessageW(child, 0x00c5, 4096, 0);
                         entries[index] = child;
                     }
-                    Kind::Switch(index) => entries[index] = child,
-                    Kind::Checkbox(index) => {
-                        SendMessageW(child, 0x00f1, usize::from(c.text == "true"), 0);
-                        entries[index] = child;
-                    }
-                    Kind::Select(index) => {
-                        // CB_SETITEMHEIGHT, -1 selects the always-visible field.
-                        SendMessageW(child, 0x0153, usize::MAX, (c.h - 8).max(1) as isize);
-                        for option in &form.actions[index].options {
-                            let text = wide(option);
-                            if SendMessageW(child, 0x0143, 0, text.as_ptr() as isize) < 0 {
-                                return Err("cannot populate native select".into());
-                            }
-                        }
-                        let selected = form.actions[index]
-                            .options
-                            .iter()
-                            .position(|o| o == &c.text)
-                            .ok_or("invalid select value")?;
-                        SendMessageW(child, 0x014e, selected, 0);
+                    Kind::Switch(index) | Kind::Checkbox(index) | Kind::Select(index) => {
                         entries[index] = child;
                     }
                     Kind::Slider(index) => {
@@ -1782,27 +2467,9 @@ impl Controls {
             }
             let action = &form.actions[index];
             let special = match action.input.as_str() {
-                "date" | "time" => {
-                    let mut value = SystemTime::default();
-                    if SendMessageW(entry, 0x1001, 0, &mut value as *mut SystemTime as isize) != 0 {
-                        return Err("native picker invalid".into());
-                    }
-                    Some(if action.input == "date" {
-                        format!("{:04}-{:02}-{:02}", value.year, value.month, value.day)
-                    } else {
-                        format!("{:02}:{:02}", value.hour, value.minute)
-                    })
-                }
                 "switch" => Some((GetWindowTextLengthW(entry) == 4).to_string()),
-                "checkbox" => Some((SendMessageW(entry, 0x00f0, 0, 0) == 1).to_string()),
+                "checkbox" => Some((GetWindowTextLengthW(entry) == 4).to_string()),
                 "slider" => Some(SendMessageW(entry, 0x0400, 0, 0).to_string()),
-                "select" => Some(
-                    action
-                        .options
-                        .get(SendMessageW(entry, 0x0147, 0, 0) as usize)
-                        .ok_or("native select has no choice")?
-                        .clone(),
-                ),
                 _ => None,
             };
             if let Some(value) = special {
@@ -1874,19 +2541,12 @@ fn record_placements(form: &Form, widgets: &[H]) {
     });
 }
 
-unsafe fn update_value(widget: H, c: &Control, form: &Form) -> Result<()> {
+unsafe fn update_value(widget: H, c: &Control, _form: &Form) -> Result<()> {
     unsafe {
         match c.kind {
             Kind::Checkbox(_) => {
-                SendMessageW(widget, 0x00f1, usize::from(c.text == "true"), 0);
-            }
-            Kind::Select(index) => {
-                let selected = form.actions[index]
-                    .options
-                    .iter()
-                    .position(|o| o == &c.text)
-                    .ok_or("invalid select value")?;
-                SendMessageW(widget, 0x014e, selected, 0);
+                SetWindowTextW(widget, wide(&c.text).as_ptr());
+                InvalidateRect(widget, std::ptr::null(), 0);
             }
             Kind::Slider(_) => {
                 SendMessageW(
@@ -1900,27 +2560,6 @@ unsafe fn update_value(widget: H, c: &Control, form: &Form) -> Result<()> {
                 SetWindowTextW(widget, wide(&c.text).as_ptr());
                 InvalidateRect(widget, std::ptr::null(), 0);
             }
-            Kind::Date(_) | Kind::Time(_) => {
-                let mut value = SystemTime {
-                    year: 2026,
-                    month: 1,
-                    day: 1,
-                    ..SystemTime::default()
-                };
-                if matches!(c.kind, Kind::Date(_)) {
-                    let (y, m, d) = crate::ui_layout::date_parts(&c.text).ok_or("invalid date")?;
-                    value.year = y;
-                    value.month = m;
-                    value.day = d;
-                } else {
-                    let (h, m) = crate::ui_layout::time_parts(&c.text).ok_or("invalid time")?;
-                    value.hour = h;
-                    value.minute = m;
-                }
-                if SendMessageW(widget, 0x1002, 0, &value as *const SystemTime as isize) == 0 {
-                    return Err("cannot update native picker".into());
-                }
-            }
             Kind::Divider => {}
             _ => {
                 SetWindowTextW(widget, wide(&c.text).as_ptr());
@@ -1931,7 +2570,7 @@ unsafe fn update_value(widget: H, c: &Control, form: &Form) -> Result<()> {
 }
 
 struct Fonts {
-    fonts: [H; 4],
+    fonts: [H; 5],
     fallback: H,
 }
 impl Fonts {
@@ -1961,6 +2600,7 @@ impl Fonts {
                     make(palette.heading_size, 650, "Segoe UI"),
                     make(palette.caption_size, 400, "Segoe UI"),
                     make(palette.body_size, 400, "Consolas"),
+                    make(palette.body_size, 620, "Segoe UI"),
                 ],
                 fallback: GetStockObject(17),
             }
@@ -1981,6 +2621,7 @@ impl Fonts {
             Kind::Heading => self.get(1),
             Kind::Caption => self.get(2),
             Kind::Code => self.get(3),
+            Kind::Button(_) | Kind::Trigger(_) => self.get(4),
             _ => self.body(),
         }
     }
@@ -1994,5 +2635,19 @@ impl Drop for Fonts {
                 }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::scrollbar_thumb;
+
+    #[test]
+    fn thumb_is_proportional_and_reaches_both_ends() {
+        assert_eq!(scrollbar_thumb(300, 900, 0), (0, 100));
+        assert_eq!(scrollbar_thumb(300, 900, 600), (200, 100));
+        assert_eq!(scrollbar_thumb(300, 900, 300), (100, 100));
+        assert_eq!(scrollbar_thumb(300, 200, 0), (0, 300));
+        assert_eq!(scrollbar_thumb(10, 10000, 9000), (0, 10));
     }
 }

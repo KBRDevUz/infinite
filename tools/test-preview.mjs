@@ -72,3 +72,7 @@ assert.match(demo('advancedForms').dispatch('field2','Hello').tree,/5 \/ 64/);
 assert.match(demo('table').tree,/enabled.*\\?\ncode\tbool/);
 assert.match(demo('segmentedButtons').tree,/button\titem4\tprimary/);
 assert.ok(demo('menus').dispatch('settings',true).tree.includes('button\tprofile'));
+
+const badgeSample=previewProgram(read('badgeVariants/main.infy'),read('badgeVariants/ui/native.conf'));
+assert.ok(badgeSample.tree.includes('badge\tsuccess\tDone'));
+assert.ok(badgeSample.root.some(n=>n.children?.some(c=>c.kind==='badge'&&c.rest[0]==='success')));

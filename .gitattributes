@@ -4,3 +4,6 @@ uilibs/*.css text eol=lf
 uilibs/*.infy text eol=lf
 uilibs/*.js text eol=lf
 uilibs/*.infinite text eol=lf
+
+# Native UI Lab lockfile hashes exact checked-in LF bytes.
+examples/uilab/** text eol=lf

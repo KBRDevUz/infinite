@@ -1,0 +1,11 @@
+// anchorx v1.1.0
+fn center(parent: int, size: int) -> int {
+    return (parent-size)/2;
+}
+fn end_at(parent: int, size: int, margin: int) -> int {
+    return parent-size-margin;
+}
+
+fn start_at(parent: int, size: int, position: int) -> int {
+    return int.min(int.max(0, position), int.max(0, parent - size));
+}

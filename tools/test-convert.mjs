@@ -101,3 +101,6 @@ assert.match(loop.source,/let n = -2;/);
 for(const invalid of ['for(const n of [foo()]){}','for(const n of [1]){n++;}', 'for(let n of ['+'1,'.repeat(65)+']){}']){
  assert.throws(()=>convert('','','infinite',invalid));
 }
+const compact=convert('<div style="display:inline-flex"><button>Save</button><button>Edit</button></div>');
+assert.match(compact.source,/inline\\nbutton\\taction0\\tprimary\\nbutton\\taction1\\tprimary/);
+assert.match(convert('<div style="display:inline-flex;flex-direction:column"><button>Save</button></div>').source,/column\\nbutton/);

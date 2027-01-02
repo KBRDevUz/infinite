@@ -115,23 +115,30 @@ pub struct Form {
 
 // Shared transform for the eight catalog effects. Index zero is stopped.
 pub fn motion(index: usize, seconds: f64) -> [f64; 6] {
-    let phase = seconds * std::f64::consts::TAU / 1.8;
-    let wave = phase.sin();
+    let t = (seconds / 1.8).rem_euclid(1.0);
+    let phase = t * std::f64::consts::TAU;
+    let ease = |v: f64| {
+        let v = v.clamp(0.0, 1.0);
+        v * v * (3.0 - 2.0 * v)
+    };
+    let rise = ease((t / 0.45).min((1.0 - t) / 0.4));
+    let cycle = (1.0 - phase.cos()) * 0.5;
     let mut frame = [0.0, 0.0, 1.0, 1.0, 0.0, 1.0];
     match index {
-        1 => frame[5] = 0.6 + 0.4 * wave,
-        2 => frame[0] = 18.0 * wave,
-        3 | 4 => {
-            frame[2] = 0.9 + 0.23 * wave;
+        1 => frame[5] = 0.22 + 0.78 * rise,
+        2 => frame[0] = -24.0 + 48.0 * rise,
+        3 => {
+            frame[2] = 0.65 + 0.53 * cycle;
             frame[3] = frame[2];
-            if index == 4 {
-                frame[5] = 0.8 + 0.2 * wave;
-            }
+        }
+        4 => {
+            frame[2] = 1.0 + 0.12 * cycle;
+            frame[3] = frame[2];
         }
         5 => frame[4] = phase,
-        6 => frame[1] = 8.0 - 23.0 * wave.abs(),
+        6 => frame[1] = 10.0 - 25.0 * phase.sin().powi(2),
         7 => frame[2] = phase.cos().abs().max(0.05),
-        8 => frame[5] = 0.45 + 0.55 * wave.abs().powi(6),
+        8 => {}
         _ => {}
     }
     frame
@@ -192,6 +199,28 @@ fn layout_node(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i
     let body = form.palette.body_size;
     let label_height = |s: &str, width| text_height(s, width, body / 2 + 1, body + 7);
     let control_h = form.palette.control_height.max(form.palette.body_size + 14);
+    // Intrinsic-width controls wrap instead of stretching across the window.
+    // Ordinary rows retain their equal-width layout for forms and dashboards.
+    if node.kind == "inline" {
+        let mut left = x;
+        let mut top = y;
+        let mut bottom = y;
+        for child in &node.children {
+            let width = if matches!(child.kind, "button" | "badge") {
+                let glyphs = child.text.chars().count().min(2048) as i32;
+                (glyphs * (body / 2 + 3) + 24).max(control_h).min(w)
+            } else {
+                w
+            };
+            if left > x && left + width > x + w {
+                top = bottom + gap;
+                left = x;
+            }
+            bottom = bottom.max(layout(form, child, left, top, width)?);
+            left += width + gap;
+        }
+        return Ok(bottom);
+    }
     if matches!(
         node.kind,
         "row" | "grid" | "column" | "card" | "toolbar" | "navigation" | "list" | "panel"
@@ -307,6 +336,15 @@ fn layout_node(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i
                 _ => Kind::Label,
             };
             control(form, kind, &node.text, x, y, w, h);
+            if kind == Kind::Badge {
+                form.controls.last_mut().expect("badge control").variant = match node.variant {
+                    "success" => Variant::Secondary,
+                    "danger" => Variant::Danger,
+                    "warning" => Variant::Chip,
+                    "outline" => Variant::Outline,
+                    _ => Variant::Primary,
+                };
+            }
             h
         }
         "widget" => {
@@ -425,7 +463,6 @@ fn layout_node(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i
                     && node.kind == "color")
             {
                 let width = match field {
-                    Kind::Color(_) => w.min(128),
                     Kind::Date(_) => w.min(350),
                     _ => w,
                 };

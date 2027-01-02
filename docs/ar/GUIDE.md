@@ -6,11 +6,12 @@ INFINITE لغة برمجة وأدوات تجريبية مبنية بلغة Rust 
 
 [English](https://github.com/KBRDevUz/infinite/tree/main/docs/en) · [O‘zbekcha](https://github.com/KBRDevUz/infinite/tree/main/docs/uz) · [Русский](https://github.com/KBRDevUz/infinite/tree/main/docs/ru) · [简体中文](https://github.com/KBRDevUz/infinite/tree/main/docs/zh) · [Español](https://github.com/KBRDevUz/infinite/tree/main/docs/es) · [हिन्दी](https://github.com/KBRDevUz/infinite/tree/main/docs/hi) · [العربية](https://github.com/KBRDevUz/infinite/tree/main/docs/ar) · [Français](https://github.com/KBRDevUz/infinite/tree/main/docs/fr) · [Português](https://github.com/KBRDevUz/infinite/tree/main/docs/pt) · [Deutsch](https://github.com/KBRDevUz/infinite/tree/main/docs/de)
 
-## New — الجديد — v0.1.0-alpha.2.1.7
+## New — الجديد — v0.1.0-alpha.2.1.8
 
-- يشغّل Studio Run تطبيقات الطرفية والتطبيقات التفاعلية محليًا ويدعم المترجم حلقات for ودوال الأعداد الصحيحة في JavaScript.
-- يستنتج inf ui-config الأحداث وتدعم الواجهة 64 إجراء و256 عنصرًا مع الألوان والظلال.
-- استورد المكتبات باستخدام use. أضفنا 30 حزمة وأزلنا الدوال غير المستخدمة عند البناء.
+- اختيار التاريخ والوقت في Windows وتمرير النص والشارات الدلالية والحركات بمظهر موحد.
+- مقارنة 52 مثالًا من الكتالوج بلقطات أصلية وويب وفحص المثبت والمشغل المشترك.
+- يشترك Studio والبناء المستقل في تخطيط inline مضغوط ورموز مظهر UILibs.
+- تطبيق uilab.exe مستقل مترجم بواسطة INFINITE، يضم مجموعات مكونات UI Kit الأصلية الـ52 وأمثلة تفاعلية.
 
 ## الأنظمة الموجودة
 
@@ -80,6 +81,12 @@ INFINITE لغة برمجة وأدوات تجريبية مبنية بلغة Rust 
 - صفحتان منفصلتان للاستوديو والمترجم مع تلوين الصياغة ونقل الشفرة. يدعم المترجم 128 KiB ومحددات العناصر المتداخلة.
 - تعرض الأمثلة الأصلية حدود SVG وصيغ MathML ولوحات محلية. يتطلب تشغيل الملفات المحددة تثبيت ffplay.
 
+### v0.1.0-alpha.2.1.7
+
+- يشغّل Studio Run تطبيقات الطرفية والتطبيقات التفاعلية محليًا ويدعم المترجم حلقات for ودوال الأعداد الصحيحة في JavaScript.
+- يستنتج inf ui-config الأحداث وتدعم الواجهة 64 إجراء و256 عنصرًا مع الألوان والظلال.
+- استورد المكتبات باستخدام use. أضفنا 30 حزمة وأزلنا الدوال غير المستخدمة عند البناء.
+
 ## بداية سريعة
 
 ~~~sh
@@ -97,9 +104,9 @@ inf shell
 
 | OS | تنزيل | قيم التحقق |
 |---|---|---|
-| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.7/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.7/infinite-windows-x64-setup.exe.sha256) |
-| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.7/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.7/infinite-linux-x64.run.sha256) |
-| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.7/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.7/infinite-macos-arm64.command.sha256) |
+| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.8/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.8/infinite-windows-x64-setup.exe.sha256) |
+| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.8/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.8/infinite-linux-x64.run.sha256) |
+| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.8/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.8/infinite-macos-arm64.command.sha256) |
 
 ### Windows x64
 
@@ -256,7 +263,7 @@ inf diagnostics prune
 
 ## سجل الإصدارات
 
-- [v0.1.0-alpha.2.1.7](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.7)
+- [v0.1.0-alpha.2.1.8](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.8)
 - [v0.1.0-alpha.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2)
 - [v0.1.0-alpha.2.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1)
 - [v0.1.0-alpha.2.1.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.1)
@@ -265,6 +272,7 @@ inf diagnostics prune
 - [v0.1.0-alpha.2.1.4](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.4)
 - [v0.1.0-alpha.2.1.5](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.5)
 - [v0.1.0-alpha.2.1.6](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.6)
+- [v0.1.0-alpha.2.1.7](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.7)
 
 ## المرجع التقني الكامل
 

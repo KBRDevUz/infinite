@@ -4,17 +4,17 @@
 
 INFINITE est un langage expérimental et une chaîne d’outils en Rust pour l’apprentissage, le calcul scientifique et les petites applications locales. Vérification statique, plusieurs moteurs et bibliothèque scientifique. Les versions alpha peuvent évoluer ; exécutez uniquement du code local de confiance. Changement incompatible des extensions : .infy est principale, .infinite est équivalente et .inf est refusée. Renommez les fichiers et modifiez entry dans inf.toml. Alpha 2.1.1 publiée utilise l’ancien format.
 
-**v0.1.0-alpha.2.1.7 · Version non stable**
+**v0.1.0-alpha.2.1.8 · Version non stable**
 
-[![ Télécharger Windows x64 ](https://img.shields.io/badge/Windows%20x64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.7/infinite-windows-x64-setup.exe)
-[![ Télécharger Linux x64 ](https://img.shields.io/badge/Linux%20x64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.7/infinite-linux-x64.run)
-[![ Télécharger macOS ARM64 ](https://img.shields.io/badge/macOS%20ARM64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.7/infinite-macos-arm64.command)
+[![ Télécharger Windows x64 ](https://img.shields.io/badge/Windows%20x64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.8/infinite-windows-x64-setup.exe)
+[![ Télécharger Linux x64 ](https://img.shields.io/badge/Linux%20x64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.8/infinite-linux-x64.run)
+[![ Télécharger macOS ARM64 ](https://img.shields.io/badge/macOS%20ARM64-Download-141414?style=for-the-badge)](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.8/infinite-macos-arm64.command)
 
 | OS | Télécharger | Sommes de contrôle |
 |---|---|---|
-| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.7/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.7/infinite-windows-x64-setup.exe.sha256) |
-| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.7/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.7/infinite-linux-x64.run.sha256) |
-| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.7/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.7/infinite-macos-arm64.command.sha256) |
+| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.8/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.8/infinite-windows-x64-setup.exe.sha256) |
+| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.8/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.8/infinite-linux-x64.run.sha256) |
+| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.8/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.8/infinite-macos-arm64.command.sha256) |
 
 | Extension | Télécharger | SHA-256 |
 |---|---|---|
@@ -31,11 +31,12 @@ INFINITE est un langage expérimental et une chaîne d’outils en Rust pour l�
 
 [English](https://github.com/KBRDevUz/infinite/tree/main/docs/en) · [O‘zbekcha](https://github.com/KBRDevUz/infinite/tree/main/docs/uz) · [Русский](https://github.com/KBRDevUz/infinite/tree/main/docs/ru) · [简体中文](https://github.com/KBRDevUz/infinite/tree/main/docs/zh) · [Español](https://github.com/KBRDevUz/infinite/tree/main/docs/es) · [हिन्दी](https://github.com/KBRDevUz/infinite/tree/main/docs/hi) · [العربية](https://github.com/KBRDevUz/infinite/tree/main/docs/ar) · [Français](https://github.com/KBRDevUz/infinite/tree/main/docs/fr) · [Português](https://github.com/KBRDevUz/infinite/tree/main/docs/pt) · [Deutsch](https://github.com/KBRDevUz/infinite/tree/main/docs/de)
 
-## New — Nouveautés — v0.1.0-alpha.2.1.7
+## New — Nouveautés — v0.1.0-alpha.2.1.8
 
-- Studio Run exécute les applications console et interactives dans une VM locale. Traduisez les boucles for et les fonctions entières JavaScript.
-- inf ui-config déduit les événements. L’interface accepte 64 actions, 256 éléments, des couleurs et des ombres.
-- Importez avec use. Ajout de 30 paquets et suppression des fonctions inutilisées lors de la compilation.
+- Sélection de date et heure Windows, défilement du texte, badges sémantiques et animations thématiques.
+- Comparaison des 52 exemples avec captures natives et web, vérification de l’installateur et du lanceur commun.
+- Studio et les builds autonomes partagent la disposition inline compacte et les jetons UILibs.
+- uilab.exe autonome compilé par INFINITE, avec les 52 groupes de composants natifs du UI Kit et des exemples interactifs.
 
 ## Systèmes existants
 
@@ -104,6 +105,12 @@ INFINITE est un langage expérimental et une chaîne d’outils en Rust pour l�
 
 - Studio et le traducteur ont des pages distinctes avec coloration syntaxique et transfert de code. Le traducteur accepte 128 Kio et les sélecteurs descendants.
 - Les exemples natifs affichent des contours SVG, des expressions MathML et des panneaux locaux. La lecture des fichiers choisis nécessite ffplay.
+
+### v0.1.0-alpha.2.1.7
+
+- Studio Run exécute les applications console et interactives dans une VM locale. Traduisez les boucles for et les fonctions entières JavaScript.
+- inf ui-config déduit les événements. L’interface accepte 64 actions, 256 éléments, des couleurs et des ombres.
+- Importez avec use. Ajout de 30 paquets et suppression des fonctions inutilisées lors de la compilation.
 
 ## Démarrage rapide
 

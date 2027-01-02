@@ -1,5 +1,14 @@
 # INFINITE changelog
 
+## 0.1.0-alpha.2.1.8 candidate
+
+- Draw card shadows without duplicate borders.
+- Add semantic badge roles, theme-based date/time selection, independently themed text scrolling and shared animation cycles.
+- Theme checkbox, select dropdown, focus indicator and outer scroll track.
+- Inherit the UILibs palette in standalone and combined desktop examples.
+- Add wrapping content-width inline groups shared by desktop and Studio.
+- Paint the native Windows color field with its swatch and theme.
+
 ## 2.1.7 catalog and build
 
 - Add independent segmented choices, navigation code tabs, split actions, share panels and snackbar undo.

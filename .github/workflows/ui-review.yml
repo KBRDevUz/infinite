@@ -8,7 +8,15 @@ on:
       - 'tools/test-preview.mjs'
       - 'tools/test_portal_browser.cjs'
       - 'src/native_ui_gtk.rs'
+      - 'src/native_ui_win.rs'
+      - 'src/native_ui.rs'
+      - 'src/ui_layout.rs'
+      - 'src/bin/installer/**'
+      - 'src/bin/installer.rs'
+      - 'tools/capture-windows-ui.ps1'
       - 'tools/native-samples.mjs'
+      - 'tools/desktop_examples.py'
+      - 'examples/desktop/**'
       - 'uilibs/native-samples/**'
       - '.github/workflows/ui-review.yml'
 permissions:
@@ -42,4 +50,21 @@ jobs:
             review/*.png
             review/gallery/
             review/native/
+          retention-days: 7
+
+  windows-gallery:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo build --locked --bin inf --bin inf-app-host --bin inf-setup
+      - name: Capture the actual native Windows catalog and installer
+        shell: pwsh
+        run: ./tools/capture-windows-ui.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-native-gallery
+          path: review-windows/*.png
           retention-days: 7

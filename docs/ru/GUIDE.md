@@ -6,11 +6,12 @@ INFINITE — экспериментальный язык и инструмент
 
 [English](https://github.com/KBRDevUz/infinite/tree/main/docs/en) · [O‘zbekcha](https://github.com/KBRDevUz/infinite/tree/main/docs/uz) · [Русский](https://github.com/KBRDevUz/infinite/tree/main/docs/ru) · [简体中文](https://github.com/KBRDevUz/infinite/tree/main/docs/zh) · [Español](https://github.com/KBRDevUz/infinite/tree/main/docs/es) · [हिन्दी](https://github.com/KBRDevUz/infinite/tree/main/docs/hi) · [العربية](https://github.com/KBRDevUz/infinite/tree/main/docs/ar) · [Français](https://github.com/KBRDevUz/infinite/tree/main/docs/fr) · [Português](https://github.com/KBRDevUz/infinite/tree/main/docs/pt) · [Deutsch](https://github.com/KBRDevUz/infinite/tree/main/docs/de)
 
-## New — Новое — v0.1.0-alpha.2.1.7
+## New — Новое — v0.1.0-alpha.2.1.8
 
-- Studio Run запускает консольные и интерактивные приложения в локальной ВМ. Переводчик поддерживает циклы for и целочисленные функции JavaScript.
-- inf ui-config определяет события. Доступны 64 действия, 256 элементов, цвета и тени.
-- Импорт через use, 30 новых пакетов и исключение неиспользуемых функций при сборке.
+- Тематические поля даты и времени Windows, прокрутка текста, семантические бейджи и анимации.
+- Сравнение 52 примеров каталога на реальных native и web снимках, проверка установщика и общего launcher.
+- Studio и автономные сборки используют общий компактный inline layout и токены UILibs.
+- Отдельный uilab.exe, скомпилированный INFINITE: все 52 группы нативных компонентов UI Kit и интерактивные обработчики примеров.
 
 ## Существующие системы
 
@@ -80,6 +81,12 @@ INFINITE — экспериментальный язык и инструмент
 - Studio и переводчик получили отдельные страницы, подсветку синтаксиса и передачу кода. Переводчик принимает 128 КиБ и селекторы потомков.
 - Нативные примеры выводят контуры SVG, выражения MathML и локальные панели. Для выбранных файлов нужен ffplay.
 
+### v0.1.0-alpha.2.1.7
+
+- Studio Run запускает консольные и интерактивные приложения в локальной ВМ. Переводчик поддерживает циклы for и целочисленные функции JavaScript.
+- inf ui-config определяет события. Доступны 64 действия, 256 элементов, цвета и тени.
+- Импорт через use, 30 новых пакетов и исключение неиспользуемых функций при сборке.
+
 ## Быстрый старт
 
 ~~~sh
@@ -97,9 +104,9 @@ inf shell
 
 | OS | Скачать | Контрольные суммы |
 |---|---|---|
-| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.7/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.7/infinite-windows-x64-setup.exe.sha256) |
-| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.7/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.7/infinite-linux-x64.run.sha256) |
-| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.7/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.7/infinite-macos-arm64.command.sha256) |
+| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.8/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.8/infinite-windows-x64-setup.exe.sha256) |
+| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.8/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.8/infinite-linux-x64.run.sha256) |
+| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.8/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.8/infinite-macos-arm64.command.sha256) |
 
 ### Windows x64
 
@@ -256,7 +263,7 @@ inf diagnostics prune
 
 ## История выпусков
 
-- [v0.1.0-alpha.2.1.7](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.7)
+- [v0.1.0-alpha.2.1.8](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.8)
 - [v0.1.0-alpha.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2)
 - [v0.1.0-alpha.2.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1)
 - [v0.1.0-alpha.2.1.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.1)
@@ -265,6 +272,7 @@ inf diagnostics prune
 - [v0.1.0-alpha.2.1.4](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.4)
 - [v0.1.0-alpha.2.1.5](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.5)
 - [v0.1.0-alpha.2.1.6](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.6)
+- [v0.1.0-alpha.2.1.7](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.7)
 
 ## Полный технический справочник
 

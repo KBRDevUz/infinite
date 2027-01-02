@@ -1,0 +1,11 @@
+// alphax v1.1.0
+fn over(front: float, back: float) -> float {
+    return front+back*(1.0-front);
+}
+fn mix(front: float, back: float, opacity: float) -> float {
+    return back+(front-back)*opacity;
+}
+
+fn fade(opacity: float, progress: float) -> float {
+    return opacity * (1.0 - math.max(0.0, math.min(progress, 1.0)));
+}

@@ -17,7 +17,7 @@ const catalog={};
 const files=new Map();
 const sampleWidth=key=>({
  chips:590,badgeVariants:380,iconButtons:400,fabs:380,buttonGroup:440,
- fileStatus:640,legacyRuby:660,animations:580,workflow:800,buttonVariants:800,segmentedButtons:620,checks:420,datetime:420,
+ fileStatus:640,legacyRuby:660,animations:580,workflow:800,buttonVariants:460,segmentedButtons:620,checks:420,datetime:420,
  select:420,forms:640,advancedForms:480,searchBox:460,color:400,sliders:480,
  navigationRail:520,navigationBar:480,appBars:650,toolbars:580,chat:480,
  table:620,lists:460,cards:460,carousel:600,tree:460,typography:480
@@ -33,14 +33,15 @@ const view=(...lines)=>'if state == "Ready" { return '+tree(...lines)+'; } retur
 const partial=note=>({support:'partial',note});
 const card=(title,...lines)=>['card','heading\t'+title,...lines,'end'];
 const row=(...lines)=>['row',...lines,'end'];
+const inline=(...lines)=>['inline',...lines,'end'];
 const b=(id,label,value=label)=>set(id,label,value);
 const variants=['Save','Edit','Share','Cancel','Delete','Create','Open','Done','XS','SM','LG','Pill'];
 const roles=['primary','secondary','outline','ghost','danger','primary','outline','secondary','outline','outline','outline','chip'];
-add('buttonVariants','Button variants',view('heading\tButton variants',...[0,4,8].flatMap(i=>row(...roles.slice(i,i+4).map((role,j)=>button('choice'+(i+j),role))))),variants.map((label,i)=>b('choice'+i,label)),partial('Native button roles and labels. Size presets and link styling differ.'));
+add('buttonVariants','Button variants',view('heading\tButton variants',...[0,4,8].flatMap(i=>inline(...roles.slice(i,i+4).map((role,j)=>button('choice'+(i+j),role))))),variants.map((label,i)=>b('choice'+i,label)),partial('Native button roles and labels. Size presets and link styling differ.'));
 const choices=(key,title,labels,note)=>{
  const rows=labels.map((_,i)=>button('item'+i,'outline'));
  const options=labels.map((label,i)=>b('item'+i,label));
- const controls=selected=>[0,3].filter(i=>i<labels.length).flatMap(i=>row(...rows.slice(i,i===0?3:7).map((item,j)=>i+j===selected?button('item'+selected):item))).concat(key==='buttonGroup'?row(button('prev','ghost'),button('next','ghost')):[]);
+ const controls=selected=>[0,3].filter(i=>i<labels.length).flatMap(i=>row(...rows.slice(i,i===0?3:7).map((item,j)=>i+j===selected?button('item'+selected):item))).concat(key==='buttonGroup'?inline(button('prev','ghost'),button('next','ghost')):[]);
  if(key==='buttonGroup'){
   for(const [id,label,step] of [['prev','‹',2],['next','›',1]]){
    options.push(event(id,label,labels.map((v,i)=>'if state == '+q(v)+' { return '+q(labels[(i+step)%3])+'; }').join(' ')+' return state;'));
@@ -63,10 +64,10 @@ function dual(key,title,tabs,options,content){
 dual('segmentedButtons','Segmented buttons',['Home','Explore','Profile'],['S','M','L','XL'],()=>[]);
 const icons=[['favorite','♡','secondary'],['search','⌕','outline'],['share','↗','ghost'],['alerts','◉','primary'],['remove','⌫','danger'],['close_item','×','ghost']];
 add('iconButtons','Icon buttons',view('heading\tIcon buttons',...row(...icons.map(([id,,role])=>button(id,role)))),icons.map(([id,label])=>b(id,label,id)),partial('Native glyphs vary by system font.'));
-add('fabs','Floating actions',view('heading\tFAB / extended FAB',...row(button('plus'),button('edit'),button('share')),button('create')),[b('plus','+','Create'),b('edit','✎','Edit'),b('share','↑','Share'),b('create','+ Create')],partial('Native actions, not floating/absolute positioning.'));
+add('fabs','Floating actions',view('heading\tFAB / extended FAB',...inline(button('plus'),button('edit'),button('share')),...inline(button('create'))),[b('plus','+','Create'),b('edit','✎','Edit'),b('share','↑','Share'),b('create','+ Create')],partial('Native actions, not floating/absolute positioning.'));
 function toggleMenu(key,title,label,options,note){
  const split=key==='splitButtons';
- const base=['heading\t'+title,...(key==='menus'?row(button('toggle','secondary'),button('settings','secondary')):key==='fabMenu'?row(button('toggle')):split?row(button('primary_save'),button('toggle','secondary')):[button('toggle')])];
+ const base=['heading\t'+title,...(key==='menus'?inline(button('toggle','secondary'),button('settings','secondary')):key==='fabMenu'?inline(button('toggle')):split?inline(button('primary_save'),button('toggle','secondary')):[button('toggle')])];
  const section=({navigationDrawer:'Navigation',bottomSheet:'Share',sideSheet:'Settings',dialogs:'Selected · INFINITE'})[key];
  const panel=['panel',...(section?['heading\t'+section]:[]),...options.filter(([id])=>key!=='menus'||id!=='settings').map(([id])=>button(id,id==='delete_item'?'danger':id==='confirm'?'primary':'ghost')),'end'];
  const body=(key==='menus'?'if state == "Settings" { return '+tree(...base,'panel',button('profile','ghost'),button('favorites','ghost'),button('search','ghost'),'end')+'; } ':'')+'if state == "Expanded" { return '+tree(...base,...panel)+'; } '+view(...base);
@@ -136,9 +137,9 @@ function reading(key,title,lines,note){
 }
 reading('table','Tables',['heading\tTables','card','caption\tHTML table',...row('text\tName','text\tType','text\tValue'),'divider',...row('text\tradius','code\tfloat','text\t5.0'),'divider',...row('text\tcount','code\tint','text\t42'),'divider',...row('text\tenabled','code\tbool','text\ttrue'),'end','caption\tINFINITE'],'Native columns with separators.');
 reading('typography','Typography',['heading\tTypography','heading\tHeading 2','heading\tHeading 3','text\tHeading 4','text\tHeading 5','caption\tHeading 6','text\tStrong · Emphasis · Mark · Small','code\tlet count = 1;','callout\tINFINITE UI',...row('badge\tEsc','badge\tTab','badge\tCtrl','badge\tShift'),...row('badge\tAlt','badge\tSpace','badge\tEnter')],'Native heading, body and caption levels with code and keyboard tokens.');
-reading('badgeVariants','Badges',['heading\tBadges',...row('badge\tNew','badge\tDone','badge\tError','badge\t12'),...row('badge\t◉ 3','badge\t♙')],'Native badges share a palette.');
+reading('badgeVariants','Badges',['heading\tBadges',...inline('badge\tNew','badge\tsuccess\tDone','badge\tdanger\tError','badge\toutline\t12'),...inline('badge\t◉ 3','badge\t♙')],'Semantic native badges use UILibs success, danger, outline and neutral colors.');
 const listItems=['Home','Explore','Profile'];
-const listView=selected=>tree('heading\tLists / dividers','card','list',...listItems.flatMap((name,i)=>[...(i?['divider']:[]),button(name.toLowerCase(),i===selected?'primary':'ghost')]),'end','end','list','list-item\t•  HTML','list-item\t•  CSS','list-item\t•  JSON','end','divider','caption\t1.  Step 1','caption\t2.  Step 2','callout\tINFINITE .infy','badge\tSuccess','badge\tWarning','badge\tError');
+const listView=selected=>tree('heading\tLists / dividers','card','list',...listItems.flatMap((name,i)=>[...(i?['divider']:[]),button(name.toLowerCase(),i===selected?'primary':'ghost')]),'end','end','list','list-item\t•  HTML','list-item\t•  CSS','list-item\t•  JSON','end','divider','caption\t1.  Step 1','caption\t2.  Step 2','callout\tINFINITE .infy','badge\tsuccess\tSuccess','badge\twarning\tWarning','badge\tdanger\tError');
 add('lists','Lists / dividers',listItems.map((_,i)=>i===2?'return '+listView(i)+';':'if state == '+i+' { return '+listView(i)+'; }').join(' '),listItems.map((name,i)=>event(name.toLowerCase(),name,'return '+i+';')),{type:'int',initial:'0',...partial('Grouped list and status examples with platform typography.')});
 add('chat','Chatbox','return '+tree('heading\tChatbox','caption\tLocal echo only · no AI or network','panel','caption\tINFINITE · Example','callout\t')+' + state + '+q('\nend\ninput\tsend\t')+';',[plain('send','Message · Enter to send')],{initial:'INFINITE',...partial('Local echo of the last message. No network, microphone or attachments.')});
 reading('legacyText','Text · HTML 1–4',['heading\tText · HTML 1–4','caption\tCompatibility replacement','code\t<acronym> → <abbr>','text\tAPI · HTML','divider','code\t<big> → <strong>','heading\tINFINITE','divider','code\t<tt> → <code>','code\tlet count = 1;','divider','code\t<strike> → <del>','text\tPrevious value'],'Examples use native text levels.');
@@ -154,7 +155,7 @@ add('workflow','Workflow',stages.map((_,i)=>i===3?'return '+stage(i)+';':'if sta
  {type:'int',initial:'1',...partial('Native stage buttons and progress bar use system metrics.')});
 const widget=name=>'widget\t'+name;
 reading('fileStatus','File and status',['heading\tFile and status','card',widget('file'),'caption\tLocal files only','end',...row('badge\tIF','heading\tINFINITE','badge\tMIT'),'caption\tUI Library','list','list-item\t✓  Plan','list-item\t✓  Build','list-item\t✓  Test','end','callout\t✓ INFINITE'],'System picker displays one local selection. No upload or file access by the program.');
-add('tooltips','Tooltips',view('heading\tTooltips',...row(button('edit','outline'),button('share','outline'),button('open_tip','ghost'))),[b('edit','Edit'),b('share','Share'),b('open_tip','Open')],{initial:'INFINITE',...partial('Button hints on GTK and AppKit. Visible text labels on Windows.')});
+add('tooltips','Tooltips',view('heading\tTooltips',...inline(button('edit','outline'),button('share','outline'),button('open_tip','ghost'))),[b('edit','Edit'),b('share','Share'),b('open_tip','Open')],{initial:'INFINITE',...partial('Button hints on GTK and AppKit. Visible text labels on Windows.')});
 function pair(key,title,a,bLabel,one,two,note){
  const frame=(label,items)=>tree('heading\t'+title,...items,...row(button('first',label===a?'primary':'outline'),button('second',label===bLabel?'primary':'outline')));
  add(key,title,'if state == '+q(a)+' { return '+frame(a,one)+'; } return '+frame(bLabel,two)+';',[b('first',a),b('second',bLabel)],{initial:a,...partial(note)});
@@ -162,13 +163,13 @@ function pair(key,title,a,bLabel,one,two,note){
 pair('clock','Clock','Local','UTC',['heading\tNotification',widget('clock')],['heading\tNotification',widget('utc')],'Live system time, local and UTC.');
 const fx=['fade','slide','scale','pulse','spin','bounce','flip','shimmer'];
 const motionGrid=run=>[0,4].flatMap(i=>row(...fx.slice(i,i+4).flatMap(effect=>['column',widget(run?effect:'still'),'caption\t'+effect,'end'])));
-pair('animations','Animations','Replay','Pause',motionGrid(true),motionGrid(false),'Eight native motion examples. Timing and easing depend on the platform.');
+pair('animations','Animations','Replay','Pause',motionGrid(true),motionGrid(false),'Eight native motion examples using a shared 1.8-second cycle; platform drawing differs.');
 reading('frames','Frame / canvas',['heading\tFrame / canvas','heading\t∞','caption\tINFINITE SVG',...card('Canvas',widget('vector')),...card('Frame','heading\t∞','caption\tINFINITE · Frame')],'Local drawing and framed content. External documents are not loaded.');
 for(const legacy of [false,true]){
  const clip=playing=>[...(legacy?['caption\tNo autoplay']:[]),widget('media'),...card('Original test tone',widget('tone')),...card('Silent demo',widget(playing?'video':'poster')),...legacy?['caption\tblink · marquee','panel',playing?widget('motion'):'text\tMARQUEE · BLINK','end']:[]];
  pair(legacy?'legacyMedia':'media',legacy?'Media · motion':'Audio / video','Stop','Play',clip(false),clip(true),'Choose a local file for ffplay, or use the built-in sample. Playback depends on installed decoders.');
 }
-reading('scroll','Scrollbar / selection',['heading\tScrollbar / selection','card',widget('scroll'),'end'],'Selectable, independently scrolling text using platform scrollbars.');
+reading('scroll','Scrollbar / selection',['heading\tScrollbar / selection','card',widget('scroll'),'end'],'Selectable, independently scrolling text; Win32 uses a themed proportional track.');
 reading('legacyRuby','Ruby annotations',['heading\tRuby annotations','caption\tCompatibility replacement','code\t<rb> <rtc> → <ruby> <rt> <rp>','card',...row('column','caption\tむげん','heading\t無限','end','column','caption\tかん','heading\t漢','end','column','caption\tじ','heading\t字','end'),'end','card','caption\tinfinity','heading\t∞','end'],'Reading and base text are paired in rows using installed fonts.');
 const embeds=compatibilitySamples.legacyEmbeds.html.match(/<object\b[^]*?<\/object><embed[^>]*>/)[0];
 formSample('legacyEmbeds','Frames · embeds','<h2>Frames · embeds</h2><small>Compatibility replacement · frame frameset noframes → iframe div</small><div class="ui-row"><iframe srcdoc="&lt;p&gt;INFINITE · A&lt;/p&gt;"></iframe><iframe srcdoc="&lt;p&gt;INFINITE · B&lt;/p&gt;"></iframe></div><small>object · embed</small><div class="ui-row">'+embeds+'</div><code>&lt;param name="preview" value="local"&gt;</code>','Local static documents and SVG outlines. No remote frames or plugins.');
@@ -194,7 +195,7 @@ const uzNotes={
  checks:'Checkbox va switch mustaqil ishlaydi. Radio guruhi bitta faol tugmani saqlaydi.',
  forms:'Matn, raqam va bitta tanlov; barcha brauzer input turlari hali moslanmagan.',
  advancedForms:'Yashirilgan parol va oddiy matn; email validatsiyasi va ko‘p qatorli tahrir hali yo‘q.',
- datetime:'Sana va vaqt tekshiriladi; GTK vaqti matn orqali; oy va hafta matn orqali.',
+ datetime:'Sana va vaqt tekshiriladi; Win32 tematik qismlar tanlagichi; oy va hafta matn orqali.',
  navigationBar:'Native navigatsiya qatori; pastga mahkamlanmagan.',
  navigationRail:'Vertikal navigatsiya; doimiy rail emas.',
  navigationDrawer:'Ichki navigatsiya paneli; ustki overlay emas.',
@@ -206,7 +207,7 @@ const uzNotes={
  dialogs:'Ichki tasdiqlash paneli; mustaqil modal emas.',
  bottomSheet:'Ichki tasdiqlash paneli; pastdan siljib chiqmaydi.',
  sideSheet:'Ichki tasdiqlash paneli; yondan siljib chiqmaydi.',
- badgeVariants:'Umumiy palitradagi holat belgisi; semantik rang variantlari hali yo‘q.',
+ badgeVariants:'UILibs semantik muvaffaqiyat, xato va kontur ranglari.',
  snackbar:'Doimiy status xabari; vaqtli overlay faqat web.',
  loadingStyles:'Beshta harakat namunasi va foizli progress. Shakllar CSS dan farq qiladi.',
  typography:'Native sarlavha, matn, caption va kod; ixtiyoriy CSS shriftlari emas.',
@@ -222,7 +223,7 @@ const uzNotes={
  animations:'Harakatni boshlash va to‘xtatish mumkin. CSS effektlari farq qiladi.',
  frames:'Mahalliy panel va chizma. Tashqi sahifalar ochilmaydi.',
  media:'Mahalliy fayl uchun ffplay va mos kodek kerak. Ichki namuna ham bor.',
- scroll:'Matnni tanlash va alohida aylantirish. Yurgich tizim uslubida.',
+ scroll:'Matnni tanlash va aylantirish; Win32 tematik proporsional yurgich.',
  legacyRuby:'O‘qilishi va yozilishi qatorlarda beriladi. Tizim shriftlariga bog‘liq.',
  legacyEmbeds:'Mahalliy panellar va chizmalar. Tashqi plaginlar ochilmaydi.',
  legacyMedia:'Mahalliy fayl uchun ffplay va mos kodek kerak.',

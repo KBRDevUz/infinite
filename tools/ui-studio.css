@@ -95,9 +95,9 @@ body.studio-expanded{overflow:hidden}
 #studio-preview .pv-box{position:absolute;box-sizing:border-box;overflow-wrap:anywhere;text-align:start}
 #studio-preview .pv-box:is([data-kind=card],[data-kind=panel],[data-kind=navigation],[data-kind=toolbar]){border-radius:var(--pv-radius,12px);background:var(--ui-surface);box-shadow:inset 0 0 0 1px var(--ui-line),0 2px var(--pv-shadow,0) rgb(0 0 0 / .25)}
 #studio-preview .pv-box:is([data-kind=navigation],[data-kind=toolbar]){background:var(--ui-raised)}
-#studio-preview .pv-box>:is(h3,p,small,hr,pre,.ui-callout,.ui-badge,button,.pv-field,.pv-check){box-sizing:border-box;margin:0;width:100%;max-height:100%;min-height:0;overflow:auto}
-#studio-preview .pv-box>:is(button,.pv-check,.ui-badge){display:flex;align-items:center;height:100%}
-#studio-preview .pv-box>:is(button,.ui-badge){justify-content:center;padding:0 6px}
+#studio-preview .pv-box>:is(h3,p,small,hr,pre,.ui-callout,.ui-badge,.ui-x-badge,button,.pv-field,.pv-check){box-sizing:border-box;margin:0;width:100%;max-height:100%;min-height:0;overflow:auto}
+#studio-preview .pv-box>:is(button,.pv-check,.ui-badge,.ui-x-badge){display:flex;align-items:center;height:100%}
+#studio-preview .pv-box>:is(button,.ui-badge,.ui-x-badge){justify-content:center;padding:0 6px}
 #studio-preview .pv-box>h3{font-size:var(--pv-heading-size,20px);line-height:1.25}
 #studio-preview .pv-box>small{display:block;font-size:13px;color:var(--ui-muted)}
 #studio-preview .pv-box>:is(h3,p,small){padding-top:3px}
@@ -105,8 +105,10 @@ body.studio-expanded{overflow:hidden}
 #studio-preview .pv-box .pv-field>:is(input,select,button){box-sizing:border-box;height:100%;min-height:0;margin:0;width:100%}
 #studio-preview .pv-box .pv-field>span{grid-column:1/-1;align-self:center}
 #studio-preview .pv-box .pv-submit{grid-template-columns:1fr 84px}
-#studio-preview .pv-box input[type=color]{max-width:128px}
+#studio-preview .pv-box input[type=color]{max-width:100%}
 #studio-preview .pv-box>pre{padding:4px 8px}
 #studio-preview .pv-box>:is(canvas,video){max-height:100%;object-fit:contain}
 #studio-preview .pv-box>.pv-check{gap:var(--pv-gap,8px)}
 #studio-preview .pv-box>.pv-check input{flex:none;margin:0}
+
+#studio-preview .ui-x-badge-warning{color:var(--ui-warning);border-color:var(--ui-warning)}

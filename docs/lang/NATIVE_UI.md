@@ -115,8 +115,9 @@ The tree uses literal TAB separators. It is shared across all renderers.
 
 | Node | Fields after node name |
 | --- | --- |
-| row, column, grid, card, panel, toolbar, navigation, list | Children terminated by `end` |
-| heading, text, badge, caption, callout, code, list-item | Text |
+| row, inline, column, grid, card, panel, toolbar, navigation, list | Children terminated by `end`; inline wraps content-sized buttons and badges |
+| heading, text, caption, callout, code, list-item | Text |
+| badge | Text, or role followed by TAB and text: primary / success / warning / danger / outline |
 | spacer, divider | None |
 | progress | Integer 0–100 |
 | action | Event ID, legacy generic typed input |
@@ -240,3 +241,5 @@ and wrap when space runs out. Named HTML radio groups translate to mutually
 exclusive buttons. Their selected state is stored independently of checkboxes
 and switches. Native symbols depend on the installed font. Platform file
 choosers, calendars and media controls retain their system behavior.
+
+Windows date/time fields use a themed keyboard-accessible parts menu with explicit Apply. Date choices use the Gregorian range 1601–9999; changing a month or year clamps the day to a valid date. The multiline example retains selection and clipboard support while drawing its own scroll track.

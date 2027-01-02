@@ -40,7 +40,7 @@ inf ui-serve examples/ui_tree.infy 8080 int 0 view --token-env INFINITE_UI_TOKEN
 
 Open http://127.0.0.1:8080, enter the token, and Connect. The view returns a
 bounded tree in the INFINITE language, starting with `INFINITE-UI 1`.
-Groups: row, column, grid, card; end closes a group. Leaf nodes are
+Groups: row, inline (content-sized buttons and badges), column, grid, card; end closes a group. Leaf nodes are
 heading, text, badge, progress (0..100), action (allowlisted event ID),
 and divider. Leaf data follows a tab. Text is data, not executable HTML.
 The handler receives state and typed input and returns next state; invalid

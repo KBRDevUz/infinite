@@ -93,7 +93,7 @@ pub fn strokes(name: &str) -> Option<Vec<(bool, f64, f64)>> {
 
 pub fn widget_height(name: &str) -> Option<i32> {
     match name {
-        _ if EFFECTS.contains(&name) => Some(94),
+        _ if EFFECTS.contains(&name) => Some(98),
         "clock" | "utc" => Some(56),
         "media" | "file" | "tone" | "motion" => Some(48),
         _ if strokes(name).is_some() => Some(112),
@@ -115,7 +115,7 @@ fn layout(kind: &'static str) -> Node {
     }
 }
 
-/// Grammar: INFINITE-UI 1, tab-separated leaf data, row/column/grid/card/end.
+/// Grammar: INFINITE-UI 1, tab-separated leaf data, row/inline/column/grid/card/end.
 /// Only configured event identifiers can become interactive actions.
 pub fn parse(source: &str, events: &[Event]) -> Result<Node, String> {
     if source.len() > 65_536 {
@@ -143,6 +143,7 @@ pub fn parse(source: &str, events: &[Event]) -> Result<Node, String> {
         let (kind, data) = line.split_once('\t').unwrap_or((line, ""));
         let group = match kind {
             "row" => Some("row"),
+            "inline" => Some("inline"),
             "column" => Some("column"),
             "grid" => Some("grid"),
             "card" => Some("card"),
@@ -300,6 +301,20 @@ pub fn parse(source: &str, events: &[Event]) -> Result<Node, String> {
             }
             node.text = event.label.clone();
             node.input = format!("{}:{}", event.id, event.input);
+        } else if kind == "badge" {
+            let (role, label) = data.split_once('\t').unwrap_or(("primary", data));
+            node.variant = match role {
+                "primary" => "primary",
+                "success" => "success",
+                "danger" => "danger",
+                "warning" => "warning",
+                "outline" => "outline",
+                _ => return Err("invalid badge role".into()),
+            };
+            if label.contains('\t') {
+                return Err("invalid badge label".into());
+            }
+            node.text = label.into();
         } else {
             if data.contains('\t') {
                 return Err("unexpected tab in text field".into());

@@ -1,0 +1,26 @@
+// rangesx v1.1.0
+fn contains(x: float, low: float, high: float) -> bool {
+    if low > high { throw { "inverted interval" }; }
+    return x >= low && x <= high;
+}
+fn overlap(a: float, b: float, c: float, d: float) -> bool {
+    if a > b || c > d { throw { "inverted interval" }; }
+    return a <= d && c <= b;
+}
+fn clamp(x: float, low: float, high: float) -> float {
+    if low > high { throw { "inverted interval" }; }
+    if x < low { return low; }
+    if x > high { return high; }
+    return x;
+}
+fn normalize(x: float, low: float, high: float) -> float {
+    if low >= high { throw { "empty normalization interval" }; }
+    return (clamp(x, low, high) - low) / (high - low);
+}
+fn midpoint(lo: float, hi: float) -> float {
+    return lo/2.0+hi/2.0;
+}
+
+fn contains_half_open(value: int, lo: int, hi: int) -> bool {
+    return value >= lo && value < hi;
+}

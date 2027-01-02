@@ -284,7 +284,13 @@ fn run(data: &[u8], args: &[String]) -> Result<String> {
         [flag] if flag == "--describe" => {
             Ok(crate::native_ui::Form::with_window(&session, &config.window, "")?.describe())
         }
-        [flag, rest @ ..] if flag == "--event" || flag == "--events" => {
+        [flag] if flag == "--tree" => Ok(session.text().to_owned()),
+        [flag, rest @ ..]
+            if matches!(
+                flag.as_str(),
+                "--event" | "--events" | "--events-tree" | "--smoke-events"
+            ) =>
+        {
             if rest.is_empty()
                 || rest.len() > 128
                 || rest.len() % 2 != 0
@@ -295,10 +301,20 @@ fn run(data: &[u8], args: &[String]) -> Result<String> {
             for pair in rest.as_chunks::<2>().0 {
                 session.dispatch(&pair[0], &pair[1])?;
             }
-            Ok(crate::native_ui::Form::with_window(&session, &config.window, "")?.describe())
+            match flag.as_str() {
+                "--events-tree" => Ok(session.text().to_owned()),
+                "--smoke-events" => {
+                    crate::native_ui::run_with_window(&mut session, &config.window, true)?;
+                    Ok("Native widget smoke passed\n".into())
+                }
+                _ => {
+                    let form = crate::native_ui::Form::with_window(&session, &config.window, "")?;
+                    Ok(form.describe())
+                }
+            }
         }
         _ => Err(
-            "usage: app [--describe | --smoke | --event ID VALUE | --events ID VALUE ...]".into(),
+            "usage: app [--describe | --tree | --smoke | --event ID VALUE | --events ID VALUE ... | --events-tree ID VALUE ... | --smoke-events ID VALUE ...]".into(),
         ),
     }
 }

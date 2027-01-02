@@ -1,0 +1,11 @@
+// durationx v1.1.0
+fn minutes(seconds: int) -> int {
+    return seconds/60;
+}
+fn seconds(ms: int) -> float {
+    return convert.float(ms)/1000.0;
+}
+
+fn seconds_part(total: int) -> int {
+    return int.rem_euclid(total, 60);
+}

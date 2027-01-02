@@ -50,7 +50,7 @@ impl Backend {
     pub fn from_module(module: ir::Module, exports: &[&str]) -> Result<Self> {
         let module = vm::PreparedModule::new(module)?;
         let mut allowed = HashSet::new();
-        if exports.is_empty() || exports.len() > 128 {
+        if exports.is_empty() || exports.len() > 256 {
             return Err(Diagnostic::new(HOST, "invalid backend export count"));
         }
         for &name in exports {

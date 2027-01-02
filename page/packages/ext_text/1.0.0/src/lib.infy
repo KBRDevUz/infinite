@@ -1,0 +1,8 @@
+// ext_text v1.0.0
+fn is_blank(value: string) -> bool {
+    return text.trim(value)=="";
+}
+
+fn equals_ignore_case(a: string, b: string) -> bool {
+    return text.lower(a) == text.lower(b);
+}

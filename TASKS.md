@@ -1,5 +1,18 @@
 # INFINITE task tracker
 
+## Windows UI correction
+
+- [x] Fix doubled shadow borders and focus painting.
+- [x] Add themed native checkbox, select and scrollbar.
+- [x] Compare 52 Windows screenshot pairs on the previous candidate.
+- [x] Add intrinsic-width inline layout and themed color swatches.
+- [x] Add and inspect six-stage installer screenshots on Windows (d37d95f).
+- [ ] Verify the new shared launcher screenshot capture and compare the three demos.
+- [ ] Verify hosted Windows geometry, control dispatch and installer stages on the latest candidate.
+- [x] Implement themed Win32 date/time fields, selectable scroll widget, semantic badges and motion tiles.
+- [ ] Exercise the new picker/scroll controls and compare the exact updated gallery.
+- [ ] Release 2.1.8 only after exact CI and package verification. Browser calendar grid and platform pixel parity remain incomplete.
+
 ## 2.1.7 catalog pass
 
 - [x] Compare the remaining 48 native sample sources with the catalog.
@@ -324,3 +337,7 @@ Detailed requirements and acceptance: [NEXT_AI_HANDOFF.md](NEXT_AI_HANDOFF.md).
   and compare Windows and macOS captures at matched DPI.
 - Close remaining catalog gaps including radio groups, indeterminate state,
   multiple selection, native overlays and exact slider interaction.
+
+- [ ] UI Lab: require exact Windows build, native widget smoke and canonical
+  event/tree QA across all 52 component groups before release publication.
+  Source: `examples/uilab`; generator and verifier: `tools/uilab.py`.

@@ -1,5 +1,11 @@
 # Architecture decisions
 
+## Win32 UI painting
+
+Keep date/time selection in the native owner-drawn menu and validate the ISO value before dispatch. Subclass the standard multiline edit for the scroll gutter while preserving selectable text. Reuse layout variant slots for semantic badge roles with independent palette styling; share motion timing between adapters.
+
+Use an owner-drawn native popup menu for select options, rounded checkbox controls, an inset focus outline, and a proportional scrollbar outside the content viewport. Preserve keyboard activation and the existing checked action dispatch. Use an explicit inline layout group for content-sized wrapping; ordinary rows remain equal-width. Use a themed color selection field with a system color dialog.
+
 ## Kit samples and JavaScript loops
 
 Use explicit sample metrics and independent selection state. Expand only bounded literal arrays for JavaScript for-of so evaluation order cannot change through element side effects. Keep the scalar preview interpreter in tooling only.
@@ -304,3 +310,11 @@ loader runs in the desktop host. Only a native picker may supply media.
 The host passes a file handle as stdin to an optional fixed ffplay executable
 with pipe-only protocols. Studio transfers generated source through per-tab
 storage on explicit request and renders highlighted tokens as text nodes.
+
+### Standalone native UI Lab
+Use the canonical native sample catalog to generate a locked modular INFINITE
+project rather than a gallery of inert previews. Route the original event
+handlers by component. Keep per-file language limits and the visible native
+form limit, with a bounded native event registry of 256. Release only the
+compiler-built Windows GUI executable with its exact-commit QA report and
+SHA-256 files after the full release gate passes.

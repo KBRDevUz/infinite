@@ -1,0 +1,563 @@
+// Generated from the canonical UI Kit by tools/uilab.py. Do not edit.
+// The application and all component state transitions run in INFINITE.
+fn lab_route(s: string) -> string { return text.slice(s, 0, 3); }
+fn lab_payload(s: string) -> string { return text.slice(s, 3, text.len(s)); }
+fn p01_dispatch_choice0(s: string, v: bool) -> string { if lab_route(s) == "p01" { return "p01" + components1.p01_choice0(lab_payload(s), v); } return s; }
+fn p01_dispatch_choice1(s: string, v: bool) -> string { if lab_route(s) == "p01" { return "p01" + components1.p01_choice1(lab_payload(s), v); } return s; }
+fn p01_dispatch_choice2(s: string, v: bool) -> string { if lab_route(s) == "p01" { return "p01" + components1.p01_choice2(lab_payload(s), v); } return s; }
+fn p01_dispatch_choice3(s: string, v: bool) -> string { if lab_route(s) == "p01" { return "p01" + components1.p01_choice3(lab_payload(s), v); } return s; }
+fn p01_dispatch_choice4(s: string, v: bool) -> string { if lab_route(s) == "p01" { return "p01" + components1.p01_choice4(lab_payload(s), v); } return s; }
+fn p01_dispatch_choice5(s: string, v: bool) -> string { if lab_route(s) == "p01" { return "p01" + components1.p01_choice5(lab_payload(s), v); } return s; }
+fn p01_dispatch_choice6(s: string, v: bool) -> string { if lab_route(s) == "p01" { return "p01" + components1.p01_choice6(lab_payload(s), v); } return s; }
+fn p01_dispatch_choice7(s: string, v: bool) -> string { if lab_route(s) == "p01" { return "p01" + components1.p01_choice7(lab_payload(s), v); } return s; }
+fn p01_dispatch_choice8(s: string, v: bool) -> string { if lab_route(s) == "p01" { return "p01" + components1.p01_choice8(lab_payload(s), v); } return s; }
+fn p01_dispatch_choice9(s: string, v: bool) -> string { if lab_route(s) == "p01" { return "p01" + components1.p01_choice9(lab_payload(s), v); } return s; }
+fn p01_dispatch_choice10(s: string, v: bool) -> string { if lab_route(s) == "p01" { return "p01" + components1.p01_choice10(lab_payload(s), v); } return s; }
+fn p01_dispatch_choice11(s: string, v: bool) -> string { if lab_route(s) == "p01" { return "p01" + components1.p01_choice11(lab_payload(s), v); } return s; }
+fn p02_dispatch_item0(s: string, v: bool) -> string { if lab_route(s) == "p02" { return "p02" + components1.p02_item0(lab_payload(s), v); } return s; }
+fn p02_dispatch_item1(s: string, v: bool) -> string { if lab_route(s) == "p02" { return "p02" + components1.p02_item1(lab_payload(s), v); } return s; }
+fn p02_dispatch_item2(s: string, v: bool) -> string { if lab_route(s) == "p02" { return "p02" + components1.p02_item2(lab_payload(s), v); } return s; }
+fn p02_dispatch_prev(s: string, v: bool) -> string { if lab_route(s) == "p02" { return "p02" + components1.p02_prev(lab_payload(s), v); } return s; }
+fn p02_dispatch_next(s: string, v: bool) -> string { if lab_route(s) == "p02" { return "p02" + components1.p02_next(lab_payload(s), v); } return s; }
+fn p03_dispatch_favorite(s: string, v: bool) -> string { if lab_route(s) == "p03" { return "p03" + components1.p03_favorite(lab_payload(s), v); } return s; }
+fn p03_dispatch_search(s: string, v: bool) -> string { if lab_route(s) == "p03" { return "p03" + components1.p03_search(lab_payload(s), v); } return s; }
+fn p03_dispatch_share(s: string, v: bool) -> string { if lab_route(s) == "p03" { return "p03" + components1.p03_share(lab_payload(s), v); } return s; }
+fn p03_dispatch_alerts(s: string, v: bool) -> string { if lab_route(s) == "p03" { return "p03" + components1.p03_alerts(lab_payload(s), v); } return s; }
+fn p03_dispatch_remove(s: string, v: bool) -> string { if lab_route(s) == "p03" { return "p03" + components1.p03_remove(lab_payload(s), v); } return s; }
+fn p03_dispatch_close_item(s: string, v: bool) -> string { if lab_route(s) == "p03" { return "p03" + components1.p03_close_item(lab_payload(s), v); } return s; }
+fn p04_dispatch_plus(s: string, v: bool) -> string { if lab_route(s) == "p04" { return "p04" + components1.p04_plus(lab_payload(s), v); } return s; }
+fn p04_dispatch_edit(s: string, v: bool) -> string { if lab_route(s) == "p04" { return "p04" + components1.p04_edit(lab_payload(s), v); } return s; }
+fn p04_dispatch_share(s: string, v: bool) -> string { if lab_route(s) == "p04" { return "p04" + components1.p04_share(lab_payload(s), v); } return s; }
+fn p04_dispatch_create(s: string, v: bool) -> string { if lab_route(s) == "p04" { return "p04" + components1.p04_create(lab_payload(s), v); } return s; }
+fn p05_dispatch_toggle(s: string, v: bool) -> string { if lab_route(s) == "p05" { return "p05" + components1.p05_toggle(lab_payload(s), v); } return s; }
+fn p05_dispatch_create(s: string, v: bool) -> string { if lab_route(s) == "p05" { return "p05" + components1.p05_create(lab_payload(s), v); } return s; }
+fn p05_dispatch_edit(s: string, v: bool) -> string { if lab_route(s) == "p05" { return "p05" + components1.p05_edit(lab_payload(s), v); } return s; }
+fn p05_dispatch_share(s: string, v: bool) -> string { if lab_route(s) == "p05" { return "p05" + components1.p05_share(lab_payload(s), v); } return s; }
+fn p06_dispatch_item0(s: string, v: bool) -> string { if lab_route(s) == "p06" { return "p06" + components1.p06_item0(lab_payload(s), v); } return s; }
+fn p06_dispatch_item1(s: string, v: bool) -> string { if lab_route(s) == "p06" { return "p06" + components1.p06_item1(lab_payload(s), v); } return s; }
+fn p06_dispatch_item2(s: string, v: bool) -> string { if lab_route(s) == "p06" { return "p06" + components1.p06_item2(lab_payload(s), v); } return s; }
+fn p06_dispatch_item3(s: string, v: bool) -> string { if lab_route(s) == "p06" { return "p06" + components1.p06_item3(lab_payload(s), v); } return s; }
+fn p06_dispatch_item4(s: string, v: bool) -> string { if lab_route(s) == "p06" { return "p06" + components1.p06_item4(lab_payload(s), v); } return s; }
+fn p06_dispatch_item5(s: string, v: bool) -> string { if lab_route(s) == "p06" { return "p06" + components1.p06_item5(lab_payload(s), v); } return s; }
+fn p06_dispatch_item6(s: string, v: bool) -> string { if lab_route(s) == "p06" { return "p06" + components1.p06_item6(lab_payload(s), v); } return s; }
+fn p07_dispatch_toggle(s: string, v: bool) -> string { if lab_route(s) == "p07" { return "p07" + components1.p07_toggle(lab_payload(s), v); } return s; }
+fn p07_dispatch_primary_save(s: string, v: bool) -> string { if lab_route(s) == "p07" { return "p07" + components1.p07_primary_save(lab_payload(s), v); } return s; }
+fn p07_dispatch_save(s: string, v: bool) -> string { if lab_route(s) == "p07" { return "p07" + components1.p07_save(lab_payload(s), v); } return s; }
+fn p07_dispatch_share(s: string, v: bool) -> string { if lab_route(s) == "p07" { return "p07" + components1.p07_share(lab_payload(s), v); } return s; }
+fn p07_dispatch_edit(s: string, v: bool) -> string { if lab_route(s) == "p07" { return "p07" + components1.p07_edit(lab_payload(s), v); } return s; }
+fn p08_dispatch_create(s: string, v: bool) -> string { if lab_route(s) == "p08" { return "p08" + convert.int_string(components1.p08_create(convert.parse_int(lab_payload(s)), v)); } return s; }
+fn p08_dispatch_favorites(s: string, v: bool) -> string { if lab_route(s) == "p08" { return "p08" + convert.int_string(components1.p08_favorites(convert.parse_int(lab_payload(s)), v)); } return s; }
+fn p08_dispatch_recent(s: string, v: bool) -> string { if lab_route(s) == "p08" { return "p08" + convert.int_string(components1.p08_recent(convert.parse_int(lab_payload(s)), v)); } return s; }
+fn p08_dispatch_css(s: string, v: bool) -> string { if lab_route(s) == "p08" { return "p08" + convert.int_string(components1.p08_css(convert.parse_int(lab_payload(s)), v)); } return s; }
+fn p08_dispatch_html(s: string, v: bool) -> string { if lab_route(s) == "p08" { return "p08" + convert.int_string(components1.p08_html(convert.parse_int(lab_payload(s)), v)); } return s; }
+fn p08_dispatch_infinite(s: string, v: bool) -> string { if lab_route(s) == "p08" { return "p08" + convert.int_string(components1.p08_infinite(convert.parse_int(lab_payload(s)), v)); } return s; }
+fn p08_dispatch_remove(s: string, v: bool) -> string { if lab_route(s) == "p08" { return "p08" + convert.int_string(components1.p08_remove(convert.parse_int(lab_payload(s)), v)); } return s; }
+fn p09_dispatch_choose(s: string, v: string) -> string { if lab_route(s) == "p09" { return "p09" + components1.p09_choose(lab_payload(s), v); } return s; }
+fn p10_dispatch_check(s: string, v: bool) -> string { if lab_route(s) == "p10" { return "p10" + components1.p10_check(lab_payload(s), v); } return s; }
+fn p10_dispatch_field1(s: string, v: bool) -> string { if lab_route(s) == "p10" { return "p10" + components1.p10_field1(lab_payload(s), v); } return s; }
+fn p10_dispatch_toggle(s: string, v: bool) -> string { if lab_route(s) == "p10" { return "p10" + components1.p10_toggle(lab_payload(s), v); } return s; }
+fn p10_dispatch_field3(s: string, v: bool) -> string { if lab_route(s) == "p10" { return "p10" + components1.p10_field3(lab_payload(s), v); } return s; }
+fn p10_dispatch_field4(s: string, v: bool) -> string { if lab_route(s) == "p10" { return "p10" + components1.p10_field4(lab_payload(s), v); } return s; }
+fn p10_dispatch_field5(s: string, v: bool) -> string { if lab_route(s) == "p10" { return "p10" + components1.p10_field5(lab_payload(s), v); } return s; }
+fn p11_dispatch_field0(s: string, v: string) -> string { if lab_route(s) == "p11" { return "p11" + components1.p11_field0(lab_payload(s), v); } return s; }
+fn p11_dispatch_field1(s: string, v: string) -> string { if lab_route(s) == "p11" { return "p11" + components1.p11_field1(lab_payload(s), v); } return s; }
+fn p11_dispatch_field2(s: string, v: string) -> string { if lab_route(s) == "p11" { return "p11" + components1.p11_field2(lab_payload(s), v); } return s; }
+fn p11_dispatch_field3(s: string, v: int) -> string { if lab_route(s) == "p11" { return "p11" + components1.p11_field3(lab_payload(s), v); } return s; }
+fn p11_dispatch_field4(s: string, v: string) -> string { if lab_route(s) == "p11" { return "p11" + components1.p11_field4(lab_payload(s), v); } return s; }
+fn p11_dispatch_field5(s: string, v: bool) -> string { if lab_route(s) == "p11" { return "p11" + components1.p11_field5(lab_payload(s), v); } return s; }
+fn p11_dispatch_action6(s: string, v: bool) -> string { if lab_route(s) == "p11" { return "p11" + components1.p11_action6(lab_payload(s), v); } return s; }
+fn p11_dispatch_action7(s: string, v: bool) -> string { if lab_route(s) == "p11" { return "p11" + components1.p11_action7(lab_payload(s), v); } return s; }
+fn p12_dispatch_field0(s: string, v: string) -> string { if lab_route(s) == "p12" { return "p12" + components1.p12_field0(lab_payload(s), v); } return s; }
+fn p12_dispatch_field1(s: string, v: string) -> string { if lab_route(s) == "p12" { return "p12" + components1.p12_field1(lab_payload(s), v); } return s; }
+fn p12_dispatch_field2(s: string, v: string) -> string { if lab_route(s) == "p12" { return "p12" + components1.p12_field2(lab_payload(s), v); } return s; }
+fn p12_dispatch_field3(s: string, v: string) -> string { if lab_route(s) == "p12" { return "p12" + components1.p12_field3(lab_payload(s), v); } return s; }
+fn p13_dispatch_refresh(s: string, v: bool) -> string { if lab_route(s) == "p13" { return "p13" + components1.p13_refresh(lab_payload(s), v); } return s; }
+fn p14_dispatch_query(s: string, v: string) -> string { if lab_route(s) == "p14" { return "p14" + components2.p14_query(lab_payload(s), v); } return s; }
+fn p15_dispatch_field0(s: string, v: string) -> string { if lab_route(s) == "p15" { return "p15" + components2.p15_field0(lab_payload(s), v); } return s; }
+fn p15_dispatch_field1(s: string, v: string) -> string { if lab_route(s) == "p15" { return "p15" + components2.p15_field1(lab_payload(s), v); } return s; }
+fn p15_dispatch_field2(s: string, v: string) -> string { if lab_route(s) == "p15" { return "p15" + components2.p15_field2(lab_payload(s), v); } return s; }
+fn p15_dispatch_field3(s: string, v: string) -> string { if lab_route(s) == "p15" { return "p15" + components2.p15_field3(lab_payload(s), v); } return s; }
+fn p16_dispatch_choose(s: string, v: string) -> string { if lab_route(s) == "p16" { return "p16" + components2.p16_choose(lab_payload(s), v); } return s; }
+fn p17_dispatch_field0(s: string, v: int) -> string { if lab_route(s) == "p17" { return "p17" + components2.p17_field0(lab_payload(s), v); } return s; }
+fn p17_dispatch_field1(s: string, v: int) -> string { if lab_route(s) == "p17" { return "p17" + components2.p17_field1(lab_payload(s), v); } return s; }
+fn p17_dispatch_field2(s: string, v: int) -> string { if lab_route(s) == "p17" { return "p17" + components2.p17_field2(lab_payload(s), v); } return s; }
+fn p17_dispatch_field3(s: string, v: int) -> string { if lab_route(s) == "p17" { return "p17" + components2.p17_field3(lab_payload(s), v); } return s; }
+fn p18_dispatch_home(s: string, v: bool) -> string { if lab_route(s) == "p18" { return "p18" + components2.p18_home(lab_payload(s), v); } return s; }
+fn p18_dispatch_explore(s: string, v: bool) -> string { if lab_route(s) == "p18" { return "p18" + components2.p18_explore(lab_payload(s), v); } return s; }
+fn p18_dispatch_profile(s: string, v: bool) -> string { if lab_route(s) == "p18" { return "p18" + components2.p18_profile(lab_payload(s), v); } return s; }
+fn p19_dispatch_create(s: string, v: bool) -> string { if lab_route(s) == "p19" { return "p19" + components2.p19_create(lab_payload(s), v); } return s; }
+fn p19_dispatch_home(s: string, v: bool) -> string { if lab_route(s) == "p19" { return "p19" + components2.p19_home(lab_payload(s), v); } return s; }
+fn p19_dispatch_explore(s: string, v: bool) -> string { if lab_route(s) == "p19" { return "p19" + components2.p19_explore(lab_payload(s), v); } return s; }
+fn p19_dispatch_profile(s: string, v: bool) -> string { if lab_route(s) == "p19" { return "p19" + components2.p19_profile(lab_payload(s), v); } return s; }
+fn p20_dispatch_toggle(s: string, v: bool) -> string { if lab_route(s) == "p20" { return "p20" + components2.p20_toggle(lab_payload(s), v); } return s; }
+fn p20_dispatch_home(s: string, v: bool) -> string { if lab_route(s) == "p20" { return "p20" + components2.p20_home(lab_payload(s), v); } return s; }
+fn p20_dispatch_explore(s: string, v: bool) -> string { if lab_route(s) == "p20" { return "p20" + components2.p20_explore(lab_payload(s), v); } return s; }
+fn p20_dispatch_profile(s: string, v: bool) -> string { if lab_route(s) == "p20" { return "p20" + components2.p20_profile(lab_payload(s), v); } return s; }
+fn p20_dispatch_settings(s: string, v: bool) -> string { if lab_route(s) == "p20" { return "p20" + components2.p20_settings(lab_payload(s), v); } return s; }
+fn p20_dispatch_cancel(s: string, v: bool) -> string { if lab_route(s) == "p20" { return "p20" + components2.p20_cancel(lab_payload(s), v); } return s; }
+fn p20_dispatch_confirm(s: string, v: bool) -> string { if lab_route(s) == "p20" { return "p20" + components2.p20_confirm(lab_payload(s), v); } return s; }
+fn p21_dispatch_menu(s: string, v: bool) -> string { if lab_route(s) == "p21" { return "p21" + components2.p21_menu(lab_payload(s), v); } return s; }
+fn p21_dispatch_search(s: string, v: bool) -> string { if lab_route(s) == "p21" { return "p21" + components2.p21_search(lab_payload(s), v); } return s; }
+fn p21_dispatch_more(s: string, v: bool) -> string { if lab_route(s) == "p21" { return "p21" + components2.p21_more(lab_payload(s), v); } return s; }
+fn p21_dispatch_back(s: string, v: bool) -> string { if lab_route(s) == "p21" { return "p21" + components2.p21_back(lab_payload(s), v); } return s; }
+fn p21_dispatch_share(s: string, v: bool) -> string { if lab_route(s) == "p21" { return "p21" + components2.p21_share(lab_payload(s), v); } return s; }
+fn p22_dispatch_edit(s: string, v: bool) -> string { if lab_route(s) == "p22" { return "p22" + components2.p22_edit(lab_payload(s), v); } return s; }
+fn p22_dispatch_favorite(s: string, v: bool) -> string { if lab_route(s) == "p22" { return "p22" + components2.p22_favorite(lab_payload(s), v); } return s; }
+fn p22_dispatch_share(s: string, v: bool) -> string { if lab_route(s) == "p22" { return "p22" + components2.p22_share(lab_payload(s), v); } return s; }
+fn p22_dispatch_remove(s: string, v: bool) -> string { if lab_route(s) == "p22" { return "p22" + components2.p22_remove(lab_payload(s), v); } return s; }
+fn p23_dispatch_item0(s: string, v: bool) -> string { if lab_route(s) == "p23" { return "p23" + components2.p23_item0(lab_payload(s), v); } return s; }
+fn p23_dispatch_item1(s: string, v: bool) -> string { if lab_route(s) == "p23" { return "p23" + components2.p23_item1(lab_payload(s), v); } return s; }
+fn p23_dispatch_item2(s: string, v: bool) -> string { if lab_route(s) == "p23" { return "p23" + components2.p23_item2(lab_payload(s), v); } return s; }
+fn p23_dispatch_item3(s: string, v: bool) -> string { if lab_route(s) == "p23" { return "p23" + components2.p23_item3(lab_payload(s), v); } return s; }
+fn p23_dispatch_item4(s: string, v: bool) -> string { if lab_route(s) == "p23" { return "p23" + components2.p23_item4(lab_payload(s), v); } return s; }
+fn p23_dispatch_item5(s: string, v: bool) -> string { if lab_route(s) == "p23" { return "p23" + components2.p23_item5(lab_payload(s), v); } return s; }
+fn p24_dispatch_src(s: string, v: bool) -> string { if lab_route(s) == "p24" { return "p24" + components2.p24_src(lab_payload(s), v); } return s; }
+fn p24_dispatch_math_file(s: string, v: bool) -> string { if lab_route(s) == "p24" { return "p24" + components2.p24_math_file(lab_payload(s), v); } return s; }
+fn p24_dispatch_ui(s: string, v: bool) -> string { if lab_route(s) == "p24" { return "p24" + components2.p24_ui(lab_payload(s), v); } return s; }
+fn p24_dispatch_manifest(s: string, v: bool) -> string { if lab_route(s) == "p24" { return "p24" + components2.p24_manifest(lab_payload(s), v); } return s; }
+fn p25_dispatch_toggle(s: string, v: bool) -> string { if lab_route(s) == "p25" { return "p25" + components2.p25_toggle(lab_payload(s), v); } return s; }
+fn p25_dispatch_settings(s: string, v: bool) -> string { if lab_route(s) == "p25" { return "p25" + components2.p25_settings(lab_payload(s), v); } return s; }
+fn p25_dispatch_profile(s: string, v: bool) -> string { if lab_route(s) == "p25" { return "p25" + components2.p25_profile(lab_payload(s), v); } return s; }
+fn p25_dispatch_favorites(s: string, v: bool) -> string { if lab_route(s) == "p25" { return "p25" + components2.p25_favorites(lab_payload(s), v); } return s; }
+fn p25_dispatch_search(s: string, v: bool) -> string { if lab_route(s) == "p25" { return "p25" + components2.p25_search(lab_payload(s), v); } return s; }
+fn p25_dispatch_create(s: string, v: bool) -> string { if lab_route(s) == "p25" { return "p25" + components2.p25_create(lab_payload(s), v); } return s; }
+fn p25_dispatch_edit(s: string, v: bool) -> string { if lab_route(s) == "p25" { return "p25" + components2.p25_edit(lab_payload(s), v); } return s; }
+fn p25_dispatch_share(s: string, v: bool) -> string { if lab_route(s) == "p25" { return "p25" + components2.p25_share(lab_payload(s), v); } return s; }
+fn p25_dispatch_delete_item(s: string, v: bool) -> string { if lab_route(s) == "p25" { return "p25" + components2.p25_delete_item(lab_payload(s), v); } return s; }
+fn p26_dispatch_open_a(s: string, v: bool) -> string { if lab_route(s) == "p26" { return "p26" + components2.p26_open_a(lab_payload(s), v); } return s; }
+fn p26_dispatch_open_b(s: string, v: bool) -> string { if lab_route(s) == "p26" { return "p26" + components2.p26_open_b(lab_payload(s), v); } return s; }
+fn p27_dispatch_prev(s: string, v: bool) -> string { if lab_route(s) == "p27" { return "p27" + convert.int_string(components3.p27_prev(convert.parse_int(lab_payload(s)), v)); } return s; }
+fn p27_dispatch_next(s: string, v: bool) -> string { if lab_route(s) == "p27" { return "p27" + convert.int_string(components3.p27_next(convert.parse_int(lab_payload(s)), v)); } return s; }
+fn p27_dispatch_slide0(s: string, v: bool) -> string { if lab_route(s) == "p27" { return "p27" + convert.int_string(components3.p27_slide0(convert.parse_int(lab_payload(s)), v)); } return s; }
+fn p27_dispatch_slide1(s: string, v: bool) -> string { if lab_route(s) == "p27" { return "p27" + convert.int_string(components3.p27_slide1(convert.parse_int(lab_payload(s)), v)); } return s; }
+fn p27_dispatch_slide2(s: string, v: bool) -> string { if lab_route(s) == "p27" { return "p27" + convert.int_string(components3.p27_slide2(convert.parse_int(lab_payload(s)), v)); } return s; }
+fn p27_dispatch_slide3(s: string, v: bool) -> string { if lab_route(s) == "p27" { return "p27" + convert.int_string(components3.p27_slide3(convert.parse_int(lab_payload(s)), v)); } return s; }
+fn p27_dispatch_slide4(s: string, v: bool) -> string { if lab_route(s) == "p27" { return "p27" + convert.int_string(components3.p27_slide4(convert.parse_int(lab_payload(s)), v)); } return s; }
+fn p28_dispatch_toggle(s: string, v: bool) -> string { if lab_route(s) == "p28" { return "p28" + components3.p28_toggle(lab_payload(s), v); } return s; }
+fn p28_dispatch_cancel(s: string, v: bool) -> string { if lab_route(s) == "p28" { return "p28" + components3.p28_cancel(lab_payload(s), v); } return s; }
+fn p28_dispatch_delete_item(s: string, v: bool) -> string { if lab_route(s) == "p28" { return "p28" + components3.p28_delete_item(lab_payload(s), v); } return s; }
+fn p29_dispatch_toggle(s: string, v: bool) -> string { if lab_route(s) == "p29" { return "p29" + components3.p29_toggle(lab_payload(s), v); } return s; }
+fn p29_dispatch_create(s: string, v: bool) -> string { if lab_route(s) == "p29" { return "p29" + components3.p29_create(lab_payload(s), v); } return s; }
+fn p29_dispatch_edit(s: string, v: bool) -> string { if lab_route(s) == "p29" { return "p29" + components3.p29_edit(lab_payload(s), v); } return s; }
+fn p29_dispatch_share(s: string, v: bool) -> string { if lab_route(s) == "p29" { return "p29" + components3.p29_share(lab_payload(s), v); } return s; }
+fn p29_dispatch_cancel(s: string, v: bool) -> string { if lab_route(s) == "p29" { return "p29" + components3.p29_cancel(lab_payload(s), v); } return s; }
+fn p29_dispatch_confirm(s: string, v: bool) -> string { if lab_route(s) == "p29" { return "p29" + components3.p29_confirm(lab_payload(s), v); } return s; }
+fn p30_dispatch_toggle(s: string, v: bool) -> string { if lab_route(s) == "p30" { return "p30" + components3.p30_toggle(lab_payload(s), v); } return s; }
+fn p30_dispatch_message(s: string, v: bool) -> string { if lab_route(s) == "p30" { return "p30" + components3.p30_message(lab_payload(s), v); } return s; }
+fn p30_dispatch_profile(s: string, v: bool) -> string { if lab_route(s) == "p30" { return "p30" + components3.p30_profile(lab_payload(s), v); } return s; }
+fn p30_dispatch_cancel(s: string, v: bool) -> string { if lab_route(s) == "p30" { return "p30" + components3.p30_cancel(lab_payload(s), v); } return s; }
+fn p30_dispatch_confirm(s: string, v: bool) -> string { if lab_route(s) == "p30" { return "p30" + components3.p30_confirm(lab_payload(s), v); } return s; }
+fn p31_dispatch_refresh(s: string, v: bool) -> string { if lab_route(s) == "p31" { return "p31" + components3.p31_refresh(lab_payload(s), v); } return s; }
+fn p32_dispatch_save(s: string, v: bool) -> string { if lab_route(s) == "p32" { return "p32" + components3.p32_save(lab_payload(s), v); } return s; }
+fn p32_dispatch_dismiss(s: string, v: bool) -> string { if lab_route(s) == "p32" { return "p32" + components3.p32_dismiss(lab_payload(s), v); } return s; }
+fn p33_dispatch_edit(s: string, v: bool) -> string { if lab_route(s) == "p33" { return "p33" + components3.p33_edit(lab_payload(s), v); } return s; }
+fn p33_dispatch_share(s: string, v: bool) -> string { if lab_route(s) == "p33" { return "p33" + components3.p33_share(lab_payload(s), v); } return s; }
+fn p33_dispatch_open_tip(s: string, v: bool) -> string { if lab_route(s) == "p33" { return "p33" + components3.p33_open_tip(lab_payload(s), v); } return s; }
+fn p34_dispatch_first(s: string, v: bool) -> string { if lab_route(s) == "p34" { return "p34" + components3.p34_first(lab_payload(s), v); } return s; }
+fn p34_dispatch_second(s: string, v: bool) -> string { if lab_route(s) == "p34" { return "p34" + components3.p34_second(lab_payload(s), v); } return s; }
+fn p35_dispatch_plan(s: string, v: bool) -> string { if lab_route(s) == "p35" { return "p35" + convert.int_string(components3.p35_plan(convert.parse_int(lab_payload(s)), v)); } return s; }
+fn p35_dispatch_build(s: string, v: bool) -> string { if lab_route(s) == "p35" { return "p35" + convert.int_string(components3.p35_build(convert.parse_int(lab_payload(s)), v)); } return s; }
+fn p35_dispatch_test(s: string, v: bool) -> string { if lab_route(s) == "p35" { return "p35" + convert.int_string(components3.p35_test(convert.parse_int(lab_payload(s)), v)); } return s; }
+fn p35_dispatch_review(s: string, v: bool) -> string { if lab_route(s) == "p35" { return "p35" + convert.int_string(components3.p35_review(convert.parse_int(lab_payload(s)), v)); } return s; }
+fn p35_dispatch_previous(s: string, v: bool) -> string { if lab_route(s) == "p35" { return "p35" + convert.int_string(components3.p35_previous(convert.parse_int(lab_payload(s)), v)); } return s; }
+fn p35_dispatch_next(s: string, v: bool) -> string { if lab_route(s) == "p35" { return "p35" + convert.int_string(components3.p35_next(convert.parse_int(lab_payload(s)), v)); } return s; }
+fn p35_dispatch_reset(s: string, v: bool) -> string { if lab_route(s) == "p35" { return "p35" + convert.int_string(components3.p35_reset(convert.parse_int(lab_payload(s)), v)); } return s; }
+fn p36_dispatch_advance(s: string, v: bool) -> string { if lab_route(s) == "p36" { return "p36" + convert.int_string(components3.p36_advance(convert.parse_int(lab_payload(s)), v)); } return s; }
+fn p36_dispatch_reset(s: string, v: bool) -> string { if lab_route(s) == "p36" { return "p36" + convert.int_string(components3.p36_reset(convert.parse_int(lab_payload(s)), v)); } return s; }
+fn p37_dispatch_first(s: string, v: bool) -> string { if lab_route(s) == "p37" { return "p37" + components3.p37_first(lab_payload(s), v); } return s; }
+fn p37_dispatch_second(s: string, v: bool) -> string { if lab_route(s) == "p37" { return "p37" + components3.p37_second(lab_payload(s), v); } return s; }
+fn p38_dispatch_refresh(s: string, v: bool) -> string { if lab_route(s) == "p38" { return "p38" + components3.p38_refresh(lab_payload(s), v); } return s; }
+fn p39_dispatch_first(s: string, v: bool) -> string { if lab_route(s) == "p39" { return "p39" + components3.p39_first(lab_payload(s), v); } return s; }
+fn p39_dispatch_second(s: string, v: bool) -> string { if lab_route(s) == "p39" { return "p39" + components3.p39_second(lab_payload(s), v); } return s; }
+fn p40_dispatch_refresh(s: string, v: bool) -> string { if lab_route(s) == "p40" { return "p40" + components4.p40_refresh(lab_payload(s), v); } return s; }
+fn p41_dispatch_refresh(s: string, v: bool) -> string { if lab_route(s) == "p41" { return "p41" + components4.p41_refresh(lab_payload(s), v); } return s; }
+fn p42_dispatch_home(s: string, v: bool) -> string { if lab_route(s) == "p42" { return "p42" + convert.int_string(components4.p42_home(convert.parse_int(lab_payload(s)), v)); } return s; }
+fn p42_dispatch_explore(s: string, v: bool) -> string { if lab_route(s) == "p42" { return "p42" + convert.int_string(components4.p42_explore(convert.parse_int(lab_payload(s)), v)); } return s; }
+fn p42_dispatch_profile(s: string, v: bool) -> string { if lab_route(s) == "p42" { return "p42" + convert.int_string(components4.p42_profile(convert.parse_int(lab_payload(s)), v)); } return s; }
+fn p43_dispatch_refresh(s: string, v: bool) -> string { if lab_route(s) == "p43" { return "p43" + components4.p43_refresh(lab_payload(s), v); } return s; }
+fn p44_dispatch_send(s: string, v: string) -> string { if lab_route(s) == "p44" { return "p44" + components4.p44_send(lab_payload(s), v); } return s; }
+fn p45_dispatch_refresh(s: string, v: bool) -> string { if lab_route(s) == "p45" { return "p45" + components4.p45_refresh(lab_payload(s), v); } return s; }
+fn p46_dispatch_refresh(s: string, v: bool) -> string { if lab_route(s) == "p46" { return "p46" + components4.p46_refresh(lab_payload(s), v); } return s; }
+fn p47_dispatch_refresh(s: string, v: bool) -> string { if lab_route(s) == "p47" { return "p47" + components4.p47_refresh(lab_payload(s), v); } return s; }
+fn p48_dispatch_refresh(s: string, v: bool) -> string { if lab_route(s) == "p48" { return "p48" + components4.p48_refresh(lab_payload(s), v); } return s; }
+fn p49_dispatch_cmd0(s: string, v: bool) -> string { if lab_route(s) == "p49" { return "p49" + components4.p49_cmd0(lab_payload(s), v); } return s; }
+fn p49_dispatch_cmd1(s: string, v: bool) -> string { if lab_route(s) == "p49" { return "p49" + components4.p49_cmd1(lab_payload(s), v); } return s; }
+fn p49_dispatch_cmd2(s: string, v: bool) -> string { if lab_route(s) == "p49" { return "p49" + components4.p49_cmd2(lab_payload(s), v); } return s; }
+fn p49_dispatch_cmd3(s: string, v: bool) -> string { if lab_route(s) == "p49" { return "p49" + components4.p49_cmd3(lab_payload(s), v); } return s; }
+fn p49_dispatch_cmd4(s: string, v: bool) -> string { if lab_route(s) == "p49" { return "p49" + components4.p49_cmd4(lab_payload(s), v); } return s; }
+fn p49_dispatch_cmd5(s: string, v: bool) -> string { if lab_route(s) == "p49" { return "p49" + components4.p49_cmd5(lab_payload(s), v); } return s; }
+fn p49_dispatch_cmd6(s: string, v: bool) -> string { if lab_route(s) == "p49" { return "p49" + components4.p49_cmd6(lab_payload(s), v); } return s; }
+fn p49_dispatch_cmd7(s: string, v: bool) -> string { if lab_route(s) == "p49" { return "p49" + components4.p49_cmd7(lab_payload(s), v); } return s; }
+fn p49_dispatch_cmd8(s: string, v: bool) -> string { if lab_route(s) == "p49" { return "p49" + components4.p49_cmd8(lab_payload(s), v); } return s; }
+fn p49_dispatch_cmd9(s: string, v: bool) -> string { if lab_route(s) == "p49" { return "p49" + components4.p49_cmd9(lab_payload(s), v); } return s; }
+fn p49_dispatch_cmd10(s: string, v: bool) -> string { if lab_route(s) == "p49" { return "p49" + components4.p49_cmd10(lab_payload(s), v); } return s; }
+fn p50_dispatch_refresh(s: string, v: bool) -> string { if lab_route(s) == "p50" { return "p50" + components4.p50_refresh(lab_payload(s), v); } return s; }
+fn p51_dispatch_first(s: string, v: bool) -> string { if lab_route(s) == "p51" { return "p51" + components4.p51_first(lab_payload(s), v); } return s; }
+fn p51_dispatch_second(s: string, v: bool) -> string { if lab_route(s) == "p51" { return "p51" + components4.p51_second(lab_payload(s), v); } return s; }
+fn p52_dispatch_refresh(s: string, v: bool) -> string { if lab_route(s) == "p52" { return "p52" + components4.p52_refresh(lab_payload(s), v); } return s; }
+fn lab_initial(r: string) -> string {
+    if r == "p01" { return "p01Ready"; }
+    if r == "p02" { return "p02All"; }
+    if r == "p03" { return "p03Ready"; }
+    if r == "p04" { return "p04Ready"; }
+    if r == "p05" { return "p05Ready"; }
+    if r == "p06" { return "p060-1"; }
+    if r == "p07" { return "p07Ready"; }
+    if r == "p08" { return "p080"; }
+    if r == "p09" { return "p09First"; }
+    if r == "p10" { return "p10Ready"; }
+    if r == "p11" { return "p11Ready"; }
+    if r == "p12" { return "p12Ready"; }
+    if r == "p13" { return "p13Ready"; }
+    if r == "p14" { return "p14*"; }
+    if r == "p15" { return "p15Ready"; }
+    if r == "p16" { return "p16#6b7461"; }
+    if r == "p17" { return "p17Ready"; }
+    if r == "p18" { return "p18Home"; }
+    if r == "p19" { return "p19Home"; }
+    if r == "p20" { return "p20Ready"; }
+    if r == "p21" { return "p21Ready"; }
+    if r == "p22" { return "p22Ready"; }
+    if r == "p23" { return "p230-0"; }
+    if r == "p24" { return "p24src/main.infy"; }
+    if r == "p25" { return "p25Ready"; }
+    if r == "p26" { return "p26Ready"; }
+    if r == "p27" { return "p271"; }
+    if r == "p28" { return "p28Ready"; }
+    if r == "p29" { return "p29Ready"; }
+    if r == "p30" { return "p30Ready"; }
+    if r == "p31" { return "p31Ready"; }
+    if r == "p32" { return "p32Ready"; }
+    if r == "p33" { return "p33INFINITE"; }
+    if r == "p34" { return "p34Local"; }
+    if r == "p35" { return "p351"; }
+    if r == "p36" { return "p360"; }
+    if r == "p37" { return "p37Replay"; }
+    if r == "p38" { return "p38Ready"; }
+    if r == "p39" { return "p39Stop"; }
+    if r == "p40" { return "p40Ready"; }
+    if r == "p41" { return "p41Ready"; }
+    if r == "p42" { return "p420"; }
+    if r == "p43" { return "p43Ready"; }
+    if r == "p44" { return "p44INFINITE"; }
+    if r == "p45" { return "p45Ready"; }
+    if r == "p46" { return "p46Ready"; }
+    if r == "p47" { return "p47Ready"; }
+    if r == "p48" { return "p48Ready"; }
+    if r == "p49" { return "p49Ready"; }
+    if r == "p50" { return "p50Ready"; }
+    if r == "p51" { return "p51Stop"; }
+    if r == "p52" { return "p52Ready"; }
+    return "000Buttons";
+}
+fn lab_category(s: string, v: string) -> string { if lab_route(s) == "000" {
+    if v == "Buttons" { return "000Buttons"; }
+    if v == "Chips" { return "000Chips"; }
+    if v == "Forms" { return "000Forms"; }
+    if v == "Pickers" { return "000Pickers"; }
+    if v == "Sliders" { return "000Sliders"; }
+    if v == "Navigation" { return "000Navigation"; }
+    if v == "Menus" { return "000Menus"; }
+    if v == "Cards" { return "000Cards"; }
+    if v == "Dialogs" { return "000Dialogs"; }
+    if v == "Feedback" { return "000Feedback"; }
+    if v == "Loading" { return "000Loading"; }
+    if v == "Animations" { return "000Animations"; }
+    if v == "Media" { return "000Media"; }
+    if v == "Typography" { return "000Typography"; }
+    if v == "Chat" { return "000Chat"; }
+    if v == "Legacy" { return "000Legacy"; }
+    } return s; }
+fn lab_open(s: string, v: string) -> string {
+    if s == "000Buttons" { if v == "Button variants" { return lab_initial("p01"); } }
+    if s == "000Buttons" { if v == "Button group" { return lab_initial("p02"); } }
+    if s == "000Buttons" { if v == "Icon buttons" { return lab_initial("p03"); } }
+    if s == "000Buttons" { if v == "Floating actions" { return lab_initial("p04"); } }
+    if s == "000Buttons" { if v == "FAB menu" { return lab_initial("p05"); } }
+    if s == "000Buttons" { if v == "Segmented buttons" { return lab_initial("p06"); } }
+    if s == "000Buttons" { if v == "Split buttons" { return lab_initial("p07"); } }
+    if s == "000Chips" { if v == "Chips" { return lab_initial("p08"); } }
+    if s == "000Forms" { if v == "Select" { return lab_initial("p09"); } }
+    if s == "000Forms" { if v == "Checks and switches" { return lab_initial("p10"); } }
+    if s == "000Forms" { if v == "Forms" { return lab_initial("p11"); } }
+    if s == "000Forms" { if v == "Advanced fields" { return lab_initial("p12"); } }
+    if s == "000Forms" { if v == "File and status" { return lab_initial("p13"); } }
+    if s == "000Forms" { if v == "Search" { return lab_initial("p14"); } }
+    if s == "000Pickers" { if v == "Date and time" { return lab_initial("p15"); } }
+    if s == "000Pickers" { if v == "Color picker" { return lab_initial("p16"); } }
+    if s == "000Sliders" { if v == "Sliders" { return lab_initial("p17"); } }
+    if s == "000Navigation" { if v == "Navigation bar" { return lab_initial("p18"); } }
+    if s == "000Navigation" { if v == "Navigation rail" { return lab_initial("p19"); } }
+    if s == "000Navigation" { if v == "Navigation drawer" { return lab_initial("p20"); } }
+    if s == "000Navigation" { if v == "App bars" { return lab_initial("p21"); } }
+    if s == "000Navigation" { if v == "Toolbars" { return lab_initial("p22"); } }
+    if s == "000Navigation" { if v == "Navigation" { return lab_initial("p23"); } }
+    if s == "000Navigation" { if v == "Project tree" { return lab_initial("p24"); } }
+    if s == "000Menus" { if v == "Menus / dropdown" { return lab_initial("p25"); } }
+    if s == "000Cards" { if v == "Cards" { return lab_initial("p26"); } }
+    if s == "000Cards" { if v == "Carousel" { return lab_initial("p27"); } }
+    if s == "000Dialogs" { if v == "Dialogs" { return lab_initial("p28"); } }
+    if s == "000Dialogs" { if v == "Bottom sheet" { return lab_initial("p29"); } }
+    if s == "000Dialogs" { if v == "Side sheet" { return lab_initial("p30"); } }
+    if s == "000Feedback" { if v == "Badges" { return lab_initial("p31"); } }
+    if s == "000Feedback" { if v == "Status message" { return lab_initial("p32"); } }
+    if s == "000Feedback" { if v == "Tooltips" { return lab_initial("p33"); } }
+    if s == "000Feedback" { if v == "Clock" { return lab_initial("p34"); } }
+    if s == "000Feedback" { if v == "Workflow" { return lab_initial("p35"); } }
+    if s == "000Loading" { if v == "Loading progress" { return lab_initial("p36"); } }
+    if s == "000Animations" { if v == "Animations" { return lab_initial("p37"); } }
+    if s == "000Media" { if v == "Frame / canvas" { return lab_initial("p38"); } }
+    if s == "000Media" { if v == "Audio / video" { return lab_initial("p39"); } }
+    if s == "000Typography" { if v == "Typography" { return lab_initial("p40"); } }
+    if s == "000Typography" { if v == "Tables" { return lab_initial("p41"); } }
+    if s == "000Typography" { if v == "Lists / dividers" { return lab_initial("p42"); } }
+    if s == "000Typography" { if v == "Scrollbar / selection" { return lab_initial("p43"); } }
+    if s == "000Chat" { if v == "Chatbox" { return lab_initial("p44"); } }
+    if s == "000Legacy" { if v == "Text · HTML 1–4" { return lab_initial("p45"); } }
+    if s == "000Legacy" { if v == "Ruby annotations" { return lab_initial("p46"); } }
+    if s == "000Legacy" { if v == "Preformatted text" { return lab_initial("p47"); } }
+    if s == "000Legacy" { if v == "Historical layout" { return lab_initial("p48"); } }
+    if s == "000Legacy" { if v == "Commands · interaction" { return lab_initial("p49"); } }
+    if s == "000Legacy" { if v == "Frames · embeds" { return lab_initial("p50"); } }
+    if s == "000Legacy" { if v == "Media · motion" { return lab_initial("p51"); } }
+    if s == "000Legacy" { if v == "SVG · MathML" { return lab_initial("p52"); } }
+    return s;
+}
+fn lab_home(s: string, v: bool) -> string { let r = lab_route(s);
+    if r == "p01" { return "000Buttons"; }
+    if r == "p02" { return "000Buttons"; }
+    if r == "p03" { return "000Buttons"; }
+    if r == "p04" { return "000Buttons"; }
+    if r == "p05" { return "000Buttons"; }
+    if r == "p06" { return "000Buttons"; }
+    if r == "p07" { return "000Buttons"; }
+    if r == "p08" { return "000Chips"; }
+    if r == "p09" { return "000Forms"; }
+    if r == "p10" { return "000Forms"; }
+    if r == "p11" { return "000Forms"; }
+    if r == "p12" { return "000Forms"; }
+    if r == "p13" { return "000Forms"; }
+    if r == "p14" { return "000Forms"; }
+    if r == "p15" { return "000Pickers"; }
+    if r == "p16" { return "000Pickers"; }
+    if r == "p17" { return "000Sliders"; }
+    if r == "p18" { return "000Navigation"; }
+    if r == "p19" { return "000Navigation"; }
+    if r == "p20" { return "000Navigation"; }
+    if r == "p21" { return "000Navigation"; }
+    if r == "p22" { return "000Navigation"; }
+    if r == "p23" { return "000Navigation"; }
+    if r == "p24" { return "000Navigation"; }
+    if r == "p25" { return "000Menus"; }
+    if r == "p26" { return "000Cards"; }
+    if r == "p27" { return "000Cards"; }
+    if r == "p28" { return "000Dialogs"; }
+    if r == "p29" { return "000Dialogs"; }
+    if r == "p30" { return "000Dialogs"; }
+    if r == "p31" { return "000Feedback"; }
+    if r == "p32" { return "000Feedback"; }
+    if r == "p33" { return "000Feedback"; }
+    if r == "p34" { return "000Feedback"; }
+    if r == "p35" { return "000Feedback"; }
+    if r == "p36" { return "000Loading"; }
+    if r == "p37" { return "000Animations"; }
+    if r == "p38" { return "000Media"; }
+    if r == "p39" { return "000Media"; }
+    if r == "p40" { return "000Typography"; }
+    if r == "p41" { return "000Typography"; }
+    if r == "p42" { return "000Typography"; }
+    if r == "p43" { return "000Typography"; }
+    if r == "p44" { return "000Chat"; }
+    if r == "p45" { return "000Legacy"; }
+    if r == "p46" { return "000Legacy"; }
+    if r == "p47" { return "000Legacy"; }
+    if r == "p48" { return "000Legacy"; }
+    if r == "p49" { return "000Legacy"; }
+    if r == "p50" { return "000Legacy"; }
+    if r == "p51" { return "000Legacy"; }
+    if r == "p52" { return "000Legacy"; }
+    return s;
+}
+fn lab_prev(s: string, v: bool) -> string { let r = lab_route(s);
+    if r == "p01" { return lab_initial("p52"); }
+    if r == "p02" { return lab_initial("p01"); }
+    if r == "p03" { return lab_initial("p02"); }
+    if r == "p04" { return lab_initial("p03"); }
+    if r == "p05" { return lab_initial("p04"); }
+    if r == "p06" { return lab_initial("p05"); }
+    if r == "p07" { return lab_initial("p06"); }
+    if r == "p08" { return lab_initial("p07"); }
+    if r == "p09" { return lab_initial("p08"); }
+    if r == "p10" { return lab_initial("p09"); }
+    if r == "p11" { return lab_initial("p10"); }
+    if r == "p12" { return lab_initial("p11"); }
+    if r == "p13" { return lab_initial("p12"); }
+    if r == "p14" { return lab_initial("p13"); }
+    if r == "p15" { return lab_initial("p14"); }
+    if r == "p16" { return lab_initial("p15"); }
+    if r == "p17" { return lab_initial("p16"); }
+    if r == "p18" { return lab_initial("p17"); }
+    if r == "p19" { return lab_initial("p18"); }
+    if r == "p20" { return lab_initial("p19"); }
+    if r == "p21" { return lab_initial("p20"); }
+    if r == "p22" { return lab_initial("p21"); }
+    if r == "p23" { return lab_initial("p22"); }
+    if r == "p24" { return lab_initial("p23"); }
+    if r == "p25" { return lab_initial("p24"); }
+    if r == "p26" { return lab_initial("p25"); }
+    if r == "p27" { return lab_initial("p26"); }
+    if r == "p28" { return lab_initial("p27"); }
+    if r == "p29" { return lab_initial("p28"); }
+    if r == "p30" { return lab_initial("p29"); }
+    if r == "p31" { return lab_initial("p30"); }
+    if r == "p32" { return lab_initial("p31"); }
+    if r == "p33" { return lab_initial("p32"); }
+    if r == "p34" { return lab_initial("p33"); }
+    if r == "p35" { return lab_initial("p34"); }
+    if r == "p36" { return lab_initial("p35"); }
+    if r == "p37" { return lab_initial("p36"); }
+    if r == "p38" { return lab_initial("p37"); }
+    if r == "p39" { return lab_initial("p38"); }
+    if r == "p40" { return lab_initial("p39"); }
+    if r == "p41" { return lab_initial("p40"); }
+    if r == "p42" { return lab_initial("p41"); }
+    if r == "p43" { return lab_initial("p42"); }
+    if r == "p44" { return lab_initial("p43"); }
+    if r == "p45" { return lab_initial("p44"); }
+    if r == "p46" { return lab_initial("p45"); }
+    if r == "p47" { return lab_initial("p46"); }
+    if r == "p48" { return lab_initial("p47"); }
+    if r == "p49" { return lab_initial("p48"); }
+    if r == "p50" { return lab_initial("p49"); }
+    if r == "p51" { return lab_initial("p50"); }
+    if r == "p52" { return lab_initial("p51"); }
+    return s;
+}
+fn lab_next(s: string, v: bool) -> string { let r = lab_route(s);
+    if r == "p01" { return lab_initial("p02"); }
+    if r == "p02" { return lab_initial("p03"); }
+    if r == "p03" { return lab_initial("p04"); }
+    if r == "p04" { return lab_initial("p05"); }
+    if r == "p05" { return lab_initial("p06"); }
+    if r == "p06" { return lab_initial("p07"); }
+    if r == "p07" { return lab_initial("p08"); }
+    if r == "p08" { return lab_initial("p09"); }
+    if r == "p09" { return lab_initial("p10"); }
+    if r == "p10" { return lab_initial("p11"); }
+    if r == "p11" { return lab_initial("p12"); }
+    if r == "p12" { return lab_initial("p13"); }
+    if r == "p13" { return lab_initial("p14"); }
+    if r == "p14" { return lab_initial("p15"); }
+    if r == "p15" { return lab_initial("p16"); }
+    if r == "p16" { return lab_initial("p17"); }
+    if r == "p17" { return lab_initial("p18"); }
+    if r == "p18" { return lab_initial("p19"); }
+    if r == "p19" { return lab_initial("p20"); }
+    if r == "p20" { return lab_initial("p21"); }
+    if r == "p21" { return lab_initial("p22"); }
+    if r == "p22" { return lab_initial("p23"); }
+    if r == "p23" { return lab_initial("p24"); }
+    if r == "p24" { return lab_initial("p25"); }
+    if r == "p25" { return lab_initial("p26"); }
+    if r == "p26" { return lab_initial("p27"); }
+    if r == "p27" { return lab_initial("p28"); }
+    if r == "p28" { return lab_initial("p29"); }
+    if r == "p29" { return lab_initial("p30"); }
+    if r == "p30" { return lab_initial("p31"); }
+    if r == "p31" { return lab_initial("p32"); }
+    if r == "p32" { return lab_initial("p33"); }
+    if r == "p33" { return lab_initial("p34"); }
+    if r == "p34" { return lab_initial("p35"); }
+    if r == "p35" { return lab_initial("p36"); }
+    if r == "p36" { return lab_initial("p37"); }
+    if r == "p37" { return lab_initial("p38"); }
+    if r == "p38" { return lab_initial("p39"); }
+    if r == "p39" { return lab_initial("p40"); }
+    if r == "p40" { return lab_initial("p41"); }
+    if r == "p41" { return lab_initial("p42"); }
+    if r == "p42" { return lab_initial("p43"); }
+    if r == "p43" { return lab_initial("p44"); }
+    if r == "p44" { return lab_initial("p45"); }
+    if r == "p45" { return lab_initial("p46"); }
+    if r == "p46" { return lab_initial("p47"); }
+    if r == "p47" { return lab_initial("p48"); }
+    if r == "p48" { return lab_initial("p49"); }
+    if r == "p49" { return lab_initial("p50"); }
+    if r == "p50" { return lab_initial("p51"); }
+    if r == "p51" { return lab_initial("p52"); }
+    if r == "p52" { return lab_initial("p01"); }
+    return s;
+}
+fn lab_reset(s: string, v: bool) -> string { if lab_route(s) == "000" { return s; } return lab_initial(lab_route(s)); }
+fn view(s: string) -> string { let r = lab_route(s);
+    if s == "000Buttons" { return "INFINITE-UI 1\nheading\tINFINITE UI Lab\ncaption\t52 native component groups · UI Kit\nselect\tlab_category\tButtons\tButtons\tChips\tForms\tPickers\tSliders\tNavigation\tMenus\tCards\tDialogs\tFeedback\tLoading\tAnimations\tMedia\tTypography\tChat\tLegacy\nselect\tlab_open\tChoose component\tChoose component\tButton variants\tButton group\tIcon buttons\tFloating actions\tFAB menu\tSegmented buttons\tSplit buttons\ncallout\tSelect a component to exercise its real native controls.\ncaption\tEach component resets when you leave it."; }
+    if s == "000Chips" { return "INFINITE-UI 1\nheading\tINFINITE UI Lab\ncaption\t52 native component groups · UI Kit\nselect\tlab_category\tChips\tButtons\tChips\tForms\tPickers\tSliders\tNavigation\tMenus\tCards\tDialogs\tFeedback\tLoading\tAnimations\tMedia\tTypography\tChat\tLegacy\nselect\tlab_open\tChoose component\tChoose component\tChips\ncallout\tSelect a component to exercise its real native controls.\ncaption\tEach component resets when you leave it."; }
+    if s == "000Forms" { return "INFINITE-UI 1\nheading\tINFINITE UI Lab\ncaption\t52 native component groups · UI Kit\nselect\tlab_category\tForms\tButtons\tChips\tForms\tPickers\tSliders\tNavigation\tMenus\tCards\tDialogs\tFeedback\tLoading\tAnimations\tMedia\tTypography\tChat\tLegacy\nselect\tlab_open\tChoose component\tChoose component\tSelect\tChecks and switches\tForms\tAdvanced fields\tFile and status\tSearch\ncallout\tSelect a component to exercise its real native controls.\ncaption\tEach component resets when you leave it."; }
+    if s == "000Pickers" { return "INFINITE-UI 1\nheading\tINFINITE UI Lab\ncaption\t52 native component groups · UI Kit\nselect\tlab_category\tPickers\tButtons\tChips\tForms\tPickers\tSliders\tNavigation\tMenus\tCards\tDialogs\tFeedback\tLoading\tAnimations\tMedia\tTypography\tChat\tLegacy\nselect\tlab_open\tChoose component\tChoose component\tDate and time\tColor picker\ncallout\tSelect a component to exercise its real native controls.\ncaption\tEach component resets when you leave it."; }
+    if s == "000Sliders" { return "INFINITE-UI 1\nheading\tINFINITE UI Lab\ncaption\t52 native component groups · UI Kit\nselect\tlab_category\tSliders\tButtons\tChips\tForms\tPickers\tSliders\tNavigation\tMenus\tCards\tDialogs\tFeedback\tLoading\tAnimations\tMedia\tTypography\tChat\tLegacy\nselect\tlab_open\tChoose component\tChoose component\tSliders\ncallout\tSelect a component to exercise its real native controls.\ncaption\tEach component resets when you leave it."; }
+    if s == "000Navigation" { return "INFINITE-UI 1\nheading\tINFINITE UI Lab\ncaption\t52 native component groups · UI Kit\nselect\tlab_category\tNavigation\tButtons\tChips\tForms\tPickers\tSliders\tNavigation\tMenus\tCards\tDialogs\tFeedback\tLoading\tAnimations\tMedia\tTypography\tChat\tLegacy\nselect\tlab_open\tChoose component\tChoose component\tNavigation bar\tNavigation rail\tNavigation drawer\tApp bars\tToolbars\tNavigation\tProject tree\ncallout\tSelect a component to exercise its real native controls.\ncaption\tEach component resets when you leave it."; }
+    if s == "000Menus" { return "INFINITE-UI 1\nheading\tINFINITE UI Lab\ncaption\t52 native component groups · UI Kit\nselect\tlab_category\tMenus\tButtons\tChips\tForms\tPickers\tSliders\tNavigation\tMenus\tCards\tDialogs\tFeedback\tLoading\tAnimations\tMedia\tTypography\tChat\tLegacy\nselect\tlab_open\tChoose component\tChoose component\tMenus / dropdown\ncallout\tSelect a component to exercise its real native controls.\ncaption\tEach component resets when you leave it."; }
+    if s == "000Cards" { return "INFINITE-UI 1\nheading\tINFINITE UI Lab\ncaption\t52 native component groups · UI Kit\nselect\tlab_category\tCards\tButtons\tChips\tForms\tPickers\tSliders\tNavigation\tMenus\tCards\tDialogs\tFeedback\tLoading\tAnimations\tMedia\tTypography\tChat\tLegacy\nselect\tlab_open\tChoose component\tChoose component\tCards\tCarousel\ncallout\tSelect a component to exercise its real native controls.\ncaption\tEach component resets when you leave it."; }
+    if s == "000Dialogs" { return "INFINITE-UI 1\nheading\tINFINITE UI Lab\ncaption\t52 native component groups · UI Kit\nselect\tlab_category\tDialogs\tButtons\tChips\tForms\tPickers\tSliders\tNavigation\tMenus\tCards\tDialogs\tFeedback\tLoading\tAnimations\tMedia\tTypography\tChat\tLegacy\nselect\tlab_open\tChoose component\tChoose component\tDialogs\tBottom sheet\tSide sheet\ncallout\tSelect a component to exercise its real native controls.\ncaption\tEach component resets when you leave it."; }
+    if s == "000Feedback" { return "INFINITE-UI 1\nheading\tINFINITE UI Lab\ncaption\t52 native component groups · UI Kit\nselect\tlab_category\tFeedback\tButtons\tChips\tForms\tPickers\tSliders\tNavigation\tMenus\tCards\tDialogs\tFeedback\tLoading\tAnimations\tMedia\tTypography\tChat\tLegacy\nselect\tlab_open\tChoose component\tChoose component\tBadges\tStatus message\tTooltips\tClock\tWorkflow\ncallout\tSelect a component to exercise its real native controls.\ncaption\tEach component resets when you leave it."; }
+    if s == "000Loading" { return "INFINITE-UI 1\nheading\tINFINITE UI Lab\ncaption\t52 native component groups · UI Kit\nselect\tlab_category\tLoading\tButtons\tChips\tForms\tPickers\tSliders\tNavigation\tMenus\tCards\tDialogs\tFeedback\tLoading\tAnimations\tMedia\tTypography\tChat\tLegacy\nselect\tlab_open\tChoose component\tChoose component\tLoading progress\ncallout\tSelect a component to exercise its real native controls.\ncaption\tEach component resets when you leave it."; }
+    if s == "000Animations" { return "INFINITE-UI 1\nheading\tINFINITE UI Lab\ncaption\t52 native component groups · UI Kit\nselect\tlab_category\tAnimations\tButtons\tChips\tForms\tPickers\tSliders\tNavigation\tMenus\tCards\tDialogs\tFeedback\tLoading\tAnimations\tMedia\tTypography\tChat\tLegacy\nselect\tlab_open\tChoose component\tChoose component\tAnimations\ncallout\tSelect a component to exercise its real native controls.\ncaption\tEach component resets when you leave it."; }
+    if s == "000Media" { return "INFINITE-UI 1\nheading\tINFINITE UI Lab\ncaption\t52 native component groups · UI Kit\nselect\tlab_category\tMedia\tButtons\tChips\tForms\tPickers\tSliders\tNavigation\tMenus\tCards\tDialogs\tFeedback\tLoading\tAnimations\tMedia\tTypography\tChat\tLegacy\nselect\tlab_open\tChoose component\tChoose component\tFrame / canvas\tAudio / video\ncallout\tSelect a component to exercise its real native controls.\ncaption\tEach component resets when you leave it."; }
+    if s == "000Typography" { return "INFINITE-UI 1\nheading\tINFINITE UI Lab\ncaption\t52 native component groups · UI Kit\nselect\tlab_category\tTypography\tButtons\tChips\tForms\tPickers\tSliders\tNavigation\tMenus\tCards\tDialogs\tFeedback\tLoading\tAnimations\tMedia\tTypography\tChat\tLegacy\nselect\tlab_open\tChoose component\tChoose component\tTypography\tTables\tLists / dividers\tScrollbar / selection\ncallout\tSelect a component to exercise its real native controls.\ncaption\tEach component resets when you leave it."; }
+    if s == "000Chat" { return "INFINITE-UI 1\nheading\tINFINITE UI Lab\ncaption\t52 native component groups · UI Kit\nselect\tlab_category\tChat\tButtons\tChips\tForms\tPickers\tSliders\tNavigation\tMenus\tCards\tDialogs\tFeedback\tLoading\tAnimations\tMedia\tTypography\tChat\tLegacy\nselect\tlab_open\tChoose component\tChoose component\tChatbox\ncallout\tSelect a component to exercise its real native controls.\ncaption\tEach component resets when you leave it."; }
+    if s == "000Legacy" { return "INFINITE-UI 1\nheading\tINFINITE UI Lab\ncaption\t52 native component groups · UI Kit\nselect\tlab_category\tLegacy\tButtons\tChips\tForms\tPickers\tSliders\tNavigation\tMenus\tCards\tDialogs\tFeedback\tLoading\tAnimations\tMedia\tTypography\tChat\tLegacy\nselect\tlab_open\tChoose component\tChoose component\tText · HTML 1–4\tRuby annotations\tPreformatted text\tHistorical layout\tCommands · interaction\tFrames · embeds\tMedia · motion\tSVG · MathML\ncallout\tSelect a component to exercise its real native controls.\ncaption\tEach component resets when you leave it."; }
+    if r == "p01" { let body = components1.p01_view(lab_payload(s)); return "INFINITE-UI 1\ntoolbar\nbutton\tlab_home\tghost\nbutton\tlab_prev\toutline\nbutton\tlab_next\toutline\nbutton\tlab_reset\tghost\nend\ncaption\t1 / 52 · Buttons · Button variants\n" + text.slice(body, 14, text.len(body)); }
+    if r == "p02" { let body = components1.p02_view(lab_payload(s)); return "INFINITE-UI 1\ntoolbar\nbutton\tlab_home\tghost\nbutton\tlab_prev\toutline\nbutton\tlab_next\toutline\nbutton\tlab_reset\tghost\nend\ncaption\t2 / 52 · Buttons · Button group\n" + text.slice(body, 14, text.len(body)); }
+    if r == "p03" { let body = components1.p03_view(lab_payload(s)); return "INFINITE-UI 1\ntoolbar\nbutton\tlab_home\tghost\nbutton\tlab_prev\toutline\nbutton\tlab_next\toutline\nbutton\tlab_reset\tghost\nend\ncaption\t3 / 52 · Buttons · Icon buttons\n" + text.slice(body, 14, text.len(body)); }
+    if r == "p04" { let body = components1.p04_view(lab_payload(s)); return "INFINITE-UI 1\ntoolbar\nbutton\tlab_home\tghost\nbutton\tlab_prev\toutline\nbutton\tlab_next\toutline\nbutton\tlab_reset\tghost\nend\ncaption\t4 / 52 · Buttons · Floating actions\n" + text.slice(body, 14, text.len(body)); }
+    if r == "p05" { let body = components1.p05_view(lab_payload(s)); return "INFINITE-UI 1\ntoolbar\nbutton\tlab_home\tghost\nbutton\tlab_prev\toutline\nbutton\tlab_next\toutline\nbutton\tlab_reset\tghost\nend\ncaption\t5 / 52 · Buttons · FAB menu\n" + text.slice(body, 14, text.len(body)); }
+    if r == "p06" { let body = components1.p06_view(lab_payload(s)); return "INFINITE-UI 1\ntoolbar\nbutton\tlab_home\tghost\nbutton\tlab_prev\toutline\nbutton\tlab_next\toutline\nbutton\tlab_reset\tghost\nend\ncaption\t6 / 52 · Buttons · Segmented buttons\n" + text.slice(body, 14, text.len(body)); }
+    if r == "p07" { let body = components1.p07_view(lab_payload(s)); return "INFINITE-UI 1\ntoolbar\nbutton\tlab_home\tghost\nbutton\tlab_prev\toutline\nbutton\tlab_next\toutline\nbutton\tlab_reset\tghost\nend\ncaption\t7 / 52 · Buttons · Split buttons\n" + text.slice(body, 14, text.len(body)); }
+    if r == "p08" { let body = components1.p08_view(convert.parse_int(lab_payload(s))); return "INFINITE-UI 1\ntoolbar\nbutton\tlab_home\tghost\nbutton\tlab_prev\toutline\nbutton\tlab_next\toutline\nbutton\tlab_reset\tghost\nend\ncaption\t8 / 52 · Chips · Chips\n" + text.slice(body, 14, text.len(body)); }
+    if r == "p09" { let body = components1.p09_view(lab_payload(s)); return "INFINITE-UI 1\ntoolbar\nbutton\tlab_home\tghost\nbutton\tlab_prev\toutline\nbutton\tlab_next\toutline\nbutton\tlab_reset\tghost\nend\ncaption\t9 / 52 · Forms · Select\n" + text.slice(body, 14, text.len(body)); }
+    if r == "p10" { let body = components1.p10_view(lab_payload(s)); return "INFINITE-UI 1\ntoolbar\nbutton\tlab_home\tghost\nbutton\tlab_prev\toutline\nbutton\tlab_next\toutline\nbutton\tlab_reset\tghost\nend\ncaption\t10 / 52 · Forms · Checks and switches\n" + text.slice(body, 14, text.len(body)); }
+    if r == "p11" { let body = components1.p11_view(lab_payload(s)); return "INFINITE-UI 1\ntoolbar\nbutton\tlab_home\tghost\nbutton\tlab_prev\toutline\nbutton\tlab_next\toutline\nbutton\tlab_reset\tghost\nend\ncaption\t11 / 52 · Forms · Forms\n" + text.slice(body, 14, text.len(body)); }
+    if r == "p12" { let body = components1.p12_view(lab_payload(s)); return "INFINITE-UI 1\ntoolbar\nbutton\tlab_home\tghost\nbutton\tlab_prev\toutline\nbutton\tlab_next\toutline\nbutton\tlab_reset\tghost\nend\ncaption\t12 / 52 · Forms · Advanced fields\n" + text.slice(body, 14, text.len(body)); }
+    if r == "p13" { let body = components1.p13_view(lab_payload(s)); return "INFINITE-UI 1\ntoolbar\nbutton\tlab_home\tghost\nbutton\tlab_prev\toutline\nbutton\tlab_next\toutline\nbutton\tlab_reset\tghost\nend\ncaption\t13 / 52 · Forms · File and status\n" + text.slice(body, 14, text.len(body)); }
+    if r == "p14" { let body = components2.p14_view(lab_payload(s)); return "INFINITE-UI 1\ntoolbar\nbutton\tlab_home\tghost\nbutton\tlab_prev\toutline\nbutton\tlab_next\toutline\nbutton\tlab_reset\tghost\nend\ncaption\t14 / 52 · Forms · Search\n" + text.slice(body, 14, text.len(body)); }
+    if r == "p15" { let body = components2.p15_view(lab_payload(s)); return "INFINITE-UI 1\ntoolbar\nbutton\tlab_home\tghost\nbutton\tlab_prev\toutline\nbutton\tlab_next\toutline\nbutton\tlab_reset\tghost\nend\ncaption\t15 / 52 · Pickers · Date and time\n" + text.slice(body, 14, text.len(body)); }
+    if r == "p16" { let body = components2.p16_view(lab_payload(s)); return "INFINITE-UI 1\ntoolbar\nbutton\tlab_home\tghost\nbutton\tlab_prev\toutline\nbutton\tlab_next\toutline\nbutton\tlab_reset\tghost\nend\ncaption\t16 / 52 · Pickers · Color picker\n" + text.slice(body, 14, text.len(body)); }
+    if r == "p17" { let body = components2.p17_view(lab_payload(s)); return "INFINITE-UI 1\ntoolbar\nbutton\tlab_home\tghost\nbutton\tlab_prev\toutline\nbutton\tlab_next\toutline\nbutton\tlab_reset\tghost\nend\ncaption\t17 / 52 · Sliders · Sliders\n" + text.slice(body, 14, text.len(body)); }
+    if r == "p18" { let body = components2.p18_view(lab_payload(s)); return "INFINITE-UI 1\ntoolbar\nbutton\tlab_home\tghost\nbutton\tlab_prev\toutline\nbutton\tlab_next\toutline\nbutton\tlab_reset\tghost\nend\ncaption\t18 / 52 · Navigation · Navigation bar\n" + text.slice(body, 14, text.len(body)); }
+    if r == "p19" { let body = components2.p19_view(lab_payload(s)); return "INFINITE-UI 1\ntoolbar\nbutton\tlab_home\tghost\nbutton\tlab_prev\toutline\nbutton\tlab_next\toutline\nbutton\tlab_reset\tghost\nend\ncaption\t19 / 52 · Navigation · Navigation rail\n" + text.slice(body, 14, text.len(body)); }
+    if r == "p20" { let body = components2.p20_view(lab_payload(s)); return "INFINITE-UI 1\ntoolbar\nbutton\tlab_home\tghost\nbutton\tlab_prev\toutline\nbutton\tlab_next\toutline\nbutton\tlab_reset\tghost\nend\ncaption\t20 / 52 · Navigation · Navigation drawer\n" + text.slice(body, 14, text.len(body)); }
+    if r == "p21" { let body = components2.p21_view(lab_payload(s)); return "INFINITE-UI 1\ntoolbar\nbutton\tlab_home\tghost\nbutton\tlab_prev\toutline\nbutton\tlab_next\toutline\nbutton\tlab_reset\tghost\nend\ncaption\t21 / 52 · Navigation · App bars\n" + text.slice(body, 14, text.len(body)); }
+    if r == "p22" { let body = components2.p22_view(lab_payload(s)); return "INFINITE-UI 1\ntoolbar\nbutton\tlab_home\tghost\nbutton\tlab_prev\toutline\nbutton\tlab_next\toutline\nbutton\tlab_reset\tghost\nend\ncaption\t22 / 52 · Navigation · Toolbars\n" + text.slice(body, 14, text.len(body)); }
+    if r == "p23" { let body = components2.p23_view(lab_payload(s)); return "INFINITE-UI 1\ntoolbar\nbutton\tlab_home\tghost\nbutton\tlab_prev\toutline\nbutton\tlab_next\toutline\nbutton\tlab_reset\tghost\nend\ncaption\t23 / 52 · Navigation · Navigation\n" + text.slice(body, 14, text.len(body)); }
+    if r == "p24" { let body = components2.p24_view(lab_payload(s)); return "INFINITE-UI 1\ntoolbar\nbutton\tlab_home\tghost\nbutton\tlab_prev\toutline\nbutton\tlab_next\toutline\nbutton\tlab_reset\tghost\nend\ncaption\t24 / 52 · Navigation · Project tree\n" + text.slice(body, 14, text.len(body)); }
+    if r == "p25" { let body = components2.p25_view(lab_payload(s)); return "INFINITE-UI 1\ntoolbar\nbutton\tlab_home\tghost\nbutton\tlab_prev\toutline\nbutton\tlab_next\toutline\nbutton\tlab_reset\tghost\nend\ncaption\t25 / 52 · Menus · Menus / dropdown\n" + text.slice(body, 14, text.len(body)); }
+    if r == "p26" { let body = components2.p26_view(lab_payload(s)); return "INFINITE-UI 1\ntoolbar\nbutton\tlab_home\tghost\nbutton\tlab_prev\toutline\nbutton\tlab_next\toutline\nbutton\tlab_reset\tghost\nend\ncaption\t26 / 52 · Cards · Cards\n" + text.slice(body, 14, text.len(body)); }
+    if r == "p27" { let body = components3.p27_view(convert.parse_int(lab_payload(s))); return "INFINITE-UI 1\ntoolbar\nbutton\tlab_home\tghost\nbutton\tlab_prev\toutline\nbutton\tlab_next\toutline\nbutton\tlab_reset\tghost\nend\ncaption\t27 / 52 · Cards · Carousel\n" + text.slice(body, 14, text.len(body)); }
+    if r == "p28" { let body = components3.p28_view(lab_payload(s)); return "INFINITE-UI 1\ntoolbar\nbutton\tlab_home\tghost\nbutton\tlab_prev\toutline\nbutton\tlab_next\toutline\nbutton\tlab_reset\tghost\nend\ncaption\t28 / 52 · Dialogs · Dialogs\n" + text.slice(body, 14, text.len(body)); }
+    if r == "p29" { let body = components3.p29_view(lab_payload(s)); return "INFINITE-UI 1\ntoolbar\nbutton\tlab_home\tghost\nbutton\tlab_prev\toutline\nbutton\tlab_next\toutline\nbutton\tlab_reset\tghost\nend\ncaption\t29 / 52 · Dialogs · Bottom sheet\n" + text.slice(body, 14, text.len(body)); }
+    if r == "p30" { let body = components3.p30_view(lab_payload(s)); return "INFINITE-UI 1\ntoolbar\nbutton\tlab_home\tghost\nbutton\tlab_prev\toutline\nbutton\tlab_next\toutline\nbutton\tlab_reset\tghost\nend\ncaption\t30 / 52 · Dialogs · Side sheet\n" + text.slice(body, 14, text.len(body)); }
+    if r == "p31" { let body = components3.p31_view(lab_payload(s)); return "INFINITE-UI 1\ntoolbar\nbutton\tlab_home\tghost\nbutton\tlab_prev\toutline\nbutton\tlab_next\toutline\nbutton\tlab_reset\tghost\nend\ncaption\t31 / 52 · Feedback · Badges\n" + text.slice(body, 14, text.len(body)); }
+    if r == "p32" { let body = components3.p32_view(lab_payload(s)); return "INFINITE-UI 1\ntoolbar\nbutton\tlab_home\tghost\nbutton\tlab_prev\toutline\nbutton\tlab_next\toutline\nbutton\tlab_reset\tghost\nend\ncaption\t32 / 52 · Feedback · Status message\n" + text.slice(body, 14, text.len(body)); }
+    if r == "p33" { let body = components3.p33_view(lab_payload(s)); return "INFINITE-UI 1\ntoolbar\nbutton\tlab_home\tghost\nbutton\tlab_prev\toutline\nbutton\tlab_next\toutline\nbutton\tlab_reset\tghost\nend\ncaption\t33 / 52 · Feedback · Tooltips\n" + text.slice(body, 14, text.len(body)); }
+    if r == "p34" { let body = components3.p34_view(lab_payload(s)); return "INFINITE-UI 1\ntoolbar\nbutton\tlab_home\tghost\nbutton\tlab_prev\toutline\nbutton\tlab_next\toutline\nbutton\tlab_reset\tghost\nend\ncaption\t34 / 52 · Feedback · Clock\n" + text.slice(body, 14, text.len(body)); }
+    if r == "p35" { let body = components3.p35_view(convert.parse_int(lab_payload(s))); return "INFINITE-UI 1\ntoolbar\nbutton\tlab_home\tghost\nbutton\tlab_prev\toutline\nbutton\tlab_next\toutline\nbutton\tlab_reset\tghost\nend\ncaption\t35 / 52 · Feedback · Workflow\n" + text.slice(body, 14, text.len(body)); }
+    if r == "p36" { let body = components3.p36_view(convert.parse_int(lab_payload(s))); return "INFINITE-UI 1\ntoolbar\nbutton\tlab_home\tghost\nbutton\tlab_prev\toutline\nbutton\tlab_next\toutline\nbutton\tlab_reset\tghost\nend\ncaption\t36 / 52 · Loading · Loading progress\n" + text.slice(body, 14, text.len(body)); }
+    if r == "p37" { let body = components3.p37_view(lab_payload(s)); return "INFINITE-UI 1\ntoolbar\nbutton\tlab_home\tghost\nbutton\tlab_prev\toutline\nbutton\tlab_next\toutline\nbutton\tlab_reset\tghost\nend\ncaption\t37 / 52 · Animations · Animations\n" + text.slice(body, 14, text.len(body)); }
+    if r == "p38" { let body = components3.p38_view(lab_payload(s)); return "INFINITE-UI 1\ntoolbar\nbutton\tlab_home\tghost\nbutton\tlab_prev\toutline\nbutton\tlab_next\toutline\nbutton\tlab_reset\tghost\nend\ncaption\t38 / 52 · Media · Frame / canvas\n" + text.slice(body, 14, text.len(body)); }
+    if r == "p39" { let body = components3.p39_view(lab_payload(s)); return "INFINITE-UI 1\ntoolbar\nbutton\tlab_home\tghost\nbutton\tlab_prev\toutline\nbutton\tlab_next\toutline\nbutton\tlab_reset\tghost\nend\ncaption\t39 / 52 · Media · Audio / video\n" + text.slice(body, 14, text.len(body)); }
+    if r == "p40" { let body = components4.p40_view(lab_payload(s)); return "INFINITE-UI 1\ntoolbar\nbutton\tlab_home\tghost\nbutton\tlab_prev\toutline\nbutton\tlab_next\toutline\nbutton\tlab_reset\tghost\nend\ncaption\t40 / 52 · Typography · Typography\n" + text.slice(body, 14, text.len(body)); }
+    if r == "p41" { let body = components4.p41_view(lab_payload(s)); return "INFINITE-UI 1\ntoolbar\nbutton\tlab_home\tghost\nbutton\tlab_prev\toutline\nbutton\tlab_next\toutline\nbutton\tlab_reset\tghost\nend\ncaption\t41 / 52 · Typography · Tables\n" + text.slice(body, 14, text.len(body)); }
+    if r == "p42" { let body = components4.p42_view(convert.parse_int(lab_payload(s))); return "INFINITE-UI 1\ntoolbar\nbutton\tlab_home\tghost\nbutton\tlab_prev\toutline\nbutton\tlab_next\toutline\nbutton\tlab_reset\tghost\nend\ncaption\t42 / 52 · Typography · Lists / dividers\n" + text.slice(body, 14, text.len(body)); }
+    if r == "p43" { let body = components4.p43_view(lab_payload(s)); return "INFINITE-UI 1\ntoolbar\nbutton\tlab_home\tghost\nbutton\tlab_prev\toutline\nbutton\tlab_next\toutline\nbutton\tlab_reset\tghost\nend\ncaption\t43 / 52 · Typography · Scrollbar / selection\n" + text.slice(body, 14, text.len(body)); }
+    if r == "p44" { let body = components4.p44_view(lab_payload(s)); return "INFINITE-UI 1\ntoolbar\nbutton\tlab_home\tghost\nbutton\tlab_prev\toutline\nbutton\tlab_next\toutline\nbutton\tlab_reset\tghost\nend\ncaption\t44 / 52 · Chat · Chatbox\n" + text.slice(body, 14, text.len(body)); }
+    if r == "p45" { let body = components4.p45_view(lab_payload(s)); return "INFINITE-UI 1\ntoolbar\nbutton\tlab_home\tghost\nbutton\tlab_prev\toutline\nbutton\tlab_next\toutline\nbutton\tlab_reset\tghost\nend\ncaption\t45 / 52 · Legacy · Text · HTML 1–4\n" + text.slice(body, 14, text.len(body)); }
+    if r == "p46" { let body = components4.p46_view(lab_payload(s)); return "INFINITE-UI 1\ntoolbar\nbutton\tlab_home\tghost\nbutton\tlab_prev\toutline\nbutton\tlab_next\toutline\nbutton\tlab_reset\tghost\nend\ncaption\t46 / 52 · Legacy · Ruby annotations\n" + text.slice(body, 14, text.len(body)); }
+    if r == "p47" { let body = components4.p47_view(lab_payload(s)); return "INFINITE-UI 1\ntoolbar\nbutton\tlab_home\tghost\nbutton\tlab_prev\toutline\nbutton\tlab_next\toutline\nbutton\tlab_reset\tghost\nend\ncaption\t47 / 52 · Legacy · Preformatted text\n" + text.slice(body, 14, text.len(body)); }
+    if r == "p48" { let body = components4.p48_view(lab_payload(s)); return "INFINITE-UI 1\ntoolbar\nbutton\tlab_home\tghost\nbutton\tlab_prev\toutline\nbutton\tlab_next\toutline\nbutton\tlab_reset\tghost\nend\ncaption\t48 / 52 · Legacy · Historical layout\n" + text.slice(body, 14, text.len(body)); }
+    if r == "p49" { let body = components4.p49_view(lab_payload(s)); return "INFINITE-UI 1\ntoolbar\nbutton\tlab_home\tghost\nbutton\tlab_prev\toutline\nbutton\tlab_next\toutline\nbutton\tlab_reset\tghost\nend\ncaption\t49 / 52 · Legacy · Commands · interaction\n" + text.slice(body, 14, text.len(body)); }
+    if r == "p50" { let body = components4.p50_view(lab_payload(s)); return "INFINITE-UI 1\ntoolbar\nbutton\tlab_home\tghost\nbutton\tlab_prev\toutline\nbutton\tlab_next\toutline\nbutton\tlab_reset\tghost\nend\ncaption\t50 / 52 · Legacy · Frames · embeds\n" + text.slice(body, 14, text.len(body)); }
+    if r == "p51" { let body = components4.p51_view(lab_payload(s)); return "INFINITE-UI 1\ntoolbar\nbutton\tlab_home\tghost\nbutton\tlab_prev\toutline\nbutton\tlab_next\toutline\nbutton\tlab_reset\tghost\nend\ncaption\t51 / 52 · Legacy · Media · motion\n" + text.slice(body, 14, text.len(body)); }
+    if r == "p52" { let body = components4.p52_view(lab_payload(s)); return "INFINITE-UI 1\ntoolbar\nbutton\tlab_home\tghost\nbutton\tlab_prev\toutline\nbutton\tlab_next\toutline\nbutton\tlab_reset\tghost\nend\ncaption\t52 / 52 · Legacy · SVG · MathML\n" + text.slice(body, 14, text.len(body)); }
+    return "INFINITE-UI 1\nheading\tINFINITE UI Lab\ntext\tOpen the catalog.";
+}
+fn main() {}

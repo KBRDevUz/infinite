@@ -68,4 +68,10 @@
 - Studio und Übersetzer haben eigene Seiten mit Syntaxfarben und Codeübertragung. Der Übersetzer unterstützt 128 KiB und Nachfahrenselektoren.
 - Native Beispiele zeigen SVG-Konturen, MathML-Ausdrücke und lokale Bereiche. Ausgewählte Dateien benötigen ffplay.
 
+### v0.1.0-alpha.2.1.7
+
+- Studio Run führt Konsolenprogramme und interaktive Apps in einer lokalen VM aus. JavaScript-Übersetzung für for-Schleifen und Ganzzahlfunktionen.
+- inf ui-config erkennt Ereignisse. Die Oberfläche unterstützt 64 Aktionen, 256 Elemente, Farben und Schatten.
+- Import mit use, 30 neue Pakete und Entfernung ungenutzter Funktionen beim App-Build.
+
 [New — Neuigkeiten](NEW.md) · [Dokumentation](GUIDE.md)

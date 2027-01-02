@@ -1,0 +1,8 @@
+// ext_finance v1.0.0
+fn discounted_price(amount: float, rate: float) -> float {
+    return amount*(1.0-rate);
+}
+
+fn tax_inclusive(net: float, rate: float) -> float {
+    return net * (1.0 + rate);
+}
