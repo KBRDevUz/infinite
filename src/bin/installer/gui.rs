@@ -688,7 +688,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
                         return json_error(400, tr(lang, Msg::Busy));
                     }
                     state.status = "running";
-                    state.log.push(prompt(lang, action.prompt()).into());
+                    state.log.clear();
                 }
                 let (root, source, editors, job) =
                     (root.clone(), source.clone(), editors.clone(), job.clone());
