@@ -136,3 +136,11 @@ inf shell
 ## License
 
 [MIT License](https://github.com/KBRDevUz/infinite/blob/main/LICENSE) © 2026 KBRDevUz and INFINITE contributors.
+
+### INFINITE UI Lab (Windows)
+
+The complete 52-group native UI Kit is available as a standalone INFINITE
+project in [examples/uilab](examples/uilab). Build it with
+`inf build examples/uilab -o uilab.exe --engine infinite --ui native`.
+The Windows CI builds and validates the lab against the canonical native
+samples; the release gate requires `uilab.exe` and its SHA-256 QA report.

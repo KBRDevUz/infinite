@@ -1,0 +1,86 @@
+// Typography — native INFINITE UI, standalone engine or optional Rust AOT.
+fn p40_view(state: string) -> string {
+    return "INFINITE-UI 1\nheading\tTypography\nheading\tHeading 2\nheading\tHeading 3\ntext\tHeading 4\ntext\tHeading 5\ncaption\tHeading 6\ntext\tStrong · Emphasis · Mark · Small\ncode\tlet count = 1;\ncallout\tINFINITE UI\nrow\nbadge\tEsc\nbadge\tTab\nbadge\tCtrl\nbadge\tShift\nend\nrow\nbadge\tAlt\nbadge\tSpace\nbadge\tEnter\nend";
+}
+fn p40_refresh(state: string, input: bool) -> string { return state; }
+
+// Tables — native INFINITE UI, standalone engine or optional Rust AOT.
+fn p41_view(state: string) -> string {
+    return "INFINITE-UI 1\nheading\tTables\ncard\ncaption\tHTML table\nrow\ntext\tName\ntext\tType\ntext\tValue\nend\ndivider\nrow\ntext\tradius\ncode\tfloat\ntext\t5.0\nend\ndivider\nrow\ntext\tcount\ncode\tint\ntext\t42\nend\ndivider\nrow\ntext\tenabled\ncode\tbool\ntext\ttrue\nend\nend\ncaption\tINFINITE";
+}
+fn p41_refresh(state: string, input: bool) -> string { return state; }
+
+// Lists / dividers — native INFINITE UI, standalone engine or optional Rust AOT.
+fn p42_view(state: int) -> string {
+    if state == 0 { return "INFINITE-UI 1\nheading\tLists / dividers\ncard\nlist\nbutton\tp42_home\tprimary\ndivider\nbutton\tp42_explore\tghost\ndivider\nbutton\tp42_profile\tghost\nend\nend\nlist\nlist-item\t•  HTML\nlist-item\t•  CSS\nlist-item\t•  JSON\nend\ndivider\ncaption\t1.  Step 1\ncaption\t2.  Step 2\ncallout\tINFINITE .infy\nbadge\tsuccess\tSuccess\nbadge\twarning\tWarning\nbadge\tdanger\tError"; } if state == 1 { return "INFINITE-UI 1\nheading\tLists / dividers\ncard\nlist\nbutton\tp42_home\tghost\ndivider\nbutton\tp42_explore\tprimary\ndivider\nbutton\tp42_profile\tghost\nend\nend\nlist\nlist-item\t•  HTML\nlist-item\t•  CSS\nlist-item\t•  JSON\nend\ndivider\ncaption\t1.  Step 1\ncaption\t2.  Step 2\ncallout\tINFINITE .infy\nbadge\tsuccess\tSuccess\nbadge\twarning\tWarning\nbadge\tdanger\tError"; } return "INFINITE-UI 1\nheading\tLists / dividers\ncard\nlist\nbutton\tp42_home\tghost\ndivider\nbutton\tp42_explore\tghost\ndivider\nbutton\tp42_profile\tprimary\nend\nend\nlist\nlist-item\t•  HTML\nlist-item\t•  CSS\nlist-item\t•  JSON\nend\ndivider\ncaption\t1.  Step 1\ncaption\t2.  Step 2\ncallout\tINFINITE .infy\nbadge\tsuccess\tSuccess\nbadge\twarning\tWarning\nbadge\tdanger\tError";
+}
+fn p42_home(state: int, input: bool) -> int { return 0; }
+fn p42_explore(state: int, input: bool) -> int { return 1; }
+fn p42_profile(state: int, input: bool) -> int { return 2; }
+
+// Scrollbar / selection — native INFINITE UI, standalone engine or optional Rust AOT.
+fn p43_view(state: string) -> string {
+    return "INFINITE-UI 1\nheading\tScrollbar / selection\ncard\nwidget\tscroll\nend";
+}
+fn p43_refresh(state: string, input: bool) -> string { return state; }
+
+// Chatbox — native INFINITE UI, standalone engine or optional Rust AOT.
+fn p44_view(state: string) -> string {
+    return "INFINITE-UI 1\nheading\tChatbox\ncaption\tLocal echo only · no AI or network\npanel\ncaption\tINFINITE · Example\ncallout\t" + state + "\nend\ninput\tp44_send\t";
+}
+fn p44_send(state: string, input: string) -> string { return text.replace(text.replace(text.replace(input, "\n", " "), "\r", " "), "\t", " "); }
+
+// Text · HTML 1–4 — native INFINITE UI, standalone engine or optional Rust AOT.
+fn p45_view(state: string) -> string {
+    return "INFINITE-UI 1\nheading\tText · HTML 1–4\ncaption\tCompatibility replacement\ncode\t<acronym> → <abbr>\ntext\tAPI · HTML\ndivider\ncode\t<big> → <strong>\nheading\tINFINITE\ndivider\ncode\t<tt> → <code>\ncode\tlet count = 1;\ndivider\ncode\t<strike> → <del>\ntext\tPrevious value";
+}
+fn p45_refresh(state: string, input: bool) -> string { return state; }
+
+// Ruby annotations — native INFINITE UI, standalone engine or optional Rust AOT.
+fn p46_view(state: string) -> string {
+    return "INFINITE-UI 1\nheading\tRuby annotations\ncaption\tCompatibility replacement\ncode\t<rb> <rtc> → <ruby> <rt> <rp>\ncard\nrow\ncolumn\ncaption\tむげん\nheading\t無限\nend\ncolumn\ncaption\tかん\nheading\t漢\nend\ncolumn\ncaption\tじ\nheading\t字\nend\nend\nend\ncard\ncaption\tinfinity\nheading\t∞\nend";
+}
+fn p46_refresh(state: string, input: bool) -> string { return state; }
+
+// Preformatted text — native INFINITE UI, standalone engine or optional Rust AOT.
+fn p47_view(state: string) -> string {
+    return "INFINITE-UI 1\nheading\tPreformatted text\ncaption\tCompatibility replacement\ncode\t<listing> <xmp> <plaintext> → <pre> <code>\npanel\ncode\t<listing>fn main() {}</listing>\ncode\t<xmp><p>INFINITE</p></xmp>\ncode\t<plaintext> safely escaped\nend";
+}
+fn p47_refresh(state: string, input: bool) -> string { return state; }
+
+// Historical layout — native INFINITE UI, standalone engine or optional Rust AOT.
+fn p48_view(state: string) -> string {
+    return "INFINITE-UI 1\nheading\tHistorical layout\ncaption\tCompatibility replacement\ncode\t<spacer> <multicol> → <div> <section>\nspacer\ngrid\ncard\nheading\tColumn 1\ncaption\tINFINITE\nend\ncard\nheading\tColumn 2\ncaption\tUI Library\nend\nend\ndivider\ncode\t<center> → text-align\ncallout\tINFINITE UI";
+}
+fn p48_refresh(state: string, input: bool) -> string { return state; }
+
+// Commands · interaction — native INFINITE UI, standalone engine or optional Rust AOT.
+fn p49_view(state: string) -> string {
+    if state == "Ready" { return "INFINITE-UI 1\nheading\tCommands · interaction\ncaption\tCompatibility replacement\ncode\t<nextid> → <button>\nrow\nbutton\tp49_cmd0\toutline\nbutton\tp49_cmd1\toutline\nend\nrow\nbutton\tp49_cmd2\toutline\nbutton\tp49_cmd3\toutline\nbutton\tp49_cmd4\toutline\nend\nrow\nbutton\tp49_cmd5\toutline\nend\nrow\nbutton\tp49_cmd6\toutline\nbutton\tp49_cmd7\toutline\nbutton\tp49_cmd8\toutline\nend\nrow\nbutton\tp49_cmd9\toutline\nbutton\tp49_cmd10\toutline\nend"; } return "INFINITE-UI 1\nheading\tCommands · interaction\ncaption\tCompatibility replacement\ncode\t<nextid> → <button>\nrow\nbutton\tp49_cmd0\toutline\nbutton\tp49_cmd1\toutline\nend\nrow\nbutton\tp49_cmd2\toutline\nbutton\tp49_cmd3\toutline\nbutton\tp49_cmd4\toutline\nend\nrow\nbutton\tp49_cmd5\toutline\nend\nrow\nbutton\tp49_cmd6\toutline\nbutton\tp49_cmd7\toutline\nbutton\tp49_cmd8\toutline\nend\nrow\nbutton\tp49_cmd9\toutline\nbutton\tp49_cmd10\toutline\nend\ntext\t" + state;
+}
+fn p49_cmd0(state: string, input: bool) -> string { if input { return "ID 01"; } return state; }
+fn p49_cmd1(state: string, input: bool) -> string { if input { return "ID 00"; } return state; }
+fn p49_cmd2(state: string, input: bool) -> string { if input { return "New"; } return state; }
+fn p49_cmd3(state: string, input: bool) -> string { if input { return "Open"; } return state; }
+fn p49_cmd4(state: string, input: bool) -> string { if input { return "Save"; } return state; }
+fn p49_cmd5(state: string, input: bool) -> string { if input { return "Search"; } return state; }
+fn p49_cmd6(state: string, input: bool) -> string { if input { return "INFINITE"; } return state; }
+fn p49_cmd7(state: string, input: bool) -> string { if input { return "HTML"; } return state; }
+fn p49_cmd8(state: string, input: bool) -> string { if input { return "CSS"; } return state; }
+fn p49_cmd9(state: string, input: bool) -> string { if input { return "Open"; } return state; }
+fn p49_cmd10(state: string, input: bool) -> string { if input { return "Close"; } return state; }
+
+// Frames · embeds
+fn p50_view(state: string) -> string { return "INFINITE-UI 1\nheading\tFrames · embeds\ncaption\tCompatibility replacement · frame frameset noframes → iframe div\nrow\npanel\ntext\tINFINITE · A\nend\npanel\ntext\tINFINITE · B\nend\nend\ncaption\tobject · embed\nrow\npanel\nwidget\tdraw:71,0 929,0 929,1000 71,1000 71,0/500,500 479,450 455,406 431,369 405,339 378,316 351,299 325,289 299,286 275,289 252,299 232,316 214,339 199,369 188,406 181,450 179,500 181,550 188,594 199,631 214,661 232,684 252,701 275,711 299,714 325,711 351,701 378,684 405,661 431,631 455,594 479,550 500,500 521,450 545,406 569,369 595,339 622,316 649,299 675,289 701,286 725,289 748,299 768,316 786,339 801,369 812,406 819,450 821,500 819,550 812,594 801,631 786,661 768,684 748,701 725,711 701,714 675,711 649,701 622,684 595,661 569,631 545,594 521,550 500,500\nend\npanel\nwidget\tdraw:71,0 929,0 929,1000 71,1000 71,0/500,500 479,450 455,406 431,369 405,339 378,316 351,299 325,289 299,286 275,289 252,299 232,316 214,339 199,369 188,406 181,450 179,500 181,550 188,594 199,631 214,661 232,684 252,701 275,711 299,714 325,711 351,701 378,684 405,661 431,631 455,594 479,550 500,500 521,450 545,406 569,369 595,339 622,316 649,299 675,289 701,286 725,289 748,299 768,316 786,339 801,369 812,406 819,450 821,500 819,550 812,594 801,631 786,661 768,684 748,701 725,711 701,714 675,711 649,701 622,684 595,661 569,631 545,594 521,550 500,500\nend\nend\ncode\t<param name=\"preview\" value=\"local\">"; }
+fn p50_refresh(state: string, input: bool) -> string { return state; }
+
+// Media · motion — native INFINITE UI, standalone engine or optional Rust AOT.
+fn p51_view(state: string) -> string {
+    if state == "Stop" { return "INFINITE-UI 1\nheading\tMedia · motion\ncaption\tNo autoplay\nwidget\tmedia\ncard\nheading\tOriginal test tone\nwidget\ttone\nend\ncard\nheading\tSilent demo\nwidget\tposter\nend\ncaption\tblink · marquee\npanel\ntext\tMARQUEE · BLINK\nend\nrow\nbutton\tp51_first\tprimary\nbutton\tp51_second\toutline\nend"; } return "INFINITE-UI 1\nheading\tMedia · motion\ncaption\tNo autoplay\nwidget\tmedia\ncard\nheading\tOriginal test tone\nwidget\ttone\nend\ncard\nheading\tSilent demo\nwidget\tvideo\nend\ncaption\tblink · marquee\npanel\nwidget\tmotion\nend\nrow\nbutton\tp51_first\toutline\nbutton\tp51_second\tprimary\nend";
+}
+fn p51_first(state: string, input: bool) -> string { if input { return "Stop"; } return state; }
+fn p51_second(state: string, input: bool) -> string { if input { return "Play"; } return state; }
+
+// SVG · MathML
+fn p52_view(state: string) -> string { return "INFINITE-UI 1\nheading\tSVG · MathML\ncard\ncaption\tModern native element · SVG\nwidget\tdraw:8,100 992,100 992,900 8,900 8,100/500,500 474,444 448,396 420,355 393,322 366,296 339,277 312,266 288,263 264,266 243,277 224,296 207,322 194,355 183,396 177,444 175,500 177,556 183,604 194,645 207,678 224,704 243,723 264,734 288,738 312,734 339,723 366,704 393,678 420,645 448,604 474,556 500,500 526,444 552,396 580,355 607,322 634,296 661,277 688,266 713,263 736,266 757,277 776,296 793,322 806,355 817,396 823,444 825,500 823,556 817,604 806,645 793,678 776,704 757,723 736,734 713,738 688,734 661,723 634,704 607,678 580,645 552,604 526,556 500,500/513,500 512,504 512,508 511,511 510,515 509,518 507,520 506,522 504,524 502,525 500,525 498,525 496,524 494,522 493,520 491,518 490,515 489,511 488,508 488,504 488,500 488,496 488,492 489,489 490,485 491,482 493,480 494,478 496,476 498,475 500,475 502,475 504,476 506,478 507,480 509,482 510,485 511,489 512,492 512,496 513,500\nend\ncard\ncaption\tModern native element · MathML\nrow\ntext\tx =\ncolumn\ncode\t− b ± √(b² − 4ac)\ndivider\ncode\t       2a\nend\nend\nend"; }
+fn p52_refresh(state: string, input: bool) -> string { return state; }

@@ -21,6 +21,7 @@ jobs:
         run: node tools/docs-site.mjs --check --base-ref "$BASE_SHA"
       - run: node tools/generate-native-tokens.mjs --check
       - run: node tools/native-samples.mjs --check
+      - run: python3 tools/uilab.py --check
       - run: node tools/test_docs_site.mjs
       - name: Build all portal routes
         run: node tools/docs-site.mjs
@@ -159,9 +160,28 @@ jobs:
           path: dist/extension-artifacts/
           if-no-files-found: error
           retention-days: 30
+  windows-uilab:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build the INFINITE compiler and native GUI host
+        run: cargo build --locked --release --bin inf --bin inf-app-host
+      - name: Compile and test all 52 UI Lab component groups
+        run: python tools/uilab.py --cli target/release/inf.exe --dist dist/uilab
+      - name: Upload standalone Windows UI Lab and exact-source QA report
+        uses: actions/upload-artifact@v4
+        with:
+          name: infinite-engines-uilab-Windows-X64
+          path: dist/uilab/*
+          if-no-files-found: error
+          retention-days: 30
   verify-packages:
     if: github.event_name == 'push'
-    needs: [rust, documentation]
+    needs: [rust, documentation, windows-uilab]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

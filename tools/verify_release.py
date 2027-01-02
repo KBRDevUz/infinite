@@ -8,6 +8,7 @@ import tomllib
 from installer_format import LANGS, read_installer, is_windows_gui
 from package_extensions import verify as verify_extensions
 from desktop_examples import ASSETS as DESKTOP_ASSETS, verify as verify_desktop
+from uilab import ASSET as UILAB_ASSET, REPORT as UILAB_REPORT, verify as verify_uilab
 
 ROOT = Path(__file__).resolve().parents[1]
 PLATFORMS = {
@@ -29,7 +30,7 @@ def digest(data):
 
 
 def verify_assets(directory, version, commit, extensions=None):
-    names = set(PLATFORMS) | set(DESKTOP_ASSETS.values())
+    names = set(PLATFORMS) | set(DESKTOP_ASSETS.values()) | {UILAB_ASSET, UILAB_REPORT}
     expected = names | {name + ".sha256" for name in names}
     require({p.name for p in directory.iterdir()} == expected, "Missing or unexpected release assets")
     require(extensions is not None, "External extension artifact directory required")
@@ -112,6 +113,7 @@ def verify_assets(directory, version, commit, extensions=None):
         print(f"Verified {name}: exact commit, version, engine/install/locale/terminal checks, docs and SHA-256")
     for system, name in DESKTOP_ASSETS.items():
         verify_desktop(directory / name, version, commit, system)
+    verify_uilab(directory, version, commit)
     return sorted(directory / path for path in expected)
 
 

@@ -98,7 +98,10 @@ impl Session {
         tree: bool,
         invoke: impl Fn(&str, Vec<Value>) -> Result<Value, String> + 'static,
     ) -> Result<Self, String> {
-        if !bounded_state(&state) || !valid_id(view) || !(1..=64).contains(&events.len()) {
+        // Routed trees can register several pages; each visible form keeps its
+        // own stricter widget limit. Legacy flat sessions remain at 64.
+        let max_events = if tree { 256 } else { 64 };
+        if !bounded_state(&state) || !valid_id(view) || !(1..=max_events).contains(&events.len()) {
             return Err("invalid UI state, view, or event count".into());
         }
         let mut ids = HashSet::new();

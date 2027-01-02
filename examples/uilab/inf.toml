@@ -1,0 +1,11 @@
+[package]
+name = "uilab"
+version = "0.1.0"
+kind = "bin"
+entry = "main.infinite"
+
+[dependencies]
+components1 = "modules/components1"
+components2 = "modules/components2"
+components3 = "modules/components3"
+components4 = "modules/components4"

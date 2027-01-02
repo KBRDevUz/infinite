@@ -337,3 +337,7 @@ Detailed requirements and acceptance: [NEXT_AI_HANDOFF.md](NEXT_AI_HANDOFF.md).
   and compare Windows and macOS captures at matched DPI.
 - Close remaining catalog gaps including radio groups, indeterminate state,
   multiple selection, native overlays and exact slider interaction.
+
+- [ ] UI Lab: require exact Windows build, native widget smoke and canonical
+  event/tree QA across all 52 component groups before release publication.
+  Source: `examples/uilab`; generator and verifier: `tools/uilab.py`.

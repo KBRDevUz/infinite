@@ -145,7 +145,7 @@ pub fn parse(source: &str) -> Result<Config, String> {
                 let [event, handler, ty, caption] = parts.as_slice() else {
                     return Err("event requires ID, handler, type and label".into());
                 };
-                if events.len() == 64 || !event_ids.insert(*event) {
+                if events.len() == 256 || !event_ids.insert(*event) {
                     return Err("too many or duplicate UI events".into());
                 }
                 events.push(Event {
@@ -199,4 +199,20 @@ pub fn parse(source: &str) -> Result<Config, String> {
         events,
         window,
     })
+}
+
+#[cfg(test)]
+mod registry_tests {
+    use super::parse;
+
+    #[test]
+    fn routed_native_event_registry_is_bounded() {
+        let mut config = String::from("INFINITE-NATIVE 1\nstate\tint\t0\nview\tview\n");
+        for index in 0..256 {
+            config.push_str(&format!("event\te{index}\th{index}\tbool\tAction\n"));
+        }
+        assert_eq!(parse(&config).unwrap().events.len(), 256);
+        config.push_str("event\toverflow\toverflow\tbool\tOverflow\n");
+        assert!(parse(&config).is_err());
+    }
 }

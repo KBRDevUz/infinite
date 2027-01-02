@@ -1,0 +1,107 @@
+// Carousel — native INFINITE UI, standalone engine or optional Rust AOT.
+fn p27_view(state: int) -> string {
+    if state == 1 { return "INFINITE-UI 1\nheading\tCarousel\ncard\nheading\t01\nheading\tINFINITE\nend\nrow\nbutton\tp27_prev\toutline\nbutton\tp27_next\toutline\nend\nrow\nbutton\tp27_slide0\tprimary\nbutton\tp27_slide1\tghost\nbutton\tp27_slide2\tghost\nbutton\tp27_slide3\tghost\nbutton\tp27_slide4\tghost\nend\ncaption\t1 / 5"; } if state == 2 { return "INFINITE-UI 1\nheading\tCarousel\ncard\nheading\t02\nheading\tCSS\nend\nrow\nbutton\tp27_prev\toutline\nbutton\tp27_next\toutline\nend\nrow\nbutton\tp27_slide0\tghost\nbutton\tp27_slide1\tprimary\nbutton\tp27_slide2\tghost\nbutton\tp27_slide3\tghost\nbutton\tp27_slide4\tghost\nend\ncaption\t2 / 5"; } if state == 3 { return "INFINITE-UI 1\nheading\tCarousel\ncard\nheading\t03\nheading\tHTML\nend\nrow\nbutton\tp27_prev\toutline\nbutton\tp27_next\toutline\nend\nrow\nbutton\tp27_slide0\tghost\nbutton\tp27_slide1\tghost\nbutton\tp27_slide2\tprimary\nbutton\tp27_slide3\tghost\nbutton\tp27_slide4\tghost\nend\ncaption\t3 / 5"; } if state == 4 { return "INFINITE-UI 1\nheading\tCarousel\ncard\nheading\t04\nheading\tINFINITE .infy\nend\nrow\nbutton\tp27_prev\toutline\nbutton\tp27_next\toutline\nend\nrow\nbutton\tp27_slide0\tghost\nbutton\tp27_slide1\tghost\nbutton\tp27_slide2\tghost\nbutton\tp27_slide3\tprimary\nbutton\tp27_slide4\tghost\nend\ncaption\t4 / 5"; } return "INFINITE-UI 1\nheading\tCarousel\ncard\nheading\t05\nheading\tJSON\nend\nrow\nbutton\tp27_prev\toutline\nbutton\tp27_next\toutline\nend\nrow\nbutton\tp27_slide0\tghost\nbutton\tp27_slide1\tghost\nbutton\tp27_slide2\tghost\nbutton\tp27_slide3\tghost\nbutton\tp27_slide4\tprimary\nend\ncaption\t5 / 5";
+}
+fn p27_prev(state: int, input: bool) -> int { if state > 1 { return state - 1; } return 5; }
+fn p27_next(state: int, input: bool) -> int { if state < 5 { return state + 1; } return 1; }
+fn p27_slide0(state: int, input: bool) -> int { return 1; }
+fn p27_slide1(state: int, input: bool) -> int { return 2; }
+fn p27_slide2(state: int, input: bool) -> int { return 3; }
+fn p27_slide3(state: int, input: bool) -> int { return 4; }
+fn p27_slide4(state: int, input: bool) -> int { return 5; }
+
+// Dialogs — native INFINITE UI, standalone engine or optional Rust AOT.
+fn p28_view(state: string) -> string {
+    if state == "Expanded" { return "INFINITE-UI 1\nheading\tDialogs\nbutton\tp28_toggle\tprimary\npanel\nheading\tSelected · INFINITE\nbutton\tp28_cancel\tghost\nbutton\tp28_delete_item\tdanger\nend"; } if state == "Ready" { return "INFINITE-UI 1\nheading\tDialogs\nbutton\tp28_toggle\tprimary"; } return "INFINITE-UI 1\nheading\tDialogs\nbutton\tp28_toggle\tprimary\ntext\t" + state;
+}
+fn p28_toggle(state: string, input: bool) -> string { if state == "Expanded" { return "Ready"; } return "Expanded"; }
+fn p28_cancel(state: string, input: bool) -> string { if input { return "Ready"; } return state; }
+fn p28_delete_item(state: string, input: bool) -> string { if input { return "Delete"; } return state; }
+
+// Bottom sheet — native INFINITE UI, standalone engine or optional Rust AOT.
+fn p29_view(state: string) -> string {
+    if state == "Expanded" { return "INFINITE-UI 1\nheading\tBottom sheet\nbutton\tp29_toggle\tprimary\npanel\nheading\tShare\nbutton\tp29_create\tghost\nbutton\tp29_edit\tghost\nbutton\tp29_share\tghost\nbutton\tp29_cancel\tghost\nbutton\tp29_confirm\tprimary\nend"; } if state == "Ready" { return "INFINITE-UI 1\nheading\tBottom sheet\nbutton\tp29_toggle\tprimary"; } return "INFINITE-UI 1\nheading\tBottom sheet\nbutton\tp29_toggle\tprimary\ntext\t" + state;
+}
+fn p29_toggle(state: string, input: bool) -> string { if state == "Expanded" { return "Ready"; } return "Expanded"; }
+fn p29_create(state: string, input: bool) -> string { if input { return "Create"; } return state; }
+fn p29_edit(state: string, input: bool) -> string { if input { return "Edit"; } return state; }
+fn p29_share(state: string, input: bool) -> string { if input { return "Share"; } return state; }
+fn p29_cancel(state: string, input: bool) -> string { if input { return "Ready"; } return state; }
+fn p29_confirm(state: string, input: bool) -> string { if input { return "Done"; } return state; }
+
+// Side sheet — native INFINITE UI, standalone engine or optional Rust AOT.
+fn p30_view(state: string) -> string {
+    if state == "Expanded" { return "INFINITE-UI 1\nheading\tSide sheet\nbutton\tp30_toggle\tprimary\npanel\nheading\tSettings\nbutton\tp30_message\tghost\nbutton\tp30_profile\tghost\nbutton\tp30_cancel\tghost\nbutton\tp30_confirm\tprimary\nend"; } if state == "Ready" { return "INFINITE-UI 1\nheading\tSide sheet\nbutton\tp30_toggle\tprimary"; } return "INFINITE-UI 1\nheading\tSide sheet\nbutton\tp30_toggle\tprimary\ntext\t" + state;
+}
+fn p30_toggle(state: string, input: bool) -> string { if state == "Expanded" { return "Ready"; } return "Expanded"; }
+fn p30_message(state: string, input: bool) -> string { if input { return "New message"; } return state; }
+fn p30_profile(state: string, input: bool) -> string { if input { return "Profile"; } return state; }
+fn p30_cancel(state: string, input: bool) -> string { if input { return "Ready"; } return state; }
+fn p30_confirm(state: string, input: bool) -> string { if input { return "Done"; } return state; }
+
+// Badges — native INFINITE UI, standalone engine or optional Rust AOT.
+fn p31_view(state: string) -> string {
+    return "INFINITE-UI 1\nheading\tBadges\ninline\nbadge\tNew\nbadge\tsuccess\tDone\nbadge\tdanger\tError\nbadge\toutline\t12\nend\ninline\nbadge\t◉ 3\nbadge\t♙\nend";
+}
+fn p31_refresh(state: string, input: bool) -> string { return state; }
+
+// Status message — native INFINITE UI, standalone engine or optional Rust AOT.
+fn p32_view(state: string) -> string {
+    if state == "Ready" { return "INFINITE-UI 1\nheading\tSnackbar / undo\nbutton\tp32_save\tprimary"; } return "INFINITE-UI 1\nheading\tSnackbar / undo\nbutton\tp32_save\tprimary\npanel\nrow\ntext\tMessage saved\nbutton\tp32_dismiss\tghost\nend\nend";
+}
+fn p32_save(state: string, input: bool) -> string { if input { return "Save"; } return state; }
+fn p32_dismiss(state: string, input: bool) -> string { if input { return "Ready"; } return state; }
+
+// Tooltips — native INFINITE UI, standalone engine or optional Rust AOT.
+fn p33_view(state: string) -> string {
+    if state == "Ready" { return "INFINITE-UI 1\nheading\tTooltips\ninline\nbutton\tp33_edit\toutline\nbutton\tp33_share\toutline\nbutton\tp33_open_tip\tghost\nend"; } return "INFINITE-UI 1\nheading\tTooltips\ninline\nbutton\tp33_edit\toutline\nbutton\tp33_share\toutline\nbutton\tp33_open_tip\tghost\nend\ntext\t" + state;
+}
+fn p33_edit(state: string, input: bool) -> string { if input { return "Edit"; } return state; }
+fn p33_share(state: string, input: bool) -> string { if input { return "Share"; } return state; }
+fn p33_open_tip(state: string, input: bool) -> string { if input { return "Open"; } return state; }
+
+// Clock — native INFINITE UI, standalone engine or optional Rust AOT.
+fn p34_view(state: string) -> string {
+    if state == "Local" { return "INFINITE-UI 1\nheading\tClock\nheading\tNotification\nwidget\tclock\nrow\nbutton\tp34_first\tprimary\nbutton\tp34_second\toutline\nend"; } return "INFINITE-UI 1\nheading\tClock\nheading\tNotification\nwidget\tutc\nrow\nbutton\tp34_first\toutline\nbutton\tp34_second\tprimary\nend";
+}
+fn p34_first(state: string, input: bool) -> string { if input { return "Local"; } return state; }
+fn p34_second(state: string, input: bool) -> string { if input { return "UTC"; } return state; }
+
+// Workflow — native INFINITE UI, standalone engine or optional Rust AOT.
+fn p35_view(state: int) -> string {
+    if state == 1 { return "INFINITE-UI 1\nheading\tWorkflow\nrow\nbutton\tp35_plan\tprimary\nbutton\tp35_build\toutline\nbutton\tp35_test\toutline\nbutton\tp35_review\toutline\nend\nprogress\t25\ncaption\t1 / 4 · Plan\nrow\nbutton\tp35_previous\toutline\nbutton\tp35_next\tprimary\nbutton\tp35_reset\tghost\nend"; } if state == 2 { return "INFINITE-UI 1\nheading\tWorkflow\nrow\nbutton\tp35_plan\toutline\nbutton\tp35_build\tprimary\nbutton\tp35_test\toutline\nbutton\tp35_review\toutline\nend\nprogress\t50\ncaption\t2 / 4 · Build\nrow\nbutton\tp35_previous\toutline\nbutton\tp35_next\tprimary\nbutton\tp35_reset\tghost\nend"; } if state == 3 { return "INFINITE-UI 1\nheading\tWorkflow\nrow\nbutton\tp35_plan\toutline\nbutton\tp35_build\toutline\nbutton\tp35_test\tprimary\nbutton\tp35_review\toutline\nend\nprogress\t75\ncaption\t3 / 4 · Test\nrow\nbutton\tp35_previous\toutline\nbutton\tp35_next\tprimary\nbutton\tp35_reset\tghost\nend"; } return "INFINITE-UI 1\nheading\tWorkflow\nrow\nbutton\tp35_plan\toutline\nbutton\tp35_build\toutline\nbutton\tp35_test\toutline\nbutton\tp35_review\tprimary\nend\nprogress\t100\ncaption\t4 / 4 · Review\nrow\nbutton\tp35_previous\toutline\nbutton\tp35_next\tprimary\nbutton\tp35_reset\tghost\nend";
+}
+fn p35_plan(state: int, input: bool) -> int { return 1; }
+fn p35_build(state: int, input: bool) -> int { return 2; }
+fn p35_test(state: int, input: bool) -> int { return 3; }
+fn p35_review(state: int, input: bool) -> int { return 4; }
+fn p35_previous(state: int, input: bool) -> int { if state > 1 { return state - 1; } return state; }
+fn p35_next(state: int, input: bool) -> int { if state < 4 { return state + 1; } return state; }
+fn p35_reset(state: int, input: bool) -> int { return 1; }
+
+// Loading progress — native INFINITE UI, standalone engine or optional Rust AOT.
+fn p36_view(state: int) -> string {
+    return "INFINITE-UI 1\nheading\tLoading · 5 variants\nrow\ncolumn\nwidget\tspin\ncaption\tCircular\nend\ncolumn\nwidget\tslide\ncaption\tLinear\nend\nend\nrow\ncolumn\nwidget\tbounce\ncaption\tDots\nend\ncolumn\nwidget\tscale\ncaption\tBars\nend\nend\nwidget\tshimmer\ncaption\tSkeleton\nprogress\t" + convert.int_string(state) + "\nbutton\tp36_advance\nbutton\tp36_reset\toutline";
+}
+fn p36_advance(state: int, input: bool) -> int { if input { if state < 100 { return state + 10; } } return state; }
+fn p36_reset(state: int, input: bool) -> int { return 0; }
+
+// Animations — native INFINITE UI, standalone engine or optional Rust AOT.
+fn p37_view(state: string) -> string {
+    if state == "Replay" { return "INFINITE-UI 1\nheading\tAnimations\nrow\ncolumn\nwidget\tfade\ncaption\tfade\nend\ncolumn\nwidget\tslide\ncaption\tslide\nend\ncolumn\nwidget\tscale\ncaption\tscale\nend\ncolumn\nwidget\tpulse\ncaption\tpulse\nend\nend\nrow\ncolumn\nwidget\tspin\ncaption\tspin\nend\ncolumn\nwidget\tbounce\ncaption\tbounce\nend\ncolumn\nwidget\tflip\ncaption\tflip\nend\ncolumn\nwidget\tshimmer\ncaption\tshimmer\nend\nend\nrow\nbutton\tp37_first\tprimary\nbutton\tp37_second\toutline\nend"; } return "INFINITE-UI 1\nheading\tAnimations\nrow\ncolumn\nwidget\tstill\ncaption\tfade\nend\ncolumn\nwidget\tstill\ncaption\tslide\nend\ncolumn\nwidget\tstill\ncaption\tscale\nend\ncolumn\nwidget\tstill\ncaption\tpulse\nend\nend\nrow\ncolumn\nwidget\tstill\ncaption\tspin\nend\ncolumn\nwidget\tstill\ncaption\tbounce\nend\ncolumn\nwidget\tstill\ncaption\tflip\nend\ncolumn\nwidget\tstill\ncaption\tshimmer\nend\nend\nrow\nbutton\tp37_first\toutline\nbutton\tp37_second\tprimary\nend";
+}
+fn p37_first(state: string, input: bool) -> string { if input { return "Replay"; } return state; }
+fn p37_second(state: string, input: bool) -> string { if input { return "Pause"; } return state; }
+
+// Frame / canvas — native INFINITE UI, standalone engine or optional Rust AOT.
+fn p38_view(state: string) -> string {
+    return "INFINITE-UI 1\nheading\tFrame / canvas\nheading\t∞\ncaption\tINFINITE SVG\ncard\nheading\tCanvas\nwidget\tvector\nend\ncard\nheading\tFrame\nheading\t∞\ncaption\tINFINITE · Frame\nend";
+}
+fn p38_refresh(state: string, input: bool) -> string { return state; }
+
+// Audio / video — native INFINITE UI, standalone engine or optional Rust AOT.
+fn p39_view(state: string) -> string {
+    if state == "Stop" { return "INFINITE-UI 1\nheading\tAudio / video\nwidget\tmedia\ncard\nheading\tOriginal test tone\nwidget\ttone\nend\ncard\nheading\tSilent demo\nwidget\tposter\nend\nrow\nbutton\tp39_first\tprimary\nbutton\tp39_second\toutline\nend"; } return "INFINITE-UI 1\nheading\tAudio / video\nwidget\tmedia\ncard\nheading\tOriginal test tone\nwidget\ttone\nend\ncard\nheading\tSilent demo\nwidget\tvideo\nend\nrow\nbutton\tp39_first\toutline\nbutton\tp39_second\tprimary\nend";
+}
+fn p39_first(state: string, input: bool) -> string { if input { return "Stop"; } return state; }
+fn p39_second(state: string, input: bool) -> string { if input { return "Play"; } return state; }

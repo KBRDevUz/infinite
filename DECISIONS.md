@@ -310,3 +310,11 @@ loader runs in the desktop host. Only a native picker may supply media.
 The host passes a file handle as stdin to an optional fixed ffplay executable
 with pipe-only protocols. Studio transfers generated source through per-tab
 storage on explicit request and renders highlighted tokens as text nodes.
+
+### Standalone native UI Lab
+Use the canonical native sample catalog to generate a locked modular INFINITE
+project rather than a gallery of inert previews. Route the original event
+handlers by component. Keep per-file language limits and the visible native
+form limit, with a bounded native event registry of 256. Release only the
+compiler-built Windows GUI executable with its exact-commit QA report and
+SHA-256 files after the full release gate passes.
