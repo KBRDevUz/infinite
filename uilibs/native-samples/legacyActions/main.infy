@@ -1,7 +1,16 @@
-// Actions — native INFINITE UI, standalone engine or optional Rust AOT.
+// Commands · interaction — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
-    if state == "Ready" { return "INFINITE-UI 1\nheading\tNative actions\nrow\nbutton\tsubmit\tprimary\nbutton\tclear\toutline\nend"; } return "INFINITE-UI 1\nheading\tNative actions\nrow\nbutton\tsubmit\tprimary\nbutton\tclear\toutline\nend\ntext\t" + state;
+    if state == "Ready" { return "INFINITE-UI 1\nheading\tCommands · interaction\ncaption\tCompatibility replacement\ncode\t<nextid> → <button>\nrow\nbutton\tcmd0\toutline\nbutton\tcmd1\toutline\nend\nrow\nbutton\tcmd2\toutline\nbutton\tcmd3\toutline\nbutton\tcmd4\toutline\nend\nrow\nbutton\tcmd5\toutline\nend\nrow\nbutton\tcmd6\toutline\nbutton\tcmd7\toutline\nbutton\tcmd8\toutline\nend\nrow\nbutton\tcmd9\toutline\nbutton\tcmd10\toutline\nend"; } return "INFINITE-UI 1\nheading\tCommands · interaction\ncaption\tCompatibility replacement\ncode\t<nextid> → <button>\nrow\nbutton\tcmd0\toutline\nbutton\tcmd1\toutline\nend\nrow\nbutton\tcmd2\toutline\nbutton\tcmd3\toutline\nbutton\tcmd4\toutline\nend\nrow\nbutton\tcmd5\toutline\nend\nrow\nbutton\tcmd6\toutline\nbutton\tcmd7\toutline\nbutton\tcmd8\toutline\nend\nrow\nbutton\tcmd9\toutline\nbutton\tcmd10\toutline\nend\ntext\t" + state;
 }
-fn submit(state: string, input: bool) -> string { if input { return "Submit"; } return state; }
-fn clear(state: string, input: bool) -> string { if input { return "Ready"; } return state; }
+fn cmd0(state: string, input: bool) -> string { if input { return "ID 01"; } return state; }
+fn cmd1(state: string, input: bool) -> string { if input { return "ID 00"; } return state; }
+fn cmd2(state: string, input: bool) -> string { if input { return "New"; } return state; }
+fn cmd3(state: string, input: bool) -> string { if input { return "Open"; } return state; }
+fn cmd4(state: string, input: bool) -> string { if input { return "Save"; } return state; }
+fn cmd5(state: string, input: bool) -> string { if input { return "Search"; } return state; }
+fn cmd6(state: string, input: bool) -> string { if input { return "INFINITE"; } return state; }
+fn cmd7(state: string, input: bool) -> string { if input { return "HTML"; } return state; }
+fn cmd8(state: string, input: bool) -> string { if input { return "CSS"; } return state; }
+fn cmd9(state: string, input: bool) -> string { if input { return "Open"; } return state; }
+fn cmd10(state: string, input: bool) -> string { if input { return "Close"; } return state; }
 fn main() {}

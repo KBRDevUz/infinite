@@ -6,10 +6,11 @@ INFINITE é uma linguagem experimental com ferramentas em Rust para aprendizagem
 
 [English](https://github.com/KBRDevUz/infinite/tree/main/docs/en) · [O‘zbekcha](https://github.com/KBRDevUz/infinite/tree/main/docs/uz) · [Русский](https://github.com/KBRDevUz/infinite/tree/main/docs/ru) · [简体中文](https://github.com/KBRDevUz/infinite/tree/main/docs/zh) · [Español](https://github.com/KBRDevUz/infinite/tree/main/docs/es) · [हिन्दी](https://github.com/KBRDevUz/infinite/tree/main/docs/hi) · [العربية](https://github.com/KBRDevUz/infinite/tree/main/docs/ar) · [Français](https://github.com/KBRDevUz/infinite/tree/main/docs/fr) · [Português](https://github.com/KBRDevUz/infinite/tree/main/docs/pt) · [Deutsch](https://github.com/KBRDevUz/infinite/tree/main/docs/de)
 
-## New — Novidades — v0.1.0-alpha.2.1.6
+## New — Novidades — v0.1.0-alpha.2.1.7
 
-- Studio e o tradutor têm páginas próprias, destaque de sintaxe e transferência de código. O tradutor aceita 128 KiB e seletores descendentes.
-- Os exemplos nativos exibem contornos SVG, expressões MathML e painéis locais. A reprodução dos arquivos escolhidos exige ffplay.
+- Studio Run executa aplicativos interativos e de console em uma VM local. Traduza laços for e funções inteiras de JavaScript.
+- inf ui-config identifica eventos. A interface oferece 64 ações, 256 elementos, cores e sombras.
+- Importe com use. São 30 novos pacotes e a compilação remove funções sem uso.
 
 ## Sistemas existentes
 
@@ -74,6 +75,11 @@ INFINITE é uma linguagem experimental com ferramentas em Rust para aprendizagem
 - As 52 entradas do UI Kit incluem exemplos nativos com seleção de arquivo, relógio e mídia local. Cada exemplo aponta diferenças entre plataformas.
 - O Studio 0.3 importa código e native.conf. O conversor aceita seletores CSS agrupados, rótulos de formulário e anotações ruby.
 
+### v0.1.0-alpha.2.1.6
+
+- Studio e o tradutor têm páginas próprias, destaque de sintaxe e transferência de código. O tradutor aceita 128 KiB e seletores descendentes.
+- Os exemplos nativos exibem contornos SVG, expressões MathML e painéis locais. A reprodução dos arquivos escolhidos exige ffplay.
+
 ## Início rápido
 
 ~~~sh
@@ -91,9 +97,9 @@ Baixe o instalador e SHA-256 da mesma versão; confira o hash antes da execuçã
 
 | OS | Baixar | Checksums |
 |---|---|---|
-| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.6/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.6/infinite-windows-x64-setup.exe.sha256) |
-| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.6/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.6/infinite-linux-x64.run.sha256) |
-| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.6/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.6/infinite-macos-arm64.command.sha256) |
+| Windows x64 | [infinite-windows-x64-setup.exe](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.7/infinite-windows-x64-setup.exe) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.7/infinite-windows-x64-setup.exe.sha256) |
+| Linux x64 | [infinite-linux-x64.run](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.7/infinite-linux-x64.run) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.7/infinite-linux-x64.run.sha256) |
+| macOS ARM64 | [infinite-macos-arm64.command](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.7/infinite-macos-arm64.command) | [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.7/infinite-macos-arm64.command.sha256) |
 
 ### Windows x64
 
@@ -185,7 +191,8 @@ inf new cria inf.toml; inf.lock fixa hashes exatos de dependências. Use alias.f
 
 ~~~sh
 inf new demo
-inf pkg list
+inf lib list
+inf lib install geomx
 inf pkg builtin demo geomx
 inf lock demo
 inf check demo
@@ -249,7 +256,7 @@ inf diagnostics prune
 
 ## Histórico de versões
 
-- [v0.1.0-alpha.2.1.6](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.6)
+- [v0.1.0-alpha.2.1.7](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.7)
 - [v0.1.0-alpha.2](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2)
 - [v0.1.0-alpha.2.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1)
 - [v0.1.0-alpha.2.1.1](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.1)
@@ -257,6 +264,7 @@ inf diagnostics prune
 - [v0.1.0-alpha.2.1.3](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.3)
 - [v0.1.0-alpha.2.1.4](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.4)
 - [v0.1.0-alpha.2.1.5](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.5)
+- [v0.1.0-alpha.2.1.6](https://github.com/KBRDevUz/infinite/releases/tag/v0.1.0-alpha.2.1.6)
 
 ## Referência técnica completa
 

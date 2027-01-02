@@ -1,0 +1,8 @@
+// ext_bits v1.0.0
+fn has_mask(value: int, mask: int) -> bool {
+    return bits.and(value,mask)==mask;
+}
+
+fn clear_mask(value: int, mask: int) -> int {
+    return bits.and(value, bits.not(mask));
+}

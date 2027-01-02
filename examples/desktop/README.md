@@ -1,28 +1,49 @@
-# INFINITE desktop demo apps
+# INFINITE desktop examples
 
-These original source applications run in native INFINITE UI on Windows x64
-Linux x64, and Apple Silicon macOS. Build with the installed `inf` only; rustc, Cargo, Python,
-browser, server and source files are not required to run the resulting image.
-The image contains the dedicated compact INFINITE GUI runtime (implemented in Rust) and the
-verified optimized INFINITE IR – not machine code for the GUI handlers.
-Linux requires a system GTK 3 library and a desktop session; macOS uses local ad-hoc signing, not notarization.
+The Windows x64, Linux x64 and Apple Silicon macOS archives each have one
+standalone launcher with three apps. Extract the archive. Open
+**inf-examples.exe** on Windows or run **./inf-examples** on Linux or macOS.
+Keep executable permissions when extracting. Choose an app in the launcher.
+Back to examples resets its in-memory session.
 
-| App | Behavior |
+| App | What to try |
 |---|---|
-| Calculator | Digits, decimal point, arithmetic, clear, backspace, divide-by-zero handling |
-| Block Shift | Original 4×6 turn-based drop-and-match puzzle: match three identical shapes; score and cascades |
-| Typing Practice | Three sentences, measured elapsed time, WPM and positional accuracy |
+| Calculator | Enter 50 + 10 % = to get 55. Use ± to change sign, ⌫ to correct a digit and AC to reset. Division by zero displays Error. |
+| Block Shift | Drop tiles into four columns. Match three identical shapes across or down to clear them. Each tile earns 10 points. Undo drop restores the previous board, next tile and score, even after cascades. |
+| Typing Practice | Match six sentences with increasing punctuation and capitalization. A perfect attempt advances the lesson. Otherwise the result points to the first mismatch. Skip moves on and Restart resets the exercise. |
 
-Windows example: `inf build calculator/main.infy -o calculator.exe --engine infinite --ui native`.
-Linux/macOS: `inf build calculator/main.infy -o calculator --engine infinite --ui native`.
-Keep each source's `ui/native.conf` relative to its main file; in release
-archives the source is under `source/<app>/`. Run the standalone executable
-directly. Rebuild older Windows apps to get a GUI executable without an extra console window. The native Win32, GTK and AppKit renderers now keep the same window open and patch compatible widgets instead of reopening the application after each event. On Linux and macOS preserve executable permissions when extracting. Calculator handles incomplete negative input and arithmetic errors, Block Shift shows open columns, and Typing Practice ignores empty or zero-time attempts.
+The typing timer starts when the form appears and includes reading time.
+Accuracy compares character positions, including missing or extra characters.
+WPM counts correct characters divided by five per minute. Empty attempts
+do not count. The puzzle advances once per drop.
 
-The demo archive contains all three executables, source, license and a
-per-file SHA-256 manifest, and has a separate archive SHA-256 file. Use
-`--describe` or `--events ID VALUE ...` for headless smoke and state tests.
-Native application state is in-memory; the block puzzle is intentionally
-turn-based rather than a real-time game engine. The typing timer starts when
-the form is presented and includes reading time; WPM is correct characters
-divided by 5 per minute. These are unsigned experimental applications.
+## Source and standalone apps
+
+Each archive includes source/<app>/main.infy and its ui/native.conf.
+The same files live directly under each app folder in the repository.
+Keep them together. To create a separate application, change into the
+source folder and use the installed INFINITE CLI.
+
+~~~sh
+inf build calculator/main.infy -o calculator.exe --engine infinite --ui native
+~~~
+
+Use an output name without .exe on Linux and macOS. The desktop image
+contains verified INFINITE IR and a compact GUI runtime. Running it requires
+no compiler, source tree, browser or server. Linux uses GTK 3 and a desktop
+session. macOS builds are ad-hoc signed and not notarized. These are
+experimental applications without a publisher signature.
+
+## Verification
+
+Check the separate archive SHA-256 before extraction. The archive also
+includes LICENSE and manifest.json with per-file hashes, test results,
+launcher size and the combined size of the independent executables.
+For headless checks run the launcher with --describe. For an event test
+on Linux or macOS use the following command. On Windows use inf-examples.exe.
+
+~~~sh
+./inf-examples --events open1 true digit7 true plus true digit5 true equal true
+~~~
+
+The result includes 12. Use open2 for Block Shift and open3 for Typing Practice.

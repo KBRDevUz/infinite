@@ -1,3 +1,4 @@
+import {splitPortable} from './ui-preview.mjs';
 // Offline tests for generation, links and rolling New history.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -16,7 +17,7 @@ import {catalogCategories,catalogRoutes,sampleAliases} from './portal-catalog.mj
 import {sampleDefinitions,buildSamples} from './portal-ui-samples.mjs';
 import {compatibilityInventory,compatibilityGroups} from './portal-legacy.mjs';
 import {extraLocale} from './portal-extra.mjs';
-import {libraryCatalog} from './portal-libraries.mjs';
+import {libraryCatalog,publishPackages} from './portal-libraries.mjs';
 for(const id of ids)for(const p of localFiles)assert.ok(fs.existsSync(path.join(root,'docs',id,p)),id+'/'+p);
 assert.ok(highlight('fn main() { print("<script>"); }','inf').includes('tok-keyword'));
 assert.ok(!highlight('fn main() { print("<script>"); }','inf').includes('<script>'));
@@ -35,7 +36,7 @@ function checkPortal(dir) {
   assert.ok(fs.existsSync(dest),'missing index '+dest);
   if(fragment)assert.ok(fs.readFileSync(dest,'utf8').includes('id="'+fragment+'"'),'missing fragment '+href);
  };
- for(const [id,route,file] of [['en','home',path.join(page,'index.html')],...ids.flatMap(id=>[...routes,...catalogRoutes,'studio','translator'].map(route=>[id,route,path.join(page,id,route==='home'?'':route,'index.html')]))]){
+ for(const [id,route,file] of [['en','home',path.join(page,'index.html')],...ids.flatMap(id=>[...routes,...catalogRoutes,'studio','translator','ui-guide'].map(route=>[id,route,path.join(page,id,route==='home'?'':route,'index.html')]))]){
   const html=fs.readFileSync(file,'utf8');
   assert.ok(html.includes('<html lang="'+id+'" dir="'+model.locales[id].dir+'"'),file);
   assert.equal((html.match(/hreflang=/g)||[]).length,10);
@@ -77,7 +78,18 @@ function checkPortal(dir) {
    }
   }
   if(route==='libs'){
-   for(const lib of libraryCatalog(dir))assert.ok(html.includes('pkg builtin demo '+lib.name),'missing catalog '+lib.name);
+   for(const lib of libraryCatalog(dir)){
+    for(const cmd of ['install','verify','update'])assert.ok(html.includes('lib '+cmd+' '+lib.name),'missing '+cmd+' for '+lib.name);
+    assert.ok(html.includes('packages/'+lib.name+'/'+lib.version+'/src/lib.infy'));
+   }
+   assert.ok(html.includes('packages/index.tsv')&&html.includes('packages/stdlib.tsv'));
+   const plain=html.replace(/<[^>]*>/g,'');
+   for(const {entries,digest} of publishPackages(dir,()=>{},false)){
+    assert.ok(html.includes(digest),'missing registry digest');
+    for(const {name,version} of entries){
+     assert.ok(plain.includes('inf lib update '+name.replace(/^ext_/,'')+' '+version+' '+digest),'missing exact update for '+name);
+    }
+   }
    assert.ok(html.includes('id="lib-search"'));
   }
   if(route==='uilibs'||route.startsWith('uilibs/')){
@@ -124,7 +136,30 @@ function checkPortal(dir) {
  const inventory=JSON.parse(fs.readFileSync(path.join(page,'assets/uilibs/components.json'),'utf8'));assert.deepEqual(inventory.compatibility,compatibilityInventory);
  const libs=JSON.parse(fs.readFileSync(path.join(page,'assets/libraries.json'),'utf8'));
  assert.deepEqual(libs,libraryCatalog(dir));
- assert.equal(libs.length,28);
+ assert.equal(libs.length,58);
+ const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
+ for(const [file,count] of [['index.tsv',58],['stdlib.tsv',23]]){
+  const source=fs.readFileSync(path.join(dir,'registry',file),'utf8').replaceAll('\r\n','\n');
+  const catalog=fs.readFileSync(path.join(page,'packages',file),'utf8');
+  assert.equal(catalog,source,'published registry bytes');
+  assert.equal(fs.readFileSync(path.join(page,'packages',file+'.sha256'),'utf8'),sha(catalog)+'  '+file+'\n');
+  const lines=catalog.trimEnd().split('\n'),names=new Set();
+  assert.equal(lines.shift(),'INFINITE-REGISTRY 1');
+  assert.equal(lines.length,count);
+  for(const line of lines){
+   const fields=line.split('\t');
+   assert.equal(fields.length,5);
+   const [name,version,url,manifestHash,sourceHash]=fields;
+   assert.ok(!names.has(name));names.add(name);
+   assert.match(name,/^[a-z][a-z0-9_]*$/);assert.match(version,/^\d+\.\d+\.\d+$/);
+   assert.equal(url,'https://kbrdevuz.github.io/infinite/packages/'+name+'/'+version);
+   const base=path.join(page,'packages',name,version);
+   const manifest=fs.readFileSync(path.join(base,'inf.toml'),'utf8');
+   assert.ok(manifest.includes('name = "'+name+'"\n')&&manifest.includes('version = "'+version+'"\n'));
+   assert.equal(sha(manifest),manifestHash);
+   assert.equal(sha(fs.readFileSync(path.join(base,'src/lib.infy'))),sourceHash);
+  }
+ }
  const css=fs.readFileSync(path.join(dir,'uilibs/infinite.css'),'utf8');
  const emit=program=>Array.from(program.matchAll(/^    print\((".*")\);$/gm),m=>JSON.parse(m[1])).join('\n')+'\n';
  assert.equal(emit(fs.readFileSync(path.join(dir,'uilibs/infinite-css.infy'),'utf8')),css);
@@ -136,7 +171,7 @@ function checkPortal(dir) {
   const nativeKey=sampleAliases[key]||key;
   const source=path.join(dir,'uilibs/native-samples',nativeKey,'main.infy');
   if(fs.existsSync(source)){
-   assert.equal(asset('infinite'),fs.readFileSync(source,'utf8'));
+   assert.deepEqual(splitPortable(asset('infinite')),{source:fs.readFileSync(source,'utf8'),config:fs.readFileSync(path.join(path.dirname(source),'ui/native.conf'),'utf8')});
    assert.ok(asset('infinite').includes('fn view('));
   }else assert.ok(!fs.existsSync(path.join(page,'assets/uilibs/samples',key+'.infinite')));
   assert.ok(!fs.existsSync(path.join(page,'assets/uilibs/samples',key+'.inf')));assert.equal(asset('css'),sample.css);
@@ -153,7 +188,9 @@ function checkPortal(dir) {
   const categoryPage=fs.readFileSync(path.join(page,'uz/uilibs',category.slug,'index.html'),'utf8');
   if(record.path){
    assert.ok(categoryPage.includes(url+'main.infy')&&categoryPage.includes(url+'ui/native.conf'),key);
-   for(const f of ['main.infy','main.infinite','ui/native.conf'])assert.equal(fs.readFileSync(path.join(page,url,f),'utf8'),fs.readFileSync(path.join(dir,'uilibs/native-samples',key,f==='main.infinite'?'main.infy':f),'utf8'));
+   const nativeFile=f=>fs.readFileSync(path.join(dir,'uilibs/native-samples',key,f),'utf8');
+   assert.deepEqual(splitPortable(fs.readFileSync(path.join(page,url,'main.infinite'),'utf8')),{source:nativeFile('main.infy'),config:nativeFile('ui/native.conf')});
+   for(const f of ['main.infy','ui/native.conf'])assert.equal(fs.readFileSync(path.join(page,url,f),'utf8'),fs.readFileSync(path.join(dir,'uilibs/native-samples',key,f==='main.infinite'?'main.infy':f),'utf8'));
   }else assert.equal(record.support,'web');
  }
  const nativePage=fs.readFileSync(path.join(page,'uz/uilibs/resources/index.html'),'utf8');
@@ -162,7 +199,7 @@ function checkPortal(dir) {
  for(const colors of Object.values(tokens.colors))for(const [key,value] of Object.entries(colors))assert.ok(css.includes('--ui-'+key+': '+value+';'),'token mismatch '+key);
  assert.equal(tokens.colors.light.bg,'#fafaf8');assert.equal(tokens.colors.dark.bg,'#111210');
  for(const feature of ['::selection','scrollbar-color','prefers-reduced-motion','focus-visible','--ui-cursor','--ui-pointer'])assert.ok(css.includes(feature),feature);
- console.log('Verified '+(ids.length*(routes.length+catalogRoutes.length+2)+1)+' localized pages, links, selects, checksums, '+libs.length+' real libraries and shared UI assets.');
+ console.log('Verified '+(ids.length*(routes.length+catalogRoutes.length+3)+1)+' localized pages, links, selects, checksums, '+libs.length+' real libraries and shared UI assets.');
 }
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'infinite-docs-'));
 try{
@@ -170,13 +207,21 @@ try{
  for(const p of ['tools/docs-site.mjs','tools/portal.mjs','tools/portal-locales.mjs','tools/portal-libraries.mjs','tools/portal-ui-samples.mjs','tools/portal-components.mjs','tools/portal-catalog.mjs','docs/content.json','Cargo.toml','LICENSE','Extension/extensions.json','page/style.css','page/icon.svg','page/assets/appearance.js','page/assets/portal.js','page/assets/media/test-tone.wav','page/assets/media/preview.webm','uilibs/infinite.css','uilibs/tokens.json','uilibs/components.json','uilibs/example.html','uilibs/example.infy','uilibs/infinite-css.infy','uilibs/controls.js','uilibs/README.md','uilibs/native-theme.rs','uilibs/native-tokens.rs','uilibs/native-components.json','examples/native_counter/main.infy','examples/native_counter/ui/native.conf',...['NOTICE.md','material-web-LICENSE.txt','reui-LICENSE.md','material-elevation.scss','reui-button.tsx','reui-badge.tsx','reui-carousel.tsx','reui-slider.tsx'].map(f=>'uilibs/third-party/'+f)])cp(p);
  fs.cpSync(path.join(root,'uilibs/native-kit'),path.join(tmp,'uilibs/native-kit'),{recursive:true});
  fs.cpSync(path.join(root,'uilibs/native-samples'),path.join(tmp,'uilibs/native-samples'),{recursive:true});
+ for(const app of ['calculator','block-shift','typing-practice'])for(const file of ['main.infy','ui/native.conf'])cp('examples/desktop/'+app+'/'+file);
  for(const p of ['portal-legacy.mjs','portal-extra.mjs','ui-workbench.mjs','ui-convert.mjs','ui-studio.mjs','ui-studio.css','ui-preview.mjs'])cp('tools/'+p);
  for(const p of fs.readdirSync(path.join(root,'page/assets/brands')))cp('page/assets/brands/'+p);
+ for(const file of ['registry/index.tsv','registry/stdlib.tsv'])cp(file);
+ for(const name of fs.readdirSync(path.join(root,'stdlib')))if(name.endsWith('.infy'))cp('stdlib/'+name);
  for(const lib of libraryCatalog(root)){cp(lib.source);cp('packages/'+lib.name+'/inf.toml');}
  const run=(args=[],ok=true)=>{
   const r=spawnSync(process.execPath,['tools/docs-site.mjs',...args],{cwd:tmp,encoding:'utf8'});
   assert.equal(r.status===0,ok,r.stdout+'\n'+r.stderr);
  };
+ const pinned=path.join(tmp,'packages/geomx/src/lib.infy');
+ const originalBytes=fs.readFileSync(pinned);
+ fs.appendFileSync(pinned,'// unexpected content\n');
+ assert.throws(()=>publishPackages(tmp,()=>{},false),/Stale registry/);
+ fs.writeFileSync(pinned,originalBytes);
  run();run(['--check']);checkPortal(tmp);
  const firstRevision=fs.readFileSync(path.join(tmp,'page/index.html'),'utf8').match(/name="infinite-ui-revision" content="([a-f0-9]{24})"/)[1];
  fs.appendFileSync(path.join(tmp,'page/style.css'),'\n/* simulate a deploy with changed CSS */\n');

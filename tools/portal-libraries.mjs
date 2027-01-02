@@ -1,9 +1,41 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import {createHash} from 'node:crypto';
+import {fileURLToPath} from 'node:url';
 // Translated descriptions match the actual exported functions; signatures are
 // generated from the .infy files rather than copied into documentation.
 const order=['en','uz','ru','zh','es','hi','ar','fr','pt','de'];
 const rows={
+anchorx:"Alignment|Tekislash|center · end_at|center · end_at|center · end_at|center · end_at|center · end_at|center · end_at|center · end_at|center · end_at",
+aspectx:"Aspect ratio|Tomonlar nisbati|height · width|height · width|height · width|height · width|height · width|height · width|height · width|height · width",
+paddingx:"Insets|Ichki oraliqlar|inner · outer|inner · outer|inner · outer|inner · outer|inner · outer|inner · outer|inner · outer|inner · outer",
+breakpointx:"Screen sizes|Ekran o‘lchamlari|compact · wide|compact · wide|compact · wide|compact · wide|compact · wide|compact · wide|compact · wide|compact · wide",
+dpix:"Display scaling|Ekran masshtabi|pixels · logical|pixels · logical|pixels · logical|pixels · logical|pixels · logical|pixels · logical|pixels · logical|pixels · logical",
+easingx:"Animation curves|Animatsiya egri chiziqlari|out_quad · out_cubic|out_quad · out_cubic|out_quad · out_cubic|out_quad · out_cubic|out_quad · out_cubic|out_quad · out_cubic|out_quad · out_cubic|out_quad · out_cubic",
+bezierx:"Bezier curves|Beze egri chiziqlari|quadratic · tangent|quadratic · tangent|quadratic · tangent|quadratic · tangent|quadratic · tangent|quadratic · tangent|quadratic · tangent|quadratic · tangent",
+springx:"Damped motion|So‘nuvchi harakat|damped · period|damped · period|damped · period|damped · period|damped · period|damped · period|damped · period|damped · period",
+timelinex:"Frames|Kadrlar|seconds · frame|seconds · frame|seconds · frame|seconds · frame|seconds · frame|seconds · frame|seconds · frame|seconds · frame",
+scrollx:"Scroll bounds|Aylantirish chegarasi|max_offset · clamp|max_offset · clamp|max_offset · clamp|max_offset · clamp|max_offset · clamp|max_offset · clamp|max_offset · clamp|max_offset · clamp",
+pagex:"Pagination|Sahifalash|pages · offset|pages · offset|pages · offset|pages · offset|pages · offset|pages · offset|pages · offset|pages · offset",
+tilex:"Tile coordinates|Katak koordinatalari|column · row|column · row|column · row|column · row|column · row|column · row|column · row|column · row",
+hitx:"Pointer tests|Kursor joylashuvi|in_circle · in_axis|in_circle · in_axis|in_circle · in_axis|in_circle · in_axis|in_circle · in_axis|in_circle · in_axis|in_circle · in_axis|in_circle · in_axis",
+zoomx:"Viewport zoom|Masshtab|screen · world|screen · world|screen · world|screen · world|screen · world|screen · world|screen · world|screen · world",
+snapx:"Grid snapping|To‘rga moslash|nearest · lower|nearest · lower|nearest · lower|nearest · lower|nearest · lower|nearest · lower|nearest · lower|nearest · lower",
+alphax:"Opacity|Shaffoflik|over · mix|over · mix|over · mix|over · mix|over · mix|over · mix|over · mix|over · mix",
+contrastx:"Contrast|Kontrast|ratio · black_ratio|ratio · black_ratio|ratio · black_ratio|ratio · black_ratio|ratio · black_ratio|ratio · black_ratio|ratio · black_ratio|ratio · black_ratio",
+fontx:"Typography|Matn o‘lchami|line_height · points|line_height · points|line_height · points|line_height · points|line_height · points|line_height · points|line_height · points|line_height · points",
+badgex:"Status badges|Holat belgilari|count · visible|count · visible|count · visible|count · visible|count · visible|count · visible|count · visible|count · visible",
+captionx:"Text labels|Matn yorliqlari|pair · progress|pair · progress|pair · progress|pair · progress|pair · progress|pair · progress|pair · progress|pair · progress",
+searchx:"Text search|Matn qidiruvi|matches · starts|matches · starts|matches · starts|matches · starts|matches · starts|matches · starts|matches · starts|matches · starts",
+slugx:"URL labels|URL nomlari|slug · segment|slug · segment|slug · segment|slug · segment|slug · segment|slug · segment|slug · segment|slug · segment",
+formatx:"Number labels|Sonli yorliqlar|percent · px|percent · px|percent · px|percent · px|percent · px|percent · px|percent · px|percent · px",
+durationx:"Duration|Davomiylik|minutes · seconds|minutes · seconds|minutes · seconds|minutes · seconds|minutes · seconds|minutes · seconds|minutes · seconds|minutes · seconds",
+clockx:"Clock hands|Soat millari|minute_angle · hour_angle|minute_angle · hour_angle|minute_angle · hour_angle|minute_angle · hour_angle|minute_angle · hour_angle|minute_angle · hour_angle|minute_angle · hour_angle|minute_angle · hour_angle",
+temperaturex:"Temperature|Harorat|to_kelvin · to_celsius|to_kelvin · to_celsius|to_kelvin · to_celsius|to_kelvin · to_celsius|to_kelvin · to_celsius|to_kelvin · to_celsius|to_kelvin · to_celsius|to_kelvin · to_celsius",
+speedx:"Speed|Tezlik|mph_to_kmh · kmh_to_mph|mph_to_kmh · kmh_to_mph|mph_to_kmh · kmh_to_mph|mph_to_kmh · kmh_to_mph|mph_to_kmh · kmh_to_mph|mph_to_kmh · kmh_to_mph|mph_to_kmh · kmh_to_mph|mph_to_kmh · kmh_to_mph",
+sizex:"Storage sizes|Fayl hajmi|mib · kib|mib · kib|mib · kib|mib · kib|mib · kib|mib · kib|mib · kib|mib · kib",
+ringx:"Circular indices|Aylanma indekslar|next · previous|next · previous|next · previous|next · previous|next · previous|next · previous|next · previous|next · previous",
+chartx:"Plot coordinates|Grafik koordinatalari|y · bar|y · bar|y · bar|y · bar|y · bar|y · bar|y · bar|y · bar",
 algox:'Integer algorithms, GCD, powers, primes and Fibonacci|Butun son algoritmlari, EKUB, daraja, tub son va Fibonachchi|НОД, степени, простые числа и Фибоначчи|整数算法、最大公约数、幂、素数和斐波那契|Algoritmos enteros, MCD, potencias, primos y Fibonacci|पूर्णांक एल्गोरिदम, GCD, घात, अभाज्य और फ़िबोनाची|خوارزميات الأعداد وGCD والأسس والأعداد الأولية وفيبوناتشي|Algorithmes entiers, PGCD, puissances, nombres premiers et Fibonacci|Algoritmos inteiros, MDC, potências, primos e Fibonacci|Ganzzahlalgorithmen, GGT, Potenzen, Primzahlen und Fibonacci',
 anglesx:'Angle conversions, wrapping and shortest difference|Burchak o‘girish, normallash va eng qisqa farq|Преобразование и нормализация углов|角度转换、环绕和最短角差|Conversión, ajuste y diferencia angular|कोण रूपांतरण और न्यूनतम अंतर|تحويل الزوايا وتطبيعها وأقصر فرق|Conversion, normalisation et différence angulaire|Conversão, normalização e diferença angular|Winkelumrechnung, Normierung und kürzeste Differenz',
 budgetx:'Remaining budget, limits and KiB conversion|Qolgan limit, chegaralar va KiB o‘girish|Остаток бюджета, пределы и КиБ|预算余量、上限和 KiB 转换|Presupuesto restante, límites y KiB|शेष बजट, सीमाएँ और KiB रूपांतरण|الميزانية المتبقية والحدود وتحويل KiB|Budget restant, limites et Kio|Orçamento restante, limites e KiB|Restbudget, Grenzen und KiB-Umrechnung',
@@ -44,4 +76,78 @@ export function libraryCatalog(root){
   if(!version||!signatures.length||desc?.length!==order.length)throw Error('Missing library metadata or translation: '+name);
   return {name,version,description:Object.fromEntries(order.map((id,i)=>[id,desc[i]])),signatures,source:'packages/'+name+'/src/lib.infy'};
  }).sort((a,b)=>a.name.localeCompare(b.name,'en'));
+}
+
+const hash=value=>createHash('sha256').update(value).digest('hex');
+const packageBase='https://kbrdevuz.github.io/infinite/packages/';
+
+// The CLI pins the checked-in registries. Site generation verifies those
+// bytes and never blesses new sources or rewrites a previously pinned hash.
+export function packageRegistries(root){
+ const read=relative=>fs.readFileSync(path.join(root,relative),'utf8').replaceAll('\r\n','\n');
+ const seen=new Set();
+ function leaf(name,manifest,source){
+  const version=manifest.match(/^version = "(\d+\.\d+\.\d+)"$/m)?.[1];
+  if(!version||!/^[a-z][a-z0-9_]*$/.test(name)||seen.has(name)||
+     !manifest.includes('name = "'+name+'"\n')||!manifest.includes('kind = "lib"\n')||
+     !manifest.includes('entry = "src/lib.infy"\n')||
+     ![manifest,source].every(text=>text===text.trimEnd()+'\n')||
+     (name!=='uilibx'&&!source.startsWith('// '+name+' v'+version+'\n'))){
+   throw Error('Invalid package metadata or version: '+name);
+  }
+  seen.add(name);
+  const dir=name+'/'+version+'/';
+  const row=[name,version,packageBase+dir.slice(0,-1),hash(manifest),hash(source)].join('\t');
+  return {name,version,dir,manifest,source,row};
+ }
+ function registry(file,entries){
+  entries.sort((a,b)=>a.name<b.name?-1:a.name>b.name?1:0);
+  const body='INFINITE-REGISTRY 1\n'+entries.map(x=>x.row+'\n').join('');
+  return {file,entries,body,digest:hash(body)};
+ }
+ const packages=libraryCatalog(root).map(({name,source})=>leaf(name,read('packages/'+name+'/inf.toml'),read(source)));
+ const extensions=fs.readdirSync(path.join(root,'stdlib')).filter(file=>file.endsWith('.infy')).map(file=>{
+  const source=read('stdlib/'+file);
+  const name='ext_'+file.slice(0,-5);
+  const version=source.match(/^\/\/ ext_\w+ v(\d+\.\d+\.\d+)\n/)?.[1];
+  const manifest='[package]\nname = "'+name+'"\nversion = "'+version+'"\nkind = "lib"\nentry = "src/lib.infy"\n';
+  return leaf(name,manifest,source);
+ });
+ extensions.push(leaf('uilibx',read('uilibs/native-kit/inf.toml'),read('uilibs/native-kit/src/lib.infy')));
+ return [registry('index.tsv',packages),registry('stdlib.tsv',extensions)];
+}
+
+export function publishPackages(root,set,full){
+ const registries=packageRegistries(root);
+ for(const {file,entries,body,digest} of registries){
+  const trusted=fs.readFileSync(path.join(root,'registry',file),'utf8').replaceAll('\r\n','\n');
+  if(trusted!==body)throw Error('Stale registry/'+file+' — review versions and refresh the package pins');
+  if(!full)continue;
+  set('page/packages/'+file,body);
+  set('page/packages/'+file+'.sha256',digest+'  '+file+'\n');
+  for(const {dir,manifest,source} of entries){
+   set('page/packages/'+dir+'inf.toml',manifest);
+   set('page/packages/'+dir+'src/lib.infy',source);
+  }
+ }
+ return registries;
+}
+
+// Explicit maintainer action. Never permit reusing an existing release version
+// for modified bytes. A corrected manifest or source needs a new version.
+if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)&&process.argv[2]==='--refresh'){
+ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+ const dir=path.join(root,'registry');
+ const registries=packageRegistries(root);
+ for(const {file,entries} of registries){
+  const target=path.join(dir,file);
+  if(!fs.existsSync(target))continue;
+  const rows=new Map(fs.readFileSync(target,'utf8').split(/\r?\n/).slice(1).map(row=>[row.split('\t').slice(0,2).join('\t'),row]));
+  for(const {name,version,row} of entries){
+   const previous=rows.get(name+'\t'+version);
+   if(previous&&previous!==row)throw Error('Bump version for '+name);
+  }
+ }
+ fs.mkdirSync(dir,{recursive:true});
+ for(const {file,body} of registries)fs.writeFileSync(path.join(dir,file),body);
 }

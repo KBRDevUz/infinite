@@ -1,3 +1,4 @@
+// motionx v1.1.0
 fn velocity(initial: float, acceleration: float, time: float) -> float {
     if time < 0.0 { throw { "negative time" }; }
     return initial + acceleration * time;
@@ -13,4 +14,11 @@ fn circular_speed(radius: float, period: float) -> float {
 fn angular_acceleration(initial: float, final: float, time: float) -> float {
     if time <= 0.0 { throw { "time must be positive" }; }
     return (final - initial) / time;
+}
+fn speed_kmh(mps: float) -> float {
+    return mps*3.6;
+}
+
+fn final_velocity(initial: float, acceleration: float, seconds: float) -> float {
+    return initial + acceleration * seconds;
 }

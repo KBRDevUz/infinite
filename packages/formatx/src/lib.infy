@@ -1,0 +1,12 @@
+// formatx v1.1.0
+fn percent(value: int) -> string {
+    return convert.int_string(value)+"%";
+}
+fn px(value: int) -> string {
+    return convert.int_string(value)+"px";
+}
+
+fn signed(value: int) -> string {
+    if value > 0 { return "+" + convert.int_string(value); }
+    return convert.int_string(value);
+}

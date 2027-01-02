@@ -1,0 +1,9 @@
+// ext_geometry v1.0.0
+fn square_area(side: float) -> float {
+    return side*side;
+}
+
+fn rectangle_diagonal(w: float, h: float) -> float {
+    if w < 0.0 || h < 0.0 { throw { "negative size" }; }
+    return math.sqrt(w * w + h * h);
+}

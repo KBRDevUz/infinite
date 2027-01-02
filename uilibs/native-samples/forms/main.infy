@@ -1,6 +1,6 @@
 // Forms
 fn view(state: string) -> string { let values = fields(state);
-    return "INFINITE-UI 1\nheading\tForms\ncolumn\nrow\ninput\tfield0\t" +
+    return "INFINITE-UI 1\nheading\tForm controls\ncolumn\nrow\ninput\tfield0\t" +
         text.trim(text.slice(values, 0, 64)) +
         "\ninput\tfield1\t" +
         text.trim(text.slice(values, 64, 128)) +
@@ -12,9 +12,10 @@ fn view(state: string) -> string { let values = fields(state);
         text.trim(text.slice(values, 256, 320)) +
         "\tBasic\tPro\ncheckbox\tfield5\t" +
         text.trim(text.slice(values, 320, 384)) +
-        "\nbutton\taction6\tprimary\nend\ncaption\t" +
+        "\nrow\nbutton\taction6\tprimary\nbutton\taction7\toutline\nend\nend\ncaption\t" +
         text.slice(values, 384, text.len(values)); }
 fn action6(state: string, input: bool) -> string { if input { return text.slice(fields(state), 0, 384) + "Submit"; } return state; }
+fn action7(state: string, input: bool) -> string { return "Ready"; }
 fn fields(state: string) -> string { if state == "Ready" { return "                                                                                                                                                                                                5                                                               Basic                                                           false                                                           Ready"; } return state; }
 fn flag(input: bool) -> string { if input { return "true"; } return "false"; }
 fn store_field(state: string, start: int, value: string) -> string {

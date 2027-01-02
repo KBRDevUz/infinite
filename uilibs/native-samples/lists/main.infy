@@ -1,6 +1,8 @@
 // Lists / dividers — native INFINITE UI, standalone engine or optional Rust AOT.
-fn view(state: string) -> string {
-    return "INFINITE-UI 1\nheading\tLists / dividers\ncard\nlist\nlist-item\tHome\ndivider\nlist-item\tExplore\ndivider\nlist-item\tProfile\nend\nend\nlist\nlist-item\t•  HTML\nlist-item\t•  CSS\nlist-item\t•  JSON\nend\ndivider\ncaption\t1.  Step 1\ncaption\t2.  Step 2\ncallout\tINFINITE .infy\nbadge\tSuccess\nbadge\tWarning\nbadge\tError";
+fn view(state: int) -> string {
+    if state == 0 { return "INFINITE-UI 1\nheading\tLists / dividers\ncard\nlist\nbutton\thome\tprimary\ndivider\nbutton\texplore\tghost\ndivider\nbutton\tprofile\tghost\nend\nend\nlist\nlist-item\t•  HTML\nlist-item\t•  CSS\nlist-item\t•  JSON\nend\ndivider\ncaption\t1.  Step 1\ncaption\t2.  Step 2\ncallout\tINFINITE .infy\nbadge\tSuccess\nbadge\tWarning\nbadge\tError"; } if state == 1 { return "INFINITE-UI 1\nheading\tLists / dividers\ncard\nlist\nbutton\thome\tghost\ndivider\nbutton\texplore\tprimary\ndivider\nbutton\tprofile\tghost\nend\nend\nlist\nlist-item\t•  HTML\nlist-item\t•  CSS\nlist-item\t•  JSON\nend\ndivider\ncaption\t1.  Step 1\ncaption\t2.  Step 2\ncallout\tINFINITE .infy\nbadge\tSuccess\nbadge\tWarning\nbadge\tError"; } return "INFINITE-UI 1\nheading\tLists / dividers\ncard\nlist\nbutton\thome\tghost\ndivider\nbutton\texplore\tghost\ndivider\nbutton\tprofile\tprimary\nend\nend\nlist\nlist-item\t•  HTML\nlist-item\t•  CSS\nlist-item\t•  JSON\nend\ndivider\ncaption\t1.  Step 1\ncaption\t2.  Step 2\ncallout\tINFINITE .infy\nbadge\tSuccess\nbadge\tWarning\nbadge\tError";
 }
-fn refresh(state: string, input: bool) -> string { return state; }
+fn home(state: int, input: bool) -> int { return 0; }
+fn explore(state: int, input: bool) -> int { return 1; }
+fn profile(state: int, input: bool) -> int { return 2; }
 fn main() {}

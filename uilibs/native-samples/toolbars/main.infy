@@ -3,7 +3,7 @@ fn view(state: string) -> string {
     if state == "Ready" { return "INFINITE-UI 1\nheading\tToolbars\ntoolbar\nbutton\tedit\tghost\nbutton\tfavorite\tghost\nbutton\tshare\tghost\nbutton\tremove\tdanger\nend"; } return "INFINITE-UI 1\nheading\tToolbars\ntoolbar\nbutton\tedit\tghost\nbutton\tfavorite\tghost\nbutton\tshare\tghost\nbutton\tremove\tdanger\nend\ntext\t" + state;
 }
 fn edit(state: string, input: bool) -> string { if input { return "Edit"; } return state; }
-fn favorite(state: string, input: bool) -> string { if input { return "♡ Favorite"; } return state; }
+fn favorite(state: string, input: bool) -> string { if input { return "Favorite"; } return state; }
 fn share(state: string, input: bool) -> string { if input { return "Share"; } return state; }
 fn remove(state: string, input: bool) -> string { if input { return "Delete"; } return state; }
 fn main() {}

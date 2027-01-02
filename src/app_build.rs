@@ -12,9 +12,9 @@ use std::{
     process::Command,
 };
 
-const MAX_BYTES: usize = 5_000_000;
-const MAX_FILES: usize = 256;
-const LIMIT: &str = "application source and UI exceed 5 MB; use Rust for large applications";
+const MAX_BYTES: usize = 16_000_000;
+const MAX_FILES: usize = 1024;
+const LIMIT: &str = "application source and UI exceed 16 MB; use Rust for large applications";
 const HEADER: &str = "INFINITE-APP 1";
 const RESULT: &str = "infinite-result.html";
 const STYLE: &str = "body{margin:0;background:var(--ui-bg);color:var(--ui-text);font:16px var(--ui-font)}main{max-width:880px;margin:48px auto;padding:0 24px}h1{font-size:28px;font-weight:600}p{color:var(--ui-muted)}iframe{width:100%;min-height:55vh;border:1px solid var(--ui-line)}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px var(--ui-mono)}";
@@ -79,7 +79,7 @@ fn collect_ui(
     total: &mut usize,
     assets: &mut Vec<(PathBuf, Vec<u8>)>,
 ) -> Result<()> {
-    if depth > 8 {
+    if depth > 12 {
         return Err("UI directory depth limit exceeded; use Rust for complex applications".into());
     }
     for entry in fs::read_dir(root.join(relative)).map_err(|e| e.to_string())? {
@@ -175,6 +175,8 @@ pub fn build(input: &Path, output: &Path, engine: Engine, ui: Ui, kind: &str) ->
     let mut total = 0;
     let mut files = Vec::new();
     let base;
+    let mut embedded = None;
+    let mut standalone = None;
     if project {
         let loaded = Project::load(input).map_err(|e| format!("{e}; INFINITE requires a checked small .infy project (use Rust for native/large applications)"))?;
         base = loaded.root().to_path_buf();
@@ -189,8 +191,12 @@ pub fn build(input: &Path, output: &Path, engine: Engine, ui: Ui, kind: &str) ->
             );
         }
         let source = web_build::read_bounded(input)?;
-        crate::ir::compile(&source).map_err(|e| e.to_string())?;
+        let module = crate::ir::compile(&source).map_err(|e| e.to_string())?;
         count(&mut total, source.len())?;
+        if matches!(ui, Ui::Auto | Ui::Native) {
+            embedded = crate::ui_infer::embedded(&source)?;
+            standalone = Some(module);
+        }
         files.push((PathBuf::from("source.infy"), source.into_bytes()));
         base = input
             .canonicalize()
@@ -203,21 +209,25 @@ pub fn build(input: &Path, output: &Path, engine: Engine, ui: Ui, kind: &str) ->
     let native_path = base.join("ui/native.conf");
     let native = ui == Ui::Native
         || (ui == Ui::Auto
-            && fs::symlink_metadata(&native_path).is_ok()
+            && (embedded.is_some() || fs::symlink_metadata(&native_path).is_ok())
             && !base.join("ui/index.html").exists());
     let native_config = if native {
-        if !fs::symlink_metadata(base.join("ui"))
-            .map_err(|e| e.to_string())?
-            .file_type()
-            .is_dir()
-            || !fs::symlink_metadata(&native_path)
-                .map_err(|e| format!("native UI needs ui/native.conf: {e}"))?
-                .file_type()
-                .is_file()
-        {
-            return Err("native UI requires a real ui directory and regular native.conf".into());
-        }
-        let config = web_build::read_bounded(&native_path)?;
+        let config = match fs::symlink_metadata(&native_path) {
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => match embedded {
+                Some(config) => config,
+                None => {
+                    let module = standalone.as_ref().ok_or("project needs ui/native.conf")?;
+                    crate::ui_infer::infer(module, None)?
+                }
+            },
+            Ok(info)
+                if info.is_file()
+                    && fs::symlink_metadata(base.join("ui")).is_ok_and(|m| m.is_dir()) =>
+            {
+                web_build::read_bounded(&native_path)?
+            }
+            _ => return Err("native UI requires a regular native.conf".into()),
+        };
         count(&mut total, config.len())?;
         crate::ui_config::parse(&config)?;
         Some(config)
@@ -273,9 +283,12 @@ pub fn build(input: &Path, output: &Path, engine: Engine, ui: Ui, kind: &str) ->
                 let module = if project {
                     Project::load(&output.join("project"))?.ir()?
                 } else {
-                    crate::ir::compile(&web_build::read_bounded(&output.join("source.infy"))?)
-                        .map_err(|e| e.to_string())?
+                    // Reuse the checked snapshot, including its resolved imports.
+                    standalone.take().ok_or("missing standalone UI module")?
                 };
+                let cfg = crate::ui_config::parse(config)?;
+                let module =
+                    crate::optimizer::for_app(module, Some(&cfg)).map_err(|e| e.to_string())?;
                 if engine == Engine::Rust {
                     native::build_ui(&module, config, &target)?;
                 } else {
@@ -381,6 +394,7 @@ pub fn build_executable(
     }
     let project = input.is_dir() || input.file_name().and_then(|s| s.to_str()) == Some("inf.toml");
     let mut total = 0;
+    let mut embedded = None;
     let (module, base) = if project {
         let loaded = Project::load(input)?;
         for (_, source) in loaded.snapshot() {
@@ -392,6 +406,9 @@ pub fn build_executable(
             return Err("expected .infy or .infinite source".into());
         }
         let source = web_build::read_bounded(input)?;
+        if matches!(ui, Ui::Auto | Ui::Native) {
+            embedded = crate::ui_infer::embedded(&source)?;
+        }
         count(&mut total, source.len())?;
         let base = input
             .canonicalize()
@@ -408,20 +425,28 @@ pub fn build_executable(
     let native_path = base.join("ui/native.conf");
     let native = ui == Ui::Native
         || (ui == Ui::Auto
-            && fs::symlink_metadata(&native_path).is_ok()
+            && (embedded.is_some() || fs::symlink_metadata(&native_path).is_ok())
             && !base.join("ui/index.html").exists());
     if native {
-        if !fs::symlink_metadata(base.join("ui"))
-            .map_err(|e| e.to_string())?
-            .is_dir()
-            || !fs::symlink_metadata(&native_path)
-                .map_err(|e| format!("native UI needs ui/native.conf: {e}"))?
-                .is_file()
-        {
-            return Err("native UI requires a real ui directory and regular native.conf".into());
-        }
-        let config = web_build::read_bounded(&native_path)?;
+        let config = match fs::symlink_metadata(&native_path) {
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => match embedded {
+                Some(config) => config,
+                None => crate::ui_infer::infer(&module, None)?,
+            },
+            Ok(info)
+                if info.is_file()
+                    && fs::symlink_metadata(base.join("ui")).is_ok_and(|m| m.is_dir()) =>
+            {
+                web_build::read_bounded(&native_path)?
+            }
+            _ => {
+                return Err("native UI requires a real ui directory and regular native.conf".into())
+            }
+        };
         count(&mut total, config.len())?;
+        let settings = crate::ui_config::parse(&config)?;
+        let module =
+            crate::optimizer::for_app(module, Some(&settings)).map_err(|e| e.to_string())?;
         progress.done("Native UI configuration loaded");
         if engine == Engine::Rust {
             native::build_ui(&module, &config, output)?;
@@ -442,6 +467,7 @@ pub fn build_executable(
     if ui == Ui::Monochrome || (ui == Ui::Auto && base.join("ui/index.html").exists()) {
         return Err("HTML/monochrome web UI needs an .infapp directory; use --ui native with ui/native.conf for standalone GUI or --ui none for console".into());
     }
+    let module = crate::optimizer::for_app(module, None).map_err(|e| e.to_string())?;
     progress.done("Console backend selected");
     if engine == Engine::Rust {
         native::build_module(&module, output)?;

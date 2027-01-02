@@ -10,6 +10,7 @@ fn operation(s:string)->string { let i=separator(s,0)+1; return text.slice(s,sep
 fn digit(s:string, d:string)->string {
     let mut v=display(s);
     if v=="Error" || v=="0" || operation(s)=="done" { v=""; }
+    if v=="-0" && d!="." { v="-"; }
     if d=="." { if text.contains(v,".") { return s; } if v=="" { v="0"; } }
     if text.len(v)>=15 { return s; }
     if operation(s)=="done" { return v+d+"|0|="; }
@@ -57,9 +58,39 @@ fn plus(s:string,yes:bool)->string { if yes { return choose(s,"+"); } return s; 
 fn minus(s:string,yes:bool)->string { if yes { return choose(s,"-"); } return s; }
 fn multiply(s:string,yes:bool)->string { if yes { return choose(s,"*"); } return s; }
 fn divide(s:string,yes:bool)->string { if yes { return choose(s,"/"); } return s; }
+fn sign(s:string,yes:bool)->string {
+    let mut v=display(s);
+    if !yes || v=="Error" { return s; }
+    if v=="" { v="0"; }
+    if text.slice(v,0,1)=="-" { return text.slice(v,1,text.len(v))+"|"+saved(s)+"|"+operation(s); }
+    return "-"+v+"|"+saved(s)+"|"+operation(s);
+}
+fn percent(s:string,yes:bool)->string {
+    let v=display(s);
+    if !yes || v=="" || v=="Error" { return s; }
+    let fraction=convert.parse_float(v)/100.0;
+    let op=operation(s);
+    if op=="+" || op=="-" {
+        let part=try { convert.float_string(convert.parse_float(saved(s))*fraction) } catch { "Error" };
+        if part=="Error" { return "Error|0|="; }
+        return part+"|"+saved(s)+"|"+op;
+    }
+    return convert.float_string(fraction)+"|"+saved(s)+"|"+op;
+}
 fn view(s:string)->string {
-    let mut v=display(s); if v=="" { v=saved(s); }
-    let mut op=operation(s); if op=="done" { op="="; }
-    return "INFINITE-UI 1\ncard\ncaption\t"+op+"\nheading\t"+v+"\nend\nrow\nbutton\tclear\tdanger\nbutton\terase\toutline\nbutton\tdivide\tsecondary\nend\nrow\nbutton\tdigit7\tsecondary\nbutton\tdigit8\tsecondary\nbutton\tdigit9\tsecondary\nbutton\tmultiply\toutline\nend\nrow\nbutton\tdigit4\tsecondary\nbutton\tdigit5\tsecondary\nbutton\tdigit6\tsecondary\nbutton\tminus\toutline\nend\nrow\nbutton\tdigit1\tsecondary\nbutton\tdigit2\tsecondary\nbutton\tdigit3\tsecondary\nbutton\tplus\toutline\nend\nrow\nbutton\tdigit0\tsecondary\nbutton\tdot\tsecondary\nbutton\tequal\tprimary\nend";
+    let mut v=display(s);
+    let op=operation(s);
+    let mut hint="Calculator";
+    if op!="=" && op!="done" { hint=saved(s)+" "+op; }
+    if op=="done" { hint="Result"; }
+    if v=="" { v="0"; }
+    if v=="Error" { hint="Invalid operation. Press AC or enter a number."; }
+    let screen="INFINITE-UI 1\ncard\ncaption\t"+hint+"\nheading\t"+v+"\nend";
+    let tools="\nrow\nbutton\tclear\tdanger\nbutton\tsign\toutline\nbutton\tpercent\toutline\nbutton\tdivide\tchip\nend";
+    let top="\nrow\nbutton\tdigit7\tsecondary\nbutton\tdigit8\tsecondary\nbutton\tdigit9\tsecondary\nbutton\tmultiply\tchip\nend";
+    let middle="\nrow\nbutton\tdigit4\tsecondary\nbutton\tdigit5\tsecondary\nbutton\tdigit6\tsecondary\nbutton\tminus\tchip\nend";
+    let bottom="\nrow\nbutton\tdigit1\tsecondary\nbutton\tdigit2\tsecondary\nbutton\tdigit3\tsecondary\nbutton\tplus\tchip\nend";
+    let result="\nrow\nbutton\tdigit0\tsecondary\nbutton\tdot\tsecondary\nbutton\terase\toutline\nbutton\tequal\tprimary\nend";
+    return screen+tools+top+middle+bottom+result;
 }
 fn main() {}

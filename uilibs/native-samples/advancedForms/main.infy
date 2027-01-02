@@ -4,10 +4,8 @@ fn view(state: string) -> string { let values = fields(state);
         text.trim(text.slice(values, 0, 64)) +
         "\npassword\tfield1\ninput\tfield2\t" +
         text.trim(text.slice(values, 64, 128)) +
-        "\ninput\tfield3\t" +
-        text.trim(text.slice(values, 128, 192)) +
-        "\ncaption\t" +
-        text.slice(values, 192, text.len(values)); }
+        "\ncaption\t" + convert.int_string(text.len(text.trim(text.slice(values, 64, 128)))) + " / 64\ninput\tfield3\t" +
+        text.trim(text.slice(values, 128, 192)); }
 fn field1(state: string, input: string) -> string { return state; }
 fn fields(state: string) -> string { if state == "Ready" { return "INFINITE                                                                                                                                                                                        Ready"; } return state; }
 fn flag(input: bool) -> string { if input { return "true"; } return "false"; }

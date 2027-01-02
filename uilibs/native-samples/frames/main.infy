@@ -1,6 +1,6 @@
 // Frame / canvas — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
-    return "INFINITE-UI 1\nheading\tFrame / canvas\ncaption\tINFINITE SVG\ncard\nheading\tCanvas\nwidget\tvector\nend\ncard\nheading\tFrame\nheading\t∞\ncaption\tINFINITE · Frame\nend";
+    return "INFINITE-UI 1\nheading\tFrame / canvas\nheading\t∞\ncaption\tINFINITE SVG\ncard\nheading\tCanvas\nwidget\tvector\nend\ncard\nheading\tFrame\nheading\t∞\ncaption\tINFINITE · Frame\nend";
 }
 fn refresh(state: string, input: bool) -> string { return state; }
 fn main() {}

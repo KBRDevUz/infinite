@@ -1,4 +1,4 @@
-import {previewProgram} from './ui-preview.mjs';
+import {previewProgram,portableSource,splitPortable} from './ui-preview.mjs';
 import {convert} from './ui-convert.mjs';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
@@ -8,6 +8,9 @@ let count=0;
 for(const [key,item] of Object.entries(JSON.parse(read('catalog.json')))){
  if(!item.path)continue;
  const program=previewProgram(read(key+'/main.infy'),read(key+'/ui/native.conf'));
+ const single=portableSource(read(key+'/main.infy'),read(key+'/ui/native.conf'));
+ assert.equal(previewProgram(single).tree,program.tree,key);
+ assert.equal(portableSource(single,splitPortable(single).config),single,key);
  assert.ok(program.root.length,key);count++;
 }
 const example=convert('<button>Run</button>');
@@ -34,3 +37,38 @@ assert.match(previewProgram(graphics.source,graphics.config).tree,/draw:0,0 1000
 for(const bad of ['1001,0 0,0','1,1','0,0 nan,0','0,0 1,1/','http://example.org']){
  assert.throws(()=>previewProgram(graphics.source.replace('0,0 1000,1000',bad),graphics.config));
 }
+const choice=convert('<div><input type="radio" name="plan" value="One" checked><input type="radio" name="plan" value="Two"></div>');
+const radios=previewProgram(choice.source,choice.config);
+assert.match(radios.tree,/button\tfield0\tprimary/);
+assert.match(radios.dispatch('field1',true).tree,/button\tfield0\toutline\nbutton\tfield1\tprimary/);
+const grouped=previewProgram(read('buttonGroup/main.infy'),read('buttonGroup/ui/native.conf'));
+assert.match(grouped.dispatch('prev',true).tree,/button\titem2\tprimary/);
+assert.match(grouped.dispatch('next',true).tree,/button\titem0\tprimary/);
+const nav=previewProgram(read('navigationBar/main.infy'),read('navigationBar/ui/native.conf'));
+assert.match(nav.dispatch('explore',true).tree,/button\texplore\tprimary/);
+const carousel=previewProgram(read('carousel/main.infy'),read('carousel/ui/native.conf'));
+assert.match(carousel.dispatch('slide4',true).tree,/5 \/ 5/);
+assert.match(carousel.dispatch('next',true).tree,/1 \/ 5/);
+const list=previewProgram(read('lists/main.infy'),read('lists/ui/native.conf'));
+assert.match(list.dispatch('explore',true).tree,/button\texplore\tprimary/);
+const reset=previewProgram(read('forms/main.infy'),read('forms/ui/native.conf'));
+reset.dispatch('field0','edited');
+assert.equal(reset.dispatch('action7',true).tree,reset.tree);
+const demo=key=>previewProgram(read(key+'/main.infy'),read(key+'/ui/native.conf'));
+const segments=demo('segmentedButtons');
+segments.dispatch('item2',true);
+const selected=segments.dispatch('item5',true).tree;
+for(const n of [2,5])assert.ok(selected.includes('button\titem'+n+'\tprimary'));
+assert.match(demo('navigation').dispatch('item1',true).tree,/<button>Open/);
+for(const [key,label] of [['bottomSheet','share'],['sideSheet','profile'],['dialogs','delete_item'],['navigationDrawer','confirm']]){
+ const panel=demo(key);
+ assert.ok(panel.dispatch('toggle',true).tree.includes('button\t'+label),key);
+ assert.ok(!panel.dispatch('cancel',true).tree.includes('button\t'+label),key);
+}
+const chipDemo=demo('chips');
+assert.ok(!chipDemo.dispatch('remove',true).tree.includes('button\tremove'));
+assert.ok(chipDemo.dispatch('create',true).tree.includes('button\tremove'));
+assert.match(demo('advancedForms').dispatch('field2','Hello').tree,/5 \/ 64/);
+assert.match(demo('table').tree,/enabled.*\\?\ncode\tbool/);
+assert.match(demo('segmentedButtons').tree,/button\titem4\tprimary/);
+assert.ok(demo('menus').dispatch('settings',true).tree.includes('button\tprofile'));

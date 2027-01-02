@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import tomllib
 import time
 from installer_format import LANGS, encode, make_installer, read_installer, is_windows_gui
 from package_extensions import registry as extension_registry
@@ -141,12 +142,58 @@ def main():
         report["terminal_smoke_test"] = "passed"
         check_editor(cli)
         report["editor_smoke_test"] = "passed"
-        # Exercise the packaged CLI, including a generated offline snapshot.
+        # Keep the build machine's real library store untouched. Exercise the
+        # exact download/verification path against a pre-seeded offline cache.
+        offline = dict(os.environ, INFINITE_STATE_DIR=str(Path(temp) / "isolated-libs"),
+                       INFINITE_CACHE_MODE="offline")
+
+        def package_command(*args):
+            return subprocess.run([str(cli), *map(str, args)], env=offline, cwd=stage,
+                                  capture_output=True, check=True, timeout=90).stdout
+
+        def pinned_version(folder):
+            return tomllib.loads((folder / "inf.toml").read_text(encoding="utf-8"))["package"]["version"]
+
+        # Reproduce Pages bytes independently from the JS publisher. Exercise
+        # the shipped CLI against both indexes, including extension aliases.
+        aliases = {}
+        for catalog in ("index.tsv", "stdlib.tsv"):
+            rows = (ROOT / "registry" / catalog).read_text(encoding="utf-8").splitlines()
+            for row in rows[1:]:
+                name, version, url, manifest_hash, source_hash = row.split("\t")
+                alias = name.removeprefix("ext_")
+                if alias in aliases or url != f"https://kbrdevuz.github.io/infinite/packages/{name}/{version}":
+                    raise RuntimeError(f"Invalid library catalog entry: {name}")
+                aliases[alias] = version
+                if name.startswith("ext_"):
+                    manifest = (f'[package]\nname = "{name}"\nversion = "{version}"\n'
+                                'kind = "lib"\nentry = "src/lib.infy"\n').encode()
+                    code = (ROOT / "stdlib" / f"{alias}.infy").read_bytes()
+                else:
+                    folder = stage / "uilibs/native-kit" if name == "uilibx" else stage / "packages" / name
+                    manifest = (folder / "inf.toml").read_bytes()
+                    code = (folder / "src/lib.infy").read_bytes()
+                for data, expected_hash in ((manifest, manifest_hash), (code, source_hash)):
+                    normalized = Path(temp) / "snapshot"
+                    normalized.write_bytes(data.replace(b"\r\n", b"\n"))
+                    package_command("cache", "import", normalized, expected_hash)
+                package_command("lib", "install", alias)
+        probe = Path(temp) / "all-imports.infy"
+        probe.write_text("".join(f"use {alias};\n" for alias in aliases) + "fn main() {}", encoding="utf-8")
+        package_command("cache", "clear", "--yes")
+        resolved = package_command("lib", "deps", probe).decode().splitlines()
+        if sorted(resolved) != sorted(f"{k}\t{v}\tinstalled" for k, v in aliases.items()):
+            raise RuntimeError("Library store did not survive cache cleanup")
+        package_command("lib", "sync", probe)
+        package_command("lib", "verify", "geomx")
+        package_command("lib", "verify", "uilibx")
+        pkg_version = pinned_version(stage / "packages" / "geomx")
+        report["detached_library_store"] = "passed"
         pkgroot = Path(temp) / "pkg_smoke"
         run(stage, cli, "new", pkgroot)
-        run(stage, cli, "pkg", "builtin", pkgroot, "geomx")
+        package_command("pkg", "builtin", pkgroot, "geomx")
         before = run(stage, cli, "pkg", "installed", pkgroot)
-        if b"geomx\tgeomx\t1.0.0" not in before:
+        if f"geomx\tgeomx\t{pkg_version}".encode() not in before:
             raise RuntimeError("Missing installed package")
         run(stage, cli, "pkg", "update-local", pkgroot, "geomx", stage / "packages" / "geomx")
         run(stage, cli, "pkg", "remove", pkgroot, "geomx")
@@ -156,8 +203,8 @@ def main():
         digest = run(stage, sys.executable, stage / "tools" / "generate_registry.py",
                      "https://example.org/packages", index).decode("ascii").strip()
         listed = run(stage, cli, "pkg", "registry", index, digest).decode("utf-8").splitlines()
-        if len(listed) != 28 or "geomx\t1.0.0" not in listed:
-            raise RuntimeError("Registry catalog does not match bundled libraries")
+        if len(listed) != 58 or f"geomx\t{pkg_version}" not in listed:
+            raise RuntimeError("Registry catalog does not match the pinned libraries")
         report["package_manager_smoke_test"] = "passed"
         ui_project = Path(temp) / "native_kit_project"
         run(stage, cli, "new", ui_project)
@@ -165,7 +212,7 @@ def main():
             'fn main(){print(uilibx.metric("control_height"));'
             'print(uilibx.start()+uilibx.heading("Hello"));}\n', encoding="utf-8")
         # Attach using a non-reserved namespace; "ui" is already a builtin.
-        run(stage, cli, "pkg", "add", ui_project, "uilibx", stage / "uilibs" / "native-kit")
+        package_command("pkg", "builtin", ui_project, "uilibx")
         expected = b"44"
         if not run(stage, cli, "run-opt", ui_project).startswith(expected):
             raise RuntimeError("Installed INFINITE UI kit did not link or execute")
@@ -214,7 +261,7 @@ def main():
             "logx": "logx.enabled(2, 1) && logx.format(1, \"build\", \"ready\") == \"[INFO] build: ready\"",
         })
         for name in cases:
-            run(stage, cli, "pkg", "builtin", library, name)
+            package_command("pkg", "builtin", library, name)
         (library / "src" / "main.infy").write_text(
             "fn main() {\n" + "".join(f"print({expr});\n" for expr in cases.values()) + "}\n",
             encoding="utf-8")
@@ -299,8 +346,16 @@ def main():
             raise RuntimeError("Windows setup and uninstall must use the GUI subsystem")
         shutil.copy2(setup_runtime, installed_stage / f"uninstall{SUFFIX}")
         shutil.copy2(ROOT / "LICENSE", installed_stage / "LICENSE")
-        for folder in ("examples", "packages", "tools", "uilibs"):
-            shutil.copytree(stage / folder, installed_stage / folder)
+        # Source libraries are installed via GitHub Pages only. The demo suite
+        # already ships as an independent asset and needs no installer copy.
+        shutil.copytree(stage / "tools", installed_stage / "tools")
+        shutil.copytree(stage / "examples", installed_stage / "examples",
+                        ignore=shutil.ignore_patterns("desktop", "packages", "target"))
+        for binary in (cli, gui_host, setup_runtime):
+            data = binary.read_bytes()
+            for src in list((ROOT / "packages").glob("*/src/lib.infy")) + list((ROOT / "stdlib").glob("*.infy")) + [ROOT / "uilibs/native-kit/src/lib.infy"]:
+                if src.read_bytes().replace(b"\r\n", b"\n") in data:
+                    raise RuntimeError(f"Embedded optional source in {binary.name}: {src}")
         for language in LANGS:
             target = installed_stage / "docs" / language
             shutil.copytree(ROOT / "docs" / language, target)
@@ -409,8 +464,8 @@ def main():
                 raise RuntimeError("Installer unexpectedly bundled extension executable data")
             if not (root / "Extension" / "REGISTRY.tsv").is_file():
                 raise RuntimeError("Missing pinned extension registry")
-            if not (root / "uilibs" / "native-kit" / "src" / "lib.infy").is_file():
-                raise RuntimeError("Installer omitted the INFINITE UI kit")
+            if any((root / p).exists() for p in ("packages", "stdlib", "uilibs/native-kit", "examples/desktop")):
+                raise RuntimeError("Installer unexpectedly included optional components")
             if log.exists() != (language == "ru"):
                 raise RuntimeError("Editor extension consent was not honored")
             if language == "ru" and not (state / "extension-downloads/vsc.0.2.5/infinite-language.vsix").is_file():

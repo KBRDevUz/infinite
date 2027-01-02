@@ -1,5 +1,30 @@
 # INFINITE task tracker
 
+## 2.1.7 catalog pass
+
+- [x] Compare the remaining 48 native sample sources with the catalog.
+- [x] Exercise independent groups, panel dismissal and tab changes.
+- [ ] Validate platform-specific visual differences on physical Windows and macOS displays.
+
+## Shared layout checks
+
+- [x] Check 52 source examples against portable headers and exercise actions in JS.
+- [x] Run the new WASM geometry checks at 360, declared and 1200 pixel widths.
+- [ ] Compare physical screenshots on supported platforms and measure packed versus raw overlays.
+
+## 2.1.7 desktop validation
+
+- [x] Separate optional source downloads and add offline store regression cases.
+- [ ] Refresh the generated portal and verify catalog URLs after deployment.
+- [ ] Run platform checks, compare archive sizes and inspect Windows wizard steps at multiple DPI settings.
+
+## Studio and standalone source
+
+- [x] Generate typed config, add source imports and prune the executable call graph.
+- [x] Run the compiler and VM in a browser worker and translate simple JavaScript.
+- [x] Translate integer functions, for loops and ID-based click handlers.
+- [ ] Compare high-DPI controls on physical Windows displays and implement additional DOM and numeric translation.
+
 ## Compact native UI and build follow-up
 
 - [x] Retain the AppKit window, inline button layout, palette, text and control updates.

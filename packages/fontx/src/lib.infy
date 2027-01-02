@@ -1,0 +1,12 @@
+// fontx v1.1.0
+fn line_height(size: float, factor: float) -> int {
+    return convert.int(math.ceil(size*factor));
+}
+fn points(pixels: float) -> float {
+    return pixels*0.75;
+}
+
+fn pixels_from_points(size: float, dpi: float) -> float {
+    if size < 0.0 || dpi <= 0.0 { throw { "invalid text metrics" }; }
+    return size * dpi / 72.0;
+}

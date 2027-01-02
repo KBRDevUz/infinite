@@ -1,0 +1,49 @@
+// ext_ui v1.0.0
+fn panel_title(title: string) -> string {
+    return ui.element("h2","ui-title",title);
+}
+
+// Native tree fragments. Escape field separators before joining user text.
+fn inline_text(s: string) -> string {
+    return text.replace(text.replace(text.replace(s, "\n", " "), "\r", " "), "\t", " ");
+}
+
+fn metric(label: string, value: string) -> string {
+    return "card\ncaption\t" + inline_text(label) + "\nheading\t" + inline_text(value) + "\nend";
+}
+
+fn profile(name: string, description: string, status: string) -> string {
+    return "panel\nrow\nheading\t" + inline_text(name) + "\nbadge\t" + inline_text(status) + "\nend\ncaption\t" + inline_text(description) + "\nend";
+}
+
+fn timeline_entry(time: string, title: string, detail: string) -> string {
+    return "column\ncaption\t" + inline_text(time) + "\nheading\t" + inline_text(title) + "\ntext\t" + inline_text(detail) + "\ndivider\nend";
+}
+
+fn gauge(label: string, percent: int) -> string {
+    let mut level = percent;
+    if level < 0 { level = 0; }
+    if level > 100 { level = 100; }
+    let value = convert.int_string(level);
+    return "column\nrow\ntext\t" + inline_text(label) + "\nbadge\t" + value + "%\nend\nprogress\t" + value + "\nend";
+}
+
+fn loading(message: string) -> string {
+    return "panel\nwidget\tpulse\ncaption\t" + inline_text(message) + "\nend";
+}
+
+fn breadcrumb(parent: string, current: string) -> string {
+    return "navigation\ncaption\t" + inline_text(parent) + "\nbadge\t" + inline_text(current) + "\nend";
+}
+
+fn empty_state(title: string, reason: string) -> string {
+    return "card\nheading\t" + inline_text(title) + "\ncallout\t" + inline_text(reason) + "\nend";
+}
+
+fn key_value(key: string, value: string) -> string {
+    return "row\ncaption\t" + inline_text(key) + "\ncode\t" + inline_text(value) + "\nend";
+}
+
+fn notice(title: string, body: string) -> string {
+    return "panel\nheading\t" + inline_text(title) + "\ncallout\t" + inline_text(body) + "\nend";
+}

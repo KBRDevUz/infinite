@@ -1,7 +1,7 @@
 // Status message — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
-    return "INFINITE-UI 1\nheading\tSnackbar / undo\ncallout\t" + state + "\nrow\nbutton\tsave\nbutton\tdismiss\tghost\nend";
+    if state == "Ready" { return "INFINITE-UI 1\nheading\tSnackbar / undo\nbutton\tsave\tprimary"; } return "INFINITE-UI 1\nheading\tSnackbar / undo\nbutton\tsave\tprimary\npanel\nrow\ntext\tMessage saved\nbutton\tdismiss\tghost\nend\nend";
 }
-fn save(state: string, input: bool) -> string { if input { return "Message saved"; } return state; }
+fn save(state: string, input: bool) -> string { if input { return "Save"; } return state; }
 fn dismiss(state: string, input: bool) -> string { if input { return "Ready"; } return state; }
 fn main() {}

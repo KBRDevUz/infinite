@@ -1,3 +1,4 @@
+// physicsx v1.1.0
 fn kinetic_energy(mass: float, velocity: float) -> float {
     if mass < 0.0 { throw { "negative mass" }; }
     return 0.5 * mass * velocity * velocity;
@@ -13,4 +14,12 @@ fn displacement(v: float, a: float, t: float) -> float {
 fn spring_energy(k: float, x: float) -> float {
     if k < 0.0 { throw { "negative stiffness" }; }
     return 0.5 * k * x * x;
+}
+fn work(force: float, distance: float) -> float {
+    return force*distance;
+}
+
+fn average_power(energy: float, seconds: float) -> float {
+    if seconds <= 0.0 { throw { "positive time required" }; }
+    return energy / seconds;
 }

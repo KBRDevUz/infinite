@@ -1,3 +1,4 @@
+// geometryx v1.1.0
 fn point_inside(px: float, py: float, x: float, y: float, width: float, height: float) -> bool {
     if width < 0.0 || height < 0.0 { throw { "negative dimensions" }; }
     return px >= x && px <= x + width && py >= y && py <= y + height;
@@ -14,4 +15,12 @@ fn overlap_area(ax: float, ay: float, aw: float, ah: float, bx: float, by: float
 fn fit_scale(src_w: float, src_h: float, dst_w: float, dst_h: float) -> float {
     if src_w <= 0.0 || src_h <= 0.0 || dst_w < 0.0 || dst_h < 0.0 { throw { "invalid dimensions" }; }
     let x = dst_w / src_w; let y = dst_h / src_h; if x < y { return x; } return y;
+}
+fn center_x(left: float, width: float) -> float {
+    return left+width/2.0;
+}
+
+fn cover_scale(src_w: float, src_h: float, dst_w: float, dst_h: float) -> float {
+    if src_w <= 0.0 || src_h <= 0.0 || dst_w < 0.0 || dst_h < 0.0 { throw { "invalid dimensions" }; }
+    return math.max(dst_w / src_w, dst_h / src_h);
 }

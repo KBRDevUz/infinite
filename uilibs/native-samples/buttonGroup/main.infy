@@ -1,8 +1,10 @@
 // Button group — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
-    if state == "All" { return "INFINITE-UI 1\nheading\tButton group\nrow\nbutton\titem0\tprimary\nbutton\titem1\toutline\nbutton\titem2\toutline\nend"; } if state == "Favorites" { return "INFINITE-UI 1\nheading\tButton group\nrow\nbutton\titem0\toutline\nbutton\titem1\tprimary\nbutton\titem2\toutline\nend"; } if state == "Recent" { return "INFINITE-UI 1\nheading\tButton group\nrow\nbutton\titem0\toutline\nbutton\titem1\toutline\nbutton\titem2\tprimary\nend"; } return "INFINITE-UI 1\nheading\tButton group\nrow\nbutton\titem0\tprimary\nbutton\titem1\toutline\nbutton\titem2\toutline\nend";
+    if state == "All" { return "INFINITE-UI 1\nheading\tButton group\nrow\nbutton\titem0\tprimary\nbutton\titem1\toutline\nbutton\titem2\toutline\nend\nrow\nbutton\tprev\tghost\nbutton\tnext\tghost\nend"; } if state == "Favorites" { return "INFINITE-UI 1\nheading\tButton group\nrow\nbutton\titem0\toutline\nbutton\titem1\tprimary\nbutton\titem2\toutline\nend\nrow\nbutton\tprev\tghost\nbutton\tnext\tghost\nend"; } if state == "Recent" { return "INFINITE-UI 1\nheading\tButton group\nrow\nbutton\titem0\toutline\nbutton\titem1\toutline\nbutton\titem2\tprimary\nend\nrow\nbutton\tprev\tghost\nbutton\tnext\tghost\nend"; } return "INFINITE-UI 1\nheading\tButton group\nrow\nbutton\titem0\tprimary\nbutton\titem1\toutline\nbutton\titem2\toutline\nend\nrow\nbutton\tprev\tghost\nbutton\tnext\tghost\nend";
 }
 fn item0(state: string, input: bool) -> string { if input { return "All"; } return state; }
 fn item1(state: string, input: bool) -> string { if input { return "Favorites"; } return state; }
 fn item2(state: string, input: bool) -> string { if input { return "Recent"; } return state; }
+fn prev(state: string, input: bool) -> string { if state == "All" { return "Recent"; } if state == "Favorites" { return "All"; } if state == "Recent" { return "Favorites"; } return state; }
+fn next(state: string, input: bool) -> string { if state == "All" { return "Favorites"; } if state == "Favorites" { return "Recent"; } if state == "Recent" { return "All"; } return state; }
 fn main() {}

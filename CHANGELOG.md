@@ -1,5 +1,32 @@
 # INFINITE changelog
 
+## 2.1.7 catalog and build
+
+- Add independent segmented choices, navigation code tabs, split actions, share panels and snackbar undo.
+- Fit Studio to its preview pane and translate for-of over up to 64 literal elements within a bounded expansion budget.
+- Optimize the desktop and WASM release profiles for size and omit the test interpreter from the browser script.
+
+## 2.1.7 Studio and native rendering
+
+- Preserve UI Kit settings in portable source and share the desktop layout calculation with Studio.
+- Add carousel selectors, list actions, form reset, Windows input frames and themed badges.
+- Translate integer arrow functions, chained text methods, DOM aliases and additional CSS units.
+- Store repeated GUI image data compactly when the encoding is smaller.
+
+## 2.1.7 desktop changes under review
+
+- Separate source libraries from setup. Inspect, sync, verify and update imports with inf lib.
+- Resize the Windows wizard by step, show editor labels and draw continuous progress.
+- Share a launcher across three demos. Add calculator percentages, undo in Block Shift and six typing exercises.
+- Allow 128 project packages, 12 levels of dependency nesting and 1,024 app assets.
+
+## 0.1.0-alpha.2.1.7
+
+- Run interactive apps in Studio and generate native configuration via inf ui-config.
+- Import bundled source using use declarations. Add 30 packages, extend 28 packages and 22 standard namespaces. Drop unused functions at app link time.
+- Customize native palette, spacing, typography and shadows. Improve setup actions, compact icon rows and desktop sizing. Fix Windows switch and select events 33–64.
+- Translate integer functions, counted loops, Math calls and click counters. Add the UI scripting guide and expand layout limits.
+
 ## 0.1.0-alpha.2.1.6
 
 - Separate Studio and translator routes, highlight code, transfer the output

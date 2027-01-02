@@ -63,4 +63,9 @@
 - Alle 52 UI-Kit-Einträge haben native Beispiele, darunter Dateiauswahl, Uhr und lokale Medien. Plattformunterschiede sind je Beispiel angegeben.
 - Studio 0.3 öffnet Quellcode und native.conf. Der Konverter unterstützt gruppierte CSS-Selektoren, Feldbeschriftungen und Ruby-Annotationen.
 
+### v0.1.0-alpha.2.1.6
+
+- Studio und Übersetzer haben eigene Seiten mit Syntaxfarben und Codeübertragung. Der Übersetzer unterstützt 128 KiB und Nachfahrenselektoren.
+- Native Beispiele zeigen SVG-Konturen, MathML-Ausdrücke und lokale Bereiche. Ausgewählte Dateien benötigen ffplay.
+
 [New — Neuigkeiten](NEW.md) · [Dokumentation](GUIDE.md)

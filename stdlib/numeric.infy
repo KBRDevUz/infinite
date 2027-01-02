@@ -1,0 +1,9 @@
+// ext_numeric v1.0.0
+fn central_slope(left: float, right: float, h: float) -> float {
+    return (right-left)/(2.0*h);
+}
+
+fn central_curvature(left: float, center: float, right: float, h: float) -> float {
+    if h == 0.0 { throw { "zero step" }; }
+    return ((right - center) - (center - left)) / (h * h);
+}

@@ -128,7 +128,7 @@ fn download(url: &str, max: usize, expected: &str) -> Result<String, String> {
     Ok(text)
 }
 
-fn download_leaf(
+pub(crate) fn download_leaf(
     base_url: &str,
     manifest_hash: &str,
     source_hash: &str,
@@ -293,151 +293,66 @@ impl Registry {
 }
 
 pub const BUNDLED: &[&str] = &[
+    "algox",
+    "alphax",
+    "anchorx",
     "anglesx",
+    "aspectx",
+    "badgex",
+    "bezierx",
+    "breakpointx",
+    "budgetx",
+    "buildx",
+    "captionx",
+    "chartx",
+    "clockx",
     "colorx",
     "combinx",
+    "contrastx",
     "decimalx",
+    "dpix",
+    "durationx",
+    "easingx",
+    "fontx",
+    "formatx",
+    "geometryx",
     "geomx",
+    "hitx",
     "integerx",
     "interpx",
+    "layoutx",
+    "logx",
     "mathx",
     "metricx",
     "motionx",
+    "paddingx",
+    "pagex",
     "physicsx",
     "probx",
     "rangesx",
+    "ringx",
     "scalex",
+    "scrollx",
+    "searchx",
     "seriesx",
+    "sizex",
+    "slugx",
+    "snapx",
+    "speedx",
+    "springx",
     "statsx",
+    "temperaturex",
     "textx",
+    "tilex",
+    "timelinex",
+    "timex",
     "unitsx",
+    "validatex",
     "vec2x",
     "vectorx",
-    "buildx",
-    "validatex",
-    "algox",
-    "timex",
-    "budgetx",
-    "geometryx",
-    "layoutx",
-    "logx",
+    "zoomx",
 ];
 
 pub fn builtin(root: &Path, name: &str) -> Result<(), String> {
-    let (manifest, source) = match name {
-        "mathx" => (
-            include_str!("../packages/mathx/inf.toml"),
-            include_str!("../packages/mathx/src/lib.infy"),
-        ),
-        "textx" => (
-            include_str!("../packages/textx/inf.toml"),
-            include_str!("../packages/textx/src/lib.infy"),
-        ),
-        "statsx" => (
-            include_str!("../packages/statsx/inf.toml"),
-            include_str!("../packages/statsx/src/lib.infy"),
-        ),
-        "geomx" => (
-            include_str!("../packages/geomx/inf.toml"),
-            include_str!("../packages/geomx/src/lib.infy"),
-        ),
-        "unitsx" => (
-            include_str!("../packages/unitsx/inf.toml"),
-            include_str!("../packages/unitsx/src/lib.infy"),
-        ),
-        "decimalx" => (
-            include_str!("../packages/decimalx/inf.toml"),
-            include_str!("../packages/decimalx/src/lib.infy"),
-        ),
-        "vectorx" => (
-            include_str!("../packages/vectorx/inf.toml"),
-            include_str!("../packages/vectorx/src/lib.infy"),
-        ),
-        "interpx" => (
-            include_str!("../packages/interpx/inf.toml"),
-            include_str!("../packages/interpx/src/lib.infy"),
-        ),
-        "probx" => (
-            include_str!("../packages/probx/inf.toml"),
-            include_str!("../packages/probx/src/lib.infy"),
-        ),
-        "physicsx" => (
-            include_str!("../packages/physicsx/inf.toml"),
-            include_str!("../packages/physicsx/src/lib.infy"),
-        ),
-        "integerx" => (
-            include_str!("../packages/integerx/inf.toml"),
-            include_str!("../packages/integerx/src/lib.infy"),
-        ),
-        "colorx" => (
-            include_str!("../packages/colorx/inf.toml"),
-            include_str!("../packages/colorx/src/lib.infy"),
-        ),
-        "anglesx" => (
-            include_str!("../packages/anglesx/inf.toml"),
-            include_str!("../packages/anglesx/src/lib.infy"),
-        ),
-        "combinx" => (
-            include_str!("../packages/combinx/inf.toml"),
-            include_str!("../packages/combinx/src/lib.infy"),
-        ),
-        "motionx" => (
-            include_str!("../packages/motionx/inf.toml"),
-            include_str!("../packages/motionx/src/lib.infy"),
-        ),
-        "rangesx" => (
-            include_str!("../packages/rangesx/inf.toml"),
-            include_str!("../packages/rangesx/src/lib.infy"),
-        ),
-        "seriesx" => (
-            include_str!("../packages/seriesx/inf.toml"),
-            include_str!("../packages/seriesx/src/lib.infy"),
-        ),
-        "scalex" => (
-            include_str!("../packages/scalex/inf.toml"),
-            include_str!("../packages/scalex/src/lib.infy"),
-        ),
-        "metricx" => (
-            include_str!("../packages/metricx/inf.toml"),
-            include_str!("../packages/metricx/src/lib.infy"),
-        ),
-        "vec2x" => (
-            include_str!("../packages/vec2x/inf.toml"),
-            include_str!("../packages/vec2x/src/lib.infy"),
-        ),
-        "buildx" => (
-            include_str!("../packages/buildx/inf.toml"),
-            include_str!("../packages/buildx/src/lib.infy"),
-        ),
-        "validatex" => (
-            include_str!("../packages/validatex/inf.toml"),
-            include_str!("../packages/validatex/src/lib.infy"),
-        ),
-        "algox" => (
-            include_str!("../packages/algox/inf.toml"),
-            include_str!("../packages/algox/src/lib.infy"),
-        ),
-        "timex" => (
-            include_str!("../packages/timex/inf.toml"),
-            include_str!("../packages/timex/src/lib.infy"),
-        ),
-        "budgetx" => (
-            include_str!("../packages/budgetx/inf.toml"),
-            include_str!("../packages/budgetx/src/lib.infy"),
-        ),
-        "geometryx" => (
-            include_str!("../packages/geometryx/inf.toml"),
-            include_str!("../packages/geometryx/src/lib.infy"),
-        ),
-        "layoutx" => (
-            include_str!("../packages/layoutx/inf.toml"),
-            include_str!("../packages/layoutx/src/lib.infy"),
-        ),
-        "logx" => (
-            include_str!("../packages/logx/inf.toml"),
-            include_str!("../packages/logx/src/lib.infy"),
-        ),
-        _ => return Err("unknown bundled package; use inf pkg list".into()),
-    };
-    project::install_library(root, name, manifest, source)
+    crate::libraries::attach(root, name)
 }

@@ -63,4 +63,9 @@
 - All 52 UI Kit entries now include native examples. Try local file selection, a live clock and bundled media. Platform differences are listed per example.
 - Studio 0.3 imports source files and native.conf. The converter supports grouped CSS selectors, form labels and ruby annotations.
 
+### v0.1.0-alpha.2.1.6
+
+- Studio and the translator have separate pages, syntax highlighting and direct code transfer. The translator accepts 128 KiB of input and descendant selectors.
+- Native examples draw SVG outlines, display MathML expressions and build local panels. Play selected files with an installed ffplay decoder.
+
 [New](NEW.md) · [Documentation](GUIDE.md)

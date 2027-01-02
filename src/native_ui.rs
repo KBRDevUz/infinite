@@ -6,13 +6,15 @@ use crate::{
     ui_config::Window,
     ui_theme::{Palette, Variant},
 };
-#[cfg(not(target_os = "windows"))]
+#[cfg(not(any(target_os = "windows", target_arch = "wasm32")))]
 const PREVIEW: &[u8] = include_bytes!("ui_assets/preview.gif");
+#[cfg(not(target_arch = "wasm32"))]
 const TONE: &[u8] = include_bytes!("../page/assets/media/test-tone.wav");
 const SCROLL_ITEMS: &str = "INFINITE 1\n\nINFINITE 2\n\nINFINITE 3\n\nINFINITE 4\n\nINFINITE 5\n\nINFINITE 6\n\nINFINITE 7";
 
 // Only a local picker can supply this path. Use an installed media decoder,
 // never the file association or a shell. Do not allow nested file/network URLs.
+#[cfg(not(target_arch = "wasm32"))]
 fn play_local(path: &std::path::Path) -> bool {
     if !path.is_absolute() || !path.is_file() {
         return false;
@@ -106,6 +108,9 @@ pub struct Form {
     pub surfaces: Vec<Surface>,
     pub window: Window,
     pub palette: Palette,
+    // Studio consumes the same preorder boxes as desktop, without OS widgets.
+    #[cfg(target_arch = "wasm32")]
+    pub boxes: Vec<[i32; 4]>,
 }
 
 // Shared transform for the eight catalog effects. Index zero is stopped.
@@ -169,14 +174,30 @@ fn text_height(text: &str, width: i32, glyph_width: i32, line_height: i32) -> i3
 }
 
 fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
+    #[cfg(target_arch = "wasm32")]
+    let index = {
+        form.boxes.push([x, y, w, 0]);
+        form.boxes.len() - 1
+    };
+    let bottom = layout_node(form, node, x, y, w)?;
+    #[cfg(target_arch = "wasm32")]
+    {
+        form.boxes[index][3] = bottom - y;
+    }
+    Ok(bottom)
+}
+
+fn layout_node(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
     let gap = form.palette.gap;
-    let control_h = form.palette.control_height;
+    let body = form.palette.body_size;
+    let label_height = |s: &str, width| text_height(s, width, body / 2 + 1, body + 7);
+    let control_h = form.palette.control_height.max(form.palette.body_size + 14);
     if matches!(
         node.kind,
         "row" | "grid" | "column" | "card" | "toolbar" | "navigation" | "list" | "panel"
     ) {
         let pad = if matches!(node.kind, "card" | "panel" | "toolbar" | "navigation") && w >= 80 {
-            form.palette.padding
+            form.palette.padding.min(((w - 112) / 2).max(0))
         } else {
             0
         };
@@ -195,7 +216,15 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
             None
         };
         let w = (w - 2 * pad).max(1);
-        let cols = if matches!(node.kind, "row" | "grid" | "toolbar" | "navigation") {
+        let icons = matches!(node.kind, "row" | "toolbar")
+            && node.children.iter().all(|n| {
+                n.kind == "button"
+                    && n.text.chars().count() == 1
+                    && !n.text.chars().any(char::is_alphanumeric)
+            });
+        let cols = if icons {
+            ((w + gap) / (control_h + gap)).max(1) as usize
+        } else if matches!(node.kind, "row" | "grid" | "toolbar" | "navigation") {
             let compact = node.children.iter().all(|n| {
                 if n.kind == "column" && n.children.first().is_some_and(|c| c.kind == "widget") {
                     return true;
@@ -203,29 +232,46 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
                 let short_title = node.kind == "toolbar" && n.kind == "heading";
                 (n.kind == "button" || short_title) && n.text.chars().count() <= 12
             });
-            let minimum = if compact { 124 } else { 180 };
+            let tiles = node
+                .children
+                .iter()
+                .all(|n| n.kind == "badge" && n.text.chars().count() <= 6);
+            let minimum = if tiles {
+                56
+            } else if compact {
+                124
+            } else {
+                180
+            };
             let fit = ((w + gap) / (minimum + gap)).max(1) as usize;
             let limit = if node.kind == "grid" { 2 } else { 4 };
             fit.min(limit).min(node.children.len().max(1))
         } else {
             1
         };
-        let cell = (w - (cols as i32 - 1) * gap) / cols as i32;
+        let cell = if icons {
+            control_h.min(w)
+        } else {
+            (w - (cols as i32 - 1) * gap) / cols as i32
+        };
         let mut top = y + pad;
         for row in node.children.chunks(cols) {
             let mut bottom = top;
             for (col, child) in row.iter().enumerate() {
-                bottom = bottom.max(layout(
-                    form,
-                    child,
-                    x + pad + (col as i32) * (cell + gap),
-                    top,
-                    cell,
-                )?);
+                // Distribute integer remainders so a row ends exactly at the inset.
+                let col = col as i32;
+                let extra = if icons { 0 } else { (w + gap) % cols as i32 };
+                let left = x + pad + col * (cell + gap) + col.min(extra);
+                let width = cell + i32::from(col < extra);
+                bottom = bottom.max(layout(form, child, left, top, width)?);
             }
             top = bottom + gap;
         }
+        if !node.children.is_empty() {
+            top -= gap;
+        }
         if let Some(index) = surface {
+            top = top.max(y + 1);
             form.surfaces[index].h = (top + pad - y).max(1);
         }
         return Ok(top + pad);
@@ -233,13 +279,24 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
     let h = match node.kind {
         "heading" | "text" | "badge" | "caption" | "callout" | "code" | "list-item" => {
             let (glyph, line) = if node.kind == "heading" {
-                (10, 24)
+                (
+                    form.palette.heading_size / 2 + 1,
+                    form.palette.heading_size + 6,
+                )
             } else if node.kind == "caption" {
                 (7, 19)
             } else {
-                (8, 22)
+                (form.palette.body_size / 2 + 2, form.palette.body_size + 9)
             };
-            let h = text_height(&node.text, w, glyph, line);
+            let inset = if matches!(node.kind, "code" | "badge" | "callout") {
+                16
+            } else {
+                0
+            };
+            let mut h = text_height(&node.text, w - inset, glyph, line);
+            if node.kind == "badge" && node.text.chars().count() <= 3 {
+                h = h.max(control_h);
+            }
             let kind = match node.kind {
                 "heading" => Kind::Heading,
                 "badge" => Kind::Badge,
@@ -280,8 +337,8 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
                 return Err("invalid native input type".into());
             }
             let index = form.actions.len();
-            if index >= 32 {
-                return Err("native form permits at most 32 visible actions".into());
+            if index >= 64 {
+                return Err("native form permits at most 64 visible actions".into());
             }
             form.actions.push(Action {
                 event: event.into(),
@@ -297,7 +354,13 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
                 initial: node.value.clone(),
             });
             if node.kind == "button" {
-                let h = text_height(&node.text, w, 9, 22).max(form.palette.control_height);
+                let h = text_height(
+                    &node.text,
+                    (w - 16).max(1),
+                    form.palette.body_size / 2 + 3,
+                    form.palette.body_size + 9,
+                )
+                .max(control_h);
                 control(form, Kind::Trigger(index), &node.text, x, y, w, h);
                 form.controls.last_mut().expect("new button").variant = match node.variant {
                     "secondary" => Variant::Secondary,
@@ -317,7 +380,7 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
                     (Kind::Checkbox(index), 22)
                 };
                 let inset = size + gap;
-                let label_h = text_height(&node.text, w - inset, 8, 22);
+                let label_h = label_height(&node.text, w - inset);
                 control(form, kind, &node.value, x, y + 3, size, 24);
                 control(
                     form,
@@ -330,7 +393,7 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
                 );
                 return Ok(y + label_h.max(30));
             }
-            let label_h = text_height(&node.text, w, 8, 22);
+            let label_h = label_height(&node.text, w);
             control(form, Kind::Label, &node.text, x, y, w, label_h);
             let initial = if node.kind == "action" && input == "bool" {
                 "true"
@@ -358,7 +421,8 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
                 node.kind,
                 "input" | "number" | "password" | "select" | "slider"
             ) || (cfg!(target_os = "linux") && !matches!(node.kind, "action" | "timed-input"))
-                || (cfg!(target_os = "windows") && node.kind == "color")
+                || (cfg!(any(target_os = "windows", target_arch = "wasm32"))
+                    && node.kind == "color")
             {
                 let width = match field {
                     Kind::Color(_) => w.min(128),
@@ -368,7 +432,8 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
                 control(form, field, initial, x, y + label_h, width, field_h);
                 return Ok(y + label_h + field_h);
             }
-            if w < 220 || field_h > control_h {
+            let button_w = (body * 4 + 24).max(84);
+            if w < 220.max(button_w + gap + 100) || field_h > control_h {
                 control(form, field, initial, x, y + label_h, w, field_h);
                 control(
                     form,
@@ -381,7 +446,6 @@ fn layout(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i32> {
                 );
                 label_h + field_h + control_h + gap
             } else {
-                let button_w = 84;
                 control(
                     form,
                     field,
@@ -435,6 +499,8 @@ impl Form {
             surfaces: Vec::new(),
             window: window.clone(),
             palette: window.palette()?,
+            #[cfg(target_arch = "wasm32")]
+            boxes: Vec::new(),
         };
         let padding = form.palette.padding;
         let mut bottom = layout(&mut form, node, padding, padding, width - 2 * padding)?;
@@ -452,7 +518,7 @@ impl Form {
             );
             bottom += height + 8;
         }
-        form.height = bottom + 16;
+        form.height = (bottom + padding.max(8)).max(window.min_height);
         for (i, a) in form.controls.iter().enumerate() {
             if a.x < 0
                 || a.y < 0

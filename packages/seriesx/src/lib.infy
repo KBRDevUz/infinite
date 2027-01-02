@@ -1,3 +1,4 @@
+// seriesx v1.1.0
 fn arithmetic_term(first: float, difference: float, index: int) -> float {
     if index < 0 { throw { "negative series index" }; }
     return first + difference * convert.float(index);
@@ -18,4 +19,12 @@ fn geometric_sum(first: float, ratio: float, count: int) -> float {
         if i < count { term = term * ratio; }
     }
     return total;
+}
+fn geometric_term(first: float, ratio: float, index: int) -> float {
+    return first*math.pow(ratio,convert.float(index));
+}
+
+fn arithmetic_mean(first: float, difference: float, count: int) -> float {
+    if count < 1 { throw { "empty series" }; }
+    return first + difference * (convert.float(count - 1) / 2.0);
 }

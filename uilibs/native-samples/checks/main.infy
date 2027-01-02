@@ -1,14 +1,19 @@
 // Checks and switches
 fn view(state: string) -> string { let values = fields(state);
-    return "INFINITE-UI 1\nheading\tCheckbox / switch\ncheckbox\tcheck\t" +
+    return "INFINITE-UI 1\nheading\tCheckbox / radio / switch\ncheckbox\tcheck\t" +
         text.trim(text.slice(values, 0, 64)) +
         "\ncheckbox\tfield1\t" +
         text.trim(text.slice(values, 64, 128)) +
         "\nswitch\ttoggle\t" +
         text.trim(text.slice(values, 128, 192)) +
         "\nswitch\tfield3\t" +
-        text.trim(text.slice(values, 192, 256)); }
-fn fields(state: string) -> string { if state == "Ready" { return "false                                                           true                                                            false                                                           true                                                            Ready"; } return state; }
+        text.trim(text.slice(values, 192, 256)) +
+        "\nrow\nbutton\tfield4\t" +
+        radio_role(text.trim(text.slice(values, 256, 320)), "field4") +
+        "\nbutton\tfield5\t" +
+        radio_role(text.trim(text.slice(values, 256, 320)), "field5") +
+        "\nend"; }
+fn fields(state: string) -> string { if state == "Ready" { return "false                                                           true                                                            false                                                           true                                                            field4                                                          Ready"; } return state; }
 fn flag(input: bool) -> string { if input { return "true"; } return "false"; }
 fn store_field(state: string, start: int, value: string) -> string {
     let values = fields(state);
@@ -19,4 +24,7 @@ fn check(state: string, input: bool) -> string { return store_field(state, 0, fl
 fn field1(state: string, input: bool) -> string { return store_field(state, 64, flag(input)); }
 fn toggle(state: string, input: bool) -> string { return store_field(state, 128, flag(input)); }
 fn field3(state: string, input: bool) -> string { return store_field(state, 192, flag(input)); }
+fn radio_role(selected: string, option: string) -> string { if selected == option { return "primary"; } return "outline"; }
+fn field4(state: string, input: bool) -> string { if input { return store_field(state, 256, "field4"); } return state; }
+fn field5(state: string, input: bool) -> string { if input { return store_field(state, 256, "field5"); } return state; }
 fn main() {}

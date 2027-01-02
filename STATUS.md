@@ -1,5 +1,27 @@
 # INFINITE development status
 
+## 2.1.7 release candidate
+
+The remaining 48 samples have explicit kit metrics. Source and action checks cover 52 samples, with native geometry and GTK captures tested separately in CI. Browser overlays, media, fonts and OS controls still have platform differences.
+
+
+## 2.1.7 Studio and native layout review
+
+All 52 source examples passed the JS preview and portable-source checks.
+WASM layout at 360, configured and 1200 px and GTK gallery checks passed
+on db3e063. The first capture review prompted table, segmented control,
+badge, chip and keyboard sample corrections. The Linux demo launcher measured
+1,348,562 bytes compared to 3,997,540 for three separate binaries in CI 53235275061.
+Exact native/web visual equivalence is not claimed.
+
+## 2.1.7 source review
+
+The detached library catalog has 58 packages, 22 standard extensions and uilibx.
+
+## Studio VM and native styles (0.1.0-alpha.2.1.7)
+
+Hosted gates cover the isolated compiler, interactive calculator, import linking and native adapters. Desktop pixel parity and unrestricted browser access to OS services are outside these checks.
+
 ## Compact native UI and build follow-up (candidate)
 
 Retained AppKit, compact desktop host, checked macOS standalone image, geometry reconciliation, built-in/call indexes, stage progress and explicit external-compiler cancellation are implemented. Exact hosted test and packaging gates must pass before merge. No release authorized. Full CSS/HTML/browser-only parity, hardware thermal telemetry, independent application hang recovery and custom GTK/AppKit chrome remain incomplete.

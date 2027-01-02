@@ -1,9 +1,11 @@
 //! Offline, bounded local package graph and strict manifest subset.
 //! No package registry, network access, build scripts or arbitrary TOML.
 use crate::{
-    ast::{Diagnostic, Expr, ExprKind, Function, Program, Stmt, StmtKind},
+    ast::{Diagnostic, Function, Program},
     digest::sha256,
-    ir, parser, stdlib,
+    ir,
+    namespace::shift_block,
+    parser, stdlib,
 };
 use std::{
     collections::{BTreeMap, HashSet},
@@ -15,8 +17,8 @@ use std::{
 
 const MAX_MANIFEST: usize = 64 * 1024;
 const MAX_SOURCE: usize = 1_048_576;
-const MAX_TOTAL: usize = 5_000_000;
-const MAX_PACKAGES: usize = 64;
+const MAX_TOTAL: usize = 16_000_000;
+const MAX_PACKAGES: usize = 128;
 const LOCK_HEADER: &str = "INFINITE-LOCK 1\n";
 static TEMP: AtomicU64 = AtomicU64::new(0);
 type PResult<T> = std::result::Result<T, String>;
@@ -239,82 +241,6 @@ struct Graph {
     files: Vec<(PathBuf, String)>,
 }
 
-fn shift_expr(
-    expr: &mut Expr,
-    offset: usize,
-    prefix: &str,
-    aliases: &BTreeMap<String, String>,
-) -> PResult<()> {
-    expr.span.line += offset;
-    match &mut expr.kind {
-        ExprKind::Call(name, args) | ExprKind::GenericCall(name, _, args) => {
-            for arg in args {
-                shift_expr(arg, offset, prefix, aliases)?;
-            }
-            if let Some((alias, fun)) = name.split_once('.') {
-                if stdlib::resolve(name).is_none() && crate::ast::ArrayOp::lookup(name).is_none() {
-                    if !aliases.contains_key(alias) || !ident(fun) {
-                        return Err(format!("unresolved dependency call '{name}'"));
-                    }
-                    *name = format!("{prefix}{name}");
-                }
-            } else {
-                *name = format!("{prefix}{name}");
-            }
-        }
-        ExprKind::Neg(x) | ExprKind::Not(x) | ExprKind::Member(x, _) => {
-            shift_expr(x, offset, prefix, aliases)?
-        }
-        ExprKind::IndexSet(a, b, c) => {
-            shift_expr(a, offset, prefix, aliases)?;
-            shift_expr(b, offset, prefix, aliases)?;
-            shift_expr(c, offset, prefix, aliases)?;
-        }
-        ExprKind::Binary(a, _, b)
-        | ExprKind::Index(a, b)
-        | ExprKind::Recover(a, _, b)
-        | ExprKind::MemberSet(a, _, b) => {
-            shift_expr(a, offset, prefix, aliases)?;
-            shift_expr(b, offset, prefix, aliases)?;
-        }
-        ExprKind::List(xs) | ExprKind::RecordNew(_, xs) => {
-            for x in xs {
-                shift_expr(x, offset, prefix, aliases)?;
-            }
-        }
-        _ => {}
-    }
-    Ok(())
-}
-fn shift_block(
-    body: &mut [Stmt],
-    offset: usize,
-    prefix: &str,
-    aliases: &BTreeMap<String, String>,
-) -> PResult<()> {
-    for stmt in body {
-        stmt.span.line += offset;
-        match &mut stmt.kind {
-            StmtKind::Let(_, _, _, x)
-            | StmtKind::Assign(_, x)
-            | StmtKind::Print(x)
-            | StmtKind::Throw(x)
-            | StmtKind::Expr(x) => shift_expr(x, offset, prefix, aliases)?,
-            StmtKind::Return(Some(x)) => shift_expr(x, offset, prefix, aliases)?,
-            StmtKind::Return(None) => {}
-            StmtKind::If(x, a, b) => {
-                shift_expr(x, offset, prefix, aliases)?;
-                shift_block(a, offset, prefix, aliases)?;
-                shift_block(b, offset, prefix, aliases)?;
-            }
-            StmtKind::While(x, b) => {
-                shift_expr(x, offset, prefix, aliases)?;
-                shift_block(b, offset, prefix, aliases)?;
-            }
-        }
-    }
-    Ok(())
-}
 impl Graph {
     fn visit(
         &mut self,
@@ -323,7 +249,7 @@ impl Graph {
         prefix: &str,
         depth: usize,
     ) -> PResult<Manifest> {
-        if depth > 8 || self.seen.len() >= MAX_PACKAGES {
+        if depth > 12 || self.seen.len() >= MAX_PACKAGES {
             return Err("package graph limit exceeded".into());
         }
         if !self.seen.insert(root.to_path_buf()) {
@@ -340,7 +266,7 @@ impl Graph {
         let source = read_bounded(&entry, MAX_SOURCE)?;
         self.bytes += raw.len() + source.len();
         if self.bytes > MAX_TOTAL {
-            return Err("project source exceeds 5 MB; use Rust for large applications".into());
+            return Err("project source exceeds 16 MB; use Rust for large applications".into());
         }
         let mut parsed = parser::parse_with_record_base(&source, self.program.records.len() as u32)
             .map_err(|e| format!("{}:{e}", entry.display()))?;

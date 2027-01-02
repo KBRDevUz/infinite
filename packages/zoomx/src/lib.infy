@@ -1,0 +1,12 @@
+// zoomx v1.1.0
+fn screen(world: float, origin: float, zoom: float) -> float {
+    return (world-origin)*zoom;
+}
+fn world(pixel: float, origin: float, zoom: float) -> float {
+    return pixel/zoom+origin;
+}
+
+fn anchor_shift(position: float, old_zoom: float, new_zoom: float) -> float {
+    if old_zoom <= 0.0 || new_zoom <= 0.0 { throw { "positive zoom required" }; }
+    return position * (1.0 - new_zoom / old_zoom);
+}

@@ -31,6 +31,7 @@ const server=http.createServer((req,res)=>{
    await page.goto(base+'uz/studio/');
    const preview=page.locator('#studio-preview'),source=page.locator('#studio-source');
    await preview.locator('[data-event="action0"]').click({timeout:5000});
+   await page.waitForFunction(()=>document.querySelector('#studio-status').textContent.endsWith(' · action0'),null,{timeout:5000});
    assert.equal(await preview.locator('p').last().innerText(),'Save');
    const text=await source.inputValue();
    await source.fill(text.replace('heading\\tINFINITE','heading\\tStudio ABC'));
@@ -46,6 +47,7 @@ const server=http.createServer((req,res)=>{
    await page.waitForFunction(()=>document.querySelector('#studio-preview h3')?.textContent==='Imported',null,{timeout:5000});
    await source.fill('fn main() { print(fetch("invalid")); }');
    await page.click('#studio-render');
+   await page.locator('#studio-status[data-error="1"]').waitFor({timeout:5000});
    assert.equal(await page.locator('#studio-status').getAttribute('data-error'),'1');
    assert.equal(await preview.locator('button').count(),0);
    const {catalogCategories}=await import('./portal-catalog.mjs');
@@ -57,9 +59,15 @@ const server=http.createServer((req,res)=>{
     await page.waitForFunction(k=>document.querySelector('#studio-status').dataset.loaded===k,key,{timeout:5000});
     assert.equal(await page.locator('#studio-status').getAttribute('data-error'),'0',key);
     assert.ok(await preview.locator('.pv-stack').count(),key);
+    assert.equal(await preview.getAttribute('data-layout'),'native',key);
+    assert.ok(await preview.evaluate(el=>Array.from(el.querySelectorAll('.pv-box')).every(box=>{
+     const r=box.getBoundingClientRect(),frame=el.getBoundingClientRect();
+     return r.left>=frame.left-1&&r.right<=frame.right+1&&r.top>=frame.top-1&&r.bottom<=frame.bottom+1;
+    })),key+' native preview bounds');
     if(key==='animations')assert.equal(await preview.locator('.ui-animation-shape').count(),8);
     if(key==='clock'){
      await preview.locator('[data-event=second]').click();
+     await page.waitForFunction(()=>document.querySelector('#studio-status').textContent.endsWith(' · second'),null,{timeout:5000});
      assert.match(await preview.locator('time').innerText(),/^\d\d:\d\d:\d\d$/);
     }
     if(key==='legacyGraphics'||key==='legacyEmbeds')assert.ok(await preview.locator('canvas').count());
@@ -71,11 +79,18 @@ const server=http.createServer((req,res)=>{
     if(key==='scroll')assert.ok(await preview.locator('.ui-scroll-demo').evaluate(el=>el.scrollHeight>el.clientHeight));
     if(key==='checks'){
      await preview.locator('[data-event=check]').click();
+     await page.waitForFunction(()=>document.querySelector('#studio-status').textContent.endsWith(' · check'),null,{timeout:5000});
      assert.ok(await preview.locator('[data-event=check]').isChecked());
      assert.ok(!await preview.locator('[data-event=toggle]').isChecked());
+     await preview.locator('[data-event=field5]').click();
+     await page.waitForFunction(()=>document.querySelector('#studio-status').textContent.endsWith(' · field5'),null,{timeout:5000});
+     assert.equal(await preview.locator('[data-event=field5]').getAttribute('class'),'ui-primary');
+     assert.equal(await preview.locator('[data-event=field4]').getAttribute('class'),'ui-outline');
+     assert.ok(await preview.locator('[data-event=check]').isChecked());
     }
     if(key==='workflow'){
      await preview.locator('[data-event=next]').click();
+     await page.waitForFunction(()=>document.querySelector('#studio-status').textContent.endsWith(' · next'),null,{timeout:5000});
      assert.match(await preview.innerText(),/2 \/ 4/);
     }
    }
@@ -89,6 +104,25 @@ const server=http.createServer((req,res)=>{
     if(capture)await page.locator('#ui-studio').screenshot({path:'review/studio-'+viewport+'.png',animations:'disabled'});
    }
    await page.setViewportSize({width:1440,height:960});
+   if(!capture){
+    await source.fill('use ringx; fn main(){print(ringx.previous(0,4));}');
+    await page.click('#studio-run');
+    await preview.locator('pre').waitFor({timeout:20000});
+    assert.equal((await preview.innerText()).trim(),'3');
+    await page.selectOption('#studio-app','calculator');
+    for(const key of ['digit7','plus','digit5','equal']){
+     await preview.locator('[data-event='+key+']').click({timeout:15000});
+     await page.waitForFunction(id=>document.querySelector('#studio-status').textContent.endsWith(' · '+id),key,{timeout:5000});
+    }
+    assert.equal(await preview.locator('h3').first().innerText(),'12');
+    await page.click('#studio-stop');
+    assert.equal(await preview.innerText(),'');
+    const dashboard='use ui; fn view(n:int)->string {return "INFINITE-UI 1\\n"+ui.gauge("Power",n)+"\\nbutton\\tadd";} fn add(n:int,b:bool)->int{return n+1;} fn main(){}';
+    await page.locator('#studio-open').setInputFiles([{name:'main.infinite',mimeType:'text/plain',buffer:Buffer.from(dashboard)}]);
+    await preview.locator('[data-event=add]').click({timeout:15000});
+    await page.waitForFunction(()=>document.querySelector('#studio-preview progress')?.value===1,null,{timeout:5000});
+    assert.match(await page.locator('#studio-config').inputValue(),/event\tadd\tadd\tbool/);
+   }
    await page.goto(base+'uz/translator/');
    if(capture)await page.screenshot({path:'review/translator.png',fullPage:true});
    for(const width of [1182,1280,1440,1600,390]){
@@ -108,6 +142,25 @@ const server=http.createServer((req,res)=>{
    assert.ok(await page.locator('.syntax .tok-keyword').count());
    await page.goto(base+'uz/translator/');
    await page.reload();
+   if(!capture){
+    await page.click('#js-loop');
+    await page.click('#send-studio');
+    await preview.locator('pre').waitFor({timeout:20000});
+    assert.equal((await preview.innerText()).trim(),'42');
+    await page.click('#studio-expand');
+    assert.equal(await page.getAttribute('#studio-expand','aria-pressed'),'true');
+    await page.keyboard.press('Escape');
+    await source.fill('fn main(){print("fn view(x)");}');
+    await source.press('Control+Enter');
+    await preview.locator('pre').waitFor({timeout:20000});
+    assert.equal((await preview.innerText()).trim(),'fn view(x)');
+    await page.goto(base+'uz/translator/');
+    await page.click('#js-counter');
+    await page.click('#send-studio');
+    await preview.locator('[data-event=action0]').click();
+    await page.waitForFunction(()=>document.querySelector('#studio-status').textContent.endsWith(' · action0'),null,{timeout:5000});
+    assert.equal(await preview.locator('.ui-callout').innerText(),'1');
+   }
   };
   if(process.env.UI_REVIEW==='1'){
    await testStudio(true);
@@ -143,7 +196,7 @@ const server=http.createServer((req,res)=>{
   assert.equal(await page.locator('#library-geomx').count(),1);
   await page.goto(base+'uz/libs/');
   assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
-  assert.equal(await page.locator('[data-library]:visible').count(),28);
+  assert.equal(await page.locator('[data-library]:visible').count(),58);
   await page.fill('#lib-search','geomx');assert.equal(await page.locator('[data-library]:visible').count(),1);
   await page.fill('#lib-search','no-match');assert.equal(await page.locator('#lib-empty').isVisible(),true);
   await page.goto(base+'uz/installation/');
@@ -314,6 +367,7 @@ const server=http.createServer((req,res)=>{
   assert.equal(await sample.locator('a[download][href$=".json"]').count(),1);
   const nativeSample=sampleCard.locator('.native-code-samples');await nativeSample.locator('summary').click();assert.equal(await nativeSample.locator('a[download][href$="main.infinite"]').count(),1);
   await testStudio(false);
+  await page.goto(base+'uz/translator/');
   const output=page.locator('#convert-output');
   await output.locator('[download="main.infinite"]').waitFor();
   assert.match(await output.innerText(),/INFINITE-UI 1/);

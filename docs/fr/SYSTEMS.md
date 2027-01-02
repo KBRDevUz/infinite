@@ -63,4 +63,9 @@
 - Les 52 entrées du UI Kit incluent des exemples natifs avec sélecteur de fichier, horloge et médias locaux. Les différences entre plateformes sont indiquées.
 - Studio 0.3 importe le code et native.conf. Le convertisseur accepte les sélecteurs CSS groupés, les libellés de formulaire et les annotations ruby.
 
+### v0.1.0-alpha.2.1.6
+
+- Studio et le traducteur ont des pages distinctes avec coloration syntaxique et transfert de code. Le traducteur accepte 128 Kio et les sélecteurs descendants.
+- Les exemples natifs affichent des contours SVG, des expressions MathML et des panneaux locaux. La lecture des fichiers choisis nécessite ffplay.
+
 [New — Nouveautés](NEW.md) · [Documentation](GUIDE.md)

@@ -1,0 +1,12 @@
+// ringx v1.1.0
+fn next(index: int, count: int) -> int {
+    return int.rem_euclid(index+1,count);
+}
+fn previous(index: int, count: int) -> int {
+    return int.rem_euclid(index-1,count);
+}
+
+fn wrap(index: int, count: int) -> int {
+    if count <= 0 { throw { "empty ring" }; }
+    return int.rem_euclid(index, count);
+}

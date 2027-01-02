@@ -1,3 +1,4 @@
+import {portableSource} from './ui-preview.mjs';
 import {studioMarkup} from './ui-studio.mjs';
 import {hostingNote,workbench,mount} from './ui-workbench.mjs';
 import fs from 'node:fs';
@@ -6,7 +7,7 @@ import {createHash} from 'node:crypto';
 import {locales,compare,roadmap} from './portal-locales.mjs';
 import {componentGroups,componentLocale} from './portal-components.mjs';
 import {catalogCategories,catalogRoutes,catalogLocale,catalogKeywords,animationHtml,sampleAliases} from './portal-catalog.mjs';
-import {libraryCatalog} from './portal-libraries.mjs';
+import {libraryCatalog,publishPackages} from './portal-libraries.mjs';
 import {buildSamples,cssProgram,htmlProgram,treeWorkflow} from './portal-ui-samples.mjs';
 import {compatibilityGroups,compatibilityHtml,legacyText,legacyGroupTitle} from './portal-legacy.mjs';
 import {extraLocale,chatHtml,advancedFields,navigationHtml,fileStatusHtml} from './portal-extra.mjs';
@@ -91,6 +92,7 @@ const split=s=>{
 const list=a=>'<ul class="bullet-list">'+a.map(s=>'<li>'+E(s)+'</li>').join('')+'</ul>';
 const group=(arr,n=3)=>Array.from({length:Math.ceil(arr.length/n)},(_,i)=>arr.slice(i*n,(i+1)*n));
 export function renderPortal({root,data,ids,repo,website,canonical,assets,editors,editorNames,examples,quick,refs,set,full}){
+ const registries=publishPackages(root,set,full);
  const catalog=libraryCatalog(root);
  const components=JSON.parse(fs.readFileSync(path.join(root,'uilibs/components.json'),'utf8'));
  const release=repo+'/releases/tag/v'+data.version;
@@ -106,6 +108,7 @@ export function renderPortal({root,data,ids,repo,website,canonical,assets,editor
  // Publish an immutable, content-addressed copy of every UI runtime and download.
  // Stable legacy URLs remain available, but HTML must never mix a new document
  // with a cached previous CSS/JS revision during a GitHub Pages rollout.
+ const portable=dir=>portableSource(read(dir+'main.infy'),read(dir+'ui/native.conf'));
  const uiAssets=new Map();
  const add=(file,content)=>uiAssets.set(file,content.trimEnd()+'\n');
  for(const f of ['infinite.css','tokens.json','components.json','example.html','controls.js','README.md','native-theme.rs','native-tokens.rs','native-components.json'])add('assets/uilibs/'+f,read('uilibs/'+f));
@@ -113,10 +116,11 @@ export function renderPortal({root,data,ids,repo,website,canonical,assets,editor
  add('assets/uilibs/native-kit/src/lib.infy',read('uilibs/native-kit/src/lib.infy'));
  add('assets/uilibs/native-kit/src/lib.infinite',read('uilibs/native-kit/src/lib.infy'));
  add('assets/uilibs/infinite-css.infy',cssSource);
+ for(const app of ['calculator','block-shift','typing-practice'])for(const file of ['main.infy','ui/native.conf'])add('assets/apps/'+app+'/'+file,read('examples/desktop/'+app+'/'+file));
  add('assets/uilibs/native-samples/catalog.json',read('uilibs/native-samples/catalog.json'));
  for(const [key,entry] of Object.entries(nativeCatalog))if(entry.path){
   const base='uilibs/native-samples/'+key+'/';
-  for(const f of ['main.infy','main.infinite','ui/native.conf'])add('assets/'+base+f,read(base+(f==='main.infinite'?'main.infy':f)));
+  for(const f of ['main.infy','main.infinite','ui/native.conf'])add('assets/'+base+f,f==='main.infinite'?portable(base):read(base+f));
  }
  add('assets/uilibs/native/main.infy',read('examples/native_counter/main.infy'));
  add('assets/uilibs/native/main.infinite',read('examples/native_counter/main.infy'));
@@ -125,7 +129,7 @@ export function renderPortal({root,data,ids,repo,website,canonical,assets,editor
 
 
  const convertJS=read('tools/ui-convert.mjs').replace('export function convert','function convert');
- const previewJS=read('tools/ui-preview.mjs').replaceAll('export function ','function ');
+ const previewJS=read('tools/ui-preview.mjs').replace(/\/\/ Bounded interpreter[^]*?(?=\/\/ Only the converter)/,'').replaceAll('export function ','function ');
  add('assets/ui-convert.js','(()=>{\n'+convertJS+'\n'+previewJS+'\n('+mount.toString()+')(convert,bindStudio(document.currentScript.src));\n})();');
  const palettes=['light','dark'].map(mode=>{
   const token=mode==='dark'?':root[data-theme="dark"]':':root';
@@ -138,7 +142,7 @@ export function renderPortal({root,data,ids,repo,website,canonical,assets,editor
   for(const ext of ['infy','css','html'])add(base+'.'+ext,sample[ext==='infy'?'inf':ext]);
   add(base+'.json',JSON.stringify({html:sample.html,css:sample.css},null,2));
   const native=nativeCatalog[sampleAliases[key]||key];
-  if(native?.path)add(base+'.infinite',read('uilibs/native-samples/'+native.path+'/main.infy'));
+  if(native?.path)add(base+'.infinite',portable('uilibs/native-samples/'+native.path+'/'));
  }
  add('assets/uilibs/LICENSE.txt',read('LICENSE'));
  add('assets/uilibs/catalog.json',JSON.stringify({version:components.version,categories:catalogCategories.map(c=>({...c,labels:Object.fromEntries(ids.map(id=>[id,catalogLocale(id).categories[c.slug]]))})),aliases:sampleAliases,keywords:catalogKeywords},null,2));
@@ -164,7 +168,7 @@ export function renderPortal({root,data,ids,repo,website,canonical,assets,editor
   const asset=file=>prefix+revisionRoot+file;
   const url=(r,lang=id)=>prefix+lang+'/'+(r==='home'?'':r+'/');
   const workspace=['studio','translator'].includes(route);
-  const names={studio:'INFINITE Studio',translator:'HTML + CSS → INFINITE',home:t.home,docs:l.labels[2],installation:t.installation,language:l.labels[9],build:l.labels[10],projects:l.labels[12],science:l.labels[11],applications:l.labels[13],tools:l.labels[14],libs:t.libs,uilibs:t.ui,editors:t.editors,downloads:t.download,roadmap:t.roadmap,comparison:t.compare,releases:t.releases,safety:l.labels[15],license:l.labels[5],...Object.fromEntries(catalogCategories.map(g=>['uilibs/'+g.slug,catText.categories[g.slug]]))};
+  const names={'ui-guide':id==='uz'?'UI va skriptlar':'UI & scripting',studio:'INFINITE Studio',translator:'HTML + CSS → INFINITE',home:t.home,docs:l.labels[2],installation:t.installation,language:l.labels[9],build:l.labels[10],projects:l.labels[12],science:l.labels[11],applications:l.labels[13],tools:l.labels[14],libs:t.libs,uilibs:t.ui,editors:t.editors,downloads:t.download,roadmap:t.roadmap,comparison:t.compare,releases:t.releases,safety:l.labels[15],license:l.labels[5],...Object.fromEntries(catalogCategories.map(g=>['uilibs/'+g.slug,catText.categories[g.slug]]))};
   const btn=(href,txt,ic='arrow',cls='ui-secondary',extra='')=>'<a class="ui-button '+cls+'" href="'+E(href)+'" '+extra+'>'+icon(ic)+E(txt)+'</a>';
   const link=(href,txt,ic='external')=>'<a class="inline-link" href="'+E(href)+'">'+E(txt)+icon(ic)+'</a>';
   const code=([lang,source],title)=>'<div class="code"><div class="code-head"><span>'+icon(lang==='sh'?'tools':'language')+'<b>'+E(title|| (lang==='sh'?'INFINITE CLI':lang==='css'?'CSS':lang==='html'?'HTML':'INFINITE'))+'</b></span><button class="copy" type="button" data-copy data-copied="'+E(t.copied)+'" aria-label="'+E(t.copy)+'">'+icon('copy')+'<span>'+E(t.copy)+'</span></button></div><pre dir="ltr"><code>'+highlight(source,lang)+'</code></pre></div>';
@@ -210,8 +214,8 @@ export function renderPortal({root,data,ids,repo,website,canonical,assets,editor
    const sample=(key,show=false)=>{
     const s=samples[key],base=asset('assets/uilibs/samples/'+key);
     const native=nativeCatalog[key],nbase='assets/uilibs/native-samples/'+key+'/';
-    const labels=id==='uz'?{native:'Native INFINITE namunasi',partial:'Native INFINITE · qisman mos',web:'Hozircha faqat web',save:'main.infy va native.conf fayllarini saqlang. native.conf fayli ui/ ichida bo‘lsin.'}:{native:'Native INFINITE example',partial:'Native INFINITE · partial parity',web:'Web only for now',save:'Save main.infy and ui/native.conf in the indicated paths.'};
-    const nativeBlock='<details class="ui-code-samples native-code-samples"><summary>'+E(labels[native.support])+'</summary>'+(native.note?'<p>'+E(id==='uz'?native.noteUz:native.note)+'</p>':'')+(native.path?btn(url('studio')+'#studio-'+key,'▶ Render','applications','ui-primary')+'<p>'+E(labels.save)+'</p>'+code(['inf',read('uilibs/native-samples/'+key+'/main.infy')],'main.infy')+code(['text',read('uilibs/native-samples/'+key+'/ui/native.conf')],'ui/native.conf')+code(['sh','inf build main.infy -o app.infapp --engine infinite --ui native\ninf app-run app.infapp --no-open\ninf build main.infy -o app.exe --engine infinite --ui native\n# Linux: use -o app\n# Optional Rust AOT:\ninf emit-ui-rust main.infy ui/native.conf > app.rs'])+'<div class="ui-code-actions">'+btn(asset(nbase+'main.infy'),'Native .infy','downloads','ui-primary','download')+btn(asset(nbase+'main.infinite'),'Native .infinite','downloads','ui-secondary','download')+btn(asset(nbase+'ui/native.conf'),'ui/native.conf','downloads','ui-secondary','download')+'</div>':'')+'</details>';
+    const labels=id==='uz'?{native:'Native INFINITE namunasi',partial:'Native INFINITE · qisman mos',web:'Hozircha faqat web',save:'Bitta .infinite fayli yetarli. Sozlamalarni ui/native.conf orqali almashtirish mumkin.'}:{native:'Native INFINITE example',partial:'Native INFINITE · partial parity',web:'Web only for now',save:'Save the self-contained .infinite file or use main.infy with ui/native.conf.'};
+    const nativeBlock='<details class="ui-code-samples native-code-samples"><summary>'+E(labels[native.support])+'</summary>'+(native.note?'<p>'+E(id==='uz'?native.noteUz:native.note)+'</p>':'')+(native.path?btn(url('studio')+'#studio-'+key,'▶ Render','applications','ui-primary')+'<p>'+E(labels.save)+'</p>'+code(['inf',portable('uilibs/native-samples/'+key+'/')],'main.infy')+code(['text',read('uilibs/native-samples/'+key+'/ui/native.conf')],'ui/native.conf')+code(['sh','inf build main.infy -o app.infapp --engine infinite --ui native\ninf app-run app.infapp --no-open\ninf build main.infy -o app.exe --engine infinite --ui native\n# Linux: use -o app\n# Optional Rust AOT:\ninf emit-ui-rust main.infy ui/native.conf > app.rs'])+'<div class="ui-code-actions">'+btn(asset(nbase+'main.infy'),'Native .infy','downloads','ui-primary','download')+btn(asset(nbase+'main.infinite'),'Native .infinite','downloads','ui-secondary','download')+btn(asset(nbase+'ui/native.conf'),'ui/native.conf','downloads','ui-secondary','download')+'</div>':'')+'</details>';
     return '<details class="ui-code-samples web-code-samples"'+(show?' open':'')+'><summary>'+E(sampleLabel)+' · HTML / CSS / INFINITE</summary>'+
      code(['html',s.html],s.title+' · HTML')+code(['css',s.css],s.title+' · CSS')+code(['inf',s.inf],s.title+' · INFINITE .infy')+
      '<div class="ui-code-actions">'+btn(base+'.css','CSS','downloads','ui-secondary','download')+btn(base+'.infy','INFINITE .infy','downloads','ui-secondary','download')+btn(base+'.json','JSON · .infy','downloads','ui-secondary','download')+btn(base+'.html','HTML','downloads','ui-secondary','download')+'</div></details>'+nativeBlock;
@@ -272,9 +276,30 @@ export function renderPortal({root,data,ids,repo,website,canonical,assets,editor
    return intro(g.title,'')+searchMarkup+catalogNav+(category==='resources'?resources:legacySearch+'<section class="ui-catalog-section" id="component-catalog"><div class="gallery-grid'+(category==='legacy'?' legacy-gallery':'')+'">'+g.items.map(renderItem).join('')+'</div></section>')+nextPrev;
   }
   function workspaceNav(){
-   return '<nav class="ui-row workspace-nav">'+['uilibs','translator','studio'].map(k=>btn(url(k),names[k],'applications',k===route?'ui-primary':'ui-secondary')).join('')+'</nav>';
+   return '<nav class="ui-row workspace-nav">'+['uilibs','translator','studio','ui-guide'].map(k=>btn(url(k),names[k],'applications',k===route?'ui-primary':'ui-secondary')).join('')+'</nav>';
+  }
+  function uiGuide(){
+   const tr=(uz,en)=>id==='uz'?uz:en;
+   const section=(title,desc,example='',lang='inf')=>panel(title,'<p>'+E(desc)+'</p>'+(example?code([lang,example],title):''));
+   return workspaceNav()+intro(names['ui-guide'],tr('Avval kodni Studio’da Run bilan sinang. Keyin shu fayldan desktop ilova yarating.','Test the code with Run in Studio, then build a desktop app from the same file.'))+
+   section(tr('1. Hisoblagich','1. Counter'),tr('view joriy holatdan ekran tuzadi. Har qator bitta element, maydonlar orasida \\t, qatorlar orasida \\n yoziladi. Tugma add_one funksiyasiga true yuboradi. Qaytgan son yangi holatga aylanadi va view qayta chaqiriladi.','view draws the current state. Use \\t between fields and \\n between elements. The button sends true to add_one. Its return value becomes the next state and triggers a fresh view.'),
+   'fn view(n: int) -> string {\n    return "INFINITE-UI 1\\ncard\\nheading\\t" + convert.int_string(n) + "\\nbutton\\tadd_one\\tprimary\\nend";\n}\nfn add_one(n: int, pressed: bool) -> int {\n    if pressed { return n + 1; }\n    return n;\n}\nfn main() {}')+
+   section(tr('2. Sozlama va build','2. Configuration and build'),tr('Kod faylini main.infinite deb saqlang. Auto .conf yoki ui-config holat, view va hodisalar ro‘yxatini yaratadi. CLI mavjud faylni almashtirmaydi. Hodisa nomi funksiya nomiga teng. Boshqa nom, yorliq yoki boshlang‘ich holat kerak bo‘lsa ui/native.conf ni tahrirlang.','Save as main.infinite. Auto .conf or ui-config derives state, view and events. The CLI preserves existing files. Event IDs match function names. Edit ui/native.conf for aliases, labels or custom initial state.'),
+   'inf check main.infinite\ninf ui-config main.infinite --state 0\ninf build main.infinite -o counter.exe --ui native','sh')+
+   section(tr('3. Rang va o‘lcham','3. Palette and dimensions'),tr('Quyidagi satrlarni sozlamaga qo‘shing. Mavjud kalitni almashtiring. Ajratgich bitta TAB. Ranglar #RRGGBB formatida. width 360–1200, height eng kam balandlik 100–2400. gap elementlar oralig‘i, padding ichki joy, radius burchak yumaloqligi 0–48 px. control-height 32–128, font-size 10–32, heading-size 12–48. shadow 0 bo‘lsa soya yo‘q, 16 eng kuchli.','Append these tab-separated settings, replacing duplicate keys. Use #RRGGBB colors. Width 360–1200, minimum height 100–2400. Gap, padding and corner radius 0–48 px. Control height 32–128, body 10–32, heading 12–48. Shadow depth ranges from 0 (off) to 16.'),
+   'theme\tdark\nwidth\t520\nheight\t320\nbackground\t#111210\nsurface\t#191b18\nraised\t#22241f\nforeground\t#eeefe9\nmuted\t#b6bbb2\nborder\t#41453f\naccent\t#b3efbd\non-accent\t#102616\npadding\t16\ngap\t8\nradius\t12\nshadow\t6\ncontrol-height\t44\nfont-size\t15\nheading-size\t23')+
+   section(tr('4. Joylashuv va animatsiya','4. Layout and animation'),tr('Har bir guruhni end bilan yoping. column vertikal, row yonma-yon, grid kataklar, card va panel fon beradi. heading, caption, text, code, badge, callout, divider, spacer va progress 0–100 ishlaydi. widget harakatlari tayyor effektlar. Quyidagi qatorlarni view satriga qo‘shing.','Close each group with end. Use column, row, grid, card or panel. Leaves include heading, caption, text, code, badge, callout, divider, spacer and progress 0–100. Widget animations are presets. Add the following rows to the view string.'),
+   'row\\nbadge\\tA\\nbadge\\tB\\nend\\nprogress\\t75\\nwidget\\tpulse')+
+   section(tr('5. Hodisalar','5. Events'),tr('button, switch va checkbox bool yuboradi. slider va number 0–100 oralig‘idagi int yuboradi. select, time, date, color va password string yuboradi. timed-input matnining birinchi sakkiz raqami millisekund. Kiruvchi matndagi TAB va yangi qatorlarni ekranga qo‘shishdan oldin almashtiring.','Buttons, switches and checkboxes send bool. Sliders and number controls send int from 0 to 100. Select, time, date, color and password send string. The first eight digits of timed-input are elapsed milliseconds. Replace tabs and newlines in user input before composing the tree.'),
+   'fn set_level(old: int, value: int) -> int {\n    if value < 0 { return old; }\n    return value;\n}\n// slider\\tset_level\\t50')+
+   section(tr('6. Konsol va kutubxonalar','6. Console and imports'),tr('Desktopda avval inf lib install ringx buyrug‘ini bajaring. Alohida faylda use buyruqlarini funksiyalardan oldin yozing. let mut o‘zgaruvchini yangilashga ruxsat beradi. while shart rost ekan takrorlaydi. Studio Run hisoblashni ishchi oqimda bajaradi. Stop uni to‘xtatadi. Fayl tizimi, tarmoq va FFI uchun desktop vositalari kerak.','On desktop, run inf lib install ringx first. Place use declarations before functions in standalone files. let mut permits assignment. while repeats while the condition holds. Run executes in a worker. Stop ends the session. Filesystem, network and FFI require desktop tools.'),
+   'use ringx;\nfn main() {\n    let mut i = 0;\n    while i < 4 {\n        print(ringx.previous(i, 4));\n        i = i + 1;\n    }\n}')+
+   section(tr('Studio boshqaruvi','Studio controls'),tr('Ctrl + Enter kodni ishga tushiradi. Auto funksiyalarni aniqlaydi. Console faqat main ni chaqiradi, Native UI esa view va hodisalarni ishlatadi. Kengaytirish oynasidan Esc bilan chiqing.','Ctrl + Enter runs the program. Auto detects the view. Console runs main. Native UI uses the view and event handlers. Escape leaves expanded mode.'))+
+   section(tr('7. JavaScript tarjimasi','7. Translating JavaScript'),tr('Faqat konsol uchun HTML va CSS ni bo‘shating. Hisoblagich uchun HTML maydoniga <output id="v">0</output><button id="up">+</button> qo‘ying. JavaScript maydoniga quyidagi kodni yozing. Tarjimon skriptni bajarmaydi. JS · for namunasida butun sonli funksiya va sikl bor. Murakkab DOM, async va tashqi modullar qo‘llanmaydi.','For console scripts clear HTML and CSS. For a counter use <output id="v">0</output><button id="up">+</button> and the JavaScript below. Translation never evaluates the script. Try JS · for for integer functions and loops. Complex DOM, async and external modules are unsupported.'),
+   'let n = 0;\ndocument.getElementById("up").addEventListener("click", () => {\n  n++;\n  document.getElementById("v").textContent = n;\n});','js');
   }
   function body(){
+   if(route==='ui-guide')return uiGuide();
    if(workspace)return workspaceNav()+(route==='studio'?studioMarkup(id,nativeCatalog):workbench(id));
    if(route==='home')return '<section class="hero"><div class="hero-content"><p class="version"><span class="version-dot"></span>v'+data.version+' <span>· '+E(l.labels[20])+'</span></p><h1>INFINITE<span class="hero-dot">.</span></h1><p class="hero-tagline">'+E(l.tagline)+'</p><p class="lead">'+E(l.intro)+'</p><div class="ui-row hero-actions">'+btn(url('downloads'),l.labels[3],'downloads','ui-primary')+btn(url('docs'),l.labels[2],'docs')+btn(repo+'/fork',t.fork,'fork')+btn(repo,t.star,'star')+'</div></div><div class="hero-code">'+code(examples[1],'main.infy · INFINITE')+'</div></section>'+
     '<div class="stat-strip ui-surface"><a href="'+url('libs')+'"><b>'+catalog.length+'</b><span>'+E(t.libs)+' (.infy)</span></a><a href="'+url('science')+'"><b>426</b><span>API</span></a><a href="'+url('editors')+'"><b>'+editors.length+'</b><span>'+E(t.editors)+'</span></a><a href="'+url('docs')+'"><b>'+ids.length+'</b><span>'+E(t.language)+'</span></a></div>'+
@@ -285,9 +310,39 @@ export function renderPortal({root,data,ids,repo,website,canonical,assets,editor
     '<section id="license" class="license-strip">'+icon('license')+'<div><h2>MIT</h2><p>'+E(l.labels[5])+'</p></div>'+btn(url('license'),l.labels[5],'arrow')+'</section>';
    if(route==='docs')return intro(names.docs,l.intro)+'<section>'+heading(l.labels[7],'quick')+code(quick)+'</section><section>'+heading(l.labels[2],'guide')+'<div class="route-grid">'+topicRoutes.map((r,i)=>routeCard(r,split(l.sections[i])[0])).join('')+'</div></section><div class="ui-row">'+btn(repo+'/tree/main/docs/'+id,'Markdown','docs')+btn(canonical+'REFERENCE.md',t.api,'external')+'</div>';
    if(route==='installation')return install();
-   if(route==='downloads')return intro(names.downloads,'')+platforms()+'<section>'+heading(({en:'Standalone desktop apps',uz:'Mustaqil desktop ilovalar',ru:'Автономные приложения',zh:'独立桌面应用',es:'Aplicaciones de escritorio',hi:'स्वतंत्र डेस्कटॉप ऐप',ar:'تطبيقات سطح المكتب',fr:'Applications de bureau',pt:'Aplicativos desktop',de:'Eigenständige Desktop-Apps'})[id],'applications')+'<p>Calculator · Block Shift · Typing Practice</p>'+cards([['Windows x64','infinite-desktop-examples-windows-x64.zip'],['Linux x64','infinite-desktop-examples-linux-x64.tar.gz'],['macOS Apple Silicon','infinite-desktop-examples-macos-arm64.tar.gz']].map(([os,file])=>panel(os,'<div class="ui-row">'+btn(downloads+file,t.download,'downloads','ui-primary')+btn(downloads+file+'.sha256','SHA-256','verify')+'</div>','applications')))+'</section>'+'<section>'+heading(t.verify,'verify')+cards(assets.map(([os,file,cmd])=>panel(os,code(['sh',cmd]),'safety')))+'</section><section>'+heading(t.installation,'setup')+routeCard('installation',split(l.sections[0])[0])+'</section><section>'+heading(t.editors,'editors')+editorCards()+'</section>'+btn(release,t.releases,'external');
+   if(route==='downloads')return intro(names.downloads,'')+platforms()+'<section>'+heading(({en:'Standalone desktop apps',uz:'Mustaqil desktop ilovalar',ru:'Автономные приложения',zh:'独立桌面应用',es:'Aplicaciones de escritorio',hi:'स्वतंत्र डेस्कटॉप ऐप',ar:'تطبيقات سطح المكتب',fr:'Applications de bureau',pt:'Aplicativos desktop',de:'Eigenständige Desktop-Apps'})[id],'applications')+'<p>'+E(({en:'One launcher for three apps',uz:'Uchta ilova uchun bitta ishga tushirgich',ru:'Один лаунчер для трёх приложений',zh:'三个应用共用一个启动器',es:'Un lanzador para tres aplicaciones',hi:'तीन ऐप के लिए एक लॉन्चर',ar:'مشغّل واحد لثلاثة تطبيقات',fr:'Un lanceur pour trois applications',pt:'Um inicializador para três aplicativos',de:'Ein Starter für drei Apps'})[id])+'</p><p>Calculator · Block Shift · Typing Practice</p>'+cards([['Windows x64','infinite-desktop-examples-windows-x64.zip'],['Linux x64','infinite-desktop-examples-linux-x64.tar.gz'],['macOS Apple Silicon','infinite-desktop-examples-macos-arm64.tar.gz']].map(([os,file])=>panel(os,'<div class="ui-row">'+btn(downloads+file,t.download,'downloads','ui-primary')+btn(downloads+file+'.sha256','SHA-256','verify')+'</div>','applications')))+'</section>'+'<section>'+heading(t.verify,'verify')+cards(assets.map(([os,file,cmd])=>panel(os,code(['sh',cmd]),'safety')))+'</section><section>'+heading(t.installation,'setup')+routeCard('installation',split(l.sections[0])[0])+'</section><section>'+heading(t.editors,'editors')+editorCards()+'</section>'+btn(release,t.releases,'external');
    if(route==='editors')return intro(names.editors,'')+paragraphs(split(l.sections[6]).filter(s=>/VSIX|VS Code|VSCodium|Cursor|LSP|Sublime Text/.test(s)).join(' '),2)+editorCards()+'<section>'+heading(t.installation,'setup')+routeCard('installation')+link(repo+'/tree/main/Extension',t.source)+'</section>';
-   if(route==='libs')return intro(names.libs,t.catalogNote)+'<div class="ui-row assets">'+btn(asset('assets/libraries.json'),'libraries.json','downloads','ui-primary','download')+btn(canonical+'REFERENCE.md',t.api,'docs')+'</div>'+code(['sh','inf new demo\ninf pkg list\ninf pkg builtin demo geomx\ninf lock demo\ninf check demo'])+'<div class="filter-bar"><label class="ui-field" for="lib-search">'+E(t.filter)+'</label><div class="search-wrap">'+icon('search')+'<input id="lib-search" type="search" placeholder="'+E(t.search)+'" autocomplete="off"></div><output id="lib-count" aria-live="polite">'+catalog.length+'</output></div><p id="lib-empty" hidden>'+E(t.noResults)+'</p><div class="library-grid">'+catalog.map(pkg=>'<article class="ui-card library" id="library-'+E(pkg.name)+'" data-library="'+E(pkg.name+' '+pkg.description[id]+' '+pkg.signatures.join(' '))+'"><div class="library-title"><span class="route-icon">'+icon('libs')+'</span><div><h2>'+E(pkg.name)+'</h2><small>v'+E(pkg.version)+' · .infy</small></div></div><p>'+E(pkg.description[id])+'</p>'+code(['inf',pkg.signatures.join('\n')],pkg.name+' · API')+code(['sh','inf pkg builtin demo '+pkg.name])+link(repo+'/blob/main/'+pkg.source,t.source)+'</article>').join('')+'</div>';
+   if(route==='libs'){
+    const instructions={
+     en:'Install only the libraries you use. The CLI verifies manifest and source hashes before installation. Run verify to check a local copy.',
+     uz:'Kerakli kutubxonalarni alohida o‘rnating. CLI avval manifest va manba kodining xeshlarini tekshiradi. Mahalliy nusxani verify bilan tekshiring.',
+     ru:'Устанавливайте библиотеки отдельно. CLI проверяет хеши манифеста и исходного кода. Команда verify проверяет локальную копию.',
+     zh:'按需安装库。CLI 会在安装前检查清单和源代码的哈希值。使用 verify 验证本地副本。',
+     es:'Instala solo las bibliotecas necesarias. La CLI comprueba los hashes del manifiesto y el código fuente. Usa verify para revisar la copia local.',
+     hi:'केवल ज़रूरी लाइब्रेरी इंस्टॉल करें। CLI मैनिफ़ेस्ट और सोर्स कोड के हैश जाँचता है। स्थानीय कॉपी जाँचने के लिए verify चलाएँ।',
+     ar:'ثبّت المكتبات المطلوبة فقط. تفحص الأداة بصمات ملف التعريف والمصدر قبل التثبيت. استخدم verify لفحص النسخة المحلية.',
+     fr:'Installez les bibliothèques à la demande. La CLI vérifie les empreintes du manifeste et du code source. Utilisez verify pour contrôler la copie locale.',
+     pt:'Instale apenas as bibliotecas necessárias. A CLI verifica os hashes do manifesto e do código-fonte. Use verify para conferir a cópia local.',
+     de:'Bibliotheken einzeln installieren. Die CLI prüft die Hashwerte von Manifest und Quelltext vor der Installation. Mit verify die lokale Kopie prüfen.'
+    };
+    const registryLinks=registries.map(({file,digest})=>'<div class="ui-row">'+
+      btn(prefix+'packages/'+file,file,'downloads','ui-secondary','download')+
+      link(prefix+'packages/'+file+'.sha256','SHA-256','verify')+
+      '<code dir="ltr" style="overflow-wrap:anywhere">'+digest+'</code></div>').join('');
+    const extensions=registries[1].entries.map(({name,version,dir})=>{
+     const alias=name.replace(/^ext_/,'');
+     return '<div class="ui-row"><strong>'+alias+'</strong><small>v'+version+'</small>'+
+      link(prefix+'packages/'+dir+'src/lib.infy','lib.infy','downloads')+
+      '<code dir="ltr">inf lib install '+alias+'</code>'+
+      '<details><summary>'+E(t.update)+'</summary>'+code(['sh','inf lib update '+alias+' '+version+' '+registries[1].digest])+'</details></div>';
+    }).join('');
+    return intro(names.libs,instructions[id])+'<div class="ui-row assets">'+btn(asset('assets/libraries.json'),'libraries.json','downloads','ui-primary','download')+btn(canonical+'REFERENCE.md',t.api,'docs')+'</div>'+code(['sh','inf lib list\ninf lib install geomx\ninf lib verify geomx\ninf lib update geomx'])+
+     '<details><summary>stdlib · '+registries[1].entries.length+'</summary>'+extensions+'</details>'+
+     '<details><summary>GitHub Pages · SHA-256</summary>'+registryLinks+'</details>'+'<div class="filter-bar"><label class="ui-field" for="lib-search">'+E(t.filter)+'</label><div class="search-wrap">'+icon('search')+'<input id="lib-search" type="search" placeholder="'+E(t.search)+'" autocomplete="off"></div><output id="lib-count" aria-live="polite">'+catalog.length+'</output></div><p id="lib-empty" hidden>'+E(t.noResults)+'</p><div class="library-grid">'+catalog.map(pkg=>'<article class="ui-card library" id="library-'+E(pkg.name)+'" data-library="'+E(pkg.name+' '+pkg.description[id]+' '+pkg.signatures.join(' '))+'"><div class="library-title"><span class="route-icon">'+icon('libs')+'</span><div><h2>'+E(pkg.name)+'</h2><small>v'+E(pkg.version)+' · .infy</small></div></div><p>'+E(pkg.description[id])+'</p>'+code(['inf',pkg.signatures.join('\n')],pkg.name+' · API')+code(['sh','inf lib install '+pkg.name+'\ninf lib verify '+pkg.name+'\ninf lib update '+pkg.name+' '+pkg.version+' '+registries[0].digest])+
+     '<div class="ui-row">'+link(repo+'/blob/main/'+pkg.source,t.source)+
+     btn(prefix+'packages/'+pkg.name+'/'+pkg.version+'/src/lib.infy','lib.infy','downloads','ui-secondary','download')+
+     btn(prefix+'packages/'+pkg.name+'/'+pkg.version+'/inf.toml','inf.toml','downloads','ui-secondary','download')+'</div></article>').join('')+'</div>';
+   }
    if(isUI)return gallery();
    if(route==='roadmap')return intro(names.roadmap,t.roadmapNote)+'<div class="roadmap-grid"><section>'+heading(t.available,'available')+'<div class="roadmap-track">'+l.existing.concat(l.new).map(s=>'<article class="ui-card roadmap-item"><span class="status-icon good">'+icon('check')+'</span><p>'+E(s)+'</p></article>').join('')+'</div></section><section>'+heading(t.planned,'planned')+'<div class="roadmap-track">'+roadmap[id].map(s=>'<article class="ui-card roadmap-item"><span class="status-icon">'+icon('roadmap')+'</span><p>'+E(s)+'</p></article>').join('')+'</div>'+hosting()+'</section></div>'+btn(repo+'/blob/main/ROADMAP.md',t.source,'external');
    if(route==='comparison'){
@@ -313,7 +368,7 @@ export function renderPortal({root,data,ids,repo,website,canonical,assets,editor
  if(full)for(const suffix of ['',...catalogCategories.map(g=>g.slug+'/')])set('page/uilib/'+suffix+'index.html',redirect((suffix?'../../':'../')+'en/uilibs/'+suffix));
  for(const id of ids){
   set('page/'+id+'/index.html',render(id,'home'));
-  if(full)for(const route of [...routes.slice(1),...catalogRoutes,'studio','translator'])set('page/'+id+'/'+route+'/index.html',render(id,route));
+  if(full)for(const route of [...routes.slice(1),...catalogRoutes,'studio','translator','ui-guide'])set('page/'+id+'/'+route+'/index.html',render(id,route));
   if(full)for(const suffix of ['',...catalogCategories.map(g=>g.slug+'/')])set('page/'+id+'/uilib/'+suffix+'index.html',redirect('../../'+(suffix?'../':'')+id+'/uilibs/'+suffix));
  }
  set('page/index.html',render('en','home',true));

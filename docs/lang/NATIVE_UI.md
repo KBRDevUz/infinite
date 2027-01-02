@@ -1,5 +1,45 @@
 # INFINITE native UI — experimental
 
+## Portable examples and Studio
+
+In 0.1.0-alpha.2.1.7 the UI Kit .infinite downloads include a contiguous
+header of `// @ui ` comments. Each comment contains one exact manifest line,
+including its tabs. This preserves labels, handler bindings, initial state,
+window dimensions and theme when moving the source alone. A sidecar
+`ui/native.conf` overrides a valid header. For manifest projects continue
+to use the sidecar. Auto configuration by signature is a fallback for
+standalone native executables without either source of settings.
+
+Studio uses the desktop Form layout at the selected width. It measures the
+active tree again after a resize or event. Browser fonts, date pickers,
+file dialogs, media backends and OS window decorations still vary. Compare
+the same theme, width and settings before reporting a layout difference.
+The GTK date control reserves room for a full calendar.
+
+Windows and Linux standalone GUI payloads use a compact representation
+when repeated byte sequences save space. The host also reads older raw
+payloads. The macOS host has a fixed reserved payload slot.
+
+## Generate and style a window
+
+Run `inf ui-config main.infinite --state 0` alongside a source file with
+`fn view(n: int) -> string` and at least one handler such as
+`fn add(n: int, pressed: bool) -> int`. The command creates ui/native.conf
+without overwriting a file. It derives IDs from matching function names,
+including helpers of the same signature. Review these bindings for custom
+IDs. Defaults are 0, 0.0, false or Ready according to state type.
+A standalone executable build with explicit `--ui native` can infer missing
+configuration in memory.
+
+Add tab-separated rows to native.conf. Window colors use #RRGGBB for
+background, surface, foreground, muted, raised, border, accent and on-accent.
+Heights and spacing are integers in pixels. Height sets a minimum (100–2400).
+Padding, gap and radius accept 0–48, control-height 32–128, font-size 10–32,
+heading-size 12–48 and shadow 0–16. Use lowercase keys. Settings apply to
+the window palette, with platform-specific widget metrics. The layout
+accepts up to 256 nodes and eleven nested groups. See the portal UI guide
+for a complete example.
+
 The web library remains available unchanged: HTML/CSS/JS via `web-build`
 or local authenticated `ui-serve`. Native mode does not run HTML, arbitrary
 CSS or JavaScript. It shares the bounded INFINITE UI tree, transactional typed
@@ -59,7 +99,7 @@ close-label	×
 ```
 
 State types: int, float, bool, string. View signature: (state) -> string.
-Handler: (state, typed input) -> state. One to 32 unique events, view and
+Handler: (state, typed input) -> state. One to 64 unique events, view and
 handler names explicitly allowlisted. Width 360–1200; title height 32–80.
 Theme light/dark. System chrome is default; custom chrome is Windows-only.
 Custom title bar supports caption text, foreground/background, height,
@@ -171,3 +211,32 @@ The host streams the selected file to the player on stdin. Guest code cannot
 supply a path. Playback opens a separate window. It requires an installed
 decoder and a streamable file. Formats requiring seeks or linked resources
 may fail. The bundled demo remains usable without this player.
+
+## Reusable native components
+
+Place `use ui;` above the first function. Each helper returns tree rows.
+Join fragments with a newline and add the header once. Labels and values
+are single-line fields. The gauge clamps its percentage to 0–100.
+
+~~~inf
+use ui;
+fn view(n: int) -> string {
+    return "INFINITE-UI 1\n" + ui.metric("Count", convert.int_string(n))
+        + "\n" + ui.gauge("Power", n) + "\nbutton\tadd";
+}
+fn add(n: int, b: bool) -> int { return n + 1; }
+fn main() {}
+~~~
+
+Other fragments include `ui.profile(name, description, status)`,
+`ui.timeline_entry(time, title, detail)`, `ui.loading(message)`,
+`ui.breadcrumb(parent, current)`, `ui.empty_state(title, reason)` and
+`ui.key_value(key, value)`. All arguments in this list are strings.
+
+### Compact controls
+
+Rows and toolbars containing only single-symbol buttons use square controls
+and wrap when space runs out. Named HTML radio groups translate to mutually
+exclusive buttons. Their selected state is stored independently of checkboxes
+and switches. Native symbols depend on the installed font. Platform file
+choosers, calendars and media controls retain their system behavior.

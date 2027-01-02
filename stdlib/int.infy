@@ -1,0 +1,8 @@
+// ext_int v1.0.0
+fn clamp_between(n: int, lo: int, hi: int) -> int {
+    return int.min(hi,int.max(lo,n));
+}
+
+fn clamp_nonnegative(value: int) -> int {
+    return int.max(value, 0);
+}

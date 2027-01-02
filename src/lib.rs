@@ -17,7 +17,9 @@ pub mod host_ffi;
 pub mod http;
 pub mod ir;
 pub mod lexer;
+pub mod libraries;
 mod monomorphize;
+mod namespace;
 pub mod native;
 pub mod native_image;
 pub mod native_ui;
@@ -35,6 +37,7 @@ pub mod stdlib;
 pub mod tooling;
 pub mod ui_config;
 pub mod ui_core;
+pub mod ui_infer;
 pub mod ui_layout;
 pub mod ui_session;
 #[path = "../uilibs/native-theme.rs"]

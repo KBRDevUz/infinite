@@ -1,13 +1,62 @@
 use crate::ast::*;
 use crate::lexer::{lex, Located, Token};
+use std::collections::BTreeMap;
+
+pub(crate) fn imports(tokens: &mut Vec<Located>) -> Result<BTreeMap<String, Span>> {
+    let mut imports = BTreeMap::new();
+    let mut index = 0;
+    while matches!(&tokens[index].token, Token::Ident(word) if word == "use") {
+        let span = tokens[index].span;
+        let Some(Located {
+            token: Token::Ident(name),
+            ..
+        }) = tokens.get(index + 1)
+        else {
+            return Err(Diagnostic::new(span, "expected package name after use"));
+        };
+        if !tokens
+            .get(index + 2)
+            .is_some_and(|t| t.token == Token::Semi)
+        {
+            return Err(Diagnostic::new(
+                span,
+                "expected semicolon after package name",
+            ));
+        }
+        if imports.insert(name.clone(), span).is_some() {
+            return Err(Diagnostic::new(span, format!("repeated package {name}")));
+        }
+        index += 3;
+    }
+    tokens.drain(..index);
+    Ok(imports)
+}
 
 pub fn parse(source: &str) -> Result<Program> {
-    parse_with_record_base(source, 0)
+    let mut tokens = lex(source)?;
+    let imports = imports(&mut tokens)?;
+    let mut program = parse_tokens(tokens, 0)?;
+    for (name, span) in imports {
+        let content = crate::libraries::source(&name).map_err(|e| Diagnostic::new(span, e))?;
+        let library = parse_with_record_base(&content, 0)?;
+        let prefix = format!("{name}.");
+        for mut function in library.functions {
+            function.name = format!("{prefix}{}", function.name);
+            crate::namespace::shift_block(&mut function.body, 0, &prefix, &Default::default())
+                .map_err(|error| Diagnostic::new(function.span, error))?;
+            program.functions.push(function);
+        }
+    }
+    Ok(program)
 }
 
 pub(crate) fn parse_with_record_base(source: &str, record_base: u32) -> Result<Program> {
+    parse_tokens(lex(source)?, record_base)
+}
+
+fn parse_tokens(tokens: Vec<Located>, record_base: u32) -> Result<Program> {
     Parser {
-        tokens: lex(source)?,
+        tokens,
         index: 0,
         depth: 0,
         type_params: Vec::new(),

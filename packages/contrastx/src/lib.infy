@@ -1,0 +1,12 @@
+// contrastx v1.1.0
+fn ratio(a: float, b: float) -> float {
+    return (math.max(a,b)+0.05)/(math.min(a,b)+0.05);
+}
+fn black_ratio(luminance: float) -> float {
+    return (luminance+0.05)/0.05;
+}
+
+fn prefer_white(luminance: float) -> bool {
+    if luminance < 0.0 || luminance > 1.0 { throw { "invalid luminance" }; }
+    return ratio(1.0, luminance) > black_ratio(luminance);
+}

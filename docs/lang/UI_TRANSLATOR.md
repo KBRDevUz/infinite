@@ -1,4 +1,70 @@
-# HTML + CSS to INFINITE · preview 0.4.0
+# HTML + CSS to INFINITE · preview 0.7.0
+
+## Studio Run and script translation
+
+Run executes checked INFINITE IR locally in a dedicated WebAssembly worker.
+Use Stop to discard the session. The worker has a 128 MiB memory ceiling and
+a 30 second timeout per operation. Host I/O, native extensions and desktop
+processes require the installed tools. Run and Render use the same checked VM. For UI programs the worker also
+calculates desktop layout boxes. Run prints console output literally. Render
+can display the restricted HTML and CSS produced for .infy.
+Auto .conf uses the same inference as the CLI. Ctrl+Enter runs the current
+source. Choose Console to run main when a file also declares a view, or
+choose Native UI to use the configured view. The expanded editor closes
+with Escape. The editor inserts a tab in configuration fields and four
+spaces in source. Shift+Tab moves keyboard focus out of the editor.
+
+Clear HTML and CSS for console translation. Use explicit semicolons,
+declarations with initializers, numeric arithmetic, comparisons, if/else,
+while blocks, standalone increments and console.log with one expression.
+Counted for loops require a declared mutable counter, a condition, an
+assignment or increment and a braced body. Named functions use immutable
+integer parameters and return an integer. Define them before use. Top-level
+const arrow functions use the same integer signature. For example,
+
+~~~js
+const twice = n => n * 2;
+const add = (a, b) => a + b;
+console.log(Math.max(0, twice(add(10, 11)), 8));
+~~~
+
+Chained string operations include trim, toLowerCase, toUpperCase, startsWith,
+endsWith, includes, repeat, replaceAll and length. INFINITE counts Unicode
+scalar values, so the result can differ from JavaScript UTF-16 length.
+Use else if for several conditions. Compound assignments include %=.
+ Math.abs,
+Math.min, Math.max and Math.pow map to checked integer operations. No
+closures, var hoisting, break, continue or implicit type conversion.
+INFINITE type and division semantics apply. JavaScript coercion, async,
+imports and general DOM manipulation are unsupported. Translation is a
+source transformation and Run checks the generated code.
+
+~~~js
+let n = 0;
+while (n < 6) { n++; }
+console.log(n * 7);
+~~~
+
+For a native counter use HTML `<output id="v">0</output><button id="up">+</button>`
+with the following JavaScript. Multiple buttons can increment or decrement
+the same integer. Use one output and no form inputs. ID-only querySelector,
+onclick assignments and function() callbacks are supported. A handler
+may reset to an unsigned integer literal or apply +=, -= or *= before
+assigning the counter to textContent or innerText. The initial integer may
+be negative. A const alias can refer to an element selected by ID. Prefix
+increments and assignments such as n = n + 2 are also supported.
+
+~~~js
+let n = 0;
+document.getElementById("up").addEventListener("click", () => {
+  n++;
+  document.getElementById("v").textContent = n;
+});
+~~~
+
+Set root group background, color, border-color and accent-color in hex.
+Padding, gap, border-radius, font-size and height use whole pixel values.
+Dialog maps to a card, meter to progress and output to a callout.
 
 Open [Translator](https://kbrdevuz.github.io/infinite/en/translator/).
 Paste a fragment and a stylesheet into separate fields. Select a target and convert.
@@ -22,9 +88,9 @@ checkbox must keep its previous state. Open [Workflow](https://kbrdevuz.github.i
 to exercise typed callbacks and progress. The browser uses the UI Kit CSS
 for the preview. Desktop fonts, window chrome and toolkit behavior may vary.
 
-Studio interprets a bounded subset locally. It supports functions, simple
-scalar declarations and assignment, conditions, returns, arithmetic,
-comparisons, print and the string helpers used by the examples. It rejects
+Studio executes checked IR in a bounded worker. Use Ctrl+S or Command+S to
+prepare downloads. The width control recalculates the active layout without
+rerunning main or resetting the current form. It rejects
 unsupported syntax, unknown calls and excessive nesting. No shell, external
 services, local files or native binaries are available to preview code.
 For the full language use the CLI. Printed converter fragments are displayed
@@ -46,7 +112,12 @@ using restricted elements and styles. Plain printed text stays text.
 form { width: 480px; color-scheme: dark }
 ```
 
-Use integral root widths from 360 to 1200 pixels. The native generator
+Use integral root widths from 360 to 1200 pixels. Colors accept opaque
+three- or six-digit hex and integer rgb(). One rem maps to 16 pixels.
+A shared button/input height maps to control-height, and a heading size
+maps to heading-size. These settings apply to the entire window. Conflicting
+control heights produce a translation error. A reset button restores the
+initial fields of the generated single-state form. The native generator
 supports single-line text, email, telephone, URL, search, masked passwords,
 checkboxes, switches, numbers and ranges (0–100), dates, times, colors and
 single selections. Submit text with Enter. Link a separate label to its input with for and id. Large vertical gaps in columns, lists and cards map to discrete spacers. Horizontal gaps use the native theme. Each generated field owns
@@ -60,8 +131,9 @@ remain unsupported.
 
 ## Create a native app
 
-Choose `.infinite`. Save `main.infinite` next to the `ui` directory and put
-`native.conf` inside it. Both files are required. The generated view returns
+Choose `.infinite`. The downloaded source carries settings as leading
+`// @ui ` comments. Keep the header when copying the file. A separate
+`ui/native.conf` takes precedence when present. The generated view returns
 an INFINITE-UI tree. A button has a typed handler that displays its label
 in the status line. Replace the handler body with application logic.
 
@@ -105,7 +177,7 @@ Use a new output directory. The script builds the native conversion
 fixtures, runs the web fixture and checks bounds and intersections across
 every initial sample and review page. On Linux the review workflow also
 captures GTK windows under Xvfb. The generated gallery uses numbered controls
-with a legend because a single form supports 32 event IDs. Previous and Next
+with a legend because a single form supports 64 event IDs. Previous and Next
 navigate snapshots. Use the original standalone apps for interactive tests.
 All 52 entries include native source and configuration. A successful build does not
 confer visual approval. Record versioned approval only after comparison with
@@ -122,22 +194,22 @@ verified before enabling execution. No shared-host engine ships in this preview.
 
 ## Open a saved example
 
-Select the source and its matching native.conf together using the Studio file
-picker. For a print program, select only the source. File contents stay in
+Open the portable source alone, or select both the source and native.conf
+in Studio. For a two-file project, the selected configuration takes priority. For a print program, select only the source. File contents stay in
 the page. Opening a new sample replaces the editor contents. Save changes
-before switching samples. Studio limits code to 256 KiB and settings to 16 KiB
+before switching samples. Studio limits code to 1,000,000 bytes and settings to 32 KiB
 on import.
 
 The converter accepts a label wrapping a single input or select, a local
 file picker, an empty time element for the live clock, ruby with rt readings,
 and semantic elements including figure, figcaption and blockquote. Group
-selectors with commas or combine a tag, classes and an ID. Descendant and direct child selectors are supported. Scripts and external resources remain unsupported.
+selectors with commas or combine a tag, classes and an ID. Descendant and direct child selectors are supported. Inline script tags and external resources remain unsupported.
 
 ## Local documents and media
 
 The native translator accepts 128 KiB of combined input, up to 320 parsed
 elements per document, 512 selectors and 2,048 UTF-8 bytes per text leaf.
-The generated UI must fit 128 nodes, seven nested groups and 32 events.
+The generated UI must fit 256 nodes, eleven nested groups and 64 events.
 
 ~~~html
 <article>

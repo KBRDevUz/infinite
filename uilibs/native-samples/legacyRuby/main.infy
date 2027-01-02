@@ -1,6 +1,6 @@
 // Ruby annotations — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
-    return "INFINITE-UI 1\nheading\tRuby annotations\ncaption\trb rtc  →  ruby rt rp\ncard\nrow\ncolumn\ncaption\tむげん\nheading\t無限\nend\ncolumn\ncaption\tかん\nheading\t漢\nend\ncolumn\ncaption\tじ\nheading\t字\nend\nend\nend\ncard\ncaption\tinfinity\nheading\t∞\nend";
+    return "INFINITE-UI 1\nheading\tRuby annotations\ncaption\tCompatibility replacement\ncode\t<rb> <rtc> → <ruby> <rt> <rp>\ncard\nrow\ncolumn\ncaption\tむげん\nheading\t無限\nend\ncolumn\ncaption\tかん\nheading\t漢\nend\ncolumn\ncaption\tじ\nheading\t字\nend\nend\nend\ncard\ncaption\tinfinity\nheading\t∞\nend";
 }
 fn refresh(state: string, input: bool) -> string { return state; }
 fn main() {}

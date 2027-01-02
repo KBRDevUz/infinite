@@ -76,11 +76,13 @@ def verify_assets(directory, version, commit, extensions=None):
         required |= {f"docs/{language}/START.md" for language in LANGS}
         required |= {f"docs/{language}/{name}" for language in LANGS if language != "ja"
                      for name in ("README.md", "GUIDE.md", "NEW.md", "SYSTEMS.md")}
-        required |= {f"packages/{package}/{file}" for package in
-                     ("anglesx", "colorx", "combinx", "decimalx", "geomx", "integerx", "interpx",
-                      "mathx", "metricx", "motionx", "physicsx", "probx", "rangesx", "scalex",
-                      "seriesx", "statsx", "textx", "unitsx", "vec2x", "vectorx", "buildx", "validatex", "algox", "timex", "budgetx", "geometryx", "layoutx", "logx")
-                     for file in ("inf.toml", "src/lib.infy")}
+        require(report.get("detached_library_store") == "passed", f"Detached library smoke missing: {name}")
+        require(not any(p.startswith(("packages/", "stdlib/", "uilibs/native-kit/", "examples/desktop/"))
+                        for p in files), f"Unexpected optional library or desktop sample in {name}")
+        for tool in (f"inf{suffix}", f"inf-app-host{suffix}", f"uninstall{suffix}"):
+            binary = read(tool)
+            for src in list((ROOT / "packages").glob("*/src/lib.infy")) + list((ROOT / "stdlib").glob("*.infy")) + [ROOT / "uilibs/native-kit/src/lib.infy"]:
+                require(src.read_bytes().replace(b"\r\n", b"\n") not in binary, f"Embedded optional library {src} in {name}")
         require(required <= files, f"Missing installed content: {name}")
         require({path.split("/")[1] for path in files if path.startswith("docs/")} == set(LANGS),
                 f"Locale payload mismatch: {name}")

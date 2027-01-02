@@ -24,6 +24,8 @@ jobs:
       - run: node tools/test_docs_site.mjs
       - name: Build all portal routes
         run: node tools/docs-site.mjs
+      - name: Compile and exercise the offline Studio VM
+        run: bash tools/build-studio.sh
       - name: Browser QA for portal
         run: |
           npm install --prefix "$RUNNER_TEMP/infinite-web-test" --no-save --package-lock=false playwright@1.51.1

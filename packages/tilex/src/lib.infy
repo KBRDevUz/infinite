@@ -1,0 +1,12 @@
+// tilex v1.1.0
+fn column(index: int, cols: int) -> int {
+    return index%cols;
+}
+fn row(index: int, cols: int) -> int {
+    return index/cols;
+}
+
+fn index(row: int, column: int, cols: int) -> int {
+    if row < 0 || column < 0 || column >= cols { throw { "invalid tile" }; }
+    return row * cols + column;
+}

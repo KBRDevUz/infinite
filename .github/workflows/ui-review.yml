@@ -30,6 +30,7 @@ jobs:
         if: always()
         run: |
           node tools/docs-site.mjs
+          bash tools/build-studio.sh
           npm install --prefix "$RUNNER_TEMP/gallery" --no-save --package-lock=false playwright@1.51.1
           "$RUNNER_TEMP/gallery/node_modules/.bin/playwright" install --with-deps chromium
           NODE_PATH="$RUNNER_TEMP/gallery/node_modules" UI_REVIEW=1 node tools/test_portal_browser.cjs

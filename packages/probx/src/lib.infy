@@ -1,3 +1,4 @@
+// probx v1.1.0
 fn odds(p: float) -> float {
     if p < 0.0 || p >= 1.0 { throw { "probability must be in [0,1)" }; }
     return p / (1.0 - p);
@@ -13,4 +14,12 @@ fn independent_union(a: float, b: float) -> float {
 fn conditional(joint: float, given: float) -> float {
     if given <= 0.0 || given > 1.0 || joint < 0.0 || joint > given { throw { "invalid conditional probability" }; }
     return joint / given;
+}
+fn complement(p: float) -> float {
+    return 1.0-p;
+}
+
+fn independent_intersection(a: float, b: float) -> float {
+    if a < 0.0 || a > 1.0 || b < 0.0 || b > 1.0 { throw { "invalid probability" }; }
+    return a * b;
 }

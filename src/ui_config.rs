@@ -10,6 +10,9 @@ use std::collections::HashSet;
 pub struct Window {
     pub title: String,
     pub width: i32,
+    pub min_height: i32,
+    pub shadow: i32,
+    pub styles: Vec<(String, String)>,
     pub dark: bool,
     pub custom: bool,
     pub title_height: i32,
@@ -26,6 +29,9 @@ impl Default for Window {
         Self {
             title: "INFINITE".into(),
             width: 640,
+            min_height: 0,
+            shadow: 0,
+            styles: Vec::new(),
             dark: false,
             custom: false,
             title_height: 40,
@@ -41,7 +47,30 @@ impl Default for Window {
 }
 impl Window {
     pub fn palette(&self) -> Result<Palette, String> {
-        Palette::load(self.dark)
+        let mut palette = Palette::load(self.dark)?;
+        for (key, value) in &self.styles {
+            match key.as_str() {
+                "background" => palette.bg = Color::parse(value)?,
+                "surface" => palette.surface = Color::parse(value)?,
+                "raised" => palette.raised = Color::parse(value)?,
+                "foreground" => palette.text = Color::parse(value)?,
+                "muted" => palette.muted = Color::parse(value)?,
+                "border" => palette.line = Color::parse(value)?,
+                "accent" => palette.accent = Color::parse(value)?,
+                "on-accent" => palette.on_accent = Color::parse(value)?,
+                "gap" => palette.gap = number(value, 0..=48)?,
+                "padding" => palette.padding = number(value, 0..=48)?,
+                "radius" => {
+                    palette.radius = number(value, 0..=48)?;
+                    palette.radius_md = palette.radius;
+                }
+                "control-height" => palette.control_height = number(value, 32..=128)?,
+                "font-size" => palette.body_size = number(value, 10..=32)?,
+                "heading-size" => palette.heading_size = number(value, 12..=48)?,
+                _ => return Err(format!("unknown style {key}")),
+            }
+        }
+        Ok(palette)
     }
 }
 #[derive(Clone, Debug)]
@@ -116,7 +145,7 @@ pub fn parse(source: &str) -> Result<Config, String> {
                 let [event, handler, ty, caption] = parts.as_slice() else {
                     return Err("event requires ID, handler, type and label".into());
                 };
-                if events.len() == 32 || !event_ids.insert(*event) {
+                if events.len() == 64 || !event_ids.insert(*event) {
                     return Err("too many or duplicate UI events".into());
                 }
                 events.push(Event {
@@ -128,6 +157,11 @@ pub fn parse(source: &str) -> Result<Config, String> {
             }
             "title" => window.title = label(value, 128)?,
             "width" => window.width = number(value, 360..=1200)?,
+            "height" => window.min_height = number(value, 100..=2400)?,
+            "shadow" => window.shadow = number(value, 0..=16)?,
+            "background" | "surface" | "raised" | "foreground" | "muted" | "border" | "accent"
+            | "on-accent" | "gap" | "padding" | "radius" | "control-height" | "font-size"
+            | "heading-size" => window.styles.push((key.into(), value.into())),
             "theme" => {
                 window.dark = match value {
                     "light" => false,
@@ -158,6 +192,7 @@ pub fn parse(source: &str) -> Result<Config, String> {
     if events.is_empty() || events.iter().any(|e| e.handler == view) {
         return Err("native UI requires distinct view and event handler".into());
     }
+    window.palette()?;
     Ok(Config {
         state,
         view,

@@ -18,6 +18,9 @@ use std::{
 #[cfg(not(target_os = "macos"))]
 use std::{fs::OpenOptions, io::Write};
 
+#[path = "app_pack.rs"]
+mod pack;
+
 type Result<T> = std::result::Result<T, String>;
 const MAGIC: &[u8; 16] = b"INF_APP_IMAGE_V1";
 const FOOTER: usize = 16 + 8 + 64;
@@ -127,7 +130,7 @@ fn payload(module: &Module, config: &str) -> Result<Vec<u8>> {
     data.extend_from_slice(&(config.len() as u32).to_le_bytes());
     data.extend_from_slice(config.as_bytes());
     data.extend_from_slice(&ir);
-    Ok(data)
+    Ok(pack::pack(data))
 }
 
 fn decode(data: &[u8]) -> Result<(Backend, ui_config::Config)> {
@@ -265,7 +268,8 @@ fn build_overlay(runtime_path: &Path, data: &[u8], output: &Path) -> Result<()> 
 }
 
 fn run(data: &[u8], args: &[String]) -> Result<String> {
-    let (backend, config) = decode(data)?;
+    let raw = pack::unpack(data, CAP)?;
+    let (backend, config) = decode(&raw)?;
     let mut session =
         Session::from_backend(backend, config.state, &config.view, config.events, true)?;
     match args {

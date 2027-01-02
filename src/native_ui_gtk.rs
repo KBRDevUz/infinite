@@ -525,7 +525,7 @@ pub fn present_live(
             return Err("cannot create GTK dialog".into());
         }
         let mut theme_provider = std::ptr::null_mut();
-        let mut callbacks: Box<[_]> = (0..32)
+        let mut callbacks: Box<[_]> = (0..64)
             .map(|index| Callback {
                 dialog,
                 response: 1000 + index as I,
@@ -551,6 +551,10 @@ pub fn present_live(
                 write!(style," button.inf-{name} {{ background-color: {}; color: {}; border-color: {}; border-radius: {}px; }} button.inf-{name}:active {{ background-color: {}; color: {}; }}",b.background.css(),b.foreground.css(),b.border.css(),b.radius,pressed.background.css(),pressed.foreground.css()).unwrap();
             }
             use std::fmt::Write;
+            write!(style, "label, entry, button {{ font-size: {}px; }} label.inf-heading {{ font-size: {}px; }}", p.body_size, p.heading_size).unwrap();
+            if form.window.shadow > 0 {
+                write!(style, "frame.inf-card, frame.inf-raised {{ box-shadow: 0 {}px {}px rgba(0,0,0,.30); }}", form.window.shadow/2, form.window.shadow).unwrap();
+            }
             write!(style," frame.inf-card {{ background-color: {}; border: 1px solid {}; border-radius: {}px; }} frame.inf-raised {{ background-color: {}; border: 1px solid {}; border-radius: {}px; }}",p.surface.css(),p.line.css(),p.radius_md,p.raised.css(),p.line.css(),p.radius_md).unwrap();
             write!(style, "entry, combobox button, spinbutton {{ background-image: none; background-color: {}; color: {}; border: 1px solid {}; border-radius: {}px; }} entry:focus, button:focus, combobox button:focus {{ outline-color: {}; }} entry selection {{ background-color: {}; color: {}; }} scrollbar slider {{ min-width: 8px; min-height: 28px; background-color: {}; border-radius: {}px; }} scrollbar trough {{ background-color: {}; }} checkbutton check, switch {{ border-color: {}; background-color: {}; }} checkbutton check:checked, switch:checked {{ background-color: {}; color: {}; }} scale trough {{ background-color: {}; }} scale highlight {{ background-color: {}; }} scale slider {{ background-color: {}; border-color: {}; }} .inf-callout {{ padding: 4px 8px; }} .inf-code {{ font-family: monospace; background-color: {}; padding: 4px 8px; }} button {{ font-weight: 600; min-height: 24px; }}",
                 p.surface.css(), p.text.css(), p.line.css(), p.radius, p.focus.css(),
@@ -578,6 +582,13 @@ pub fn present_live(
                 calendar:indeterminate {{ color: {muted}; }}
                 spinbutton button, button.color, combobox button {{
                     background: {surface}; color: {fg}; padding: 2px 6px;
+                }}
+                filechooserbutton button, filechooserbutton combobox button {{
+                    background: {surface}; color: {fg}; border: 1px solid {line};
+                }}
+                label.inf-badge {{
+                    background: {raised}; color: {fg}; border-radius: 99px;
+                    padding: 2px 6px; font-size: 13px; font-weight: 600;
                 }}
                 switch {{ min-width: 38px; min-height: 18px; padding: 2px;
                     border: 1px solid {muted}; border-radius: 99px; color: transparent;
@@ -807,11 +818,13 @@ impl Controls {
                         let w = (a.gtk_label_new)(label.as_ptr());
                         if !w.is_null() {
                             (a.gtk_label_set_line_wrap)(w, 1);
-                            (a.gtk_label_set_xalign)(w, 0.0);
+                            let center = matches!(c.kind, Kind::Badge);
+                            (a.gtk_label_set_xalign)(w, if center { 0.5 } else { 0.0 });
                             let class = match c.kind {
                                 Kind::Heading => Some(c"inf-heading"),
                                 Kind::Caption => Some(c"inf-caption"),
-                                Kind::Badge | Kind::Callout => Some(c"inf-callout"),
+                                Kind::Badge => Some(c"inf-badge"),
+                                Kind::Callout => Some(c"inf-callout"),
                                 Kind::Code => Some(c"inf-code"),
                                 _ => None,
                             };
