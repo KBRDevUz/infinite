@@ -1,3 +1,4 @@
+// combinx v1.1.0
 fn factorial(n: int) -> int {
     if n < 0 || n > 20 { throw { "factorial expects 0..20" }; }
     let mut result = 1;
@@ -20,4 +21,9 @@ fn permutations(n: int, k: int) -> int {
 }
 fn unordered_pairs(n: int) -> int {
     return n*(n-1)/2;
+}
+
+fn ordered_pairs(n: int) -> int {
+    if n < 0 { throw { "negative size" }; }
+    return n * (n - 1);
 }

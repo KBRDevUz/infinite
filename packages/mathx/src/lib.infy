@@ -1,3 +1,4 @@
+// mathx v0.2.0
 fn distance2(x1: float, y1: float, x2: float, y2: float) -> float {
     return math.hypot(x2 - x1, y2 - y1);
 }
@@ -14,4 +15,8 @@ fn celsius_to_kelvin(c: float) -> float {
 }
 fn squared_distance(x: float, y: float) -> float {
     return x*x+y*y;
+}
+
+fn softplus(x: float) -> float {
+    return math.max(0.0, x) + math.log1p(math.exp(0.0 - math.abs(x)));
 }

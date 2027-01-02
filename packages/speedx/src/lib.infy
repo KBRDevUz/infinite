@@ -1,6 +1,11 @@
+// speedx v1.1.0
 fn mph_to_kmh(mph: float) -> float {
     return mph*1.609344;
 }
 fn kmh_to_mph(kmh: float) -> float {
     return kmh/1.609344;
+}
+
+fn kmh_to_ms(speed: float) -> float {
+    return speed / 3.6;
 }

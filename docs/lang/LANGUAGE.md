@@ -3,10 +3,12 @@
 ## Standalone source imports
 
 A standalone file may begin with zero or more declarations of the form
-`use IDENTIFIER;`. Each identifier names one bundled package or standard
+`use IDENTIFIER;`. Each identifier names one installed package or standard
 extension. Imports must precede functions. Unknown and duplicate names are
 errors. Calls use qualified names. Core intrinsics remain available. Projects
-continue to use inf.toml and the project lock file.
+continue to use inf.toml and the project lock file. Desktop users can inspect
+imports with `inf lib deps FILE` and install missing sources with `inf lib sync FILE`.
+See [library installation](LIBRARIES.md).
 
 ~~~inf
 use ringx;

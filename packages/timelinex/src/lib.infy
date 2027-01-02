@@ -1,6 +1,12 @@
+// timelinex v1.1.0
 fn seconds(frame: int, fps: float) -> float {
     return convert.float(frame)/fps;
 }
 fn frame(time: float, fps: float) -> int {
     return convert.int(math.floor(time*fps));
+}
+
+fn frame_duration(fps: float) -> float {
+    if fps <= 0.0 { throw { "positive frame rate required" }; }
+    return 1.0 / fps;
 }

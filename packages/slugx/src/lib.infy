@@ -1,6 +1,11 @@
+// slugx v1.1.0
 fn slug(value: string) -> string {
     return text.replace(text.lower(text.trim(value))," ","-");
 }
 fn segment(value: string) -> string {
     return web.url_encode(value);
+}
+
+fn path_pair(parent: string, child: string) -> string {
+    return segment(parent) + "/" + segment(child);
 }

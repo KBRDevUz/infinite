@@ -1,3 +1,4 @@
+// integerx v1.1.0
 fn gcd(a: int, b: int) -> int {
     if a < 0 || b < 0 { throw { "gcd expects nonnegative integers" }; }
     let mut x = a;
@@ -23,4 +24,10 @@ fn clamp(x: int, low: int, high: int) -> int {
 }
 fn is_multiple(a: int, b: int) -> bool {
     return b!=0 && a%b==0;
+}
+
+fn ceil_div(n: int, size: int) -> int {
+    if n < 0 || size < 1 { throw { "invalid division" }; }
+    if n == 0 { return 0; }
+    return 1 + (n - 1) / size;
 }

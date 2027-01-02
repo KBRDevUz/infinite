@@ -96,6 +96,20 @@ fn window_title(lang: Lang, removing: bool) -> String {
     )
 }
 
+fn editor_name(name: &str) -> &str {
+    match name {
+        "code" => "VS Code",
+        "cursor" => "Cursor",
+        "codium" => "VSCodium",
+        "subl" => "Sublime Text",
+        "vim" => "Vim",
+        "nvim" => "Neovim",
+        "emacs" => "Emacs",
+        "notepad++" => "Notepad++",
+        other => other,
+    }
+}
+
 fn selection_form(
     root: &Path,
     lang: Lang,
@@ -116,25 +130,24 @@ fn selection_form(
         w[0]
     };
     let mut view = View::new(stage);
+    let step = if review.is_some() { 2 } else { 1 };
     view.text(
         "caption",
-        &format!(
-            "INFINITE {}  ·  {} / 4  ·  {}",
-            env!("CARGO_PKG_VERSION"),
-            if review.is_some() { 2 } else { 1 },
-            WORDS[lang][2]
-        ),
+        &format!("INFINITE {}  ·  {step} / 4", env!("CARGO_PKG_VERSION")),
     );
-    view.text("progress", if review.is_some() { "50" } else { "0" });
     view.text("text", w[9]);
     if review.is_some() || removing {
         view.group("card");
         view.text("caption", tr(lang, Msg::Target));
         view.text("text", &display_path(root));
-        view.text("callout", prompt(lang, action.prompt()));
+        view.text("text", prompt(lang, action.prompt()));
         view.group("end");
-    } else {
-        view.text("callout", prompt(lang, action.prompt()));
+    } else if action == Mode::Blocked {
+        view.text("callout", tr(lang, Msg::Unmanaged));
+    } else if action == Mode::Upgrade {
+        view.text("caption", tr(lang, Msg::Current));
+    } else if action == Mode::Recover {
+        view.text("callout", prompt(lang, Msg::Recover));
     }
     if let Some(reviewed) = review {
         if !selected.is_empty() {
@@ -142,8 +155,12 @@ fn selection_form(
                 "text",
                 &format!(
                     "{}: {}",
-                    prompt(lang, Msg::Editor),
-                    selected.iter().cloned().collect::<Vec<_>>().join(", ")
+                    tr(lang, Msg::Detect),
+                    selected
+                        .iter()
+                        .map(|name| editor_name(name))
+                        .collect::<Vec<_>>()
+                        .join(", ")
                 ),
             );
         }
@@ -198,17 +215,7 @@ fn selection_form(
                 for (index, (name, _)) in editors.iter().enumerate() {
                     view.event(
                         &format!("editor{index}"),
-                        match *name {
-                            "code" => "VS Code",
-                            "cursor" => "Cursor",
-                            "codium" => "VSCodium",
-                            "subl" => "Sublime Text",
-                            "vim" => "Vim",
-                            "nvim" => "Neovim",
-                            "emacs" => "Emacs",
-                            "notepad++" => "Notepad++",
-                            other => other,
-                        },
+                        editor_name(name),
                         Type::Bool,
                         "checkbox",
                         &format!("\t{}", selected.contains(*name)),
@@ -238,25 +245,35 @@ fn status_form(lang: Lang, removing: bool, job: &Shared, done: bool) -> Result<F
     } else {
         w[2]
     });
+    let step = if done { 4 } else { 3 };
     view.text(
         "caption",
         &format!(
-            "INFINITE {}  ·  {} / 4",
+            "INFINITE {}  ·  {step} / 4  ·  {}%",
             env!("CARGO_PKG_VERSION"),
-            if done { 4 } else { 3 }
+            state.progress
         ),
     );
     view.text("progress", &state.progress.to_string());
-    view.group("card");
-    for item in state.log.iter().rev().take(8).rev() {
-        view.text("text", item);
+    if !state.log.is_empty() {
+        view.group("card");
+        for item in state.log.iter().rev().take(if done { 8 } else { 2 }).rev() {
+            view.text("text", item);
+        }
+        view.group("end");
     }
-    view.group("end");
-    view.button(
-        if done { "close" } else { "refresh" },
-        if done { w[7] } else { w[2] },
-        "primary",
-    );
+    if done {
+        view.button("close", w[7], "primary");
+    } else {
+        // A session requires a declared event. During a transaction the host
+        // timer drives updates, so no interactive action is exposed.
+        view.events.push(Event {
+            id: "tick".into(),
+            handler: "host_action".into(),
+            input: Type::Bool,
+            label: w[2].into(),
+        });
+    }
     view.finish(&window_title(lang, removing), "")
 }
 
@@ -523,7 +540,33 @@ mod tests {
             .controls
             .iter()
             .any(|c| matches!(c.kind, native_ui::Kind::Checkbox(_)) && c.w == 22));
+        assert!(first.controls.iter().any(|c| {
+            matches!(c.kind, native_ui::Kind::Label)
+                && c.text == "Cursor"
+                && first.surface_at(c).is_some()
+        }));
         assert!(!root.exists());
+    }
+
+    #[test]
+    fn progress_has_no_fake_action_and_finish_has_one() {
+        let job = Arc::new(Mutex::new(Job {
+            status: "running",
+            log: Vec::new(),
+            progress: 37,
+        }));
+        for removing in [false, true] {
+            let running = status_form(1, removing, &job, false).unwrap();
+            assert!(running.actions.is_empty());
+            assert!(running.controls.iter().any(|c| c.text.ends_with("37%")));
+            assert!(running
+                .controls
+                .iter()
+                .any(|c| c.kind == native_ui::Kind::Progress(37)));
+            let finished = status_form(1, removing, &job, true).unwrap();
+            assert_eq!(finished.actions.len(), 1);
+            assert_eq!(finished.actions[0].event, "close");
+        }
     }
 
     #[test]

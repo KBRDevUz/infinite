@@ -1,6 +1,12 @@
+// pagex v1.1.0
 fn pages(count: int, size: int) -> int {
     return count/size+int.min(1,count%size);
 }
 fn offset(page: int, size: int) -> int {
     return int.max(0,page-1)*size;
+}
+
+fn page_for(index: int, size: int) -> int {
+    if index < 0 || size <= 0 { throw { "invalid index or page size" }; }
+    return index / size + 1;
 }

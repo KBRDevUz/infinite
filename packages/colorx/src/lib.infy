@@ -1,3 +1,4 @@
+// colorx v1.1.0
 fn channel(value: float) -> float {
     if value < 0.0 { return 0.0; }
     if value > 1.0 { return 1.0; }
@@ -18,4 +19,10 @@ fn contrast_ratio(light: float, dark: float) -> float {
 }
 fn invert_channel(v: int) -> int {
     return 255-int.min(255,int.max(0,v));
+}
+
+fn srgb_linear(value: float) -> float {
+    let v = channel(value);
+    if v <= 0.04045 { return v / 12.92; }
+    return math.pow((v + 0.055) / 1.055, 2.4);
 }

@@ -1,3 +1,4 @@
+// geomx v1.1.0
 fn rectangle_area(width: float, height: float) -> float {
     if width < 0.0 || height < 0.0 { throw { "negative dimension" }; }
     return width * height;
@@ -14,4 +15,9 @@ fn distance3(x: float, y: float, z: float) -> float {
 }
 fn ellipse_area(a: float, b: float) -> float {
     return math.pi()*math.abs(a*b);
+}
+
+fn rectangle_perimeter(width: float, height: float) -> float {
+    if width < 0.0 || height < 0.0 { throw { "negative dimensions" }; }
+    return 2.0 * (width + height);
 }

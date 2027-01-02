@@ -1,3 +1,4 @@
+// anglesx v1.1.0
 fn radians(degrees: float) -> float { return degrees * math.pi() / 180.0; }
 fn degrees(radians: float) -> float { return radians / math.pi() * 180.0; }
 fn wrap_degrees(angle: float) -> float {
@@ -8,4 +9,8 @@ fn shortest_delta(from: float, to: float) -> float {
 }
 fn turns(degrees: float) -> float {
     return degrees/360.0;
+}
+
+fn interpolate_degrees(a: float, b: float, progress: float) -> float {
+    return wrap_degrees(a + shortest_delta(a, b) * progress);
 }

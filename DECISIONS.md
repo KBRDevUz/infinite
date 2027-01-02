@@ -1,5 +1,12 @@
 # Architecture decisions
 
+## Optional sources and desktop examples
+
+Only exact catalog pins ship with the desktop CLI. Explicit sync resolves standalone
+imports before execution. A single verified manifest and source snapshot per library
+survives cache pruning. Studio keeps a separate offline snapshot. The desktop demo
+archive shares one host and retains the standalone source of each example.
+
 ## Studio isolation and source linking
 
 Translate the supported JavaScript grammar with bounded recursive parsing and explicit allowed calls. Serialize event requests in each Studio session to preserve action order. Use the same checked IR for desktop and browser applications. The browser worker holds a session between events and has no guest filesystem, networking or FFI imports. Termination cancels the entire instance. Keep the small Render interpreter for fast visual previews. Only link bundled source by explicit header name. Prune executable IR from main, view and declared handlers, preserving general library export semantics elsewhere.

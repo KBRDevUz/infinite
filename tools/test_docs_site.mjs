@@ -16,7 +16,7 @@ import {catalogCategories,catalogRoutes,sampleAliases} from './portal-catalog.mj
 import {sampleDefinitions,buildSamples} from './portal-ui-samples.mjs';
 import {compatibilityInventory,compatibilityGroups} from './portal-legacy.mjs';
 import {extraLocale} from './portal-extra.mjs';
-import {libraryCatalog} from './portal-libraries.mjs';
+import {libraryCatalog,publishPackages} from './portal-libraries.mjs';
 for(const id of ids)for(const p of localFiles)assert.ok(fs.existsSync(path.join(root,'docs',id,p)),id+'/'+p);
 assert.ok(highlight('fn main() { print("<script>"); }','inf').includes('tok-keyword'));
 assert.ok(!highlight('fn main() { print("<script>"); }','inf').includes('<script>'));
@@ -77,7 +77,18 @@ function checkPortal(dir) {
    }
   }
   if(route==='libs'){
-   for(const lib of libraryCatalog(dir))assert.ok(html.includes('pkg builtin demo '+lib.name),'missing catalog '+lib.name);
+   for(const lib of libraryCatalog(dir)){
+    for(const cmd of ['install','verify','update'])assert.ok(html.includes('lib '+cmd+' '+lib.name),'missing '+cmd+' for '+lib.name);
+    assert.ok(html.includes('packages/'+lib.name+'/'+lib.version+'/src/lib.infy'));
+   }
+   assert.ok(html.includes('packages/index.tsv')&&html.includes('packages/stdlib.tsv'));
+   const plain=html.replace(/<[^>]*>/g,'');
+   for(const {entries,digest} of publishPackages(dir,()=>{},false)){
+    assert.ok(html.includes(digest),'missing registry digest');
+    for(const {name,version} of entries){
+     assert.ok(plain.includes('inf lib update '+name.replace(/^ext_/,'')+' '+version+' '+digest),'missing exact update for '+name);
+    }
+   }
    assert.ok(html.includes('id="lib-search"'));
   }
   if(route==='uilibs'||route.startsWith('uilibs/')){
@@ -125,6 +136,29 @@ function checkPortal(dir) {
  const libs=JSON.parse(fs.readFileSync(path.join(page,'assets/libraries.json'),'utf8'));
  assert.deepEqual(libs,libraryCatalog(dir));
  assert.equal(libs.length,58);
+ const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
+ for(const [file,count] of [['index.tsv',58],['stdlib.tsv',23]]){
+  const source=fs.readFileSync(path.join(dir,'registry',file),'utf8').replaceAll('\r\n','\n');
+  const catalog=fs.readFileSync(path.join(page,'packages',file),'utf8');
+  assert.equal(catalog,source,'published registry bytes');
+  assert.equal(fs.readFileSync(path.join(page,'packages',file+'.sha256'),'utf8'),sha(catalog)+'  '+file+'\n');
+  const lines=catalog.trimEnd().split('\n'),names=new Set();
+  assert.equal(lines.shift(),'INFINITE-REGISTRY 1');
+  assert.equal(lines.length,count);
+  for(const line of lines){
+   const fields=line.split('\t');
+   assert.equal(fields.length,5);
+   const [name,version,url,manifestHash,sourceHash]=fields;
+   assert.ok(!names.has(name));names.add(name);
+   assert.match(name,/^[a-z][a-z0-9_]*$/);assert.match(version,/^\d+\.\d+\.\d+$/);
+   assert.equal(url,'https://kbrdevuz.github.io/infinite/packages/'+name+'/'+version);
+   const base=path.join(page,'packages',name,version);
+   const manifest=fs.readFileSync(path.join(base,'inf.toml'),'utf8');
+   assert.ok(manifest.includes('name = "'+name+'"\n')&&manifest.includes('version = "'+version+'"\n'));
+   assert.equal(sha(manifest),manifestHash);
+   assert.equal(sha(fs.readFileSync(path.join(base,'src/lib.infy'))),sourceHash);
+  }
+ }
  const css=fs.readFileSync(path.join(dir,'uilibs/infinite.css'),'utf8');
  const emit=program=>Array.from(program.matchAll(/^    print\((".*")\);$/gm),m=>JSON.parse(m[1])).join('\n')+'\n';
  assert.equal(emit(fs.readFileSync(path.join(dir,'uilibs/infinite-css.infy'),'utf8')),css);
@@ -173,11 +207,18 @@ try{
  for(const app of ['calculator','block-shift','typing-practice'])for(const file of ['main.infy','ui/native.conf'])cp('examples/desktop/'+app+'/'+file);
  for(const p of ['portal-legacy.mjs','portal-extra.mjs','ui-workbench.mjs','ui-convert.mjs','ui-studio.mjs','ui-studio.css','ui-preview.mjs'])cp('tools/'+p);
  for(const p of fs.readdirSync(path.join(root,'page/assets/brands')))cp('page/assets/brands/'+p);
+ for(const file of ['registry/index.tsv','registry/stdlib.tsv'])cp(file);
+ for(const name of fs.readdirSync(path.join(root,'stdlib')))if(name.endsWith('.infy'))cp('stdlib/'+name);
  for(const lib of libraryCatalog(root)){cp(lib.source);cp('packages/'+lib.name+'/inf.toml');}
  const run=(args=[],ok=true)=>{
   const r=spawnSync(process.execPath,['tools/docs-site.mjs',...args],{cwd:tmp,encoding:'utf8'});
   assert.equal(r.status===0,ok,r.stdout+'\n'+r.stderr);
  };
+ const pinned=path.join(tmp,'packages/geomx/src/lib.infy');
+ const originalBytes=fs.readFileSync(pinned);
+ fs.appendFileSync(pinned,'// unexpected content\n');
+ assert.throws(()=>publishPackages(tmp,()=>{},false),/Stale registry/);
+ fs.writeFileSync(pinned,originalBytes);
  run();run(['--check']);checkPortal(tmp);
  const firstRevision=fs.readFileSync(path.join(tmp,'page/index.html'),'utf8').match(/name="infinite-ui-revision" content="([a-f0-9]{24})"/)[1];
  fs.appendFileSync(path.join(tmp,'page/style.css'),'\n/* simulate a deploy with changed CSS */\n');

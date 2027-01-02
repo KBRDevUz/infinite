@@ -191,7 +191,8 @@ inf new crea inf.toml; inf.lock registra hashes exactos de dependencias. Llama a
 
 ~~~sh
 inf new demo
-inf pkg list
+inf lib list
+inf lib install geomx
 inf pkg builtin demo geomx
 inf lock demo
 inf check demo

@@ -1,3 +1,4 @@
+// ext_ui v1.0.0
 fn panel_title(title: string) -> string {
     return ui.element("h2","ui-title",title);
 }
@@ -41,4 +42,8 @@ fn empty_state(title: string, reason: string) -> string {
 
 fn key_value(key: string, value: string) -> string {
     return "row\ncaption\t" + inline_text(key) + "\ncode\t" + inline_text(value) + "\nend";
+}
+
+fn notice(title: string, body: string) -> string {
+    return "panel\nheading\t" + inline_text(title) + "\ncallout\t" + inline_text(body) + "\nend";
 }

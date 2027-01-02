@@ -1,3 +1,4 @@
+// budgetx v1.1.0
 fn remaining(limit: int, consumed: int) -> int {
     if limit < 0 || consumed < 0 { throw { "negative budget" }; }
     if consumed >= limit { return 0; } return limit - consumed;
@@ -15,4 +16,8 @@ fn capped_add(value: int, delta: int, cap: int) -> int {
 }
 fn exceeded(used: int, limit: int) -> bool {
     return used>limit;
+}
+
+fn mebibytes(bytes: int) -> int {
+    return kibibytes(kibibytes(bytes));
 }

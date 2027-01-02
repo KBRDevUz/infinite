@@ -1,3 +1,8 @@
+// ext_rational v1.0.0
 fn square(value: rational) -> rational {
     return rational.mul(value,value);
+}
+
+fn cube(value: rational) -> rational {
+    return rational.mul(rational.mul(value, value), value);
 }

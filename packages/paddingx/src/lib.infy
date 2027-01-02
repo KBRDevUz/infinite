@@ -1,6 +1,13 @@
+// paddingx v1.1.0
 fn inner(size: int, start: int, finish: int) -> int {
     return int.max(0,size-start-finish);
 }
 fn outer(size: int, start: int, finish: int) -> int {
     return size+start+finish;
+}
+
+fn symmetric_inner(width: int, inset: int) -> int {
+    if width < 0 || inset < 0 { throw { "negative spacing" }; }
+    if inset > width / 2 { return 0; }
+    return width - 2 * inset;
 }

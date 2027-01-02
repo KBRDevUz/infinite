@@ -1,6 +1,13 @@
+// chartx v1.1.0
 fn y(value: float, maximum: float, height: float) -> float {
     return height*(1.0-value/maximum);
 }
 fn bar(index: int, width: int, gap: int) -> int {
     return index*(width+gap);
+}
+
+fn x(index: int, samples: int, width: float) -> float {
+    if samples < 1 || index < 0 || index >= samples || width < 0.0 { throw { "invalid plot" }; }
+    if samples == 1 { return width / 2.0; }
+    return convert.float(index) / convert.float(samples - 1) * width;
 }

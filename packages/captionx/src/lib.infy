@@ -1,6 +1,11 @@
+// captionx v1.1.0
 fn pair(label: string, value: string) -> string {
     return label+": "+value;
 }
 fn progress(value: int, total: int) -> string {
     return convert.int_string(value)+" / "+convert.int_string(total);
+}
+
+fn with_unit(value: int, unit: string) -> string {
+    return text.trim(convert.int_string(value) + " " + text.trim(unit));
 }

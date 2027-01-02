@@ -1,6 +1,13 @@
+// badgex v1.1.0
 fn count(value: int) -> string {
     return convert.int_string(int.max(value,0));
 }
 fn visible(value: int) -> bool {
     return value>0;
+}
+
+fn capped_count(value: int, limit: int) -> string {
+    if limit < 1 { throw { "invalid badge limit" }; }
+    if value > limit { return count(limit) + "+"; }
+    return count(value);
 }

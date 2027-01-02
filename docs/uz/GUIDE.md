@@ -191,7 +191,8 @@ inf new inf.toml bilan loyiha yaratadi. inf.lock bog‘liqliklarning aynan xeshl
 
 ~~~sh
 inf new demo
-inf pkg list
+inf lib list
+inf lib install geomx
 inf pkg builtin demo geomx
 inf lock demo
 inf check demo

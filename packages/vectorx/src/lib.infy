@@ -1,3 +1,4 @@
+// vectorx v1.1.0
 fn squared_norm(values: floats) -> float { return list.dot(values, values); }
 fn euclidean_distance(a: floats, b: floats) -> float { return list.norm(list.sub(a, b)); }
 fn unit_vector(values: floats) -> floats {
@@ -8,4 +9,8 @@ fn unit_vector(values: floats) -> floats {
 fn projection_length(a: floats, b: floats) -> float { return list.dot(a, b) / list.norm(b); }
 fn energy(values: floats) -> float {
     return list.dot(values,values);
+}
+
+fn norm_distance(a: floats, b: floats) -> float {
+    return math.abs(list.norm(a) - list.norm(b));
 }

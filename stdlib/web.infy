@@ -1,3 +1,9 @@
+// ext_web v1.0.0
 fn query_pair(key: string, value: string) -> string {
     return web.url_encode(key)+"="+web.url_encode(value);
+}
+
+fn query_flag(key: string, enabled: bool) -> string {
+    if enabled { return web.url_encode(key) + "=true"; }
+    return web.url_encode(key) + "=false";
 }

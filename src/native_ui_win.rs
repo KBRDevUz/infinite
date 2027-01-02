@@ -82,6 +82,13 @@ struct Rect {
     bottom: i32,
 }
 #[repr(C)]
+struct MonitorInfo {
+    size: u32,
+    bounds: Rect,
+    work: Rect,
+    flags: u32,
+}
+#[repr(C)]
 struct PaintStruct {
     dc: H,
     erase: i32,
@@ -166,6 +173,11 @@ struct Common {
 }
 #[link(name = "user32")]
 unsafe extern "system" {
+    fn IsIconic(hwnd: H) -> i32;
+    fn MonitorFromWindow(hwnd: H, flags: u32) -> H;
+    fn GetMonitorInfoW(monitor: H, info: *mut MonitorInfo) -> i32;
+    fn AdjustWindowRectEx(rect: *mut Rect, style: u32, menu: i32, ex: u32) -> i32;
+    fn GetSystemMetrics(index: i32) -> i32;
     fn GetClientRect(hwnd: H, rect: *mut Rect) -> i32;
     fn GetWindowRect(hwnd: H, rect: *mut Rect) -> i32;
     fn ClientToScreen(hwnd: H, point: *mut Point) -> i32;
@@ -332,6 +344,35 @@ unsafe fn scroll_to(c: Chrome, requested: i32) {
     }
 }
 
+// The setup workflow keeps one HWND. Size it to each stage rather than
+// retaining the selection page's height, including on a secondary monitor.
+unsafe fn fit_host(c: Chrome, width: i32, style: u32) {
+    unsafe {
+        if IsZoomed(c.parent) != 0 || IsIconic(c.parent) != 0 {
+            return;
+        }
+        let mut info = std::mem::zeroed::<MonitorInfo>();
+        info.size = std::mem::size_of::<MonitorInfo>() as u32;
+        let mut outer = std::mem::zeroed::<Rect>();
+        let mut frame = std::mem::zeroed::<Rect>();
+        let monitor = MonitorFromWindow(c.parent, 2);
+        if GetMonitorInfoW(monitor, &mut info) == 0
+            || GetWindowRect(c.parent, &mut outer) == 0
+            || AdjustWindowRectEx(&mut frame, style, 0, 0) == 0
+        {
+            return;
+        }
+        let work = info.work;
+        let desired = c.body_height + c.height + frame.bottom - frame.top;
+        let h = desired.min((work.bottom - work.top - 24).max(1));
+        let scroll = if desired > h { GetSystemMetrics(2) } else { 0 };
+        let w = width + frame.right - frame.left + scroll;
+        let x = outer.left.clamp(work.left, (work.right - w).max(work.left));
+        let y = outer.top.clamp(work.top, (work.bottom - h).max(work.top));
+        SetWindowPos(c.parent, null_mut(), x, y, w, h, 0x0004 | 0x0010);
+    }
+}
+
 unsafe fn resize_chrome(c: Chrome) {
     unsafe {
         let mut r = std::mem::zeroed::<Rect>();
@@ -356,9 +397,9 @@ unsafe fn resize_chrome(c: Chrome) {
             place(
                 Placement {
                     hwnd: c.title,
-                    x: 0,
+                    x: 12,
                     y: 0,
-                    w: right.max(1),
+                    w: (right - 12).max(1),
                     h: c.height,
                 },
                 0,
@@ -466,6 +507,36 @@ unsafe fn paint_window(hwnd: H, p: Paint) {
             }
         }
         EndPaint(hwnd, &ps);
+    }
+}
+
+// A continuous track avoids common-controls themes that ignore PBS_SMOOTH.
+// Read the same percentage string that is exposed to accessibility clients.
+unsafe fn draw_progress(item: &DrawItem, paint: Paint) {
+    unsafe {
+        let mut text = [0u16; 8];
+        let count = GetWindowTextW(item.hwnd, text.as_mut_ptr(), 8).max(0) as usize;
+        let percent = String::from_utf16_lossy(&text[..count])
+            .trim_end_matches('%')
+            .parse::<u8>()
+            .unwrap_or(0)
+            .min(100);
+        let width = item.rect.right;
+        let top = (item.rect.bottom - 8).max(0) / 2;
+        let filled = (width * i32::from(percent) + 50) / 100;
+        let accent = CreateSolidBrush(paint.accent);
+        let old_pen = SelectObject(item.dc, GetStockObject(8));
+        let old_brush = SelectObject(item.dc, paint.raised);
+        RoundRect(item.dc, 0, top, width, top + 8, 8, 8);
+        if !accent.is_null() && filled > 0 {
+            SelectObject(item.dc, accent);
+            RoundRect(item.dc, 0, top, filled, top + 8, 8, 8);
+        }
+        SelectObject(item.dc, old_brush);
+        SelectObject(item.dc, old_pen);
+        if !accent.is_null() {
+            DeleteObject(accent);
+        }
     }
 }
 
@@ -614,6 +685,10 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
                     let item = &mut *(l as *mut DrawItem);
                     let chrome = (3001..=3003).contains(&item.id);
                     FillRect(item.dc, &item.rect, if chrome { p.title } else { p.bg });
+                    if item.id == 5500 {
+                        draw_progress(item, p);
+                        return 1;
+                    }
                     if (5300..5364).contains(&item.id) {
                         let on = GetWindowTextLengthW(item.hwnd) == 4;
                         let x = if on { 23 } else { 3 };
@@ -1115,6 +1190,9 @@ pub fn present_live(
                 }
             }
             CHROME.with(|c| c.set(Some(chrome)));
+            if host {
+                fit_host(chrome, form.width, style);
+            }
             resize_chrome(chrome);
             let mut controls = Controls::create(&form, content, instance, &fonts)?;
             ShowWindow(window, 5);
@@ -1122,7 +1200,11 @@ pub fn present_live(
             if smoke {
                 smoke_geometry(chrome)?;
             }
-            if let Some(&entry) = controls.entries.first().filter(|h| !h.is_null()) {
+            if host {
+                // Preserve the selected language without painting a blue
+                // selection across the entire field on initial presentation.
+                SetFocus(window);
+            } else if let Some(&entry) = controls.entries.first().filter(|h| !h.is_null()) {
                 SetFocus(entry);
             }
             let mut smoke_steps = 0;
@@ -1258,6 +1340,10 @@ pub fn present_live(
                         redraw(content);
                         controls = rebuilt?;
                     }
+                    if host && form.height != next.height {
+                        fit_host(chrome, next.width, style);
+                        scroll_to(chrome, 0);
+                    }
                     if form.window.title != next.window.title {
                         let title = wide(&next.window.title);
                         SetWindowTextW(window, title.as_ptr());
@@ -1356,7 +1442,6 @@ impl Controls {
             let mut widgets = Vec::new();
             let offset = SCROLL.with(Cell::get).0;
             let scroll_items = super::SCROLL_ITEMS.replace('\n', "\r\n");
-            let palette = form.palette;
             for c in &form.controls {
                 let (class_name, style, ex, mut id) = match c.kind {
                     Kind::Heading | Kind::Label | Kind::ListItem => ("STATIC", 0x0080, 0, 0),
@@ -1379,7 +1464,7 @@ impl Controls {
                     Kind::Caption => ("STATIC", 0x0080, 0, 4001),
                     Kind::Callout | Kind::Badge => ("STATIC", 0x0080, 0, 4002),
                     Kind::Divider => ("STATIC", 0x0010, 0, 0),
-                    Kind::Progress(_) => ("msctls_progress32", 1, 0, 0),
+                    Kind::Progress(_) => ("STATIC", 0x000d, 0, 5500),
                     Kind::Input(index) => ("EDIT", 0x00010080, 0x200, 2000 + index),
                     Kind::Date(index) => ("SysDateTimePick32", 0x00010000, 0, 2000 + index),
                     Kind::Time(index) => ("SysDateTimePick32", 0x00010009, 0, 2000 + index),
@@ -1494,6 +1579,8 @@ impl Controls {
                         entries[index] = child;
                     }
                     Kind::Select(index) => {
+                        // CB_SETITEMHEIGHT, -1 selects the always-visible field.
+                        SendMessageW(child, 0x0153, usize::MAX, (c.h - 8).max(1) as isize);
                         for option in &form.actions[index].options {
                             let text = wide(option);
                             if SendMessageW(child, 0x0143, 0, text.as_ptr() as isize) < 0 {
@@ -1517,11 +1604,6 @@ impl Controls {
                             c.text.parse::<isize>().map_err(|_| "invalid slider")?,
                         );
                         entries[index] = child;
-                    }
-                    Kind::Progress(n) => {
-                        SendMessageW(child, 0x0402, n as usize, 0);
-                        SendMessageW(child, 0x0409, 0, rgb(palette.accent) as isize);
-                        SendMessageW(child, 0x2001, 0, rgb(palette.raised) as isize);
                     }
                     _ => {}
                 }
@@ -1667,8 +1749,9 @@ unsafe fn update_value(widget: H, c: &Control, form: &Form) -> Result<()> {
                     c.text.parse().map_err(|_| "invalid slider")?,
                 );
             }
-            Kind::Progress(n) => {
-                SendMessageW(widget, 0x0402, n as usize, 0);
+            Kind::Progress(_) => {
+                SetWindowTextW(widget, wide(&c.text).as_ptr());
+                InvalidateRect(widget, std::ptr::null(), 0);
             }
             Kind::Date(_) | Kind::Time(_) => {
                 let mut value = SystemTime {

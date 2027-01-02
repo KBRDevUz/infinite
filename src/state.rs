@@ -114,7 +114,7 @@ pub(crate) fn private_dir_builder() -> fs::DirBuilder {
     builder
 }
 
-fn ensure_directory(path: &Path) -> StateResult<()> {
+pub(crate) fn ensure_directory(path: &Path) -> StateResult<()> {
     match fs::symlink_metadata(path) {
         Ok(metadata) if metadata.is_dir() && !linked(&metadata) => Ok(()),
         Ok(_) => Err(format!("Not a real state directory: {}", path.display())),
@@ -136,7 +136,7 @@ fn ensure_directory(path: &Path) -> StateResult<()> {
     }
 }
 
-fn real_file(path: &Path) -> StateResult<Option<Metadata>> {
+pub(crate) fn real_file(path: &Path) -> StateResult<Option<Metadata>> {
     match fs::symlink_metadata(path) {
         Ok(metadata) if metadata.is_file() && !linked(&metadata) => Ok(Some(metadata)),
         Ok(_) => Err("Refusing a linked or non-regular state file".into()),
@@ -145,7 +145,7 @@ fn real_file(path: &Path) -> StateResult<Option<Metadata>> {
     }
 }
 
-fn open_new(path: &Path) -> StateResult<File> {
+pub(crate) fn open_new(path: &Path) -> StateResult<File> {
     let mut options = OpenOptions::new();
     options.write(true).create_new(true);
     #[cfg(unix)]
@@ -156,7 +156,7 @@ fn open_new(path: &Path) -> StateResult<File> {
     options.open(path).map_err(|e| e.to_string())
 }
 
-fn token() -> String {
+pub(crate) fn token() -> String {
     let now = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .unwrap_or_default()
@@ -169,7 +169,7 @@ fn token() -> String {
     )
 }
 
-fn read_limited(path: &Path, limit: usize) -> StateResult<Vec<u8>> {
+pub(crate) fn read_limited(path: &Path, limit: usize) -> StateResult<Vec<u8>> {
     let metadata = real_file(path)?.ok_or("State file not found")?;
     if metadata.len() > limit as u64 {
         return Err("State file exceeds its size limit".into());

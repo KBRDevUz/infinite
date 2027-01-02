@@ -1,3 +1,8 @@
+// ext_convert v1.0.0
 fn percent_label(n: int) -> string {
     return convert.int_string(n)+"%";
+}
+
+fn fraction_label(n: int, d: int) -> string {
+    return convert.int_string(n) + "/" + convert.int_string(d);
 }

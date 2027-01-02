@@ -1,3 +1,4 @@
+// layoutx v1.1.0
 fn columns(width: int, min_cell: int, gap: int, maximum: int) -> int {
     if width < 1 || min_cell < 1 || gap < 0 || maximum < 1 || width > 1000000 || min_cell > 1000000 || gap > 1000000 { throw { "invalid layout bounds" }; }
     let n = (width + gap) / (min_cell + gap);
@@ -12,4 +13,10 @@ fn rows(items: int, columns: int) -> int {
 }
 fn content_width(outer: int, pad: int) -> int {
     return int.max(0,outer-2*pad);
+}
+
+fn grid_height(items: int, cols: int, height: int, gap: int) -> int {
+    if height < 0 || gap < 0 { throw { "invalid grid height" }; }
+    let count = rows(items, cols);
+    return count * height + int.max(0, count - 1) * gap;
 }

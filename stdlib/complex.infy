@@ -1,3 +1,10 @@
+// ext_complex v1.0.0
 fn norm_squared(value: complex) -> float {
     return math.square(complex.real(value))+math.square(complex.imag(value));
+}
+
+fn magnitude_squared_diff(a: complex, b: complex) -> float {
+    let x = complex.real(a) - complex.real(b);
+    let y = complex.imag(a) - complex.imag(b);
+    return x * x + y * y;
 }

@@ -8,7 +8,7 @@
 
 ## Try the standalone desktop apps
 
-Calculator · Block Shift · Typing Practice. Sources and three ready-to-run executables are included per archive. Windows x64, Linux x64 and Apple Silicon macOS; Linux requires GTK3/display; macOS is not notarized. No rustc, browser or installed INFINITE runtime is required to run these applications.
+Calculator · Block Shift · Typing Practice. Each archive contains one standalone inf-examples launcher and the sources for all three apps. Windows x64, Linux x64 and Apple Silicon macOS; Linux requires GTK3/display; macOS is not notarized. No rustc, browser or installed INFINITE runtime is required to run these applications.
 
 - Windows x64: [infinite-desktop-examples-windows-x64.zip](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.7/infinite-desktop-examples-windows-x64.zip) · [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.7/infinite-desktop-examples-windows-x64.zip.sha256)
 - Linux x64: [infinite-desktop-examples-linux-x64.tar.gz](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.7/infinite-desktop-examples-linux-x64.tar.gz) · [SHA-256](https://github.com/KBRDevUz/infinite/releases/download/v0.1.0-alpha.2.1.7/infinite-desktop-examples-linux-x64.tar.gz.sha256)

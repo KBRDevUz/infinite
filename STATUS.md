@@ -1,5 +1,10 @@
 # INFINITE development status
 
+## 2.1.7 source review
+
+The detached library catalog has 58 packages, 22 standard extensions and uilibx.
+Packaging and Windows rendering changes await a permitted build. Archive savings are unmeasured.
+
 ## Studio VM and native styles (0.1.0-alpha.2.1.7)
 
 Hosted gates cover the isolated compiler, interactive calculator, import linking and native adapters. Desktop pixel parity and unrestricted browser access to OS services are outside these checks.

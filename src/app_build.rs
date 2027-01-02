@@ -12,9 +12,9 @@ use std::{
     process::Command,
 };
 
-const MAX_BYTES: usize = 5_000_000;
-const MAX_FILES: usize = 256;
-const LIMIT: &str = "application source and UI exceed 5 MB; use Rust for large applications";
+const MAX_BYTES: usize = 16_000_000;
+const MAX_FILES: usize = 1024;
+const LIMIT: &str = "application source and UI exceed 16 MB; use Rust for large applications";
 const HEADER: &str = "INFINITE-APP 1";
 const RESULT: &str = "infinite-result.html";
 const STYLE: &str = "body{margin:0;background:var(--ui-bg);color:var(--ui-text);font:16px var(--ui-font)}main{max-width:880px;margin:48px auto;padding:0 24px}h1{font-size:28px;font-weight:600}p{color:var(--ui-muted)}iframe{width:100%;min-height:55vh;border:1px solid var(--ui-line)}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px var(--ui-mono)}";
@@ -79,7 +79,7 @@ fn collect_ui(
     total: &mut usize,
     assets: &mut Vec<(PathBuf, Vec<u8>)>,
 ) -> Result<()> {
-    if depth > 8 {
+    if depth > 12 {
         return Err("UI directory depth limit exceeded; use Rust for complex applications".into());
     }
     for entry in fs::read_dir(root.join(relative)).map_err(|e| e.to_string())? {

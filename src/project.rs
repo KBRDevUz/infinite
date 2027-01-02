@@ -17,8 +17,8 @@ use std::{
 
 const MAX_MANIFEST: usize = 64 * 1024;
 const MAX_SOURCE: usize = 1_048_576;
-const MAX_TOTAL: usize = 5_000_000;
-const MAX_PACKAGES: usize = 64;
+const MAX_TOTAL: usize = 16_000_000;
+const MAX_PACKAGES: usize = 128;
 const LOCK_HEADER: &str = "INFINITE-LOCK 1\n";
 static TEMP: AtomicU64 = AtomicU64::new(0);
 type PResult<T> = std::result::Result<T, String>;
@@ -249,7 +249,7 @@ impl Graph {
         prefix: &str,
         depth: usize,
     ) -> PResult<Manifest> {
-        if depth > 8 || self.seen.len() >= MAX_PACKAGES {
+        if depth > 12 || self.seen.len() >= MAX_PACKAGES {
             return Err("package graph limit exceeded".into());
         }
         if !self.seen.insert(root.to_path_buf()) {
@@ -266,7 +266,7 @@ impl Graph {
         let source = read_bounded(&entry, MAX_SOURCE)?;
         self.bytes += raw.len() + source.len();
         if self.bytes > MAX_TOTAL {
-            return Err("project source exceeds 5 MB; use Rust for large applications".into());
+            return Err("project source exceeds 16 MB; use Rust for large applications".into());
         }
         let mut parsed = parser::parse_with_record_base(&source, self.program.records.len() as u32)
             .map_err(|e| format!("{}:{e}", entry.display()))?;

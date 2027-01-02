@@ -1,6 +1,12 @@
+// bezierx v1.1.0
 fn quadratic(a: float, b: float, c: float, t: float) -> float {
     return (1.0-t)*(1.0-t)*a+2.0*(1.0-t)*t*b+t*t*c;
 }
 fn tangent(a: float, b: float, c: float, t: float) -> float {
     return 2.0*((1.0-t)*(b-a)+t*(c-b));
+}
+
+fn cubic(a: float, b: float, c: float, d: float, t: float) -> float {
+    let u = 1.0 - t;
+    return u * u * u * a + 3.0 * u * u * t * b + 3.0 * u * t * t * c + t * t * t * d;
 }

@@ -1,3 +1,4 @@
+// rangesx v1.1.0
 fn contains(x: float, low: float, high: float) -> bool {
     if low > high { throw { "inverted interval" }; }
     return x >= low && x <= high;
@@ -18,4 +19,8 @@ fn normalize(x: float, low: float, high: float) -> float {
 }
 fn midpoint(lo: float, hi: float) -> float {
     return lo/2.0+hi/2.0;
+}
+
+fn contains_half_open(value: int, lo: int, hi: int) -> bool {
+    return value >= lo && value < hi;
 }

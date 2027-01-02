@@ -1,3 +1,8 @@
+// ext_bigint v1.0.0
 fn square(value: bigint) -> bigint {
     return bigint.mul(value,value);
+}
+
+fn cube(value: bigint) -> bigint {
+    return bigint.mul(bigint.mul(value, value), value);
 }

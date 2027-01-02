@@ -1,6 +1,11 @@
+// breakpointx v1.1.0
 fn compact(width: int) -> bool {
     return width<600;
 }
 fn wide(width: int) -> bool {
     return width>=1024;
+}
+
+fn medium(width: int) -> bool {
+    return width >= 600 && width < 1024;
 }

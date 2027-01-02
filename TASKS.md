@@ -1,5 +1,11 @@
 # INFINITE task tracker
 
+## 2.1.7 desktop validation
+
+- [x] Separate optional source downloads and add offline store regression cases.
+- [ ] Refresh the generated portal and verify catalog URLs after deployment.
+- [ ] Run platform checks, compare archive sizes and inspect Windows wizard steps at multiple DPI settings.
+
 ## Studio and standalone source
 
 - [x] Generate typed config, add source imports and prune the executable call graph.

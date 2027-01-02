@@ -1,3 +1,8 @@
+// ext_units v1.0.0
 fn miles_to_metres(miles: float) -> float {
     return miles*1609.344;
+}
+
+fn metres_to_miles(metres: float) -> float {
+    return metres / 1609.344;
 }

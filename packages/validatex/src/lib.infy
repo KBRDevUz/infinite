@@ -1,3 +1,4 @@
+// validatex v1.1.0
 fn nonempty(value: string) -> bool { return text.len(text.trim(value)) > 0; }
 fn length_between(value: string, low: int, high: int) -> bool {
     if low < 0 || high < low { throw { "invalid length bounds" }; }
@@ -14,4 +15,8 @@ fn required(value: string) -> string {
 }
 fn has_prefix(value: string, prefix: string) -> bool {
     return prefix!="" && text.starts_with(value,prefix);
+}
+
+fn has_suffix(value: string, suffix: string) -> bool {
+    return text.ends_with(value, suffix);
 }

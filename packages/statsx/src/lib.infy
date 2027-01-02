@@ -1,3 +1,4 @@
+// statsx v0.2.0
 fn standard_error(values: floats) -> float {
     return stats.sample_stddev(values) / math.sqrt(convert.float(list.len(values)));
 }
@@ -12,4 +13,8 @@ fn rmse(a: floats, b: floats) -> float {
 }
 fn spread(values: floats) -> float {
     return list.max(values)-list.min(values);
+}
+
+fn interquartile_range(values: floats) -> float {
+    return stats.quantile(values, 0.75) - stats.quantile(values, 0.25);
 }

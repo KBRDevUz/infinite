@@ -1,6 +1,12 @@
+// snapx v1.1.0
 fn nearest(value: float, step: float) -> float {
     return math.round(value/step)*step;
 }
 fn lower(value: float, step: float) -> float {
     return math.floor(value/step)*step;
+}
+
+fn upper(value: float, step: float) -> float {
+    if step <= 0.0 { throw { "positive step required" }; }
+    return math.ceil(value / step) * step;
 }

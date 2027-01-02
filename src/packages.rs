@@ -128,7 +128,7 @@ fn download(url: &str, max: usize, expected: &str) -> Result<String, String> {
     Ok(text)
 }
 
-fn download_leaf(
+pub(crate) fn download_leaf(
     base_url: &str,
     manifest_hash: &str,
     source_hash: &str,
@@ -354,67 +354,5 @@ pub const BUNDLED: &[&str] = &[
 ];
 
 pub fn builtin(root: &Path, name: &str) -> Result<(), String> {
-    let manifest = match name {
-        "algox" => include_str!("../packages/algox/inf.toml"),
-        "alphax" => include_str!("../packages/alphax/inf.toml"),
-        "anchorx" => include_str!("../packages/anchorx/inf.toml"),
-        "anglesx" => include_str!("../packages/anglesx/inf.toml"),
-        "aspectx" => include_str!("../packages/aspectx/inf.toml"),
-        "badgex" => include_str!("../packages/badgex/inf.toml"),
-        "bezierx" => include_str!("../packages/bezierx/inf.toml"),
-        "breakpointx" => include_str!("../packages/breakpointx/inf.toml"),
-        "budgetx" => include_str!("../packages/budgetx/inf.toml"),
-        "buildx" => include_str!("../packages/buildx/inf.toml"),
-        "captionx" => include_str!("../packages/captionx/inf.toml"),
-        "chartx" => include_str!("../packages/chartx/inf.toml"),
-        "clockx" => include_str!("../packages/clockx/inf.toml"),
-        "colorx" => include_str!("../packages/colorx/inf.toml"),
-        "combinx" => include_str!("../packages/combinx/inf.toml"),
-        "contrastx" => include_str!("../packages/contrastx/inf.toml"),
-        "decimalx" => include_str!("../packages/decimalx/inf.toml"),
-        "dpix" => include_str!("../packages/dpix/inf.toml"),
-        "durationx" => include_str!("../packages/durationx/inf.toml"),
-        "easingx" => include_str!("../packages/easingx/inf.toml"),
-        "fontx" => include_str!("../packages/fontx/inf.toml"),
-        "formatx" => include_str!("../packages/formatx/inf.toml"),
-        "geometryx" => include_str!("../packages/geometryx/inf.toml"),
-        "geomx" => include_str!("../packages/geomx/inf.toml"),
-        "hitx" => include_str!("../packages/hitx/inf.toml"),
-        "integerx" => include_str!("../packages/integerx/inf.toml"),
-        "interpx" => include_str!("../packages/interpx/inf.toml"),
-        "layoutx" => include_str!("../packages/layoutx/inf.toml"),
-        "logx" => include_str!("../packages/logx/inf.toml"),
-        "mathx" => include_str!("../packages/mathx/inf.toml"),
-        "metricx" => include_str!("../packages/metricx/inf.toml"),
-        "motionx" => include_str!("../packages/motionx/inf.toml"),
-        "paddingx" => include_str!("../packages/paddingx/inf.toml"),
-        "pagex" => include_str!("../packages/pagex/inf.toml"),
-        "physicsx" => include_str!("../packages/physicsx/inf.toml"),
-        "probx" => include_str!("../packages/probx/inf.toml"),
-        "rangesx" => include_str!("../packages/rangesx/inf.toml"),
-        "ringx" => include_str!("../packages/ringx/inf.toml"),
-        "scalex" => include_str!("../packages/scalex/inf.toml"),
-        "scrollx" => include_str!("../packages/scrollx/inf.toml"),
-        "searchx" => include_str!("../packages/searchx/inf.toml"),
-        "seriesx" => include_str!("../packages/seriesx/inf.toml"),
-        "sizex" => include_str!("../packages/sizex/inf.toml"),
-        "slugx" => include_str!("../packages/slugx/inf.toml"),
-        "snapx" => include_str!("../packages/snapx/inf.toml"),
-        "speedx" => include_str!("../packages/speedx/inf.toml"),
-        "springx" => include_str!("../packages/springx/inf.toml"),
-        "statsx" => include_str!("../packages/statsx/inf.toml"),
-        "temperaturex" => include_str!("../packages/temperaturex/inf.toml"),
-        "textx" => include_str!("../packages/textx/inf.toml"),
-        "tilex" => include_str!("../packages/tilex/inf.toml"),
-        "timelinex" => include_str!("../packages/timelinex/inf.toml"),
-        "timex" => include_str!("../packages/timex/inf.toml"),
-        "unitsx" => include_str!("../packages/unitsx/inf.toml"),
-        "validatex" => include_str!("../packages/validatex/inf.toml"),
-        "vec2x" => include_str!("../packages/vec2x/inf.toml"),
-        "vectorx" => include_str!("../packages/vectorx/inf.toml"),
-        "zoomx" => include_str!("../packages/zoomx/inf.toml"),
-        _ => return Err("unknown bundled package; use inf pkg list".into()),
-    };
-    let source = crate::bundled::source(name).ok_or("missing package source")?;
-    project::install_library(root, name, manifest, source)
+    crate::libraries::attach(root, name)
 }

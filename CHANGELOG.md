@@ -1,5 +1,12 @@
 # INFINITE changelog
 
+## 2.1.7 desktop changes under review
+
+- Separate source libraries from setup. Inspect, sync, verify and update imports with inf lib.
+- Resize the Windows wizard by step, show editor labels and draw continuous progress.
+- Share a launcher across three demos. Add calculator percentages, undo in Block Shift and six typing exercises.
+- Allow 128 project packages, 12 levels of dependency nesting and 1,024 app assets.
+
 ## 0.1.0-alpha.2.1.7
 
 - Run interactive apps in Studio and generate native configuration via inf ui-config.

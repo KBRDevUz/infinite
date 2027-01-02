@@ -1,6 +1,11 @@
+// temperaturex v1.1.0
 fn to_kelvin(c: float) -> float {
     return c+273.15;
 }
 fn to_celsius(k: float) -> float {
     return k-273.15;
+}
+
+fn fahrenheit_to_kelvin(f: float) -> float {
+    return (f - 32.0) / 1.8 + 273.15;
 }

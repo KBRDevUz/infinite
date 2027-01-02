@@ -1,6 +1,13 @@
+// scrollx v1.1.0
 fn max_offset(content: int, viewport: int) -> int {
     return int.max(0,content-viewport);
 }
 fn clamp(offset: int, limit: int) -> int {
     return int.max(0,int.min(offset,limit));
+}
+
+fn progress(offset: int, content: int, viewport: int) -> float {
+    let limit = max_offset(content, viewport);
+    if limit == 0 { return 0.0; }
+    return convert.float(int.max(0, int.min(offset, limit))) / convert.float(limit);
 }

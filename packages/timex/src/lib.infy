@@ -1,3 +1,4 @@
+// timex v1.1.0
 fn total_seconds(hours: int, minutes: int, seconds: int) -> int {
     if hours < 0 || minutes < 0 || minutes > 59 || seconds < 0 || seconds > 59 { throw { "invalid time" }; }
     return hours * 3600 + minutes * 60 + seconds;
@@ -19,4 +20,8 @@ fn days_in_month(year: int, month: int) -> int {
 }
 fn seconds_of_day(seconds: int) -> int {
     return int.rem_euclid(seconds,86400);
+}
+
+fn second_of_minute(seconds: int) -> int {
+    return int.rem_euclid(seconds, 60);
 }

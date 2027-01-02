@@ -1,6 +1,13 @@
-//! Static leaf sources available to both the CLI and the Studio compiler.
-pub fn source(name: &str) -> Option<&'static str> {
+//! Browser-only Studio resources. Desktop tools use libraries.rs.
+pub fn source(name: &str) -> Result<String, String> {
+    embedded(name)
+        .map(str::to_owned)
+        .ok_or_else(|| format!("unknown Studio library {name}"))
+}
+
+fn embedded(name: &str) -> Option<&'static str> {
     Some(match name {
+        "uilibx" => include_str!("../uilibs/native-kit/src/lib.infy"),
         "algox" => include_str!("../packages/algox/src/lib.infy"),
         "alphax" => include_str!("../packages/alphax/src/lib.infy"),
         "anchorx" => include_str!("../packages/anchorx/src/lib.infy"),

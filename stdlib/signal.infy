@@ -1,3 +1,8 @@
+// ext_signal v1.0.0
 fn peak_abs(values: floats) -> float {
     return math.max(math.abs(list.min(values)),math.abs(list.max(values)));
+}
+
+fn peak_to_peak(values: floats) -> float {
+    return list.max(values) - list.min(values);
 }

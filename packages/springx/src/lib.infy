@@ -1,6 +1,12 @@
+// springx v1.1.0
 fn damped(t: float, rate: float, omega: float) -> float {
     return 1.0-math.exp(0.0-rate*t)*math.cos(omega*t);
 }
 fn period(omega: float) -> float {
     return math.tau()/omega;
+}
+
+fn half_life(rate: float) -> float {
+    if rate <= 0.0 { throw { "positive damping required" }; }
+    return math.ln(2.0) / rate;
 }

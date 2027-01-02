@@ -1,6 +1,12 @@
+// dpix v1.1.0
 fn pixels(dp: float, dpi: float) -> float {
     return math.round(dp*dpi/96.0);
 }
 fn logical(pixels: float, dpi: float) -> float {
     return pixels*96.0/dpi;
+}
+
+fn physical_inches(pixels: float, dpi: float) -> float {
+    if dpi <= 0.0 { throw { "nonpositive DPI" }; }
+    return pixels / dpi;
 }

@@ -191,7 +191,8 @@ inf new crée inf.toml ; inf.lock fixe les empreintes des dépendances. Appel al
 
 ~~~sh
 inf new demo
-inf pkg list
+inf lib list
+inf lib install geomx
 inf pkg builtin demo geomx
 inf lock demo
 inf check demo

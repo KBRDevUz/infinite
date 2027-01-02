@@ -1,5 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import {createHash} from 'node:crypto';
+import {fileURLToPath} from 'node:url';
 // Translated descriptions match the actual exported functions; signatures are
 // generated from the .infy files rather than copied into documentation.
 const order=['en','uz','ru','zh','es','hi','ar','fr','pt','de'];
@@ -74,4 +76,78 @@ export function libraryCatalog(root){
   if(!version||!signatures.length||desc?.length!==order.length)throw Error('Missing library metadata or translation: '+name);
   return {name,version,description:Object.fromEntries(order.map((id,i)=>[id,desc[i]])),signatures,source:'packages/'+name+'/src/lib.infy'};
  }).sort((a,b)=>a.name.localeCompare(b.name,'en'));
+}
+
+const hash=value=>createHash('sha256').update(value).digest('hex');
+const packageBase='https://kbrdevuz.github.io/infinite/packages/';
+
+// The CLI pins the checked-in registries. Site generation verifies those
+// bytes and never blesses new sources or rewrites a previously pinned hash.
+export function packageRegistries(root){
+ const read=relative=>fs.readFileSync(path.join(root,relative),'utf8').replaceAll('\r\n','\n');
+ const seen=new Set();
+ function leaf(name,manifest,source){
+  const version=manifest.match(/^version = "(\d+\.\d+\.\d+)"$/m)?.[1];
+  if(!version||!/^[a-z][a-z0-9_]*$/.test(name)||seen.has(name)||
+     !manifest.includes('name = "'+name+'"\n')||!manifest.includes('kind = "lib"\n')||
+     !manifest.includes('entry = "src/lib.infy"\n')||
+     ![manifest,source].every(text=>text===text.trimEnd()+'\n')||
+     (name!=='uilibx'&&!source.startsWith('// '+name+' v'+version+'\n'))){
+   throw Error('Invalid package metadata or version: '+name);
+  }
+  seen.add(name);
+  const dir=name+'/'+version+'/';
+  const row=[name,version,packageBase+dir.slice(0,-1),hash(manifest),hash(source)].join('\t');
+  return {name,version,dir,manifest,source,row};
+ }
+ function registry(file,entries){
+  entries.sort((a,b)=>a.name<b.name?-1:a.name>b.name?1:0);
+  const body='INFINITE-REGISTRY 1\n'+entries.map(x=>x.row+'\n').join('');
+  return {file,entries,body,digest:hash(body)};
+ }
+ const packages=libraryCatalog(root).map(({name,source})=>leaf(name,read('packages/'+name+'/inf.toml'),read(source)));
+ const extensions=fs.readdirSync(path.join(root,'stdlib')).filter(file=>file.endsWith('.infy')).map(file=>{
+  const source=read('stdlib/'+file);
+  const name='ext_'+file.slice(0,-5);
+  const version=source.match(/^\/\/ ext_\w+ v(\d+\.\d+\.\d+)\n/)?.[1];
+  const manifest='[package]\nname = "'+name+'"\nversion = "'+version+'"\nkind = "lib"\nentry = "src/lib.infy"\n';
+  return leaf(name,manifest,source);
+ });
+ extensions.push(leaf('uilibx',read('uilibs/native-kit/inf.toml'),read('uilibs/native-kit/src/lib.infy')));
+ return [registry('index.tsv',packages),registry('stdlib.tsv',extensions)];
+}
+
+export function publishPackages(root,set,full){
+ const registries=packageRegistries(root);
+ for(const {file,entries,body,digest} of registries){
+  const trusted=fs.readFileSync(path.join(root,'registry',file),'utf8').replaceAll('\r\n','\n');
+  if(trusted!==body)throw Error('Stale registry/'+file+' — review versions and refresh the package pins');
+  if(!full)continue;
+  set('page/packages/'+file,body);
+  set('page/packages/'+file+'.sha256',digest+'  '+file+'\n');
+  for(const {dir,manifest,source} of entries){
+   set('page/packages/'+dir+'inf.toml',manifest);
+   set('page/packages/'+dir+'src/lib.infy',source);
+  }
+ }
+ return registries;
+}
+
+// Explicit maintainer action. Never permit reusing an existing release version
+// for modified bytes. A corrected manifest or source needs a new version.
+if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)&&process.argv[2]==='--refresh'){
+ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+ const dir=path.join(root,'registry');
+ const registries=packageRegistries(root);
+ for(const {file,entries} of registries){
+  const target=path.join(dir,file);
+  if(!fs.existsSync(target))continue;
+  const rows=new Map(fs.readFileSync(target,'utf8').split(/\r?\n/).slice(1).map(row=>[row.split('\t').slice(0,2).join('\t'),row]));
+  for(const {name,version,row} of entries){
+   const previous=rows.get(name+'\t'+version);
+   if(previous&&previous!==row)throw Error('Bump version for '+name);
+  }
+ }
+ fs.mkdirSync(dir,{recursive:true});
+ for(const {file,body} of registries)fs.writeFileSync(path.join(dir,file),body);
 }

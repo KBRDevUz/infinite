@@ -191,7 +191,8 @@ inf new cria inf.toml; inf.lock fixa hashes exatos de dependências. Use alias.f
 
 ~~~sh
 inf new demo
-inf pkg list
+inf lib list
+inf lib install geomx
 inf pkg builtin demo geomx
 inf lock demo
 inf check demo

@@ -1,6 +1,12 @@
+// aspectx v1.1.0
 fn height(width: float, ratio: float) -> float {
     return width/ratio;
 }
 fn width(height: float, ratio: float) -> float {
     return height*ratio;
+}
+
+fn ratio(width: float, height: float) -> float {
+    if width < 0.0 || height <= 0.0 { throw { "invalid dimensions" }; }
+    return width / height;
 }

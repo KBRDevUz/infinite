@@ -1,3 +1,8 @@
+// ext_robust v1.0.0
 fn midrange(values: floats) -> float {
     return list.min(values)/2.0+list.max(values)/2.0;
+}
+
+fn quartile_span(values: floats) -> float {
+    return stats.quantile(values, 0.75) - stats.quantile(values, 0.25);
 }

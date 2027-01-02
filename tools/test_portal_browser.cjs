@@ -355,6 +355,7 @@ const server=http.createServer((req,res)=>{
   assert.equal(await sample.locator('a[download][href$=".json"]').count(),1);
   const nativeSample=sampleCard.locator('.native-code-samples');await nativeSample.locator('summary').click();assert.equal(await nativeSample.locator('a[download][href$="main.infinite"]').count(),1);
   await testStudio(false);
+  await page.goto(base+'uz/translator/');
   const output=page.locator('#convert-output');
   await output.locator('[download="main.infinite"]').waitFor();
   assert.match(await output.innerText(),/INFINITE-UI 1/);

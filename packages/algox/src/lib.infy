@@ -1,3 +1,4 @@
+// algox v1.1.0
 fn gcd(a: int, b: int) -> int {
     if a < 0 || b < 0 { throw { "negative gcd input" }; }
     let mut x = a; let mut y = b;
@@ -20,4 +21,8 @@ fn fibonacci(index: int) -> int {
 }
 fn triangular(n: int) -> int {
     return n*(n+1)/2;
+}
+
+fn coprime(a: int, b: int) -> bool {
+    return gcd(a, b) == 1;
 }

@@ -1,9 +1,9 @@
 use crate::ast::*;
 use crate::lexer::{lex, Located, Token};
+use std::collections::BTreeMap;
 
-pub fn parse(source: &str) -> Result<Program> {
-    let mut tokens = lex(source)?;
-    let mut imports = std::collections::BTreeSet::new();
+pub(crate) fn imports(tokens: &mut Vec<Located>) -> Result<BTreeMap<String, Span>> {
+    let mut imports = BTreeMap::new();
     let mut index = 0;
     while matches!(&tokens[index].token, Token::Ident(word) if word == "use") {
         let span = tokens[index].span;
@@ -23,19 +23,22 @@ pub fn parse(source: &str) -> Result<Program> {
                 "expected semicolon after package name",
             ));
         }
-        if !imports.insert(name.clone()) || crate::bundled::source(name).is_none() {
-            return Err(Diagnostic::new(
-                span,
-                format!("unknown or repeated package {name}"),
-            ));
+        if imports.insert(name.clone(), span).is_some() {
+            return Err(Diagnostic::new(span, format!("repeated package {name}")));
         }
         index += 3;
     }
     tokens.drain(..index);
+    Ok(imports)
+}
+
+pub fn parse(source: &str) -> Result<Program> {
+    let mut tokens = lex(source)?;
+    let imports = imports(&mut tokens)?;
     let mut program = parse_tokens(tokens, 0)?;
-    for name in imports {
-        let content = crate::bundled::source(&name).expect("validated import");
-        let library = parse_with_record_base(content, 0)?;
+    for (name, span) in imports {
+        let content = crate::libraries::source(&name).map_err(|e| Diagnostic::new(span, e))?;
+        let library = parse_with_record_base(&content, 0)?;
         let prefix = format!("{name}.");
         for mut function in library.functions {
             function.name = format!("{prefix}{}", function.name);
