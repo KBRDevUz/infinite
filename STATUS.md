@@ -8,13 +8,15 @@ The remaining 48 samples have explicit kit metrics. Source and action checks cov
 ## 2.1.7 Studio and native layout review
 
 All 52 source examples passed the JS preview and portable-source checks.
-The WASM frame path, Windows drawing and packed image decoder are pending
-a permitted build. Visual equivalence and binary size remain unmeasured.
+WASM layout at 360, configured and 1200 px and GTK gallery checks passed
+on db3e063. The first capture review prompted table, segmented control,
+badge, chip and keyboard sample corrections. The Linux demo launcher measured
+1,348,562 bytes compared to 3,997,540 for three separate binaries in CI 53235275061.
+Exact native/web visual equivalence is not claimed.
 
 ## 2.1.7 source review
 
 The detached library catalog has 58 packages, 22 standard extensions and uilibx.
-Packaging and Windows rendering changes await a permitted build. Archive savings are unmeasured.
 
 ## Studio VM and native styles (0.1.0-alpha.2.1.7)
 

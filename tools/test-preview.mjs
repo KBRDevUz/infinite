@@ -70,3 +70,5 @@ assert.ok(!chipDemo.dispatch('remove',true).tree.includes('button\tremove'));
 assert.ok(chipDemo.dispatch('create',true).tree.includes('button\tremove'));
 assert.match(demo('advancedForms').dispatch('field2','Hello').tree,/5 \/ 64/);
 assert.match(demo('table').tree,/enabled.*\\?\ncode\tbool/);
+assert.match(demo('segmentedButtons').tree,/button\titem4\tprimary/);
+assert.ok(demo('menus').dispatch('settings',true).tree.includes('button\tprofile'));
