@@ -86,7 +86,7 @@
     "support": "partial",
     "note": "Month and week are editable text fields.",
     "path": "datetime",
-    "noteUz": "Sana va vaqt tekshiriladi; GTK vaqti matn orqali; oy va hafta matn orqali."
+    "noteUz": "Sana va vaqt tekshiriladi; Win32 tematik qismlar tanlagichi; oy va hafta matn orqali."
   },
   "color": {
     "support": "native",
@@ -178,9 +178,9 @@
   },
   "badgeVariants": {
     "support": "partial",
-    "note": "Native badges share a palette.",
+    "note": "Semantic native badges use UILibs success, danger, outline and neutral colors.",
     "path": "badgeVariants",
-    "noteUz": "Umumiy palitradagi holat belgisi; semantik rang variantlari hali yo‘q."
+    "noteUz": "UILibs semantik muvaffaqiyat, xato va kontur ranglari."
   },
   "snackbar": {
     "support": "partial",
@@ -214,7 +214,7 @@
   },
   "animations": {
     "support": "partial",
-    "note": "Eight native motion examples. Timing and easing depend on the platform.",
+    "note": "Eight native motion examples using a shared 1.8-second cycle; platform drawing differs.",
     "path": "animations",
     "noteUz": "Harakatni boshlash va to‘xtatish mumkin. CSS effektlari farq qiladi."
   },
@@ -250,9 +250,9 @@
   },
   "scroll": {
     "support": "partial",
-    "note": "Selectable, independently scrolling text using platform scrollbars.",
+    "note": "Selectable, independently scrolling text; Win32 uses a themed proportional track.",
     "path": "scroll",
-    "noteUz": "Matnni tanlash va alohida aylantirish. Yurgich tizim uslubida."
+    "noteUz": "Matnni tanlash va aylantirish; Win32 tematik proporsional yurgich."
   },
   "chat": {
     "support": "partial",

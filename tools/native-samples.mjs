@@ -137,9 +137,9 @@ function reading(key,title,lines,note){
 }
 reading('table','Tables',['heading\tTables','card','caption\tHTML table',...row('text\tName','text\tType','text\tValue'),'divider',...row('text\tradius','code\tfloat','text\t5.0'),'divider',...row('text\tcount','code\tint','text\t42'),'divider',...row('text\tenabled','code\tbool','text\ttrue'),'end','caption\tINFINITE'],'Native columns with separators.');
 reading('typography','Typography',['heading\tTypography','heading\tHeading 2','heading\tHeading 3','text\tHeading 4','text\tHeading 5','caption\tHeading 6','text\tStrong · Emphasis · Mark · Small','code\tlet count = 1;','callout\tINFINITE UI',...row('badge\tEsc','badge\tTab','badge\tCtrl','badge\tShift'),...row('badge\tAlt','badge\tSpace','badge\tEnter')],'Native heading, body and caption levels with code and keyboard tokens.');
-reading('badgeVariants','Badges',['heading\tBadges',...inline('badge\tNew','badge\tDone','badge\tError','badge\t12'),...inline('badge\t◉ 3','badge\t♙')],'Native badges share a palette.');
+reading('badgeVariants','Badges',['heading\tBadges',...inline('badge\tNew','badge\tsuccess\tDone','badge\tdanger\tError','badge\toutline\t12'),...inline('badge\t◉ 3','badge\t♙')],'Semantic native badges use UILibs success, danger, outline and neutral colors.');
 const listItems=['Home','Explore','Profile'];
-const listView=selected=>tree('heading\tLists / dividers','card','list',...listItems.flatMap((name,i)=>[...(i?['divider']:[]),button(name.toLowerCase(),i===selected?'primary':'ghost')]),'end','end','list','list-item\t•  HTML','list-item\t•  CSS','list-item\t•  JSON','end','divider','caption\t1.  Step 1','caption\t2.  Step 2','callout\tINFINITE .infy','badge\tSuccess','badge\tWarning','badge\tError');
+const listView=selected=>tree('heading\tLists / dividers','card','list',...listItems.flatMap((name,i)=>[...(i?['divider']:[]),button(name.toLowerCase(),i===selected?'primary':'ghost')]),'end','end','list','list-item\t•  HTML','list-item\t•  CSS','list-item\t•  JSON','end','divider','caption\t1.  Step 1','caption\t2.  Step 2','callout\tINFINITE .infy','badge\tsuccess\tSuccess','badge\twarning\tWarning','badge\tdanger\tError');
 add('lists','Lists / dividers',listItems.map((_,i)=>i===2?'return '+listView(i)+';':'if state == '+i+' { return '+listView(i)+'; }').join(' '),listItems.map((name,i)=>event(name.toLowerCase(),name,'return '+i+';')),{type:'int',initial:'0',...partial('Grouped list and status examples with platform typography.')});
 add('chat','Chatbox','return '+tree('heading\tChatbox','caption\tLocal echo only · no AI or network','panel','caption\tINFINITE · Example','callout\t')+' + state + '+q('\nend\ninput\tsend\t')+';',[plain('send','Message · Enter to send')],{initial:'INFINITE',...partial('Local echo of the last message. No network, microphone or attachments.')});
 reading('legacyText','Text · HTML 1–4',['heading\tText · HTML 1–4','caption\tCompatibility replacement','code\t<acronym> → <abbr>','text\tAPI · HTML','divider','code\t<big> → <strong>','heading\tINFINITE','divider','code\t<tt> → <code>','code\tlet count = 1;','divider','code\t<strike> → <del>','text\tPrevious value'],'Examples use native text levels.');
@@ -163,13 +163,13 @@ function pair(key,title,a,bLabel,one,two,note){
 pair('clock','Clock','Local','UTC',['heading\tNotification',widget('clock')],['heading\tNotification',widget('utc')],'Live system time, local and UTC.');
 const fx=['fade','slide','scale','pulse','spin','bounce','flip','shimmer'];
 const motionGrid=run=>[0,4].flatMap(i=>row(...fx.slice(i,i+4).flatMap(effect=>['column',widget(run?effect:'still'),'caption\t'+effect,'end'])));
-pair('animations','Animations','Replay','Pause',motionGrid(true),motionGrid(false),'Eight native motion examples. Timing and easing depend on the platform.');
+pair('animations','Animations','Replay','Pause',motionGrid(true),motionGrid(false),'Eight native motion examples using a shared 1.8-second cycle; platform drawing differs.');
 reading('frames','Frame / canvas',['heading\tFrame / canvas','heading\t∞','caption\tINFINITE SVG',...card('Canvas',widget('vector')),...card('Frame','heading\t∞','caption\tINFINITE · Frame')],'Local drawing and framed content. External documents are not loaded.');
 for(const legacy of [false,true]){
  const clip=playing=>[...(legacy?['caption\tNo autoplay']:[]),widget('media'),...card('Original test tone',widget('tone')),...card('Silent demo',widget(playing?'video':'poster')),...legacy?['caption\tblink · marquee','panel',playing?widget('motion'):'text\tMARQUEE · BLINK','end']:[]];
  pair(legacy?'legacyMedia':'media',legacy?'Media · motion':'Audio / video','Stop','Play',clip(false),clip(true),'Choose a local file for ffplay, or use the built-in sample. Playback depends on installed decoders.');
 }
-reading('scroll','Scrollbar / selection',['heading\tScrollbar / selection','card',widget('scroll'),'end'],'Selectable, independently scrolling text using platform scrollbars.');
+reading('scroll','Scrollbar / selection',['heading\tScrollbar / selection','card',widget('scroll'),'end'],'Selectable, independently scrolling text; Win32 uses a themed proportional track.');
 reading('legacyRuby','Ruby annotations',['heading\tRuby annotations','caption\tCompatibility replacement','code\t<rb> <rtc> → <ruby> <rt> <rp>','card',...row('column','caption\tむげん','heading\t無限','end','column','caption\tかん','heading\t漢','end','column','caption\tじ','heading\t字','end'),'end','card','caption\tinfinity','heading\t∞','end'],'Reading and base text are paired in rows using installed fonts.');
 const embeds=compatibilitySamples.legacyEmbeds.html.match(/<object\b[^]*?<\/object><embed[^>]*>/)[0];
 formSample('legacyEmbeds','Frames · embeds','<h2>Frames · embeds</h2><small>Compatibility replacement · frame frameset noframes → iframe div</small><div class="ui-row"><iframe srcdoc="&lt;p&gt;INFINITE · A&lt;/p&gt;"></iframe><iframe srcdoc="&lt;p&gt;INFINITE · B&lt;/p&gt;"></iframe></div><small>object · embed</small><div class="ui-row">'+embeds+'</div><code>&lt;param name="preview" value="local"&gt;</code>','Local static documents and SVG outlines. No remote frames or plugins.');
@@ -195,7 +195,7 @@ const uzNotes={
  checks:'Checkbox va switch mustaqil ishlaydi. Radio guruhi bitta faol tugmani saqlaydi.',
  forms:'Matn, raqam va bitta tanlov; barcha brauzer input turlari hali moslanmagan.',
  advancedForms:'Yashirilgan parol va oddiy matn; email validatsiyasi va ko‘p qatorli tahrir hali yo‘q.',
- datetime:'Sana va vaqt tekshiriladi; GTK vaqti matn orqali; oy va hafta matn orqali.',
+ datetime:'Sana va vaqt tekshiriladi; Win32 tematik qismlar tanlagichi; oy va hafta matn orqali.',
  navigationBar:'Native navigatsiya qatori; pastga mahkamlanmagan.',
  navigationRail:'Vertikal navigatsiya; doimiy rail emas.',
  navigationDrawer:'Ichki navigatsiya paneli; ustki overlay emas.',
@@ -207,7 +207,7 @@ const uzNotes={
  dialogs:'Ichki tasdiqlash paneli; mustaqil modal emas.',
  bottomSheet:'Ichki tasdiqlash paneli; pastdan siljib chiqmaydi.',
  sideSheet:'Ichki tasdiqlash paneli; yondan siljib chiqmaydi.',
- badgeVariants:'Umumiy palitradagi holat belgisi; semantik rang variantlari hali yo‘q.',
+ badgeVariants:'UILibs semantik muvaffaqiyat, xato va kontur ranglari.',
  snackbar:'Doimiy status xabari; vaqtli overlay faqat web.',
  loadingStyles:'Beshta harakat namunasi va foizli progress. Shakllar CSS dan farq qiladi.',
  typography:'Native sarlavha, matn, caption va kod; ixtiyoriy CSS shriftlari emas.',
@@ -223,7 +223,7 @@ const uzNotes={
  animations:'Harakatni boshlash va to‘xtatish mumkin. CSS effektlari farq qiladi.',
  frames:'Mahalliy panel va chizma. Tashqi sahifalar ochilmaydi.',
  media:'Mahalliy fayl uchun ffplay va mos kodek kerak. Ichki namuna ham bor.',
- scroll:'Matnni tanlash va alohida aylantirish. Yurgich tizim uslubida.',
+ scroll:'Matnni tanlash va aylantirish; Win32 tematik proporsional yurgich.',
  legacyRuby:'O‘qilishi va yozilishi qatorlarda beriladi. Tizim shriftlariga bog‘liq.',
  legacyEmbeds:'Mahalliy panellar va chizmalar. Tashqi plaginlar ochilmaydi.',
  legacyMedia:'Mahalliy fayl uchun ffplay va mos kodek kerak.',

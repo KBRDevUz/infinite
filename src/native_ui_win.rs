@@ -86,6 +86,15 @@ struct Rect {
     bottom: i32,
 }
 #[repr(C)]
+struct Transform {
+    m11: f32,
+    m12: f32,
+    m21: f32,
+    m22: f32,
+    dx: f32,
+    dy: f32,
+}
+#[repr(C)]
 struct MonitorInfo {
     size: u32,
     bounds: Rect,
@@ -193,6 +202,8 @@ unsafe extern "system" {
     fn SetCapture(hwnd: H) -> H;
     fn ReleaseCapture() -> i32;
     fn GetClientRect(hwnd: H, rect: *mut Rect) -> i32;
+    fn GetDC(hwnd: H) -> H;
+    fn ReleaseDC(hwnd: H, dc: H) -> i32;
     fn GetWindowRect(hwnd: H, rect: *mut Rect) -> i32;
     fn ClientToScreen(hwnd: H, point: *mut Point) -> i32;
     fn BeginPaint(hwnd: H, paint: *mut PaintStruct) -> H;
@@ -273,6 +284,10 @@ unsafe extern "system" {
         face: *const u16,
     ) -> H;
     fn CreatePen(style: i32, width: i32, color: u32) -> H;
+    fn SaveDC(dc: H) -> i32;
+    fn RestoreDC(dc: H, saved: i32) -> i32;
+    fn SetGraphicsMode(dc: H, mode: i32) -> i32;
+    fn SetWorldTransform(dc: H, transform: *const Transform) -> i32;
     fn DeleteObject(object: H) -> i32;
     fn SelectObject(dc: H, object: H) -> H;
     fn SetTextColor(dc: H, color: u32) -> u32;
@@ -290,11 +305,14 @@ unsafe extern "system" {
 #[link(name = "comctl32")]
 unsafe extern "system" {
     fn InitCommonControlsEx(c: *const Common) -> i32;
+    fn SetWindowSubclass(hwnd: H, proc: unsafe extern "system" fn(H, u32, usize, isize, usize, usize) -> isize, id: usize, data: usize) -> i32;
+    fn DefSubclassProc(hwnd: H, msg: u32, w: usize, l: isize) -> isize;
 }
 thread_local! {
     static RESPONSE: Cell<i32> = const { Cell::new(-1) };
     static SCROLL: Cell<(i32,i32)> = const { Cell::new((0,0)) };
     static DRAG_SCROLL: Cell<bool> = const { Cell::new(false) };
+    static EDIT_DRAG: Cell<H> = const { Cell::new(null_mut()) };
     static SHADOW: Cell<i32> = const { Cell::new(0) };
     static SELECT_OPTIONS: RefCell<Vec<Vec<String>>> = const { RefCell::new(Vec::new()) };
     static MENU_WIDTH: Cell<u32> = const { Cell::new(240) };
@@ -684,8 +702,17 @@ unsafe fn draw_token(item: &DrawItem, p: Paint) {
             }
             return;
         }
-        let badge = item.id == 5502;
-        let bg = if item.id == 5501 {
+        let badge = matches!(item.id, 5502 | 5510..=5513);
+        let badge_style = theme.badge(match item.id {
+            5510 => Variant::Secondary,
+            5511 => Variant::Danger,
+            5512 => Variant::Outline,
+            5513 => Variant::Chip,
+            _ => Variant::Primary,
+        });
+        let bg = if badge {
+            rgb(badge_style.background)
+        } else if item.id == 5501 {
             rgb(theme.code_bg)
         } else {
             p.raised_color
@@ -693,12 +720,14 @@ unsafe fn draw_token(item: &DrawItem, p: Paint) {
         let brush = CreateSolidBrush(bg);
         if !brush.is_null() {
             let old = SelectObject(item.dc, brush);
-            let pen = SelectObject(item.dc, GetStockObject(8));
-            let radius = if badge { bounds.bottom } else { p.radius * 2 };
+            let border = CreatePen(0, 1, rgb(badge_style.border));
+            let pen = SelectObject(item.dc, if badge { border } else { GetStockObject(8) });
+            let radius = if badge { badge_style.radius * 2 } else { p.radius * 2 };
             RoundRect(item.dc, 0, 0, bounds.right, bounds.bottom, radius, radius);
             SelectObject(item.dc, pen);
             SelectObject(item.dc, old);
             DeleteObject(brush);
+            DeleteObject(border);
         }
         let font = SendMessageW(item.hwnd, 0x0031, 0, 0) as H;
         let old = if font.is_null() {
@@ -707,7 +736,7 @@ unsafe fn draw_token(item: &DrawItem, p: Paint) {
             SelectObject(item.dc, font)
         };
         SetBkMode(item.dc, 1);
-        SetTextColor(item.dc, p.text);
+        SetTextColor(item.dc, if badge { rgb(badge_style.foreground) } else { p.text });
         let mut text = [0u16; 2049];
         let n = GetWindowTextW(item.hwnd, text.as_mut_ptr(), 2049);
         bounds.left += 8;
@@ -720,6 +749,77 @@ unsafe fn draw_token(item: &DrawItem, p: Paint) {
         if !old.is_null() {
             SelectObject(item.dc, old);
         }
+    }
+}
+
+fn mix_color(from: u32, to: u32, opacity: f64) -> u32 {
+    let channel = |shift| {
+        let a = f64::from((from >> shift) & 255);
+        let b = f64::from((to >> shift) & 255);
+        (a + (b - a) * opacity.clamp(0.0, 1.0)).round() as u32
+    };
+    channel(0) | (channel(8) << 8) | (channel(16) << 16)
+}
+
+unsafe fn draw_motion(item: &DrawItem, p: Paint) {
+    unsafe {
+        let Some(theme) = THEME.with(Cell::get) else { return };
+        let dc = item.dc;
+        let stage = CreateSolidBrush(rgb(theme.bg));
+        let pen = CreatePen(0, 1, rgb(theme.line));
+        let previous_brush = SelectObject(dc, stage);
+        let previous_pen = SelectObject(dc, pen);
+        RoundRect(dc, 0, 0, item.rect.right, item.rect.bottom, 24, 24);
+        SelectObject(dc, previous_brush);
+        SelectObject(dc, previous_pen);
+        DeleteObject(stage);
+        DeleteObject(pen);
+        let index = (item.id - 5200) as usize;
+        let seconds = GetTickCount64() as f64 / 1000.0;
+        let [x, y, sx, sy, angle, opacity] = super::motion(index, seconds);
+        let stage_bg = rgb(theme.bg);
+        let tile = mix_color(stage_bg, p.accent, opacity);
+        let ink = mix_color(stage_bg, p.on_accent, opacity);
+        let saved = SaveDC(dc);
+        if saved == 0 { return }
+        SetGraphicsMode(dc, 2);
+        let transform = Transform {
+            m11: (angle.cos() * sx) as f32,
+            m12: (angle.sin() * sx) as f32,
+            m21: (-angle.sin() * sy) as f32,
+            m22: (angle.cos() * sy) as f32,
+            dx: item.rect.right as f32 / 2.0 + x as f32,
+            dy: item.rect.bottom as f32 / 2.0 + y as f32,
+        };
+        if SetWorldTransform(dc, &transform) != 0 {
+            let brush = CreateSolidBrush(tile);
+            let old = SelectObject(dc, brush);
+            let previous_pen = SelectObject(dc, GetStockObject(8));
+            RoundRect(dc, -22, -22, 22, 22, 24, 24);
+            SelectObject(dc, previous_pen);
+            SelectObject(dc, old);
+            DeleteObject(brush);
+            if index == 8 {
+                let progress = (seconds / 1.8).fract();
+                let left = (-24.0 + 44.0 * progress) as i32;
+                let stripe = Rect { left: left.max(-17), top: -15, right: (left + 12).min(17), bottom: 15 };
+                if stripe.right > stripe.left {
+                    let brush = CreateSolidBrush(mix_color(tile, p.raised_color, 0.5));
+                    FillRect(dc, &stripe, brush);
+                    DeleteObject(brush);
+                }
+            }
+            let pen = CreatePen(0, 3, ink);
+            let old = SelectObject(dc, pen);
+            MoveToEx(dc, 0, 0, null_mut());
+            for i in 1..=80 {
+                let t = f64::from(i) * std::f64::consts::TAU / 80.0;
+                LineTo(dc, (11.0 * t.sin()) as i32, (5.0 * (2.0 * t).sin()) as i32);
+            }
+            SelectObject(dc, old);
+            DeleteObject(pen);
+        }
+        RestoreDC(dc, saved);
     }
 }
 
@@ -769,6 +869,201 @@ unsafe extern "system" fn refresh_widget(child: H, _: u32, _: usize, _: u32) {
             }
             _ => {}
         }
+    }
+}
+
+// Keep the standard multiline edit's selection, keyboard navigation and
+// clipboard behavior, but own its scroll gutter and track drawing.
+unsafe fn scroll_edit_metrics(hwnd: H) -> (Rect, i32, i32, i32) {
+    unsafe {
+        let mut r = std::mem::zeroed::<Rect>();
+        GetClientRect(hwnd, &mut r);
+        let line = THEME.with(Cell::get).map_or(21, |p| p.body_size + 5);
+        let visible = ((r.bottom - 8) / line).max(1);
+        let total = (SendMessageW(hwnd, 0x00ba, 0, 0) as i32).max(1);
+        let first = SendMessageW(hwnd, 0x00ce, 0, 0) as i32;
+        (r, visible, total, first)
+    }
+}
+
+unsafe fn scroll_edit_inset(hwnd: H) {
+    unsafe {
+        let (mut r, _, _, _) = scroll_edit_metrics(hwnd);
+        r.left += 8;
+        r.right = (r.right - 18).max(r.left + 1);
+        r.top += 4;
+        r.bottom = (r.bottom - 4).max(r.top + 1);
+        SendMessageW(hwnd, 0x00b3, 0, &r as *const Rect as isize);
+    }
+}
+
+unsafe fn scroll_edit_at(hwnd: H, y: i32) {
+    unsafe {
+        let (r, visible, total, first) = scroll_edit_metrics(hwnd);
+        let max = (total - visible).max(0);
+        let height = r.bottom.max(1);
+        let (_, thumb) = scrollbar_thumb(height, total * height / visible, 0);
+        let travel = (height - thumb).max(1);
+        let next = ((y - thumb / 2).clamp(0, travel) * max / travel).clamp(0, max);
+        SendMessageW(hwnd, 0x00b6, 0, (next - first) as isize);
+        InvalidateRect(hwnd, std::ptr::null(), 0);
+    }
+}
+
+unsafe extern "system" fn scroll_edit_proc(
+    hwnd: H, msg: u32, w: usize, l: isize, _: usize, _: usize,
+) -> isize {
+    unsafe {
+        if msg == 0x020a {
+            let delta = ((w >> 16) as i16 as i32) / 120;
+            SendMessageW(hwnd, 0x00b6, 0, (-delta * 3) as isize);
+            InvalidateRect(hwnd, std::ptr::null(), 0);
+            return 0;
+        }
+        if msg == 0x0202 && EDIT_DRAG.with(Cell::get) == hwnd {
+            EDIT_DRAG.with(|drag| drag.set(null_mut()));
+            ReleaseCapture();
+            return 0;
+        }
+        if msg == 0x0215 && EDIT_DRAG.with(Cell::get) == hwnd {
+            EDIT_DRAG.with(|drag| drag.set(null_mut()));
+        }
+        if msg == 0x0201 || msg == 0x0200 && EDIT_DRAG.with(Cell::get) == hwnd {
+            let (r, _, _, _) = scroll_edit_metrics(hwnd);
+            let x = l as i16 as i32;
+            if x >= r.right - 14 || EDIT_DRAG.with(Cell::get) == hwnd {
+                if msg == 0x0201 {
+                    EDIT_DRAG.with(|drag| drag.set(hwnd));
+                    SetCapture(hwnd);
+                }
+                scroll_edit_at(hwnd, (l >> 16) as i16 as i32);
+                return 0;
+            }
+        }
+        let result = DefSubclassProc(hwnd, msg, w, l);
+        if msg == 0x0005 {
+            scroll_edit_inset(hwnd);
+        }
+        if matches!(msg, 0x0100 | 0x0101 | 0x0202 | 0x0115 | 0x00b6) {
+            InvalidateRect(hwnd, std::ptr::null(), 0);
+        }
+        if msg == 0x000f {
+            if let Some(p) = PAINT.with(Cell::get) {
+                let (r, visible, total, first) = scroll_edit_metrics(hwnd);
+                let dc = GetDC(hwnd);
+                if !dc.is_null() {
+                    let track = Rect { left: r.right - 14, top: 0, right: r.right, bottom: r.bottom };
+                    FillRect(dc, &track, p.surface);
+                    let height = r.bottom.max(1);
+                    if total > visible {
+                        let body = total * height / visible;
+                        let (top, thumb) = scrollbar_thumb(height, body, first * height / visible);
+                        let brush = CreateSolidBrush(p.muted);
+                        let prev = SelectObject(dc, brush);
+                        let pen = SelectObject(dc, GetStockObject(8));
+                        RoundRect(dc, track.left + 4, top, track.right - 3, top + thumb, 7, 7);
+                        SelectObject(dc, pen);
+                        SelectObject(dc, prev);
+                        DeleteObject(brush);
+                    }
+                    ReleaseDC(hwnd, dc);
+                }
+            }
+        }
+        result
+    }
+}
+
+// Native, themed component picker. The user can alter each date/time part
+// independently without invalid dates or a browser/calendar dependency.
+unsafe fn picker_menu(owner: H, field: H, options: &[String]) -> Option<usize> {
+    unsafe {
+        let menu = CreatePopupMenu();
+        if menu.is_null() {
+            return None;
+        }
+        let labels: Vec<_> = options.iter().map(|s| wide(s)).collect();
+        let mut rect = std::mem::zeroed::<Rect>();
+        GetWindowRect(field, &mut rect);
+        MENU_WIDTH.with(|width| width.set((rect.right - rect.left).max(180) as u32));
+        for (i, label) in labels.iter().enumerate() {
+            AppendMenuW(menu, 0x0100, i + 1, label.as_ptr());
+        }
+        let result = TrackPopupMenu(menu, 0x0102, rect.left, rect.bottom, 0, owner, std::ptr::null());
+        DestroyMenu(menu);
+        (result > 0).then_some((result - 1) as usize).filter(|i| *i < options.len())
+    }
+}
+
+unsafe fn temporal_picker(owner: H, field: H, date: bool) {
+    unsafe {
+        let mut raw = [0u16; 32];
+        let n = GetWindowTextW(field, raw.as_mut_ptr(), 32).max(0) as usize;
+        let old = String::from_utf16_lossy(&raw[..n]);
+        let numbers = |first: u16, last: u16| {
+            (first..=last).map(|v| format!("{v:02}")).collect::<Vec<_>>()
+        };
+        let mut now = SystemTime::default();
+        GetLocalTime(&mut now);
+        let new = if date {
+            let Some((mut y, mut m, mut d)) = crate::ui_layout::date_parts(&old) else {
+                return;
+            };
+            let choices = vec![format!("Year · {y}"), format!("Month · {m:02}"), format!("Day · {d:02}"), "Today".into()];
+            match picker_menu(owner, field, &choices) {
+                Some(0) => {
+                    let centuries: Vec<_> = (16..=99).map(|v| format!("{}00–{}99", v, v)).collect();
+                    let Some(c) = picker_menu(owner, field, &centuries) else { return };
+                    let start = (c as u16 + 16) * 100;
+                    let decades: Vec<_> = (0..10).map(|v| format!("{}–{}", start + v * 10, start + v * 10 + 9)).collect();
+                    let Some(k) = picker_menu(owner, field, &decades) else { return };
+                    let begin = start + k as u16 * 10;
+                    let first = begin.max(1601);
+                    let Some(v) = picker_menu(owner, field, &numbers(first, begin + 9)) else { return };
+                    y = first + v as u16;
+                }
+                Some(1) => {
+                    let Some(v) = picker_menu(owner, field, &numbers(1, 12)) else { return };
+                    m = v as u16 + 1;
+                }
+                Some(2) => {
+                    let days = (1..=31).filter(|v| crate::ui_layout::date_parts(&format!("{y:04}-{m:02}-{v:02}")).is_some()).count() as u16;
+                    let Some(v) = picker_menu(owner, field, &numbers(1, days)) else { return };
+                    d = v as u16 + 1;
+                }
+                Some(3) => {
+                    y = now.year;
+                    m = now.month;
+                    d = now.day;
+                }
+                _ => return,
+            }
+            while d > 1 && crate::ui_layout::date_parts(&format!("{y:04}-{m:02}-{d:02}")).is_none() {
+                d -= 1;
+            }
+            format!("{y:04}-{m:02}-{d:02}")
+        } else {
+            let Some((mut h, mut m)) = crate::ui_layout::time_parts(&old) else { return };
+            let choices = vec![format!("Hour · {h:02}"), format!("Minute · {m:02}"), "Now".into()];
+            match picker_menu(owner, field, &choices) {
+                Some(0) => {
+                    let Some(v) = picker_menu(owner, field, &numbers(0, 23)) else { return };
+                    h = v as u16;
+                }
+                Some(1) => {
+                    let Some(v) = picker_menu(owner, field, &numbers(0, 59)) else { return };
+                    m = v as u16;
+                }
+                Some(2) => {
+                    h = now.hour;
+                    m = now.minute;
+                }
+                _ => return,
+            }
+            format!("{h:02}:{m:02}")
+        };
+        SetWindowTextW(field, wide(&new).as_ptr());
+        InvalidateRect(field, std::ptr::null(), 0);
     }
 }
 
@@ -927,7 +1222,7 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
                         backdrop(hwnd, item.hwnd, p)
                     };
                     FillRect(item.dc, &item.rect, base);
-                    if (5501..=5504).contains(&item.id) {
+                    if matches!(item.id, 5501..=5504 | 5510..=5513) {
                         draw_token(item, p);
                         return 1;
                     }
@@ -987,26 +1282,7 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
                         return 1;
                     }
                     if (5200..=5208).contains(&item.id) {
-                        let seconds = GetTickCount64() as f64 / 1000.0;
-                        let [x, y, sx, sy, angle, alpha] =
-                            super::motion((item.id - 5200) as usize, seconds);
-                        let gray = if p.text & 255 > 127 { 235.0 } else { 28.0 };
-                        let color = (gray * alpha + (255.0 - gray) * (1.0 - alpha)) as u32;
-                        let pen = CreatePen(0, 4, color * 0x010101);
-                        let old = SelectObject(item.dc, pen);
-                        let cx = item.rect.right / 2 + x as i32;
-                        let cy = item.rect.bottom / 2 + y as i32;
-                        MoveToEx(item.dc, cx, cy, null_mut());
-                        for i in 1..=80 {
-                            let t = f64::from(i) * std::f64::consts::TAU / 80.0;
-                            let u = 20.0 * t.sin() * sx;
-                            let v = 9.0 * (2.0 * t).sin() * sy;
-                            let dx = u * angle.cos() - v * angle.sin();
-                            let dy = u * angle.sin() + v * angle.cos();
-                            LineTo(item.dc, cx + dx as i32, cy + dy as i32);
-                        }
-                        SelectObject(item.dc, old);
-                        DeleteObject(pen);
+                        draw_motion(item, p);
                         return 1;
                     }
                     if matches!(item.id, 5104..=5106 | 5108) {
@@ -1105,7 +1381,7 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
                     }
                     let color_picker = (2000..2064).contains(&item.id)
                         && COLOR_IDS.with(Cell::get)[(item.id - 2000) as usize];
-                    if color_picker || (5400..5464).contains(&item.id) {
+                    if color_picker || (5400..5464).contains(&item.id) || (5700..5828).contains(&item.id) {
                         let border = THEME
                             .with(Cell::get)
                             .map_or(p.muted, |theme| rgb(theme.line));
@@ -1285,6 +1561,10 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
                 redraw(l as H);
             }
             RESPONSE.with(|r| r.set(w as i32 - if w >= 5600 { 5600 } else { 5300 }));
+            0
+        }
+        0x0111 if (5700..5828).contains(&w) && l != 0 => {
+            unsafe { temporal_picker(hwnd, l as H, w < 5764) };
             0
         }
         0x0111 if (5400..5464).contains(&w) && l != 0 => {
@@ -1599,8 +1879,17 @@ pub fn present_live(
             UpdateWindow(window);
             if smoke {
                 smoke_geometry(chrome)?;
+                for &widget in &controls.widgets {
+                    if GetDlgCtrlID(widget) == 5107 {
+                        SendMessageW(widget, 0x020a, ((-120i16 as u16) as usize) << 16, 0);
+                        if SendMessageW(widget, 0x00ce, 0, 0) <= 0 {
+                            return Err("themed text scrollbar did not scroll".into());
+                        }
+                        SendMessageW(widget, 0x020a, 120usize << 16, 0);
+                    }
+                }
                 for (i, action) in form.actions.iter().enumerate() {
-                    if action.input == "select" || action.input == "checkbox" {
+                    if matches!(action.input.as_str(), "select" | "checkbox" | "date" | "time") {
                         let initial = controls.read(&form, i)?;
                         if initial != action.initial {
                             return Err("themed control lost its initial value".into());
@@ -1940,7 +2229,7 @@ impl Controls {
                         "motion" => ("STATIC", 0x000d, 0, 5104),
                         "video" => ("STATIC", 0x000d, 0, 5105),
                         "poster" => ("STATIC", 0x000d, 0, 5106),
-                        "scroll" => ("EDIT", 0x00210844, 0x200, 5107),
+                        "scroll" => ("EDIT", 0x00010844, 0, 5107),
                         fx => {
                             let id = crate::ui_layout::EFFECTS.iter().position(|v| *v == fx);
                             ("STATIC", 0x000d, 0, id.map_or(5108, |i| 5200 + i))
@@ -1948,13 +2237,19 @@ impl Controls {
                     },
                     Kind::Code => ("STATIC", 0x000d, 0, 5501),
                     Kind::Caption => ("STATIC", 0x0080, 0, 4001),
-                    Kind::Badge => ("STATIC", 0x000d, 0, 5502),
+                    Kind::Badge => ("STATIC", 0x000d, 0, match c.variant {
+                        Variant::Secondary => 5510,
+                        Variant::Danger => 5511,
+                        Variant::Outline => 5512,
+                        Variant::Chip => 5513,
+                        _ => 5502,
+                    }),
                     Kind::Callout => ("STATIC", 0x000d, 0, 5503),
                     Kind::Divider => ("STATIC", 0x000d, 0, 5504),
                     Kind::Progress(_) => ("STATIC", 0x000d, 0, 5500),
                     Kind::Input(index) => ("EDIT", 0x00010080, 0, 2000 + index),
-                    Kind::Date(index) => ("SysDateTimePick32", 0x00010000, 0, 2000 + index),
-                    Kind::Time(index) => ("SysDateTimePick32", 0x00010009, 0, 2000 + index),
+                    Kind::Date(index) => ("BUTTON", 0x0001000b, 0, 5700 + index),
+                    Kind::Time(index) => ("BUTTON", 0x0001000b, 0, 5764 + index),
                     Kind::Color(index) => ("BUTTON", 0x0001000b, 0, 2000 + index),
                     Kind::Password(index) => ("EDIT", 0x000100a0, 0, 2000 + index),
                     Kind::Number(index) => ("EDIT", 0x00012080, 0, 2000 + index),
@@ -2019,32 +2314,14 @@ impl Controls {
                 }
                 widgets.push(child);
                 SendMessageW(child, 0x0030, fonts.for_kind(c.kind) as usize, 1);
+                if id == 5107 {
+                    if SetWindowSubclass(child, scroll_edit_proc, 1, 0) == 0 {
+                        return Err("cannot install themed scroll control".into());
+                    }
+                    scroll_edit_inset(child);
+                }
                 match c.kind {
                     Kind::Date(index) | Kind::Time(index) => {
-                        let mut value = SystemTime {
-                            year: 2026,
-                            month: 1,
-                            day: 1,
-                            ..SystemTime::default()
-                        };
-                        if matches!(c.kind, Kind::Date(_)) {
-                            let (y, m, d) =
-                                crate::ui_layout::date_parts(&c.text).ok_or("invalid date")?;
-                            value.year = y;
-                            value.month = m;
-                            value.day = d;
-                            SendMessageW(child, 0x1032, 0, wide("yyyy-MM-dd").as_ptr() as isize);
-                        } else {
-                            let (h, m) =
-                                crate::ui_layout::time_parts(&c.text).ok_or("invalid time")?;
-                            value.hour = h;
-                            value.minute = m;
-                            SendMessageW(child, 0x1032, 0, wide("HH:mm").as_ptr() as isize);
-                        }
-                        if SendMessageW(child, 0x1002, 0, &value as *const SystemTime as isize) == 0
-                        {
-                            return Err("cannot initialize native picker".into());
-                        }
                         entries[index] = child;
                     }
                     Kind::Color(index) => {
@@ -2100,17 +2377,6 @@ impl Controls {
             }
             let action = &form.actions[index];
             let special = match action.input.as_str() {
-                "date" | "time" => {
-                    let mut value = SystemTime::default();
-                    if SendMessageW(entry, 0x1001, 0, &mut value as *mut SystemTime as isize) != 0 {
-                        return Err("native picker invalid".into());
-                    }
-                    Some(if action.input == "date" {
-                        format!("{:04}-{:02}-{:02}", value.year, value.month, value.day)
-                    } else {
-                        format!("{:02}:{:02}", value.hour, value.minute)
-                    })
-                }
                 "switch" => Some((GetWindowTextLengthW(entry) == 4).to_string()),
                 "checkbox" => Some((GetWindowTextLengthW(entry) == 4).to_string()),
                 "slider" => Some(SendMessageW(entry, 0x0400, 0, 0).to_string()),
@@ -2203,27 +2469,6 @@ unsafe fn update_value(widget: H, c: &Control, _form: &Form) -> Result<()> {
             Kind::Progress(_) => {
                 SetWindowTextW(widget, wide(&c.text).as_ptr());
                 InvalidateRect(widget, std::ptr::null(), 0);
-            }
-            Kind::Date(_) | Kind::Time(_) => {
-                let mut value = SystemTime {
-                    year: 2026,
-                    month: 1,
-                    day: 1,
-                    ..SystemTime::default()
-                };
-                if matches!(c.kind, Kind::Date(_)) {
-                    let (y, m, d) = crate::ui_layout::date_parts(&c.text).ok_or("invalid date")?;
-                    value.year = y;
-                    value.month = m;
-                    value.day = d;
-                } else {
-                    let (h, m) = crate::ui_layout::time_parts(&c.text).ok_or("invalid time")?;
-                    value.hour = h;
-                    value.minute = m;
-                }
-                if SendMessageW(widget, 0x1002, 0, &value as *const SystemTime as isize) == 0 {
-                    return Err("cannot update native picker".into());
-                }
             }
             Kind::Divider => {}
             _ => {

@@ -651,7 +651,8 @@ impl Controls {
                         };
                         send!(field,"setStringValue:",(),string(&c.text)=>P);
                         let palette = form.palette;
-                        send!(field,"setTextColor:",(),color(if c.kind==Kind::Caption{palette.muted}else{palette.text})=>P);
+                        let badge = palette.badge(c.variant);
+                        send!(field,"setTextColor:",(),color(if c.kind==Kind::Caption{palette.muted}else if c.kind==Kind::Badge{badge.foreground}else{palette.text})=>P);
                         let font = send!(objc_getClass(c"NSFont".as_ptr()),"systemFontOfSize:",P,f64::from(if c.kind==Kind::Caption{palette.caption_size}else{palette.body_size})=>f64);
                         send!(field,"setFont:",(),font=>P);
                         if c.kind == Kind::Widget {
@@ -683,7 +684,7 @@ impl Controls {
                             let raised = matches!(c.kind, Kind::Badge | Kind::Callout | Kind::Code);
                             send!(field,"setDrawsBackground:",(),i8::from(raised)=>i8);
                             if raised {
-                                send!(field,"setBackgroundColor:",(),color(palette.raised)=>P);
+                                send!(field,"setBackgroundColor:",(),color(if c.kind == Kind::Badge {badge.background} else {palette.raised})=>P);
                             }
                             let cell = send!(field, "cell", P);
                             send!(cell,"setWraps:",(),1i8=>i8);

@@ -176,3 +176,28 @@ fn inline_controls_wrap_without_stretching() {
     assert_eq!(controls[3].y, controls[4].y);
     assert!(controls.iter().all(|c| c.x + c.w <= form.width));
 }
+
+#[test]
+fn semantic_badges_and_motion_use_shared_styles() {
+    use infinite::ui_theme::{Palette, Variant};
+    let parsed = infinite::ui_layout::parse(
+        "INFINITE-UI 1\nbadge\tsuccess\tSaved\nbadge\tdanger\tFailed\nbadge\toutline\t12",
+        &[],
+    )
+    .unwrap();
+    assert_eq!(parsed.children[0].variant, "success");
+    assert_eq!(parsed.children[0].text, "Saved");
+    assert_eq!(parsed.children[1].variant, "danger");
+    assert!(infinite::ui_layout::parse("INFINITE-UI 1\nbadge\tbad\tText", &[]).is_err());
+    for dark in [false, true] {
+        let palette = Palette::load(dark).unwrap();
+        assert_eq!(palette.badge(Variant::Secondary).foreground, palette.success);
+        assert_eq!(palette.badge(Variant::Danger).border, palette.danger);
+        assert_eq!(palette.badge(Variant::Outline).border, palette.line);
+    }
+    let still = infinite::native_ui::motion(0, 0.9);
+    assert_eq!(still, [0., 0., 1., 1., 0., 1.]);
+    assert!((infinite::native_ui::motion(1, 0.)[5] - 0.22).abs() < 1e-8);
+    assert!((infinite::native_ui::motion(2, 0.)[0] + 24.).abs() < 1e-8);
+    assert!((infinite::native_ui::motion(3, 0.9)[2] - 1.18).abs() < 1e-8);
+}

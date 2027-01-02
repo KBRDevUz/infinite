@@ -115,23 +115,30 @@ pub struct Form {
 
 // Shared transform for the eight catalog effects. Index zero is stopped.
 pub fn motion(index: usize, seconds: f64) -> [f64; 6] {
-    let phase = seconds * std::f64::consts::TAU / 1.8;
-    let wave = phase.sin();
+    let t = (seconds / 1.8).rem_euclid(1.0);
+    let phase = t * std::f64::consts::TAU;
+    let ease = |v: f64| {
+        let v = v.clamp(0.0, 1.0);
+        v * v * (3.0 - 2.0 * v)
+    };
+    let rise = ease((t / 0.45).min((1.0 - t) / 0.4));
+    let cycle = (1.0 - phase.cos()) * 0.5;
     let mut frame = [0.0, 0.0, 1.0, 1.0, 0.0, 1.0];
     match index {
-        1 => frame[5] = 0.6 + 0.4 * wave,
-        2 => frame[0] = 18.0 * wave,
-        3 | 4 => {
-            frame[2] = 0.9 + 0.23 * wave;
+        1 => frame[5] = 0.22 + 0.78 * rise,
+        2 => frame[0] = -24.0 + 48.0 * rise,
+        3 => {
+            frame[2] = 0.65 + 0.53 * cycle;
             frame[3] = frame[2];
-            if index == 4 {
-                frame[5] = 0.8 + 0.2 * wave;
-            }
+        }
+        4 => {
+            frame[2] = 1.0 + 0.12 * cycle;
+            frame[3] = frame[2];
         }
         5 => frame[4] = phase,
-        6 => frame[1] = 8.0 - 23.0 * wave.abs(),
+        6 => frame[1] = 10.0 - 25.0 * phase.sin().powi(2),
         7 => frame[2] = phase.cos().abs().max(0.05),
-        8 => frame[5] = 0.45 + 0.55 * wave.abs().powi(6),
+        8 => {}
         _ => {}
     }
     frame
@@ -329,6 +336,15 @@ fn layout_node(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i
                 _ => Kind::Label,
             };
             control(form, kind, &node.text, x, y, w, h);
+            if kind == Kind::Badge {
+                form.controls.last_mut().expect("badge control").variant = match node.variant {
+                    "success" => Variant::Secondary,
+                    "danger" => Variant::Danger,
+                    "warning" => Variant::Chip,
+                    "outline" => Variant::Outline,
+                    _ => Variant::Primary,
+                };
+            }
             h
         }
         "widget" => {

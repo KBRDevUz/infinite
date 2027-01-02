@@ -199,6 +199,9 @@ export function previewProgram(source,config=''){
     if(kind==='select'&&!rest.slice(1).includes(rest[0]))error('select · '+arg);
     if(['switch','checkbox'].includes(kind)&&!['true','false'].includes(rest[0]))error('bool · '+arg);
     node.label=event.label;
+   }else if(kind==='badge'&&rest.length){
+    if(rest.length!==1||!['primary','success','danger','warning','outline'].includes(arg))error('Badge role');
+    node.arg=rest[0];node.rest=[arg];
    }else if(!['heading','text','caption','list-item','code','badge','callout','divider','spacer','progress','widget'].includes(kind)||rest.length)error('Component · '+kind);
    if(kind==='widget'&&arg?.startsWith('draw:')){
     const paths=arg.slice(5).split('/').map(line=>line.split(' '));
@@ -346,7 +349,7 @@ export function bindStudio(base){
  }
  function adapt(n){
   if(n.children.length||['row','inline','column','card','list','navigation','toolbar','panel','grid'].includes(n.kind))return {kind:n.kind,children:n.children.map(adapt)};
-  if(!n.input)return {kind:n.kind,arg:n.text,rest:[]};
+  if(!n.input)return {kind:n.kind,arg:n.text,rest:n.kind==='badge'?[n.variant]:[]};
   const [arg,type]=n.input.split(':');
   const kind=n.kind;
   return {kind,arg,label:n.text,rest:kind==='button'?[n.variant]:[kind==='action'&&type==='bool'?'true':n.value,...n.options]};
@@ -546,7 +549,7 @@ export function bindStudio(base){
      return wrap;
     }
     const tag={heading:'h3',text:'p',caption:'small',divider:'hr',code:'pre',badge:'span',callout:'div','list-item':'div'}[kind];
-    return node(tag,arg,kind==='badge'?'ui-badge':kind==='callout'?'ui-callout':'');
+    return node(tag,arg,kind==='badge'?'ui-x-badge'+(rest[0]&&rest[0]!=='primary'?' ui-x-badge-'+rest[0]:''):kind==='callout'?'ui-callout':'');
    }
    function show(nodes){
     started=performance.now();

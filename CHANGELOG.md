@@ -1,8 +1,9 @@
 # INFINITE changelog
 
-## Upcoming Windows UI correction
+## 0.1.0-alpha.2.1.8 candidate
 
 - Draw card shadows without duplicate borders.
+- Add semantic badge roles, theme-based date/time selection, independently themed text scrolling and shared animation cycles.
 - Theme checkbox, select dropdown, focus indicator and outer scroll track.
 - Inherit the UILibs palette in standalone and combined desktop examples.
 - Add wrapping content-width inline groups shared by desktop and Studio.

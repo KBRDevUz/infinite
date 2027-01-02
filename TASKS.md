@@ -9,7 +9,9 @@
 - [x] Add and inspect six-stage installer screenshots on Windows (d37d95f).
 - [ ] Verify the new shared launcher screenshot capture and compare the three demos.
 - [ ] Verify hosted Windows geometry, control dispatch and installer stages on the latest candidate.
-- [ ] Review OS calendar/time fields and text-widget scrollbars; pixel parity remains incomplete.
+- [x] Implement themed Win32 date/time fields, selectable scroll widget, semantic badges and motion tiles.
+- [ ] Exercise the new picker/scroll controls and compare the exact updated gallery.
+- [ ] Release 2.1.8 only after exact CI and package verification. Browser calendar grid and platform pixel parity remain incomplete.
 
 ## 2.1.7 catalog pass
 

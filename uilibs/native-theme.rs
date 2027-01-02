@@ -42,6 +42,17 @@ impl Palette {
     pub fn load(dark: bool) -> Result<Self, String> {
         Ok(if dark { DARK } else { LIGHT })
     }
+    // Badge roles reuse the existing layout variant slots, not button styling.
+    pub fn badge(self, variant: Variant) -> ButtonStyle {
+        let (background, foreground, border) = match variant {
+            Variant::Secondary => (self.raised, self.success, self.success),
+            Variant::Danger => (self.raised, self.danger, self.danger),
+            Variant::Chip => (self.raised, self.warning, self.warning),
+            Variant::Outline => (self.bg, self.text, self.line),
+            _ => (self.raised, self.text, self.raised),
+        };
+        ButtonStyle { background, foreground, border, radius: 7 }
+    }
     pub fn button(self, variant: Variant, pressed: bool) -> ButtonStyle {
         let (background, foreground, border, radius) = match variant {
             Variant::Primary => (

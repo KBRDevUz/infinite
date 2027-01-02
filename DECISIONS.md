@@ -2,6 +2,8 @@
 
 ## Win32 UI painting
 
+Keep date/time selection in the native owner-drawn menu and validate the ISO value before dispatch. Subclass the standard multiline edit for the scroll gutter while preserving selectable text. Reuse layout variant slots for semantic badge roles with independent palette styling; share motion timing between adapters.
+
 Use an owner-drawn native popup menu for select options, rounded checkbox controls, an inset focus outline, and a proportional scrollbar outside the content viewport. Preserve keyboard activation and the existing checked action dispatch. Use an explicit inline layout group for content-sized wrapping; ordinary rows remain equal-width. Use a themed color selection field with a system color dialog.
 
 ## Kit samples and JavaScript loops

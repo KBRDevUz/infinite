@@ -1,6 +1,8 @@
 # INFINITE development status
 
-## Windows UI correction candidate
+## Windows UI correction candidate (2.1.8)
+
+The c21f8e5 baseline passed all three host CI jobs, package verification, documentation and both galleries. The follow-up implements semantic badges, themed Win32 date/time part selection, a selectable text widget with custom scroll track, and motion tile rendering. Check exact new CI before release; the parts picker is not a browser calendar grid and OS font/rendering differences remain.
 
 Removed duplicate surface outlines, replaced the system select field, checkbox and outer scrollbar with themed Win32 drawing, and removed demo-only palette overrides. The previous candidate e8c5c1d passed both hosted 52-sample capture jobs. Individual review exposed width differences, a stock color button, and remaining OS date/time and inner-scrollbar chrome. Added shared inline wrapping and a themed Windows color swatch. Added a debug-only screenshot handshake for the six real installer transitions; smoke mode does not write installation files. The Windows installer smoke/gallery at d37d95f (run 53263064652) captured selection, review, back, confirm, progress and finish; the reviewed images show themed select and checkbox controls and unclipped confirmation. Added shared-launcher screenshot coverage. Recheck the latest revision before acceptance.
 

@@ -93,7 +93,7 @@ pub fn strokes(name: &str) -> Option<Vec<(bool, f64, f64)>> {
 
 pub fn widget_height(name: &str) -> Option<i32> {
     match name {
-        _ if EFFECTS.contains(&name) => Some(94),
+        _ if EFFECTS.contains(&name) => Some(98),
         "clock" | "utc" => Some(56),
         "media" | "file" | "tone" | "motion" => Some(48),
         _ if strokes(name).is_some() => Some(112),
@@ -301,6 +301,20 @@ pub fn parse(source: &str, events: &[Event]) -> Result<Node, String> {
             }
             node.text = event.label.clone();
             node.input = format!("{}:{}", event.id, event.input);
+        } else if kind == "badge" {
+            let (role, label) = data.split_once('\t').unwrap_or(("primary", data));
+            node.variant = match role {
+                "primary" => "primary",
+                "success" => "success",
+                "danger" => "danger",
+                "warning" => "warning",
+                "outline" => "outline",
+                _ => return Err("invalid badge role".into()),
+            };
+            if label.contains('\t') {
+                return Err("invalid badge label".into());
+            }
+            node.text = label.into();
         } else {
             if data.contains('\t') {
                 return Err("unexpected tab in text field".into());

@@ -552,6 +552,15 @@ pub fn present_live(
             }
             use std::fmt::Write;
             write!(style, "label, entry, button {{ font-size: {}px; }} label.inf-heading {{ font-size: {}px; }}", p.body_size, p.heading_size).unwrap();
+            for (class, variant) in [
+                ("success", Variant::Secondary),
+                ("danger", Variant::Danger),
+                ("outline", Variant::Outline),
+                ("warning", Variant::Chip),
+            ] {
+                let badge = p.badge(variant);
+                write!(style, "label.inf-badge.inf-badge-{class} {{ background: {}; color: {}; border: 1px solid {}; border-radius: 7px; }}", badge.background.css(), badge.foreground.css(), badge.border.css()).unwrap();
+            }
             if form.window.shadow > 0 {
                 write!(style, "frame.inf-card, frame.inf-raised {{ box-shadow: 0 {}px {}px rgba(0,0,0,.30); }}", form.window.shadow/2, form.window.shadow).unwrap();
             }
@@ -587,7 +596,7 @@ pub fn present_live(
                     background: {surface}; color: {fg}; border: 1px solid {line};
                 }}
                 label.inf-badge {{
-                    background: {raised}; color: {fg}; border-radius: 99px;
+                    background: {raised}; color: {fg}; border-radius: 7px;
                     padding: 2px 6px; font-size: 13px; font-weight: 600;
                 }}
                 switch {{ min-width: 38px; min-height: 18px; padding: 2px;
@@ -819,6 +828,16 @@ impl Controls {
                         if !w.is_null() {
                             (a.gtk_label_set_line_wrap)(w, 1);
                             let center = matches!(c.kind, Kind::Badge);
+                            if center {
+                                let role = match c.variant {
+                                    Variant::Secondary => c"inf-badge-success",
+                                    Variant::Danger => c"inf-badge-danger",
+                                    Variant::Outline => c"inf-badge-outline",
+                                    Variant::Chip => c"inf-badge-warning",
+                                    _ => c"inf-badge-default",
+                                };
+                                (a.gtk_style_context_add_class)((a.gtk_widget_get_style_context)(w), role.as_ptr());
+                            }
                             (a.gtk_label_set_xalign)(w, if center { 0.5 } else { 0.0 });
                             let class = match c.kind {
                                 Kind::Heading => Some(c"inf-heading"),
