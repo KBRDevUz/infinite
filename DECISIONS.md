@@ -2,7 +2,7 @@
 
 ## Win32 UI painting
 
-Use an owner-drawn native popup menu for select options, rounded checkbox controls, an inset focus outline, and a proportional scrollbar outside the content viewport. Preserve keyboard activation and the existing checked action dispatch.
+Use an owner-drawn native popup menu for select options, rounded checkbox controls, an inset focus outline, and a proportional scrollbar outside the content viewport. Preserve keyboard activation and the existing checked action dispatch. Use an explicit inline layout group for content-sized wrapping; ordinary rows remain equal-width. Use a themed color selection field with a system color dialog.
 
 ## Kit samples and JavaScript loops
 

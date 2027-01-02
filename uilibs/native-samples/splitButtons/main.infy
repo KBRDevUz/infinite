@@ -1,6 +1,6 @@
 // Split buttons — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
-    if state == "Expanded" { return "INFINITE-UI 1\nheading\tSplit buttons\nrow\nbutton\tprimary_save\tprimary\nbutton\ttoggle\tsecondary\nend\npanel\nbutton\tsave\tghost\nbutton\tshare\tghost\nbutton\tedit\tghost\nend"; } if state == "Ready" { return "INFINITE-UI 1\nheading\tSplit buttons\nrow\nbutton\tprimary_save\tprimary\nbutton\ttoggle\tsecondary\nend"; } return "INFINITE-UI 1\nheading\tSplit buttons\nrow\nbutton\tprimary_save\tprimary\nbutton\ttoggle\tsecondary\nend\ntext\t" + state;
+    if state == "Expanded" { return "INFINITE-UI 1\nheading\tSplit buttons\ninline\nbutton\tprimary_save\tprimary\nbutton\ttoggle\tsecondary\nend\npanel\nbutton\tsave\tghost\nbutton\tshare\tghost\nbutton\tedit\tghost\nend"; } if state == "Ready" { return "INFINITE-UI 1\nheading\tSplit buttons\ninline\nbutton\tprimary_save\tprimary\nbutton\ttoggle\tsecondary\nend"; } return "INFINITE-UI 1\nheading\tSplit buttons\ninline\nbutton\tprimary_save\tprimary\nbutton\ttoggle\tsecondary\nend\ntext\t" + state;
 }
 fn toggle(state: string, input: bool) -> string { if state == "Expanded" { return "Ready"; } return "Expanded"; }
 fn primary_save(state: string, input: bool) -> string { if input { return "Save"; } return state; }

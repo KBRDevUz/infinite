@@ -115,7 +115,7 @@ fn layout(kind: &'static str) -> Node {
     }
 }
 
-/// Grammar: INFINITE-UI 1, tab-separated leaf data, row/column/grid/card/end.
+/// Grammar: INFINITE-UI 1, tab-separated leaf data, row/inline/column/grid/card/end.
 /// Only configured event identifiers can become interactive actions.
 pub fn parse(source: &str, events: &[Event]) -> Result<Node, String> {
     if source.len() > 65_536 {
@@ -143,6 +143,7 @@ pub fn parse(source: &str, events: &[Event]) -> Result<Node, String> {
         let (kind, data) = line.split_once('\t').unwrap_or((line, ""));
         let group = match kind {
             "row" => Some("row"),
+            "inline" => Some("inline"),
             "column" => Some("column"),
             "grid" => Some("grid"),
             "card" => Some("card"),

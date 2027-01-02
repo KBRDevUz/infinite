@@ -138,3 +138,41 @@ fn typed_widget_domains_are_enforced() {
         .iter()
         .any(|c| matches!(c.kind, Kind::Color(_))));
 }
+
+#[test]
+fn inline_controls_wrap_without_stretching() {
+    let source = r#"fn view(state: string) -> string {
+        return "INFINITE-UI 1\ninline\nbutton\tfirst\nbutton\tsecond\nbutton\tthird\nend\nrow\nbutton\tfirst\nbutton\tsecond\nend";
+    }
+    fn choose(state: string, input: bool) -> string { return state; }
+    fn main() {}"#;
+    let events = [
+        ("first", "Save"),
+        ("second", "Edit"),
+        ("third", "A very long action label that needs its own row"),
+    ]
+    .into_iter()
+    .map(|(id, label)| infinite::ui_core::Event {
+        id: id.into(),
+        handler: "choose".into(),
+        input: Type::Bool,
+        label: label.into(),
+    })
+    .collect();
+    let session = Session::with_layout(
+        source,
+        infinite::value::Value::String("Ready".into()),
+        "view",
+        events,
+        true,
+    )
+    .unwrap();
+    let form = Form::from_session(&session, 360, "").unwrap();
+    let controls = &form.controls;
+    assert_eq!(controls.len(), 5);
+    assert_eq!(controls[0].y, controls[1].y);
+    assert!(controls[0].w < controls[3].w);
+    assert!(controls[2].y > controls[1].y);
+    assert_eq!(controls[3].y, controls[4].y);
+    assert!(controls.iter().all(|c| c.x + c.w <= form.width));
+}

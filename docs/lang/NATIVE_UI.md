@@ -115,7 +115,7 @@ The tree uses literal TAB separators. It is shared across all renderers.
 
 | Node | Fields after node name |
 | --- | --- |
-| row, column, grid, card, panel, toolbar, navigation, list | Children terminated by `end` |
+| row, inline, column, grid, card, panel, toolbar, navigation, list | Children terminated by `end`; inline wraps content-sized buttons and badges |
 | heading, text, badge, caption, callout, code, list-item | Text |
 | spacer, divider | None |
 | progress | Integer 0–100 |

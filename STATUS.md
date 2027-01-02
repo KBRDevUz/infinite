@@ -2,7 +2,7 @@
 
 ## Windows UI correction candidate
 
-Removed duplicate surface outlines, replaced the system select field, checkbox and outer scrollbar with themed Win32 drawing, and removed demo-only palette overrides. Windows hosted smoke and visual verification are pending.
+Removed duplicate surface outlines, replaced the system select field, checkbox and outer scrollbar with themed Win32 drawing, and removed demo-only palette overrides. The previous candidate e8c5c1d passed both hosted 52-sample capture jobs. Individual review exposed width differences, a stock color button, and remaining OS date/time and inner-scrollbar chrome. Added shared inline wrapping and a themed Windows color swatch. Recheck the latest revision before acceptance.
 
 ## 2.1.7 release candidate
 

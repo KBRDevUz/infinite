@@ -188,7 +188,7 @@ export function previewProgram(source,config=''){
    if(kind==='end'){if(stack.length<2)error('Extra end');stack.pop();continue}
    if(++count>256||line.length>2056)error('Node limits');
    const node={kind,arg,rest};stack.at(-1).push(node);
-   if(['card','column','grid','row','panel','list','toolbar','navigation'].includes(kind)){
+   if(['card','column','grid','row','inline','panel','list','toolbar','navigation'].includes(kind)){
     if(stack.length>=12||arg!==undefined)error('Group · '+kind);
     node.children=[];stack.push(node.children);
    }else if(['button','input','password','select','checkbox','switch','date','color','number','slider','time'].includes(kind)){
@@ -345,7 +345,7 @@ export function bindStudio(base){
   }
  }
  function adapt(n){
-  if(n.children.length||['row','column','card','list','navigation','toolbar','panel','grid'].includes(n.kind))return {kind:n.kind,children:n.children.map(adapt)};
+  if(n.children.length||['row','inline','column','card','list','navigation','toolbar','panel','grid'].includes(n.kind))return {kind:n.kind,children:n.children.map(adapt)};
   if(!n.input)return {kind:n.kind,arg:n.text,rest:[]};
   const [arg,type]=n.input.split(':');
   const kind=n.kind;

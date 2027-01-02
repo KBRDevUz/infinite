@@ -1,6 +1,6 @@
 // FAB menu — native INFINITE UI, standalone engine or optional Rust AOT.
 fn view(state: string) -> string {
-    if state == "Expanded" { return "INFINITE-UI 1\nheading\tFAB menu\nrow\nbutton\ttoggle\tprimary\nend\npanel\nbutton\tcreate\tghost\nbutton\tedit\tghost\nbutton\tshare\tghost\nend"; } if state == "Ready" { return "INFINITE-UI 1\nheading\tFAB menu\nrow\nbutton\ttoggle\tprimary\nend"; } return "INFINITE-UI 1\nheading\tFAB menu\nrow\nbutton\ttoggle\tprimary\nend\ntext\t" + state;
+    if state == "Expanded" { return "INFINITE-UI 1\nheading\tFAB menu\ninline\nbutton\ttoggle\tprimary\nend\npanel\nbutton\tcreate\tghost\nbutton\tedit\tghost\nbutton\tshare\tghost\nend"; } if state == "Ready" { return "INFINITE-UI 1\nheading\tFAB menu\ninline\nbutton\ttoggle\tprimary\nend"; } return "INFINITE-UI 1\nheading\tFAB menu\ninline\nbutton\ttoggle\tprimary\nend\ntext\t" + state;
 }
 fn toggle(state: string, input: bool) -> string { if state == "Expanded" { return "Ready"; } return "Expanded"; }
 fn create(state: string, input: bool) -> string { if input { return "Create"; } return state; }

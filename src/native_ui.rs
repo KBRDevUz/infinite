@@ -192,6 +192,28 @@ fn layout_node(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i
     let body = form.palette.body_size;
     let label_height = |s: &str, width| text_height(s, width, body / 2 + 1, body + 7);
     let control_h = form.palette.control_height.max(form.palette.body_size + 14);
+    // Intrinsic-width controls wrap instead of stretching across the window.
+    // Ordinary rows retain their equal-width layout for forms and dashboards.
+    if node.kind == "inline" {
+        let mut left = x;
+        let mut top = y;
+        let mut bottom = y;
+        for child in &node.children {
+            let width = if matches!(child.kind, "button" | "badge") {
+                let glyphs = child.text.chars().count().min(2048) as i32;
+                (glyphs * (body / 2 + 3) + 24).max(control_h).min(w)
+            } else {
+                w
+            };
+            if left > x && left + width > x + w {
+                top = bottom + gap;
+                left = x;
+            }
+            bottom = bottom.max(layout(form, child, left, top, width)?);
+            left += width + gap;
+        }
+        return Ok(bottom);
+    }
     if matches!(
         node.kind,
         "row" | "grid" | "column" | "card" | "toolbar" | "navigation" | "list" | "panel"
@@ -425,7 +447,6 @@ fn layout_node(form: &mut Form, node: &Node, x: i32, y: i32, w: i32) -> Result<i
                     && node.kind == "color")
             {
                 let width = match field {
-                    Kind::Color(_) => w.min(128),
                     Kind::Date(_) => w.min(350),
                     _ => w,
                 };

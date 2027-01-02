@@ -1103,7 +1103,9 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
                         }
                         return 1;
                     }
-                    if (5400..5464).contains(&item.id) {
+                    let color_picker = (2000..2064).contains(&item.id)
+                        && COLOR_IDS.with(Cell::get)[(item.id - 2000) as usize];
+                    if color_picker || (5400..5464).contains(&item.id) {
                         let border = THEME
                             .with(Cell::get)
                             .map_or(p.muted, |theme| rgb(theme.line));
@@ -1131,6 +1133,21 @@ unsafe extern "system" fn wndproc(hwnd: H, msg: u32, w: usize, l: isize) -> isiz
                         let mut bounds = item.rect;
                         bounds.left += 12;
                         bounds.right -= 30;
+                        if color_picker {
+                            let value = String::from_utf16_lossy(&label[..n.max(0) as usize]);
+                            if let Ok(color) = Color::parse(&value) {
+                                let swatch = Rect {
+                                    left: bounds.left,
+                                    top: (bounds.bottom - 20) / 2,
+                                    right: bounds.left + 24,
+                                    bottom: (bounds.bottom + 20) / 2,
+                                };
+                                let brush = CreateSolidBrush(rgb(color));
+                                FillRect(item.dc, &swatch, brush);
+                                DeleteObject(brush);
+                                bounds.left += 32;
+                            }
+                        }
                         DrawTextW(item.dc, label.as_ptr(), n, &mut bounds, 0x8824);
                         bounds.left = bounds.right;
                         bounds.right = item.rect.right - 5;
@@ -1906,7 +1923,7 @@ impl Controls {
                     Kind::Input(index) => ("EDIT", 0x00010080, 0, 2000 + index),
                     Kind::Date(index) => ("SysDateTimePick32", 0x00010000, 0, 2000 + index),
                     Kind::Time(index) => ("SysDateTimePick32", 0x00010009, 0, 2000 + index),
-                    Kind::Color(index) => ("BUTTON", 0x00010000, 0, 2000 + index),
+                    Kind::Color(index) => ("BUTTON", 0x0001000b, 0, 2000 + index),
                     Kind::Password(index) => ("EDIT", 0x000100a0, 0, 2000 + index),
                     Kind::Number(index) => ("EDIT", 0x00012080, 0, 2000 + index),
                     Kind::Checkbox(index) => ("BUTTON", 0x0001000b, 0, 5600 + index),

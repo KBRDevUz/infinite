@@ -4,7 +4,10 @@
 
 - [x] Fix doubled shadow borders and focus painting.
 - [x] Add themed native checkbox, select and scrollbar.
-- [ ] Verify hosted Windows geometry, control dispatch and installer stages.
+- [x] Compare 52 Windows screenshot pairs on the previous candidate.
+- [x] Add intrinsic-width inline layout and themed color swatches.
+- [ ] Verify hosted Windows geometry, control dispatch and installer stages on the latest candidate.
+- [ ] Review OS calendar/time fields and text-widget scrollbars; pixel parity remains incomplete.
 
 ## 2.1.7 catalog pass
 
